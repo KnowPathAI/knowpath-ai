@@ -1,0 +1,37 @@
+# KnowPath AI (KPA)
+
+AI learning platform: cited document Q&A, self-maintaining knowledge wikis, and adaptive learning paths.
+Capstone Project SP27 · CP_SEP490 · 07/12/2026 – 07/03/2027.
+
+Full spec: `KnowPathAI_PhanCong_Module.docx` (team docs folder, not in this repo).
+Jira: project `SCRUM` (team "Bro73"), epic `SCRUM-294` for Sprint 0.
+
+## Structure
+
+| Path | Owner focus | Stack |
+|---|---|---|
+| `apps/web` | Frontend | React, TypeScript, Tailwind, shadcn/ui |
+| `services/core` | Business backend | Java, Spring Boot |
+| `services/ai` | AI backend | Python, FastAPI |
+| `infra` | Infra, Docker Compose, CI/CD, IaC | Docker, GitHub Actions |
+| `evals` | Eval datasets and scripts (retrieval, citation, lint) | — |
+| `prompts` | Versioned LLM prompts | — |
+| `docs` | HLD, LLD, design, coding rules | Markdown |
+
+Each top-level folder has its own `README.md` with specifics.
+
+## Getting started
+
+```bash
+cp infra/.env.example infra/.env
+cd infra && docker compose up
+```
+
+Then see each service's README for how to run it locally.
+
+## Contributing
+
+- Branch off `main`, open a PR — see `.github/PULL_REQUEST_TEMPLATE.md`.
+- `main` is protected: no direct pushes, ≥ 1 approval required.
+- Coding rules: `docs/CODING_RULES.md` (added in task S07).
+- AI-agent setup (Claude Code skills, hooks): `CLAUDE.md` (added in task S09).
