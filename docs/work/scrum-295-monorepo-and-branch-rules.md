@@ -40,26 +40,36 @@ pipeline.
 `apps/web` mirror bằng `lib/` + `context/` (cross-cutting) và `features/<name>` (domain). Cùng
 tên `common` ở cả hai backend để `coding-rules.md` (S07) chỉ cần nói quy tắc này một lần.
 
-## 2. Convention mượn từ dự án trước của team (fcourt, SBA301-SU26-BRO73)
+### 1.5. Tại sao chia thành các module này
 
-Dùng lại convention thật từ `fcourt-backend`/`fcourt-web` thay vì bịa mới:
+Module chia theo **nhóm user story / người phụ trách**, không theo tầng kỹ thuật, để mỗi người
+sở hữu một thư mục riêng (khớp 1–1 với `CODEOWNERS`) và mỗi bảng dữ liệu chỉ có một module ghi
+(yêu cầu của S03).
 
-- Lỗi trả về RFC 7807 `ProblemDetail` — cùng hình dạng ở cả hai backend.
-- `PageResponse` record cho phân trang (core).
-- JWT auth qua Spring Security OAuth2 Resource Server + Nimbus (JWKS-based).
-- FE: Vite, React, TanStack Query, axios interceptor (auth + refresh-token single-flight), oxlint.
+| Module | Ở đâu | Phụ trách | Gồm |
+|---|---|---|---|
+| `ingestion`, `retrieval` | ai | Minh | Nạp nguồn, parse, index, tìm kiếm |
+| `qa`, `mcp` | ai | Nguyên | Hỏi đáp có citation, agent mode, MCP, LLM gateway |
+| `wiki_agent` / `wiki` | ai / core | Hải Đăng | Sinh và lint wiki, knowledge graph |
+| `learning` | ai (+ core) | Khoa | Quiz, flashcard, Feynman, learner memory |
+| `generation` | ai | Tuấn | Tạo slide, video |
+| `auth`, `workspace`, `notification`, `admin` | core | Dùng chung (theo story) | Tài khoản, workspace, thông báo, quản trị |
+| `features/{qa,wiki,graph,study,admin,account}` | web | Theo cùng nhóm trên | Màn hình tương ứng |
 
-Làm thêm so với fcourt-backend (không phải lệch convention, mà là phần fcourt chưa có hoặc chưa
-chuẩn, nên bổ sung/chuẩn hóa thêm):
+Lợi ích: PR của một người gần như chỉ chạm thư mục của mình (ít conflict), reviewer biết ngay ai
+duyệt phần nào, và thêm domain mới chỉ là thêm một package, không đụng code cũ.
 
-- Nâng lên **Spring Boot 4.2.0** (bản ổn định mới nhất, xác nhận trên Maven Central).
-- Dùng **Spring Data JPA** thay vì JDBC thuần (dữ liệu KPA quan hệ nhiều hơn: wiki + revision,
-  link kiểu graph, learner memory).
-- **JWKS không qua mạng**: `services/core` tự phát hành và tự verify JWT (không có auth-service
-  riêng), nhưng vẫn publish `/.well-known/jwks.json` vì `services/ai` verify token nội bộ của
-  core là quan hệ hai service thật.
-- **Một hình dạng lỗi thống nhất cho cả hai backend** — 13 service của fcourt không khớp nhau ở
-  điểm này (đã check), nên chuẩn hóa ngay từ đầu thay vì lặp lại.
+## 2. Quy ước chuẩn áp dụng
+
+| Lĩnh vực | Quy ước |
+|---|---|
+| Lỗi trả về | RFC 7807 `ProblemDetail`, cùng hình dạng ở cả hai backend |
+| Phân trang | `PageResponse` record (core) |
+| Auth | JWT qua Spring Security OAuth2 Resource Server + Nimbus (JWKS) |
+| Phiên bản | Spring Boot 4.2.0 (bản ổn định mới nhất, xác nhận trên Maven Central) |
+| Persistence | Spring Data JPA (dữ liệu quan hệ nhiều: wiki + revision, link kiểu graph, learner memory) |
+| Token giữa các service | `services/core` tự phát hành và tự verify JWT; publish `/.well-known/jwks.json` để `services/ai` verify token nội bộ |
+| FE | Vite, React, TanStack Query, axios interceptor (auth + refresh-token single-flight), oxlint |
 
 ## 3. `services/core` (Spring Boot)
 
