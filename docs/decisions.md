@@ -155,6 +155,22 @@ See `CLAUDE.md` for the enforced version of this rule.
 inconsistency into the repo, we picked the convention the majority of the tasks already use and
 apply it everywhere, including S07's own file once it lands.
 
+## docs/ space: knowledge vs. work
+
+**Decision**: `docs/` splits into two kinds. **Knowledge docs** (`decisions.md`, `hld.md`, `db/`,
+`lld/`, `coding-rules.md`, `ui/`, `research/`, `api/`) are durable, topic-named, no Jira code —
+the previous section already covers their naming. **Work docs** (`docs/work/`) are one write-up
+per Jira task — what was done, task-specific decisions, PR links, open follow-ups — filename
+always `<jira-key>-<slug>.md` (e.g. `work/scrum-295-monorepo-and-branch-rules.md`), so anyone can
+find a task's story by its Jira key alone. When a task's work changes something durable, that
+goes in the matching knowledge doc; the work doc just links to it instead of duplicating it.
+
+**Why**: Jira has the task status and acceptance checklist, but not the long-form account of what
+was actually decided and done while doing it — that's currently scattered across PR descriptions
+and commit messages, which isn't searchable by topic later. A dedicated, consistently-named work
+doc per task gives the team one place to look, without turning `docs/`'s knowledge section into a
+dumping ground for things that only matter to one task.
+
 ## GitHub repo
 
 **Decision**: public repo under the `KnowPathAI` org, with branch protection on `main` (PR +
