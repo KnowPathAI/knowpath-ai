@@ -58,8 +58,6 @@ and React (`fcourt-web`) projects rather than inventing new ones from scratch:
   `problem+json` handlers in ai) — same shape in both backends, one error-handling path in
   `apps/web`.
 - `PageResponse` record for pagination (core).
-- No Lombok, no MapStruct — explicit Java (records, plain getters), matching what fcourt-backend
-  does across all 13 of its services.
 - JWT auth via Spring Security's OAuth2 Resource Server + Nimbus (JWKS-based), not a hand-rolled
   `JwtUtil`/`OncePerRequestFilter`.
 - `apps/web`: Vite, React, TanStack Query setup (`query-client.ts` + `AppProviders`), axios client
@@ -88,6 +86,36 @@ and React (`fcourt-web`) projects rather than inventing new ones from scratch:
   services/core, specifically so `apps/web` has one error-handling path regardless of which
   backend answered — fcourt-backend's inconsistency wasn't something to copy, it was a gap to not
   repeat with two backends in different languages.
+
+## Error codes: `ErrorCode` enum, not just a ProblemDetail message string
+
+**Decision**: `common/error/ErrorCode` is one central enum (httpStatus, machine-readable `code`,
+message template), thrown via `DomainException`. The handler puts `code` on the ProblemDetail as
+an extension property (`problem.setProperty("code", ...)`) — the RFC 7807 shape itself doesn't
+change, it just gains a field the frontend can switch on instead of parsing `detail` text.
+
+**Why**: found by reading `BRO73/BE`'s `ErrorEnum` (one central enum: httpStatus + code + message
+template, thrown via a custom exception) — a plain `detail` string on its own isn't something a
+frontend can safely branch on (it can change wording without that being a breaking change; a code
+can't). fcourt-backend's `facility-service` does something equivalent
+(`problem.setProperty("code", "BOOKING_CONFLICT")`) — confirms this is the pattern to standardize
+on rather than inventing a third approach. One shared enum (not one per module) because that's
+what both reference projects do, and it gives a single place to scan for every error code that
+exists.
+
+## Lombok + MapStruct
+
+**Decision**: added to `services/core` — Lombok (`@Builder`, etc.) for DTOs/value objects,
+MapStruct for entity ⇄ DTO mapping. `maven-compiler-plugin` has explicit
+`annotationProcessorPaths` (lombok → `lombok-mapstruct-binding` → `mapstruct-processor`, in that
+order) so the two annotation processors don't silently fail to see each other's generated code —
+a known gotcha when both are added without this. Verified with a real test
+(`MapperToolchainTest`) that builds a Lombok `@Builder` object and maps it with a generated
+MapStruct mapper, not just that the dependencies resolve.
+
+**Why**: matches `BRO73/BE`'s convention (`@Getter @Setter @Builder` throughout). `services/ai`
+has no equivalent addition — Python doesn't need a mapper/builder library for this, Pydantic
+models already give constructor validation and `.model_copy(update=...)` for the same ergonomics.
 
 ## shadcn/ui install path
 
