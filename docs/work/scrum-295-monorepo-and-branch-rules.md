@@ -212,7 +212,7 @@ Repo public dưới org `KnowPathAI`, ruleset áp sẵn cho `dev`. Branch protec
 | Review của code owner | Bật | Approval phải có người được ghi trong `CODEOWNERS` cho phần code bị sửa |
 | Approval sau lần push cuối | Bật | Người push commit cuối không tự duyệt cho mình được |
 | Hủy approval khi có commit mới | Bật | Sửa code sau khi được duyệt thì phải duyệt lại |
-| Áp dụng cho admin | Bật | Admin cũng không bỏ qua được |
+| Admin bypass | Cho phép | Admin có thể merge/push bỏ qua các rule trên trong trường hợp khẩn cấp; dùng xong phải ghi lý do vào PR hoặc work doc của task. Áp dụng cả `dev` |
 | Force-push, xóa nhánh | Cấm | Bảo vệ lịch sử `main` |
 
 Repo để public vì branch-protection API là tính năng trả phí trên repo private theo gói của org này; repo không có secret thật (đã
