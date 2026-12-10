@@ -65,27 +65,12 @@ and React (`fcourt-web`) projects rather than inventing new ones from scratch:
 
 **Where we deviated, and why**:
 
-- **Spring Boot 4.2.0, not 3.5.x**: fcourt-backend's services mostly run 3.5.16 (one service,
-  `gateway-service`, already runs Boot 4). Explicit call to use Spring 4 for this project —
-  confirmed Boot 4.2.0 is the current stable release (checked Maven Central directly), so the
-  project starts on the current major version rather than one that will need a migration later.
-- **Spring Data JPA, not plain JDBC**: fcourt-backend uses `spring-boot-starter-jdbc` everywhere.
-  KnowPath AI's data (wiki pages + revisions, graph-like links, learner memory) has more relational
-  structure than fcourt's domain; JPA's entity/relationship mapping is easier for a 5-person team
-  to use correctly than hand-written SQL at that complexity.
-- **JWKS without a network hop**: fcourt-backend's services are physically separate, so
-  `gateway-service` fetches `auth-service`'s JWKS over HTTP. `services/core` is a single service
-  that issues AND validates its own user-facing JWTs — no separate auth service exists, so it
-  signs and verifies with a local key pair (`JwtKeyService`) instead of calling itself over the
-  network. It still publishes `/.well-known/jwks.json`, because that part *is* a real two-service
-  relationship: `services/ai` verifies the internal token core issues it, the same way
-  fcourt's `gateway-service` verifies tokens from `auth-service`.
-- **One error shape across both backends**: fcourt-backend's 13 services don't agree with each
-  other on exception-handler class names or whether they use `ProblemDetail` consistently (we
-  checked — they don't). We standardized services/ai to return the same `problem+json` shape as
-  services/core, specifically so `apps/web` has one error-handling path regardless of which
-  backend answered — fcourt-backend's inconsistency wasn't something to copy, it was a gap to not
-  repeat with two backends in different languages.
+| Decision | fcourt-backend does | Why we didn't copy it |
+|---|---|---|
+| Spring Boot 4.2.0 | Mostly 3.5.16 (one service, `gateway-service`, already on Boot 4) | Explicit call to start on the current stable major (confirmed on Maven Central) instead of one we'd migrate off later |
+| Spring Data JPA | `spring-boot-starter-jdbc` everywhere | Our data (wiki + revisions, graph-like links, learner memory) is more relational; JPA's mapping is safer for 5 people than hand-written SQL |
+| JWKS with no network hop | Separate `auth-service`; `gateway-service` fetches its JWKS over HTTP | `services/core` issues and validates its own user JWTs — no separate auth service to call. It signs/verifies with a local key pair, but still publishes `/.well-known/jwks.json`, because `services/ai` verifying core's internal token *is* a real two-service relationship, same as fcourt's gateway/auth split |
+| One error shape, both backends | Each of the 13 services names/implements its exception handler differently — checked, they don't agree | `apps/web` needs one error-handling path regardless of which backend answered; fcourt's inconsistency was a gap to not repeat across two languages, not a convention to copy |
 
 ## Error codes: `ErrorCode` enum, not just a ProblemDetail message string
 
