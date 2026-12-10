@@ -1,0 +1,34 @@
+# CODEOWNERS
+#
+# Chưa điền GitHub username thật — các dòng dưới đang bị comment nên
+# CHƯA có hiệu lực (không ai bị bắt buộc review). Sau khi có username
+# của Minh, Hải Đăng, Khoa, Tuấn (donan2k5 = Nguyên), bỏ dấu `#` đầu
+# dòng tương ứng và thay <github-username> bằng username thật.
+#
+# Map theo người phụ trách module (KnowPathAI_PhanCong_Module.docx).
+# Các thư mục không liệt kê (docs/, evals/, prompts/, config ở root)
+# cố tình không gán chủ sở hữu riêng — ai cũng review được.
+
+# Minh — Ingestion & Retrieval Engine
+# /services/ai/retrieval/   @<github-username-minh>
+# /services/ai/ingestion/   @<github-username-minh>
+
+# Nguyên — Cited Q&A, Agent Mode, MCP, LLM Gateway & Platform
+# /services/ai/qa/          @donan2k5
+# /services/ai/mcp/         @donan2k5
+# /services/ai/gateway/     @donan2k5
+# /infra/                   @donan2k5
+
+# Hải Đăng — LLM Wiki, Lint & Knowledge Graph (và UI chung)
+# /services/ai/wiki/        @<github-username-hai-dang>
+# /apps/web/src/design-system/  @<github-username-hai-dang>
+# /apps/web/src/features/wiki/  @<github-username-hai-dang>
+# /apps/web/src/features/graph/ @<github-username-hai-dang>
+
+# Khoa — Adaptive Learning & Learner Memory
+# /services/ai/learning/    @<github-username-khoa>
+# /apps/web/src/features/study/ @<github-username-khoa>
+
+# Tuấn — Generation Studio, Tài khoản & Workspace
+# /services/ai/generation/  @<github-username-tuan>
+# /apps/web/src/features/account/ @<github-username-tuan>
