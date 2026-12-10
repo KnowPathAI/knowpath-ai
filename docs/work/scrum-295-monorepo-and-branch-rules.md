@@ -203,9 +203,19 @@ knowledge doc tương ứng; work doc chỉ link sang.
 
 ## 8. GitHub repo
 
-Repo public dưới org `KnowPathAI`, branch protection trên `main` (PR + 1 approval, không
-force-push, không xóa, áp dụng cả admin), ruleset áp sẵn cho `dev`. Public vì branch-protection
-API là tính năng trả phí trên repo private theo gói của org này; repo không có secret thật (đã
+Repo public dưới org `KnowPathAI`, ruleset áp sẵn cho `dev`. Branch protection trên `main`:
+
+| Rule | Giá trị | Ý nghĩa |
+|---|---|---|
+| Bắt buộc PR | Bật | Không push thẳng vào `main` |
+| Số approval tối thiểu | 1 | Cần người khác duyệt trước khi merge |
+| Review của code owner | Bật | Approval phải có người được ghi trong `CODEOWNERS` cho phần code bị sửa |
+| Approval sau lần push cuối | Bật | Người push commit cuối không tự duyệt cho mình được |
+| Hủy approval khi có commit mới | Bật | Sửa code sau khi được duyệt thì phải duyệt lại |
+| Áp dụng cho admin | Bật | Admin cũng không bỏ qua được |
+| Force-push, xóa nhánh | Cấm | Bảo vệ lịch sử `main` |
+
+Repo để public vì branch-protection API là tính năng trả phí trên repo private theo gói của org này; repo không có secret thật (đã
 kiểm tra trước khi đổi visibility).
 
 ## 9. Còn mở
