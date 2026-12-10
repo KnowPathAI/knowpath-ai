@@ -1,34 +1,33 @@
 # CODEOWNERS
 #
-# GitHub usernames not filled in yet — the lines below are commented out, so
-# this file has NO effect yet (nobody is required as a reviewer). Once we have
-# usernames for Minh, Hai Dang, Khoa, Tuan (donan2k5 = Nguyen), uncomment the
-# matching lines and replace <github-username> with the real username.
-#
 # Mapped by module owner (see KnowPathAI_PhanCong_Module.docx).
-# Folders not listed here (docs/, evals/, prompts/, root config) are
-# intentionally left without a dedicated owner — anyone can review those.
+# Uses com.kpa.core.modules.<domain> / app/modules/<domain> / src/features/<name>
+# — matches the agreed modules/ + common/ structure.
+# common/, docs/, evals/, prompts/, and root config are intentionally left
+# without a dedicated owner — anyone can review those.
 
 # Minh - Ingestion & Retrieval Engine
-# /services/ai/retrieval/   @<github-username-minh>
-# /services/ai/ingestion/   @<github-username-minh>
+/services/ai/app/modules/retrieval/   @mingsensei
+/services/ai/app/modules/ingestion/   @mingsensei
 
 # Nguyen - Cited Q&A, Agent Mode, MCP, LLM Gateway & Platform
-# /services/ai/qa/          @donan2k5
-# /services/ai/mcp/         @donan2k5
-# /services/ai/gateway/     @donan2k5
-# /infra/                   @donan2k5
+/services/ai/app/modules/qa/          @donan2k5
+/services/ai/app/modules/mcp/         @donan2k5
+/services/ai/app/common/gateway/      @donan2k5
+/infra/                               @donan2k5
 
 # Hai Dang - LLM Wiki, Lint & Knowledge Graph (and shared UI)
-# /services/ai/wiki/        @<github-username-hai-dang>
-# /apps/web/src/design-system/  @<github-username-hai-dang>
-# /apps/web/src/features/wiki/  @<github-username-hai-dang>
-# /apps/web/src/features/graph/ @<github-username-hai-dang>
+/services/ai/app/modules/wiki_agent/            @haidang2312
+/services/core/src/main/java/com/kpa/core/modules/wiki/   @haidang2312
+/apps/web/src/components/ui/          @haidang2312
+/apps/web/src/app/                    @haidang2312
+/apps/web/src/features/wiki/          @haidang2312
+/apps/web/src/features/graph/         @haidang2312
 
 # Khoa - Adaptive Learning & Learner Memory
-# /services/ai/learning/    @<github-username-khoa>
-# /apps/web/src/features/study/ @<github-username-khoa>
+/services/ai/app/modules/learning/    @Nibphamm
+/apps/web/src/features/study/         @Nibphamm
 
 # Tuan - Generation Studio, Account & Workspace
-# /services/ai/generation/  @<github-username-tuan>
-# /apps/web/src/features/account/ @<github-username-tuan>
+/services/ai/app/modules/generation/  @tuall-205
+/apps/web/src/features/account/       @tuall-205
