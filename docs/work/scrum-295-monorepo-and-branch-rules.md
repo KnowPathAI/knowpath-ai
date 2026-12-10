@@ -1,8 +1,16 @@
 # SCRUM-295: Monorepo và quy tắc nhánh
 
-**Task:** [KPA S01: repo] Monorepo và quy tắc nhánh — https://bro73.atlassian.net/browse/SCRUM-295
-**PR:** https://github.com/KnowPathAI/knowpath-ai/pull/5
-**Người review:** Tuấn
+| Thông tin | Nội dung |
+|---|---|
+| Task | [KPA S01: repo] Monorepo và quy tắc nhánh — https://bro73.atlassian.net/browse/SCRUM-295 |
+| PR | https://github.com/KnowPathAI/knowpath-ai/pull/5 |
+| Người làm docs | Từ Phúc Nguyên |
+| Người review | Tuấn |
+| Version hiện tại | 1.0 |
+
+| Version | Ngày | Người làm docs | Thay đổi |
+|---|---|---|---|
+| 1.0 | 2026-12-10 | Từ Phúc Nguyên | Bản đầu: tổng quan repo, `common`/`modules` của core, ai, web, quy ước dùng chung |
 
 Tại sao repo và cả ba codebase được dựng như thế này, từ tổng quát đến chi tiết từng
 service/module — để người review hiểu lý do trước khi duyệt.
@@ -71,37 +79,92 @@ duyệt phần nào, và thêm domain mới chỉ là thêm một package, khôn
 | Token giữa các service | `services/core` tự phát hành và tự verify JWT; publish `/.well-known/jwks.json` để `services/ai` verify token nội bộ |
 | FE | Vite, React, TanStack Query, axios interceptor (auth + refresh-token single-flight), oxlint |
 
-## 3. `services/core` (Spring Boot)
+## 3. `services/core` (Spring Boot 4.2.0, package `com.kpa.core`)
 
-### 3.1. Error code
+### 3.1. `common/` — đã có code
 
-`common/error/ErrorCode` là enum trung tâm (httpStatus, `code` máy đọc được, message template),
-ném qua `DomainException`. Handler gắn `code` vào `ProblemDetail` làm extension property. Tham
-khảo `ErrorEnum` của `BRO73/BE` và `problem.setProperty("code", ...)` của `facility-service`
-(fcourt) — một chuỗi `detail` đơn thuần không an toàn để FE switch theo, code thì có.
+| Package | Thành phần | Làm gì |
+|---|---|---|
+| `common/security` | `JwtKeyService`, `PemKeys` | Tạo hoặc nạp cặp khóa RSA để ký/verify JWT |
+| | `TokenIssuer` | Phát hành access token (người dùng) và token nội bộ cho `services/ai` |
+| | `SecurityConfiguration` | Spring Security: OAuth2 Resource Server, verify JWT cục bộ, route công khai/bảo vệ |
+| | `JwksController` | Publish `/.well-known/jwks.json` để `services/ai` verify token nội bộ |
+| `common/error` | `ErrorCode` | Enum trung tâm: httpStatus + `code` máy đọc được + message template |
+| | `DomainException` | Exception nghiệp vụ mọi module cùng ném, mang một `ErrorCode` |
+| | `GlobalExceptionHandler` | Bắt mọi lỗi, trả `ProblemDetail` có field `code` |
+| `common/dto` | `PageResponse` | Record phân trang dùng chung |
 
-### 3.2. Lombok + MapStruct
+### 3.2. `modules/` — mới là khung package, chưa có code nghiệp vụ
 
-Lombok (`@Builder`,…) cho DTO/value object, MapStruct cho mapping entity ⇄ DTO.
-`maven-compiler-plugin` có `annotationProcessorPaths` đúng thứ tự (lombok →
-`lombok-mapstruct-binding` → `mapstruct-processor`) để hai annotation processor thấy được code
-sinh ra của nhau. Verify bằng test thật (`MapperToolchainTest`), không chỉ check dependency
-resolve được. Khớp convention của `BRO73/BE` (`@Getter @Setter @Builder`).
+| Module | Sẽ chứa |
+|---|---|
+| `auth` | Tài khoản, đăng nhập, đăng ký, role (dùng `common.security` để phát/verify token) |
+| `workspace` | Workspace, thành viên, phân quyền, chia sẻ |
+| `wiki` | Trang wiki + revision; core là nơi ghi duy nhất, `services/ai` ghi qua đây |
+| `learning` | Kết quả quiz, lịch flashcard (FSRS), lộ trình học |
+| `notification` | Thông báo trong app và email |
+| `admin` | Cấu hình model AI, quota, quản trị |
 
-## 4. `services/ai` (FastAPI)
+### 3.3. Công cụ
 
-Không cần thêm lib mapper/builder tương đương Lombok+MapStruct — Pydantic đã có validation qua
-constructor và `.model_copy(update=...)` cho cùng mục đích.
+- **Error code**: một chuỗi `detail` đơn thuần không an toàn để FE `switch` theo, nên mỗi lỗi có
+  thêm `code` ổn định từ `ErrorCode`, gắn vào `ProblemDetail` như extension property.
+- **Lombok + MapStruct**: Lombok (`@Builder`,…) cho DTO/value object, MapStruct cho mapping
+  entity ⇄ DTO. `maven-compiler-plugin` khai báo `annotationProcessorPaths` đúng thứ tự (lombok →
+  `lombok-mapstruct-binding` → `mapstruct-processor`) để hai processor thấy code sinh ra của nhau;
+  đã verify bằng test thật `MapperToolchainTest`.
 
-## 5. `apps/web`
+## 4. `services/ai` (FastAPI, Python 3.12+, package `app`)
 
-### 5.1. shadcn/ui
+### 4.1. `common/` — đã có code
 
-Output CLI thật nằm ở `apps/web/src/components/ui/`, config `components.json`, utils
-`src/lib/utils.ts` — convention mặc định của tool. `fcourt-web` có file đặt tên như shadcn/ui
-nhưng chưa từng setup qua CLI thật (không `components.json`, không có Radix trong
-`package.json` — đã check), các file đó bị loại khỏi TypeScript build của chính nó. Ở đây chạy
-CLI thật (`npx shadcn@latest init`) thay vì lặp lại setup dở dang đó.
+| File | Làm gì |
+|---|---|
+| `common/auth.py` | `require_internal_token`: verify token nội bộ do core phát, lấy khóa qua JWKS của core |
+| `common/config.py` | `Settings` (pydantic-settings), đọc cấu hình từ biến môi trường |
+| `common/errors.py` | Handler trả `problem+json` cùng hình dạng với core (validation, lỗi nghiệp vụ, lỗi bất ngờ) |
+| `common/gateway/` | Khung cho LLM Gateway client (S10): mọi module gọi LLM qua đây, không gọi trực tiếp |
+
+### 4.2. `modules/` — mới là khung package, chưa có code nghiệp vụ
+
+| Module | Sẽ chứa |
+|---|---|
+| `ingestion` | Parse tài liệu, chia chunk |
+| `retrieval` | Embedding, tìm kiếm vector/keyword trên OpenSearch |
+| `qa` | Hỏi đáp có citation, agent mode |
+| `mcp` | MCP server cho client bên ngoài |
+| `wiki_agent` | Agent ingest + lint wiki; chỉ đề xuất sửa, core mới là nơi lưu |
+| `learning` | Sinh quiz, chấm Feynman, tính lịch FSRS |
+| `generation` | Tạo slide và video |
+
+Không thêm thư viện mapper/builder như Lombok + MapStruct: Pydantic đã có validation qua
+constructor và `.model_copy(update=...)`.
+
+## 5. `apps/web` (Vite + React 19 + TypeScript)
+
+### 5.1. Phần dùng chung — đã có code
+
+| Thư mục | Thành phần | Làm gì |
+|---|---|---|
+| `app/` | `providers/app-providers.tsx` | Gắn TanStack Query + auth context cho cả app |
+| | `router.tsx`, `root-layout.tsx` | Định tuyến (route theo role) và layout gốc |
+| `context/` | `auth-context.tsx` | Trạng thái đăng nhập dùng chung |
+| `lib/` | `http/axios-client.ts`, `http/token-store.ts` | Axios client, interceptor gắn token + refresh-token single-flight |
+| | `api-error.ts` | Parse `ProblemDetail` thành lỗi thống nhất cho toàn FE |
+| | `query-client.ts` | Cấu hình TanStack Query |
+| | `env.ts`, `utils.ts` | Đọc biến môi trường, hàm tiện ích |
+| `components/ui/` | shadcn/ui | Component UI sinh bằng CLI thật (`npx shadcn@latest init`), config `components.json` |
+
+### 5.2. `features/` — mới là trang rỗng, chưa có nghiệp vụ
+
+| Feature | Sẽ chứa |
+|---|---|
+| `qa` | Chat hỏi đáp có citation |
+| `wiki` | Xem/sửa wiki |
+| `graph` | Knowledge graph |
+| `study` | Quiz, flashcard, Feynman, lộ trình |
+| `admin` | Cấu hình provider, quota, giám sát |
+| `account` | Tài khoản, workspace, tạo học liệu |
 
 ## 6. API contract (cho S04, Sprint 1)
 
