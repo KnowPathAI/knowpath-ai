@@ -1,0 +1,141 @@
+# Setup decisions (S01)
+
+Why the repo and the three codebases are structured this way. Each entry: the decision, the
+alternative(s) considered, and why we picked this one. Update this file whenever a decision here
+is revisited — don't just silently diverge from it.
+
+## Repo layout
+
+**Decision**: one monorepo (`apps/web`, `services/core`, `services/ai`, `infra`, `evals`,
+`prompts`, `docs`), living at `Capstone/knowpath-ai`, not split into separate repos per service.
+
+**Why**: the two backends are built and deployed independently (see CI below), but the team is
+5 people working across all of them in the same sprint — one repo means one PR history, one
+issue tracker correlation (Jira `SCRUM-xxx` references resolve against one `git log`), and no
+need to coordinate versions across repos for a capstone-scale project.
+
+## apps/web: one SPA, not multiple apps
+
+**Decision**: a single React app with role-gated routes (Guest/Learner/Admin), not separate apps
+per role.
+
+**Why**: the feature set (Q&A, wiki, graph, study, admin) shares the same design system, auth
+state, and API client. Splitting into multiple apps would duplicate all of that for no benefit at
+this scale — Admin is just more routes behind a role check, not a different product.
+
+## Two independently-built backends, CI must tell them apart
+
+**Decision**: `services/core` (Spring Boot) and `services/ai` (FastAPI) each build and test on
+their own; CI (S06) uses path-filtered jobs so a PR touching only one service doesn't run the
+other's build.
+
+**Why**: different language toolchains (Maven vs. pip) have nothing to share in a build pipeline,
+and running both on every PR wastes CI time once the team is pushing multiple PRs a day.
+
+## Package structure: `common/` + `modules/`, not pure layer-first
+
+**Decision**: both backends use `common/` (cross-cutting only: security config, global error
+handling, shared DTOs/schema) plus `modules/<domain>` (one package per business domain — `auth`,
+`wiki`, `learning`, … in core; `retrieval`, `qa`, `wiki_agent`, … in ai), each domain package
+self-contained (controller/service/repository or router/service inside it).
+
+**Why**: a pure layer-first split (one big `controller/`, `service/`, `repository/` package for
+the whole app) means everyone edits the same folders regardless of which feature they own —
+constant merge conflicts, and no single place to look for "everything about wiki". Pure
+feature-first with no `common/` has the opposite problem: cross-cutting code (security config,
+error handling) has no home and gets duplicated or scattered across domains. `common/` +
+`modules/` gets cohesion per domain without losing a single home for shared code. Applied
+identically (same name `common`) in both `services/core` and `services/ai` so `CODING_RULES.md`
+(S07) states the rule once for both languages. `apps/web` mirrors this with `lib/` + `context/`
+(cross-cutting) and `features/<name>` (domain), for the same reason.
+
+## Conventions borrowed from the team's prior project (fcourt, SBA301-SU26-BRO73)
+
+**Decision**: reused real conventions from the team's own prior Spring Boot (`fcourt-backend`)
+and React (`fcourt-web`) projects rather than inventing new ones from scratch:
+
+- Error responses as RFC 7807 `ProblemDetail` (`GlobalExceptionHandler` in core,
+  `problem+json` handlers in ai) — same shape in both backends, one error-handling path in
+  `apps/web`.
+- `PageResponse` record for pagination (core).
+- No Lombok, no MapStruct — explicit Java (records, plain getters), matching what fcourt-backend
+  does across all 13 of its services.
+- JWT auth via Spring Security's OAuth2 Resource Server + Nimbus (JWKS-based), not a hand-rolled
+  `JwtUtil`/`OncePerRequestFilter`.
+- `apps/web`: Vite, React, TanStack Query setup (`query-client.ts` + `AppProviders`), axios client
+  with a request/response interceptor pair for auth + refresh-token single-flight, oxlint.
+
+**Where we deviated, and why**:
+
+- **Spring Boot 4.2.0, not 3.5.x**: fcourt-backend's services mostly run 3.5.16 (one service,
+  `gateway-service`, already runs Boot 4). Explicit call to use Spring 4 for this project —
+  confirmed Boot 4.2.0 is the current stable release (checked Maven Central directly), so the
+  project starts on the current major version rather than one that will need a migration later.
+- **Spring Data JPA, not plain JDBC**: fcourt-backend uses `spring-boot-starter-jdbc` everywhere.
+  KnowPath AI's data (wiki pages + revisions, graph-like links, learner memory) has more relational
+  structure than fcourt's domain; JPA's entity/relationship mapping is easier for a 5-person team
+  to use correctly than hand-written SQL at that complexity.
+- **JWKS without a network hop**: fcourt-backend's services are physically separate, so
+  `gateway-service` fetches `auth-service`'s JWKS over HTTP. `services/core` is a single service
+  that issues AND validates its own user-facing JWTs — no separate auth service exists, so it
+  signs and verifies with a local key pair (`JwtKeyService`) instead of calling itself over the
+  network. It still publishes `/.well-known/jwks.json`, because that part *is* a real two-service
+  relationship: `services/ai` verifies the internal token core issues it, the same way
+  fcourt's `gateway-service` verifies tokens from `auth-service`.
+- **One error shape across both backends**: fcourt-backend's 13 services don't agree with each
+  other on exception-handler class names or whether they use `ProblemDetail` consistently (we
+  checked — they don't). We standardized services/ai to return the same `problem+json` shape as
+  services/core, specifically so `apps/web` has one error-handling path regardless of which
+  backend answered — fcourt-backend's inconsistency wasn't something to copy, it was a gap to not
+  repeat with two backends in different languages.
+
+## shadcn/ui install path
+
+**Decision**: real `shadcn/ui` CLI output lives at `apps/web/src/components/ui/`, config in
+`components.json`, utils in `src/lib/utils.ts` — the tool's actual default convention.
+
+**Why**: `fcourt-web` has files *named* like shadcn/ui components but was never actually wired up
+through the CLI (no `components.json`, Radix not even in its `package.json` — confirmed by
+checking) — those files are excluded from its own TypeScript build. We ran the real CLI
+(`npx shadcn@latest init`) here instead of repeating that half-finished setup.
+
+## API contract location (for S04, Sprint 1)
+
+**Decision**: `docs/api/{core,ai}.openapi.yaml` (or springdoc-generated, see below) and
+`docs/api/events.schema.json`. The generated TypeScript client for `apps/web` lives at
+`apps/web/src/lib/api-client/` and is **not committed** (gitignored) — generated at build/dev
+time instead.
+
+**Why committing the client was rejected**: a committed generated client can go stale if someone
+edits the API and forgets to regenerate — the code compiles against an old contract and fails
+silently at runtime instead of at build time. Generating it on every `npm run dev`/build makes
+that class of bug impossible.
+
+**Refinement over the original plan**: `services/core` includes springdoc-openapi, which
+generates the OpenAPI spec from the actual controller code at `/v3/api-docs` — this is
+"code-first", not "contract-first" like originally sketched. That's a deliberate improvement:
+a hand-maintained YAML file can drift from the real endpoints; a generated one can't.
+
+## Git conventions
+
+**Decision**: commit messages and PR titles are `type(scope): description`
+(`type` ∈ `feat`/`fix`/`docs`/`refactor`/`test`/`chore`, `scope` = the service/area touched,
+mandatory, no combined scopes). Branch names are `<name>/<type>-<topic>`. Jira references go in
+the commit body (`Refs: SCRUM-XXX`), never in the subject. No AI attribution lines in commits or
+PR descriptions. See `CLAUDE.md` (not committed — local only) for the enforced version of this.
+
+**Why**: matches `fcourt-backend`'s own contribution rules (same `type(scope): description`
+format, same idea of one commit per service/scope) rather than inventing a different convention
+the team would have to relearn.
+
+## GitHub repo
+
+**Decision**: public repo under the `KnowPathAI` org, with branch protection on `main` (PR +
+1 approval required, no force-push, no deletion, enforced even for admins) and a ruleset
+pre-applied to `dev` so it's protected the moment it's created.
+
+**Why public**: GitHub's branch-protection API (require PR review before merge) is a paid-plan
+feature on private repos under this org's plan; it's free on public repos. The capstone's own
+constraints (no proprietary secrets in the repo — checked before flipping visibility) made public
+an acceptable trade for getting real branch protection instead of relying on everyone just
+remembering not to push to `main`.
