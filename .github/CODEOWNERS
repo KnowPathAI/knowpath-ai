@@ -6,29 +6,33 @@
 # dòng tương ứng và thay <github-username> bằng username thật.
 #
 # Map theo người phụ trách module (KnowPathAI_PhanCong_Module.docx).
-# Các thư mục không liệt kê (docs/, evals/, prompts/, config ở root)
-# cố tình không gán chủ sở hữu riêng — ai cũng review được.
+# Dùng com.kpa.core.modules.<domain> / app/modules/<domain> / src/features/<name>
+# — khớp cấu trúc modules/ + common/ đã chốt.
+# common/ và docs/, evals/, prompts/, config ở root cố tình không gán
+# chủ sở hữu riêng — ai cũng review được.
 
 # Minh — Ingestion & Retrieval Engine
-# /services/ai/retrieval/   @<github-username-minh>
-# /services/ai/ingestion/   @<github-username-minh>
+# /services/ai/app/modules/retrieval/   @<github-username-minh>
+# /services/ai/app/modules/ingestion/   @<github-username-minh>
 
 # Nguyên — Cited Q&A, Agent Mode, MCP, LLM Gateway & Platform
-# /services/ai/qa/          @donan2k5
-# /services/ai/mcp/         @donan2k5
-# /services/ai/gateway/     @donan2k5
-# /infra/                   @donan2k5
+# /services/ai/app/modules/qa/          @donan2k5
+# /services/ai/app/modules/mcp/         @donan2k5
+# /services/ai/app/common/gateway/      @donan2k5
+# /infra/                               @donan2k5
 
 # Hải Đăng — LLM Wiki, Lint & Knowledge Graph (và UI chung)
-# /services/ai/wiki/        @<github-username-hai-dang>
-# /apps/web/src/design-system/  @<github-username-hai-dang>
-# /apps/web/src/features/wiki/  @<github-username-hai-dang>
-# /apps/web/src/features/graph/ @<github-username-hai-dang>
+# /services/ai/app/modules/wiki_agent/  @<github-username-hai-dang>
+# /services/core/.../modules/wiki/      @<github-username-hai-dang>
+# /apps/web/src/components/ui/          @<github-username-hai-dang>
+# /apps/web/src/app/                    @<github-username-hai-dang>
+# /apps/web/src/features/wiki/          @<github-username-hai-dang>
+# /apps/web/src/features/graph/         @<github-username-hai-dang>
 
 # Khoa — Adaptive Learning & Learner Memory
-# /services/ai/learning/    @<github-username-khoa>
-# /apps/web/src/features/study/ @<github-username-khoa>
+# /services/ai/app/modules/learning/    @<github-username-khoa>
+# /apps/web/src/features/study/         @<github-username-khoa>
 
 # Tuấn — Generation Studio, Tài khoản & Workspace
-# /services/ai/generation/  @<github-username-tuan>
-# /apps/web/src/features/account/ @<github-username-tuan>
+# /services/ai/app/modules/generation/  @<github-username-tuan>
+# /apps/web/src/features/account/       @<github-username-tuan>
