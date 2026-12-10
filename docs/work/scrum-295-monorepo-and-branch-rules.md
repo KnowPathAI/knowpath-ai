@@ -5,7 +5,7 @@
 | Task | [KPA S01: repo] Monorepo và quy tắc nhánh — https://bro73.atlassian.net/browse/SCRUM-295 |
 | PR | https://github.com/KnowPathAI/knowpath-ai/pull/5 |
 | Người làm docs | Từ Phúc Nguyên |
-| Người review | Tuấn |
+| Người review | Dương Hồng Minh |
 | Version hiện tại | 1.0 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
