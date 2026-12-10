@@ -141,6 +141,20 @@ PR descriptions. See `CLAUDE.md` (not committed — local only) for the enforced
 format, same idea of one commit per service/scope) rather than inventing a different convention
 the team would have to relearn.
 
+## Doc file names: lowercase kebab-case
+
+**Decision**: every file under `docs/` is lowercase kebab-case (`decisions.md`,
+`coding-rules.md`, `qa-citation.md`), named after what's inside, not after the Jira task code
+(`qa-citation.md`, not `s08-flow2.md`). Only files GitHub itself requires an exact case for
+(`README.md`, `CLAUDE.md`, `LICENSE`, `CODEOWNERS`, `PULL_REQUEST_TEMPLATE.md`) are exempt.
+See `CLAUDE.md` for the enforced version of this rule.
+
+**Why**: Jira's own Sprint 0 task text isn't consistent — S07 writes its own output as
+`docs/CODING_RULES.md`, while every other task (S02 `hld.md`, S03 `db/`, S08 `lld/`, S13a-e
+`ui/*.md`, S11/S12 `research/*.md`) already writes lowercase. Rather than carry that one
+inconsistency into the repo, we picked the convention the majority of the tasks already use and
+apply it everywhere, including S07's own file once it lands.
+
 ## GitHub repo
 
 **Decision**: public repo under the `KnowPathAI` org, with branch protection on `main` (PR +
