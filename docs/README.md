@@ -4,11 +4,10 @@ This is the team's docs space, split into two kinds — see `../CLAUDE.md` for t
 
 ## Knowledge docs (this folder, durable, named by topic)
 
-Reference material that outlives the task that created it — no Jira code in the name, lowercase
-kebab-case, found by what it's about:
+The actual reference material/deliverable a task produces — reused by the whole team afterward,
+not just a record of how it was made. No Jira code in the name, lowercase kebab-case, found by
+what it's about:
 
-- `decisions.md` — why S01's repo/package structure, git conventions, and tooling choices are
-  what they are (read this before changing any of them)
 - `hld.md` — High-level design (task S02, owner: Nguyên)
 - `lld/` — Low-level design per flow (task S08, owner: Nguyên, template + a few core flows first)
 - `db/` — ER diagram, migrations reference (task S03, owner: Minh)
@@ -19,10 +18,10 @@ kebab-case, found by what it's about:
 
 ## Work docs (`work/`, one per task, named by Jira code)
 
-The write-up for one Jira task: what was actually done, task-specific decisions that don't
-belong in a knowledge doc, links to the PR(s), what's still open. Filename is always
-`<JIRA-KEY>-<short-slug>.md` — e.g. `work/scrum-295-monorepo-and-branch-rules.md`. If a task's
-work changes something durable (a convention, an architecture call), that goes in the matching
-knowledge doc instead, and the work doc just links to it.
+The "why did I do this task this way" write-up for the reviewer — task-specific decisions made
+along the way, links to the PR(s), what's still open. Filename is always
+`<jira-key>-<short-slug>.md` — e.g. `work/scrum-295-monorepo-and-branch-rules.md`. If a decision
+made here turns into something durable the whole team should follow, pull it out into the
+matching knowledge doc instead of leaving it buried in a work doc.
 
 Files land here as each Sprint 0 task closes.
