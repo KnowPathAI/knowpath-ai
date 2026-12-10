@@ -1,0 +1,34 @@
+# CODEOWNERS
+#
+# GitHub usernames not filled in yet — the lines below are commented out, so
+# this file has NO effect yet (nobody is required as a reviewer). Once we have
+# usernames for Minh, Hai Dang, Khoa, Tuan (donan2k5 = Nguyen), uncomment the
+# matching lines and replace <github-username> with the real username.
+#
+# Mapped by module owner (see KnowPathAI_PhanCong_Module.docx).
+# Folders not listed here (docs/, evals/, prompts/, root config) are
+# intentionally left without a dedicated owner — anyone can review those.
+
+# Minh - Ingestion & Retrieval Engine
+# /services/ai/retrieval/   @<github-username-minh>
+# /services/ai/ingestion/   @<github-username-minh>
+
+# Nguyen - Cited Q&A, Agent Mode, MCP, LLM Gateway & Platform
+# /services/ai/qa/          @donan2k5
+# /services/ai/mcp/         @donan2k5
+# /services/ai/gateway/     @donan2k5
+# /infra/                   @donan2k5
+
+# Hai Dang - LLM Wiki, Lint & Knowledge Graph (and shared UI)
+# /services/ai/wiki/        @<github-username-hai-dang>
+# /apps/web/src/design-system/  @<github-username-hai-dang>
+# /apps/web/src/features/wiki/  @<github-username-hai-dang>
+# /apps/web/src/features/graph/ @<github-username-hai-dang>
+
+# Khoa - Adaptive Learning & Learner Memory
+# /services/ai/learning/    @<github-username-khoa>
+# /apps/web/src/features/study/ @<github-username-khoa>
+
+# Tuan - Generation Studio, Account & Workspace
+# /services/ai/generation/  @<github-username-tuan>
+# /apps/web/src/features/account/ @<github-username-tuan>
