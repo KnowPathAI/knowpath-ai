@@ -15,6 +15,7 @@ what it's about:
 - `ui/` — mock UI flow write-ups (task S13a–e)
 - `research/` — slide/video (S11) and memory/Feynman (S12) research reports
 - `api/` — API contract reference (S04, Sprint 1)
+- `drive-naming.md` — how to name documents on the team Drive (submission docs only)
 
 ## Work docs (`work/`, one per task, named by Jira code)
 
