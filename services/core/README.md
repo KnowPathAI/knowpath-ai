@@ -21,7 +21,7 @@ com.kpa.core/
     admin/
 ```
 
-Rule (binding, see `docs/CODING_RULES.md` once S07 lands): a new domain gets its own package
+Rule (binding, see `docs/coding-rules.md` once S07 lands): a new domain gets its own package
 under `modules/`, never folded into another domain's package or into `common/`.
 
 Setup instructions land here once S01/S02/S03 are in place.

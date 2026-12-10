@@ -45,7 +45,7 @@ constant merge conflicts, and no single place to look for "everything about wiki
 feature-first with no `common/` has the opposite problem: cross-cutting code (security config,
 error handling) has no home and gets duplicated or scattered across domains. `common/` +
 `modules/` gets cohesion per domain without losing a single home for shared code. Applied
-identically (same name `common`) in both `services/core` and `services/ai` so `CODING_RULES.md`
+identically (same name `common`) in both `services/core` and `services/ai` so `coding-rules.md`
 (S07) states the rule once for both languages. `apps/web` mirrors this with `lib/` + `context/`
 (cross-cutting) and `features/<name>` (domain), for the same reason.
 

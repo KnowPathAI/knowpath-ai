@@ -33,5 +33,5 @@ Then see each service's README for how to run it locally.
 
 - Branch off `main`, open a PR — see `.github/PULL_REQUEST_TEMPLATE.md`.
 - `main` is protected: no direct pushes, ≥ 1 approval required.
-- Coding rules: `docs/CODING_RULES.md` (added in task S07).
+- Coding rules: `docs/coding-rules.md` (added in task S07).
 - AI-agent setup (Claude Code skills, hooks): `CLAUDE.md` (added in task S09).

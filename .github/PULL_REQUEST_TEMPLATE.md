@@ -15,7 +15,7 @@
 ## Checklist
 
 - [ ] Tests added or updated, and passing locally
-- [ ] Linter passes (`docs/CODING_RULES.md`)
+- [ ] Linter passes (`docs/coding-rules.md`)
 - [ ] CI is green
 - [ ] No secrets committed (`.env`, keys, tokens)
 - [ ] Docs updated if behavior or API changed
