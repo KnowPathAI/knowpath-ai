@@ -9,6 +9,7 @@ dist/
 build/
 .vite/
 coverage/
+apps/web/src/lib/api-client/   # generated from docs/api/core.openapi.yaml, not committed (S04)
 
 # java
 target/
