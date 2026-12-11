@@ -24,4 +24,18 @@ com.kpa.core/
 Rule (binding, see `docs/coding-rules.md` once S07 lands): a new domain gets its own package
 under `modules/`, never folded into another domain's package or into `common/`.
 
-Setup instructions land here once S01/S02/S03 are in place.
+## Run locally
+
+Requires Java 21 (the Maven wrapper downloads Maven itself).
+
+```bash
+./mvnw test              # compile + run tests, no database needed
+./mvnw spring-boot:run   # starts on :8080, needs PostgreSQL
+```
+
+Starting the app needs PostgreSQL. Defaults (override with env vars, see `application.yml`):
+`DB_URL=jdbc:postgresql://localhost:5432/knowpath`, `DB_USERNAME=knowpath`, `DB_PASSWORD=knowpath`.
+Until `infra/docker-compose.yml` exists (task S04), use any local PostgreSQL with that database.
+Leave `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` empty in dev: a key pair is generated at startup.
+
+Once running: `/actuator/health`, `/swagger-ui/index.html`, `/.well-known/jwks.json`.
