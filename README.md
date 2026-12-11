@@ -22,12 +22,25 @@ Each top-level folder has its own `README.md` with specifics.
 
 ## Getting started
 
+Prerequisites: Git, Java 21, Node.js 20+, Python 3.12+.
+
 ```bash
-cp infra/.env.example infra/.env
-cd infra && docker compose up
+git clone https://github.com/KnowPathAI/knowpath-ai.git
+cd knowpath-ai
 ```
 
-Then see each service's README for how to run it locally.
+Run each service on its own (details in each folder's README):
+
+| Service | Check it works |
+|---|---|
+| `apps/web` | `cd apps/web && npm ci && npm test && npm run build` |
+| `services/core` | `cd services/core && ./mvnw test` |
+| `services/ai` | `cd services/ai && pip install -e ".[dev]" && uvicorn app.main:app --reload`, then `GET /health` |
+
+Starting the full stack with `docker compose up` (PostgreSQL, OpenSearch, Redis, RabbitMQ, MinIO)
+is not available yet: `infra/docker-compose.yml` and `infra/.env.example` arrive with task S04
+(SCRUM-298). Until then `services/core` can be compiled and tested without a database, but
+starting it needs a local PostgreSQL (see `services/core/README.md`).
 
 ## Contributing
 
