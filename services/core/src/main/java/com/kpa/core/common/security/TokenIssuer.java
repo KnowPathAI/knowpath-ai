@@ -38,8 +38,8 @@ public class TokenIssuer {
             @Value("${kpa.security.jwt.issuer:http://localhost:8080}") String issuer,
             @Value("${kpa.security.jwt.access-ttl:15m}") Duration accessTtl,
             @Value("${kpa.security.jwt.internal-ttl:1m}") Duration internalTtl) {
-        JWKSource<SecurityContext> jwkSource = new ImmutableJWKSet<>(
-                new com.nimbusds.jose.jwk.JWKSet(new RSAKey.Builder(keyService.publicKey())
+        JWKSource<SecurityContext> jwkSource =
+                new ImmutableJWKSet<>(new com.nimbusds.jose.jwk.JWKSet(new RSAKey.Builder(keyService.publicKey())
                         .privateKey(keyService.privateKey())
                         .keyID(keyService.keyId())
                         .build()));
