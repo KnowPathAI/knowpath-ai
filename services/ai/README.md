@@ -25,4 +25,16 @@ app/
     generation/      slide + video
 ```
 
-Setup instructions land here once S01/S04/S10 are in place.
+## Run locally
+
+Requires Python 3.12+.
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+uvicorn app.main:app --reload                       # http://localhost:8000/health
+```
+
+Settings come from `KPA_*` env vars (see `app/common/config.py`); defaults point at
+`services/core` on `localhost:8080`. RabbitMQ, OpenSearch and the LLM Gateway are not wired
+yet (tasks S04, S10).
