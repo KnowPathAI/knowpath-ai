@@ -17,10 +17,10 @@ final class PemKeys {
 
     static RSAKey toRsaKey(String privateKeyPem, String publicKeyPem) {
         try {
-            RSAPrivateKey privateKey = (RSAPrivateKey) KeyFactory.getInstance("RSA")
-                    .generatePrivate(new PKCS8EncodedKeySpec(decode(privateKeyPem)));
-            RSAPublicKey publicKey = (RSAPublicKey) KeyFactory.getInstance("RSA")
-                    .generatePublic(new X509EncodedKeySpec(decode(publicKeyPem)));
+            RSAPrivateKey privateKey = (RSAPrivateKey)
+                    KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(decode(privateKeyPem)));
+            RSAPublicKey publicKey = (RSAPublicKey)
+                    KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(decode(publicKeyPem)));
             return new RSAKey.Builder(publicKey)
                     .privateKey(privateKey)
                     .keyUse(KeyUse.SIGNATURE)
