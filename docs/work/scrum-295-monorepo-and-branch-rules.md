@@ -6,11 +6,12 @@
 | PR | https://github.com/KnowPathAI/knowpath-ai/pull/5 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh |
-| Version hiện tại | 1.0 |
+| Version hiện tại | 1.1 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1.0 | 2026-12-10 | Từ Phúc Nguyên | Bản đầu: tổng quan repo, `common`/`modules` của core, ai, web, quy ước dùng chung |
+| 1.1 | 2026-12-11 | Từ Phúc Nguyên | Sửa theo review của Minh; cập nhật trạng thái cấp quyền write |
 
 Tại sao repo và cả ba codebase được dựng như thế này, từ tổng quát đến chi tiết từng
 service/module — để người review hiểu lý do trước khi duyệt.
@@ -220,6 +221,7 @@ kiểm tra trước khi đổi visibility).
 
 ## 9. Còn mở
 
-- Cấp quyền `push` cho 4 thành viên còn lại (Minh, Khoa, Hải Đăng, Tuấn) — bị chặn bởi permission
-  classifier của Claude Code, cần làm thủ công qua GitHub Settings → Collaborators.
+- Quyền `push` (write) đã cấp cho Minh (có hiệu lực ngay) và đã gửi lời mời repo cho Khoa (`Nibphamm`), Hải Đăng
+  (`haidang2312`), Tuấn (`tuall-205`). Ba người này cần chấp nhận lời mời org và lời mời repo; sau đó
+  CODEOWNERS hết báo "Unknown owner" và approval của họ mới được tính.
 - `docs/coding-rules.md` (S07) chưa tồn tại, chỉ mới được tham chiếu.
