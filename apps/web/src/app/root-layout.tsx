@@ -18,9 +18,7 @@ export function RootLayout() {
             <li key={link.to}>
               <NavLink
                 to={link.to}
-                className={({ isActive }) =>
-                  isActive ? 'font-semibold text-primary' : 'text-muted-foreground'
-                }
+                className={({ isActive }) => (isActive ? 'font-semibold text-primary' : 'text-muted-foreground')}
               >
                 {link.label}
               </NavLink>
