@@ -31,3 +31,8 @@
 # Tuan - Generation Studio, Account & Workspace
 /services/ai/app/modules/generation/  @tuall-205
 /apps/web/src/features/account/       @tuall-205
+
+# Shared code that affects every module — always reviewed by Nguyen
+/services/core/src/main/java/com/kpa/core/common/   @donan2k5
+/services/ai/app/common/                             @donan2k5
+/docs/coding-rules.md                                @donan2k5

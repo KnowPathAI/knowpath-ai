@@ -17,4 +17,11 @@ pre-commit:
     ai-lint:
       root: services/ai/
       glob: "*.py"
-      run: ruff check . && ruff format --check .
+      run: |
+        command -v ruff >/dev/null 2>&1 || { echo "ruff not installed: skipping ai-lint (CI still checks)"; exit 0; }
+        ruff check . && ruff format --check .
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: node scripts/check-commit-msg.mjs {1}

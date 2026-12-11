@@ -5,51 +5,66 @@
 | Task | [KPA S07: rules] https://bro73.atlassian.net/browse/SCRUM-301 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh, Hải Đăng |
-| Version hiện tại | 1 |
+| Version hiện tại | 2 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu |
+| 2 | Từ Phúc Nguyên | Chốt thêm sau buổi thảo luận: mã lỗi theo module, CI hai tầng, test tích hợp, request id, fail-fast cấu hình, merge squash, migration, thiết kế API, form web |
 
-Quy tắc ngắn gọn, kiểm tra được bằng máy là chính. Phần nào có công cụ tự kiểm tra thì ghi lệnh,
-phần còn lại là quy ước để reviewer đối chiếu.
+Phần nào có công cụ tự kiểm tra thì ghi lệnh. Phần còn lại là quy ước để reviewer đối chiếu khi
+review code (không chặn bằng máy, để giao hàng nhanh).
 
 ## 1. Công cụ kiểm tra tự động
 
 | Tầng | Format | Lint / kiểm tra kiểu | Test | Lệnh |
 |---|---|---|---|---|
-| `services/core` (Java 21) | Spotless + palantir-java-format | Chưa có linter riêng (compiler + Spotless) | JUnit 5 | `./mvnw verify` (format check + test) |
+| `services/core` (Java 21) | Spotless + palantir-java-format | Compiler + Spotless | JUnit 5 | `./mvnw verify` |
 | `services/ai` (Python 3.12) | `ruff format` | `ruff check`, `mypy --strict` | pytest | `ruff format . && ruff check . && mypy app && pytest` |
-| `apps/web` (TS) | Prettier | oxlint, `tsc -b` | Vitest | `npm run format && npm run lint && npm test` |
+| `apps/web` (TS) | Prettier | oxlint, `tsc -b` (strict) | Vitest | `npm run format && npm run lint && npm test` |
 
 Sửa format tự động: `./mvnw spotless:apply` (core), `ruff format .` (ai), `npm run format` (web).
 
-### 1.1. Git hook (pre-commit)
+### 1.1. Git hook
 
-Dùng [lefthook](https://github.com/evilmartians/lefthook), cấu hình ở `lefthook.yml`. Cài một lần ở
-thư mục gốc repo:
+Dùng [lefthook](https://github.com/evilmartians/lefthook) (`lefthook.yml`). Cài một lần ở thư mục gốc:
 
 ```bash
-npm install     # tự chạy lefthook install, gắn hook vào .git
+npm install     # tự chạy lefthook install
 ```
 
-Mỗi lần commit, hook kiểm tra file đã stage của từng tầng (chỉ chạy tầng có file thay đổi).
-Hook `ai-lint` cần `ruff` đã cài (`pip install -e ".[dev]"` trong `services/ai`). CI (S06) chạy lại
-đúng các kiểm tra này trên toàn repo, nên không bỏ qua hook bằng `--no-verify`.
+| Hook | Kiểm tra |
+|---|---|
+| `pre-commit` | Format và lint file đã stage của từng tầng (chỉ chạy tầng có file đổi). `ai-lint` tự bỏ qua nếu chưa cài `ruff` (CI vẫn kiểm tra) |
+| `commit-msg` | Dòng đầu đúng `type(scope): description` (`scripts/check-commit-msg.mjs`) |
+
+Không bỏ qua hook bằng `--no-verify`.
+
+### 1.2. CI hai tầng (triển khai ở S06)
+
+| Khi nào | Chạy gì | Mục tiêu |
+|---|---|---|
+| PR vào `dev` | Format, lint, build, **test đơn vị** (theo thư mục thay đổi) | Vài phút, không làm chậm việc merge |
+| PR vào `main` (chốt đợt cho tester) | Tất cả ở trên + **test tích hợp** + quét secret | Dưới 10 phút |
+| Hằng đêm trên `dev` | Test tích hợp | Lỗi tích hợp lộ sớm, không dồn đến lúc chốt |
 
 ## 2. Quy ước chung
 
 | Mục | Quy tắc |
 |---|---|
 | Ngôn ngữ trong code | Tên biến, hàm, class, comment: tiếng Anh |
-| Comment | Chỉ viết khi giải thích *tại sao* (ràng buộc ẩn, workaround). Không mô tả code đang làm gì |
+| Comment | Chỉ viết khi giải thích *tại sao* (ràng buộc ẩn, workaround) |
 | Xuống dòng | LF (`.gitattributes`, `.editorconfig`) |
 | Secret | Không commit `.env`, key, token. Chỉ commit `.env.example` |
-| Commit | `type(scope): description`, `type` ∈ feat/fix/docs/refactor/test/chore, scope bắt buộc (`core`, `ai`, `web`, `infra`, `docs`, `repo`), mỗi commit một scope. Jira ghi ở body: `Refs: SCRUM-XXX` |
+| Commit | `type(scope): description`, `type` ∈ feat/fix/docs/refactor/test/chore, scope bắt buộc (`core`, `ai`, `web`, `infra`, `docs`, `repo`, `evals`, `prompts`), mỗi commit một scope. Jira ghi ở body: `Refs: SCRUM-XXX` |
 | Branch | `<tên>/<type>-<chủ-đề>`, ví dụ `nguyentp/feat-scaffold-monorepo` |
+| Luồng nhánh | Nhánh làm việc → PR vào `dev` → khi chốt đợt, PR `dev` → `main` |
+| Merge | **Squash merge**. Tiêu đề PR là commit message nên phải đúng `type(scope): description` |
 | Kích thước PR | Dưới 400 dòng thay đổi (không tính file sinh tự động, lockfile, format thuần). Lớn hơn thì tách theo scope hoặc theo tầng |
-| Test | Code nghiệp vụ mới phải có test. Sửa bug phải có test tái hiện bug |
-| Docs | Đặt tên và phân loại theo [docs/README.md](README.md) |
+| Test | Code nghiệp vụ mới phải có test; sửa bug phải có test tái hiện. Mục tiêu coverage code mới từ **70%**, chỉ báo cáo, không chặn PR |
+| Review phần chung | `common/` (core và ai) và file này do Nguyên review (`CODEOWNERS`) |
+| Ranh giới module | Rule ghi trong doc, không chặn bằng máy; reviewer kiểm tra khi review |
+| Docs | Đặt tên và phân loại theo [README.md](README.md) |
 
 ## 3. `services/core` (Spring Boot)
 
@@ -65,6 +80,7 @@ com.kpa.core
     dto/                   request/response
     entity/                JPA entity
     <Domain>Mapper         MapStruct: entity <-> dto
+    <Domain>ErrorCode      enum mã lỗi của module (xem 3.4)
 ```
 
 ### 3.2. Layering
@@ -72,35 +88,82 @@ com.kpa.core
 | Tầng | Được làm | Không được làm |
 |---|---|---|
 | Controller | Validate input (`@Valid`), gọi **một** service, trả DTO | Chứa nghiệp vụ, gọi repository, trả entity |
-| Service | Nghiệp vụ, `@Transactional`, ném `DomainException` | Biết về HTTP (`HttpServletRequest`, `ResponseEntity`) |
+| Service | Nghiệp vụ, `@Transactional`, ném `DomainException`, kiểm tra quyền theo workspace | Biết về HTTP (`HttpServletRequest`, `ResponseEntity`) |
 | Repository | Truy vấn dữ liệu | Chứa nghiệp vụ |
 | Module khác | Gọi qua **service** của module đó | Gọi thẳng repository hoặc entity của module khác |
 
 Mỗi bảng chỉ một module được ghi (xem S03). Module cần dữ liệu của module khác thì gọi service của nó.
 
-### 3.3. Đặt tên và dùng Lombok/MapStruct
+### 3.3. Đặt tên, Lombok, MapStruct, inject
 
 - Class `PascalCase`, method/biến `camelCase`, hằng `UPPER_SNAKE_CASE`, package chữ thường.
-- DTO: `XxxRequest`, `XxxResponse` (dùng `record` hoặc Lombok `@Builder` khi có nhiều field).
+- DTO: `XxxRequest`, `XxxResponse` (dùng `record` hoặc Lombok `@Builder` khi nhiều field).
 - Lombok cho DTO/value object (`@Builder`, `@Getter`). Không đặt `@Data` lên JPA entity.
 - Mapping entity ⇄ DTO bằng MapStruct, không map tay trong service.
+- Chỉ **constructor injection** (dùng `@RequiredArgsConstructor`), cấm `@Autowired` trên field.
+- Kết quả "có thể không có" trả `Optional`, không trả `null`.
 
-### 3.4. Lỗi
+### 3.4. Lỗi và mã lỗi
 
-Mọi lỗi nghiệp vụ ném `DomainException` mang một `ErrorCode` (`common/error/ErrorCode`).
-`GlobalExceptionHandler` đổi thành `ProblemDetail` (RFC 7807) có thêm field `code`. Không tự bắt
-exception rồi trả JSON riêng trong controller. Thêm mã lỗi mới: thêm một dòng vào `ErrorCode`.
+Mọi lỗi nghiệp vụ ném `DomainException` mang một `ErrorCode`. `ErrorCode` là **interface**
+(`common/error`): `CommonErrorCode` giữ mã chung, mỗi module có một enum riêng implement nó
+(`WikiErrorCode`, `AuthErrorCode`…). Mỗi người sửa file enum của module mình nên không conflict.
+
+| Mục | Quy tắc |
+|---|---|
+| Giá trị `code()` | `snake_case` chữ thường, có tiền tố module cho mã riêng (`wiki_page_not_found`) |
+| Dùng chung với ai | Mã lỗi mà FE cần xử lý như nhau cho cả hai backend ghi ở `docs/api/` |
+| Cấm | Tự bắt exception rồi trả JSON riêng trong controller |
 
 ```java
-throw DomainException.notFound("Workspace");            // 404, code = "not_found"
-throw new DomainException(ErrorCode.CONFLICT, "Name already used");
+throw DomainException.notFound("Workspace");                        // 404, code = "not_found"
+throw new DomainException(CommonErrorCode.CONFLICT, "Name already used");
 ```
 
-### 3.5. Cấu hình và logging
+### 3.5. Cấu hình
 
-- Cấu hình trong `application.yml` dạng `${BIEN_MOI_TRUONG:giá-trị-dev}`. Không tách theo profile.
-- Log bằng SLF4J (`LoggerFactory.getLogger`). Không `System.out`, không log token, mật khẩu, nội dung tài liệu người dùng.
-- `log.error` chỉ cho lỗi bất ngờ (kèm exception). Lỗi nghiệp vụ dự kiến không log ở mức error.
+- `application.yml` dạng `${BIEN_MOI_TRUONG:giá-trị-dev}`. Không tách file theo profile.
+- Biến `KPA_ENV` (`dev` mặc định). Khi `KPA_ENV=prod` mà thiếu `DB_PASSWORD`, `JWT_PRIVATE_KEY`,
+  `JWT_PUBLIC_KEY` thì ứng dụng **từ chối khởi động**, không chạy bằng mật khẩu hay key dev.
+
+### 3.6. Logging và request id
+
+- SLF4J (`LoggerFactory.getLogger`). Không `System.out`.
+- Không log token, mật khẩu, nội dung tài liệu người dùng.
+- `log.error` chỉ cho lỗi bất ngờ (kèm exception); lỗi nghiệp vụ dự kiến không log mức error.
+- Mỗi request có `request_id`: lấy từ header `X-Request-Id` hoặc tự sinh, đưa vào log (MDC), trả lại
+  trong response header và truyền sang `services/ai` qua cùng header.
+
+### 3.7. Phân quyền
+
+- Mặc định mọi endpoint phải đăng nhập; endpoint công khai phải liệt kê rõ trong `SecurityConfiguration`.
+- Kiểm tra quyền theo workspace ở **tầng service**, không tin dữ liệu client gửi lên.
+
+### 3.8. API
+
+| Mục | Quy tắc |
+|---|---|
+| Đường dẫn | `/api/v1/<tài-nguyên-số-nhiều-kebab-case>`, không động từ trong URL |
+| Hành động | Dùng GET/POST/PUT/PATCH/DELETE đúng nghĩa |
+| Danh sách | Luôn phân trang, trả `PageResponse` |
+| Lỗi | `application/problem+json` (mục 6) |
+
+### 3.9. Database migration (Flyway)
+
+- Tên file `V<số>__<mô_tả>.sql`; mỗi migration một việc.
+- **Không sửa migration đã merge**; sai thì thêm migration mới.
+- Mỗi bảng chỉ module sở hữu được ghi.
+- Quy tắc cho `services/ai` (có migration riêng không) chờ HLD (S02).
+
+### 3.10. Test
+
+| Loại | Dùng cho | Quy tắc |
+|---|---|---|
+| Đơn vị (mặc định) | Logic nghiệp vụ, mapper | JUnit + Mockito, không cần database, chạy mọi commit |
+| Tích hợp (`*IT`) | Câu truy vấn tự viết ở repository, migration, luồng phân quyền | Testcontainers PostgreSQL, **cấm H2**, chạy ở `verify`/CI tầng `main` và hằng đêm |
+
+Để test tích hợp nhanh: dùng chung **một** container PostgreSQL cho cả lần chạy, bật chạy song song
+của JUnit, dùng test slice (`@DataJpaTest`) thay vì `@SpringBootTest` khi không cần cả ứng dụng.
 
 ## 4. `services/ai` (FastAPI)
 
@@ -122,11 +185,12 @@ app/
 | Tên | `snake_case` cho hàm/biến/module, `PascalCase` cho class |
 | Kiểu | Type hint đầy đủ; `mypy --strict` phải qua |
 | Async | Endpoint và I/O dùng `async def`; không gọi code blocking trong event loop |
-| Gọi LLM | Chỉ qua `app/common/gateway`, không gọi SDK nhà cung cấp trực tiếp trong module |
+| Gọi LLM | Chỉ qua `app/common/gateway`, không gọi SDK nhà cung cấp trực tiếp |
 | Gọi core | Qua API của `services/core`, không đọc/ghi database nghiệp vụ trực tiếp |
-| Lỗi | Ném `ProblemDetailError`; handler trả `application/problem+json` cùng hình dạng với core |
-| Cấu hình | `Settings` (pydantic-settings), biến môi trường tiền tố `KPA_` |
-| Logging | Module `logging`, không `print`. Không log token hoặc nội dung tài liệu |
+| Lỗi | Ném `ProblemDetailError(status_code, code, title, detail)`; `code` `snake_case`, dùng chung bảng mã với core |
+| Cấu hình | `Settings` (pydantic-settings), biến `KPA_*`; `KPA_ENV=prod` thiếu biến bắt buộc thì không khởi động |
+| Logging | Module `logging`, không `print`; không log token hay nội dung tài liệu; đưa `X-Request-Id` vào log và truyền tiếp khi gọi core |
+| Test | pytest; test chạm ngoài (core, OpenSearch) dùng fake hoặc container, không gọi dịch vụ thật |
 
 ## 5. `apps/web` (React + TypeScript)
 
@@ -135,10 +199,11 @@ app/
 | Cấu trúc | `features/<domain>/` cho từng domain; `lib/`, `context/`, `app/` cho phần dùng chung |
 | Tên file | Component `PascalCase.tsx` trong `features/`, còn lại `kebab-case.ts(x)` |
 | Component | Function component, một component chính mỗi file, props có kiểu rõ ràng |
-| Gọi API | Qua axios client ở `lib/http`, đọc dữ liệu bằng TanStack Query. Không `fetch` rải rác |
-| Lỗi API | Dùng `toApiError` (`lib/api-error.ts`), FE chỉ switch theo `code`, không parse `detail` |
-| UI | Dùng component shadcn/ui ở `components/ui` (thêm bằng `npx shadcn@latest add`), không tự dựng style riêng |
-| Kiểu | `strict` TypeScript; không `any` nếu chưa có lý do ghi bằng comment |
+| Gọi API | Qua axios client ở `lib/http`; dữ liệu từ server giữ trong TanStack Query, không copy sang state riêng |
+| Lỗi API | Dùng `toApiError` (`lib/api-error.ts`); FE switch theo `code`, không parse `detail` |
+| Form | `react-hook-form` + `zod`; kiểu TypeScript suy ra từ schema `zod` |
+| UI | Dùng shadcn/ui ở `components/ui` (thêm bằng `npx shadcn@latest add`), không tự dựng style riêng |
+| Kiểu | `strict` bật trong `tsconfig.app.json`; không `any` nếu chưa ghi lý do bằng comment |
 | Test | Vitest + Testing Library, file `*.test.ts(x)` cạnh file được test |
 
 ## 6. Định dạng lỗi chung
@@ -153,8 +218,12 @@ Cả hai backend trả `application/problem+json`:
 
 ## 7. Việc còn mở
 
-- Ví dụ mẫu chạy qua linter cho đủ các tầng (controller, service, repository, router, component):
-  hiện chỉ có code thật trong `common/` và `lib/`; sẽ thêm khi module đầu tiên có code (Sprint 1).
-- `services/ai` chưa có test và chưa được chạy trong môi trường phát triển của tác giả; cấu hình
-  `ruff`, `mypy`, `pytest` ở `pyproject.toml` chưa được kiểm chứng.
-- Hook `ai-lint` yêu cầu cài `ruff` cục bộ.
+| Mục | Trạng thái |
+|---|---|
+| Ví dụ mẫu cho từng tầng chạy qua linter | Chưa có: các `modules/` chưa có code. Bổ sung khi module đầu tiên có code (Sprint 1) |
+| Cấu hình `ruff`, `mypy`, `pytest` của `services/ai` và hook `ai-lint` | Chưa được chạy (máy tác giả không có Python) |
+| Filter `X-Request-Id` ở core và ai | Mới là rule, chưa có code; làm ở PR nhỏ riêng |
+| Fail-fast `KPA_ENV=prod` ở core và ai | Mới là rule, chưa có code |
+| CI hai tầng (mục 1.2) | Chờ S06 |
+| Bảng mã lỗi dùng chung `docs/api/` | Chưa có, tạo cùng S04 |
+| Quy tắc migration cho `services/ai` | Chờ HLD (S02) |
