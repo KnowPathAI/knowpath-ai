@@ -1,0 +1,20 @@
+# Runs on every commit; CI (S06) runs the same checks on the whole repo.
+pre-commit:
+  parallel: true
+  commands:
+    web-format:
+      root: apps/web/
+      glob: "*.{ts,tsx,css,json,md,html}"
+      run: npx prettier --check {staged_files}
+    web-lint:
+      root: apps/web/
+      glob: "*.{ts,tsx}"
+      run: npx oxlint
+    core-format:
+      root: services/core/
+      glob: "*.java"
+      run: ./mvnw -q spotless:check
+    ai-lint:
+      root: services/ai/
+      glob: "*.py"
+      run: ruff check . && ruff format --check .
