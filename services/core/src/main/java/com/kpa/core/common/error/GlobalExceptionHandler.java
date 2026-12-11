@@ -29,7 +29,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request fields");
-        problem.setProperty("code", ErrorCode.VALIDATION_FAILED.code());
+        problem.setProperty("code", CommonErrorCode.VALIDATION_FAILED.code());
         List<String> errors = ex.getBindingResult().getAllErrors().stream()
                 .map(error -> error instanceof FieldError field
                         ? field.getField() + ": " + field.getDefaultMessage()
@@ -43,7 +43,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<Object> handleConstraintViolation(ConstraintViolationException ex, WebRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request parameters");
-        problem.setProperty("code", ErrorCode.VALIDATION_FAILED.code());
+        problem.setProperty("code", CommonErrorCode.VALIDATION_FAILED.code());
         List<String> errors = ex.getConstraintViolations().stream()
                 .map(v -> v.getPropertyPath() + ": " + v.getMessage())
                 .sorted()
@@ -64,7 +64,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Unexpected error", ex);
         ProblemDetail problem =
                 ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error");
-        problem.setProperty("code", ErrorCode.INTERNAL_ERROR.code());
+        problem.setProperty("code", CommonErrorCode.INTERNAL_ERROR.code());
         return handleExceptionInternal(ex, problem, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
     }
 }
