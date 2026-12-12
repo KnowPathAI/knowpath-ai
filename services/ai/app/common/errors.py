@@ -32,7 +32,9 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
         errors = [f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors()]
-        return _problem(status.HTTP_400_BAD_REQUEST, "validation_failed", "Invalid request fields", errors=errors)
+        return _problem(
+            status.HTTP_400_BAD_REQUEST, "validation_failed", "Invalid request fields", errors=errors
+        )
 
     @app.exception_handler(ProblemDetailError)
     async def handle_problem_detail(_: Request, exc: ProblemDetailError) -> JSONResponse:

@@ -2,7 +2,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Read from env vars; defaults are dev-only, same ${VAR:default} spirit as services/core's application.yml."""
+    """Read from env vars; defaults are dev-only.
+
+    Same ${VAR:default} spirit as services/core's application.yml.
+    """
 
     model_config = SettingsConfigDict(env_prefix="KPA_")
 
