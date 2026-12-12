@@ -6,4 +6,36 @@ flashcard schedules, study paths), notifications, AI model settings, administrat
 Owns the primary data store (PostgreSQL) and is the single writer for business entities per the HLD
 (task S02) — `services/ai` reads/writes through its APIs, not the database directly.
 
-Setup instructions land here once S01/S02/S03 are in place.
+## Package structure (`com.kpa.core`)
+
+```
+com.kpa.core/
+  common/            cross-cutting only: security config, JWT filter, global exception
+                      handler, shared DTOs (PageResponse, ApiError). Nothing domain-specific here.
+  modules/
+    auth/            controller/service/repository/dto/entity for this domain only
+    workspace/
+    wiki/            core owns wiki + revision writes (HLD decision)
+    learning/        quiz/flashcard/FSRS records
+    notification/
+    admin/
+```
+
+Rule (binding, see `docs/coding-rules.md` once S07 lands): a new domain gets its own package
+under `modules/`, never folded into another domain's package or into `common/`.
+
+## Run locally
+
+Requires Java 21 (the Maven wrapper downloads Maven itself).
+
+```bash
+./mvnw test              # compile + run tests, no database needed
+./mvnw spring-boot:run   # starts on :8080, needs PostgreSQL
+```
+
+Starting the app needs PostgreSQL. Defaults (override with env vars, see `application.yml`):
+`DB_URL=jdbc:postgresql://localhost:5432/knowpath`, `DB_USERNAME=knowpath`, `DB_PASSWORD=knowpath`.
+Until `infra/docker-compose.yml` exists (task S04), use any local PostgreSQL with that database.
+Leave `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` empty in dev: a key pair is generated at startup.
+
+Once running: `/actuator/health`, `/swagger-ui/index.html`, `/.well-known/jwks.json`.
