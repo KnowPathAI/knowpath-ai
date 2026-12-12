@@ -4,7 +4,7 @@ Frontend SPA: React 19, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Quer
 
 ## Run locally
 
-Requires Node.js 20+.
+Requires Node.js ^20.19.0 or >=22.12.0 (required by Vite and Oxlint; Node 20.0 fails at `node:util.styleText`).
 
 ```bash
 cp .env.example .env     # VITE_API_URL defaults to http://localhost:8080 (services/core)

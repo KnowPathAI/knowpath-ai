@@ -22,7 +22,7 @@ Each top-level folder has its own `README.md` with specifics.
 
 ## Getting started
 
-Prerequisites: Git, Java 21, Node.js 20+, Python 3.12+.
+Prerequisites: Git, Java 21, Node.js ^20.19.0 or >=22.12.0 (required by Vite and Oxlint), Python 3.12+.
 
 ```bash
 git clone https://github.com/KnowPathAI/knowpath-ai.git
