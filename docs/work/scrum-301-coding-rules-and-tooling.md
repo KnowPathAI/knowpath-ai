@@ -30,6 +30,6 @@ Nội dung quy tắc nằm ở [`../coding-rules.md`](../coding-rules.md). File 
 
 ## 3. Còn mở
 
-- Chưa có ví dụ mẫu chạy qua linter cho từng tầng, vì các `modules/` chưa có code. Sẽ bổ sung khi module đầu tiên có code (Sprint 1).
+- Ví dụ mẫu chạy được: core `MapperToolchainTest`, web `src/test/api-error.test.ts`, ai `tests/test_errors.py` (chưa chạy, không có Python). Ví dụ theo module sẽ bổ sung khi module đầu tiên có code (Sprint 1).
 - Cấu hình `ruff`, `mypy`, `pytest` của `services/ai` chưa được chạy (máy tác giả không có Python).
 - `docs/coding-rules.md` còn nhắc luật commit/branch; sau này có thể tách sang `git-conventions.md`.

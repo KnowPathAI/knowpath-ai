@@ -35,7 +35,7 @@ npm install     # tự chạy lefthook install
 
 | Hook | Kiểm tra |
 |---|---|
-| `pre-commit` | Format và lint file đã stage của từng tầng (chỉ chạy tầng có file đổi). `ai-lint` tự bỏ qua nếu chưa cài `ruff` (CI vẫn kiểm tra) |
+| `pre-commit` | Format và lint file đã stage của từng tầng (chỉ chạy tầng có file đổi). `ai-lint` tìm `ruff` trên `PATH`, trong `services/ai/.venv` hoặc qua `python -m ruff`; không tìm thấy thì commit bị chặn kèm hướng dẫn cài (`python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]'` trong `services/ai`) |
 | `commit-msg` | Dòng đầu đúng `type(scope): description` (`scripts/check-commit-msg.mjs`) |
 
 Không bỏ qua hook bằng `--no-verify`.
@@ -220,7 +220,7 @@ Cả hai backend trả `application/problem+json`:
 
 | Mục | Trạng thái |
 |---|---|
-| Ví dụ mẫu cho từng tầng chạy qua linter | Chưa có: các `modules/` chưa có code. Bổ sung khi module đầu tiên có code (Sprint 1) |
+| Ví dụ mẫu cho từng tầng chạy qua linter | Đã có ví dụ chạy qua linter/test: core `MapperToolchainTest`, web `src/test/api-error.test.ts`, ai `tests/test_errors.py` (chưa chạy được trên máy tác giả). Ví dụ theo module bổ sung khi module đầu tiên có code (Sprint 1) |
 | Cấu hình `ruff`, `mypy`, `pytest` của `services/ai` và hook `ai-lint` | Chưa được chạy (máy tác giả không có Python) |
 | Filter `X-Request-Id` ở core và ai | Mới là rule, chưa có code; làm ở PR nhỏ riêng |
 | Fail-fast `KPA_ENV=prod` ở core và ai | Mới là rule, chưa có code |
