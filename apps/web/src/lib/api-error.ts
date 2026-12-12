@@ -8,7 +8,10 @@ export class ApiError extends Error {
   fieldErrors?: string[]
   isNetworkError = false
 
-  constructor(message: string, opts: Partial<Pick<ApiError, 'status' | 'title' | 'fieldErrors' | 'isNetworkError'>> = {}) {
+  constructor(
+    message: string,
+    opts: Partial<Pick<ApiError, 'status' | 'title' | 'fieldErrors' | 'isNetworkError'>> = {},
+  ) {
     super(message)
     this.name = 'ApiError'
     Object.assign(this, opts)

@@ -21,14 +21,14 @@ public class DomainException extends RuntimeException {
     }
 
     public static DomainException notFound(String what) {
-        return new DomainException(ErrorCode.NOT_FOUND, what);
+        return new DomainException(CommonErrorCode.NOT_FOUND, what);
     }
 
     public static DomainException conflict(String detail) {
-        return new DomainException(ErrorCode.CONFLICT, detail);
+        return new DomainException(CommonErrorCode.CONFLICT, detail);
     }
 
     public static DomainException forbidden(String detail) {
-        return new DomainException(ErrorCode.FORBIDDEN, detail);
+        return new DomainException(CommonErrorCode.FORBIDDEN, detail);
     }
 }

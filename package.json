@@ -1,0 +1,11 @@
+{
+  "name": "knowpath-ai",
+  "private": true,
+  "description": "Repo-level tooling only (git hooks). Each service has its own build.",
+  "scripts": {
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "lefthook": "2.3.2"
+  }
+}
