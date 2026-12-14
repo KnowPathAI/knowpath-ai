@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Mints every access token core issues: end-user login tokens AND the short-lived internal
- * token services/ai uses to call back into core. Same issuer, same key, different claims
+ * token core attaches when calling services/ai. Same issuer, same key, different claims
  * ({@code aud}) — services/ai's SecurityConfig-equivalent only accepts {@code aud=kpa-internal}.
  */
 @Service
