@@ -14,6 +14,8 @@
 /services/ai/app/modules/qa/          @donan2k5
 /services/ai/app/modules/mcp/         @donan2k5
 /services/ai/app/common/gateway/      @donan2k5
+/services/core/src/main/java/com/kpa/core/ai/    @donan2k5
+/services/core/src/main/java/com/kpa/core/mcp/   @donan2k5
 /infra/                               @donan2k5
 
 # Hai Dang - LLM Wiki, Lint & Knowledge Graph (and shared UI)
