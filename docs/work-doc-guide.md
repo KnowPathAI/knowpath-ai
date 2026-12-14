@@ -5,12 +5,13 @@
 | Task | [KPA S07: rules] https://bro73.atlassian.net/browse/SCRUM-301 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh, Hải Đăng |
-| Version hiện tại | 2 |
+| Version hiện tại | 3 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu |
 | 2 | Từ Phúc Nguyên | Khuôn thiết kế, tài liệu thêm mục "Kiểm tra đã chạy" và "PR"; mọi khuôn đều có mục PR |
+| 3 | Từ Phúc Nguyên | Mục PR chỉ ghi PR của chính task; việc của task khác ghi ở work doc của task đó |
 
 Quy tắc ngắn nằm ở [working-rules.md](working-rules.md). File này hướng dẫn chi tiết cách viết work
 doc và phân biệt với knowledge doc.
@@ -37,7 +38,8 @@ và bảng version (Version, Ngày, Người làm docs, Thay đổi), như các 
 ## 3. Khuôn theo loại task
 
 Chọn một khuôn và giữ đúng tên, thứ tự mục của khuôn đó. Mục không áp dụng thì bỏ, không để trống.
-Không thêm mục riêng ngoài khuôn; nội dung không vừa mục nào thì đặt vào mục gần nhất (ví dụ mô tả
+Mục PR chỉ ghi PR của chính task, không liệt kê PR hay việc của task khác; việc đó ghi ở work doc của
+task kia. Không thêm mục riêng ngoài khuôn; nội dung không vừa mục nào thì đặt vào mục gần nhất (ví dụ mô tả
 sơ đồ thuộc "Kết quả"). Khuôn thiếu mục thật sự cần thì sửa file này trước.
 
 ### 3.1. Tính năng, code
@@ -73,7 +75,7 @@ sơ đồ thuộc "Kết quả"). Khuôn thiếu mục thật sự cần thì s�
 | Chỗ khác đề cương hoặc Jira | Đề cương ghi gì, thiết kế chọn gì, vì sao |
 | Phạm vi đã đổi | Output thêm hoặc bớt so với Jira; description Jira đã sửa chưa |
 | Kiểm tra đã chạy | Đối chiếu với code, validator sơ đồ, lệnh đã chạy và kết quả |
-| PR | Link PR của task; PR khác phải sửa theo thiết kế này thì liệt kê kèm việc đã sửa |
+| PR | Link PR của task và những gì PR đó sửa ngoài tài liệu thiết kế (ví dụ chú thích code cho khớp thiết kế) |
 | Còn mở | Khớp với mục còn mở của knowledge doc |
 
 ### 3.4. Refactor, hạ tầng, công cụ
