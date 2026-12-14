@@ -36,7 +36,7 @@ Tài liệu này bám đề cương đã nộp (SP27_TamTTT_KnowPathAI): hai ser
 | Thành phần | Vai trò |
 |---|---|
 | `apps/web` | React SPA. Gọi REST tới core, nhận tiến độ qua SSE |
-| ALB / CloudFront | Cửa vào: mọi request tới core |
+| ALB | Cửa vào: mọi request tới core |
 | `services/core` | Spring Boot, modular monolith. Tài khoản, quyền, dữ liệu nghiệp vụ, wiki và revision, học tập (FSRS), thông báo, quản trị, cổng MCP, relay chat. **Chủ sở hữu PostgreSQL** |
 | `services/ai` | FastAPI. Parse, OCR, Whisper, embedding, rerank, retrieval, chat, wiki agent, sinh nội dung, LLM Gateway. **Chủ sở hữu OpenSearch và file S3 do AI sinh** |
 | Worker | Tiến trình của `services/ai`, cùng image, khác lệnh chạy, nhận job từ RabbitMQ |
