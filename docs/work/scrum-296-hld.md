@@ -6,13 +6,14 @@
 | PR | https://github.com/KnowPathAI/knowpath-ai/pull/7 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh |
-| Version hiện tại | 3 |
+| Version hiện tại | 4 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-14 | Từ Phúc Nguyên | Bản đầu |
 | 2 | 2026-12-14 | Từ Phúc Nguyên | Thêm cách làm, phương án và đánh đổi của từng quyết định, quá trình vẽ sơ đồ |
 | 3 | 2026-12-14 | Từ Phúc Nguyên | Sắp lại theo khuôn work doc cho task thiết kế |
+| 4 | 2026-12-14 | Từ Phúc Nguyên | Gộp mục sơ đồ vào kết quả, gộp mục PR khác vào mục PR, theo khuôn 3.3 đã bổ sung |
 
 Task viết HLD cho toàn hệ thống: chia trách nhiệm giữa `services/core` (Spring Boot) và
 `services/ai` (FastAPI), service nào giữ dữ liệu nào, hai service giao tiếp ra sao, bảo mật, lỗi và
@@ -23,11 +24,12 @@ retry, triển khai.
 | Thành phần | Nội dung |
 |---|---|
 | [`../hld.md`](../hld.md) (v0.2) | 8 quyết định kiến trúc, kiến trúc tổng thể, ranh giới Java/Python, nguồn sự thật của dữ liệu, bảo mật, lỗi và retry, triển khai, việc cần làm theo HLD, việc còn mở |
-| `../hld/architecture.png` | Kiến trúc tổng thể theo lớp: giao diện, ALB, dịch vụ (`core`, `ai`), dữ liệu và hàng đợi, dịch vụ ngoài |
-| `../hld/boundary.png` | Ranh giới trách nhiệm `core` và `ai`, năm điểm giao tiếp ở giữa |
-| `../hld/deployment.png` | Triển khai dự kiến trên AWS, icon AWS chuẩn |
+| `../hld/architecture.png` | Xếp theo lớp từ trên xuống: giao diện, ALB, dịch vụ (`core` xanh dương, `ai` xanh lá, mỗi bên 6 ô), dữ liệu và hàng đợi (kho dữ liệu màu vàng, RabbitMQ màu tím), dịch vụ ngoài màu cam. Mỗi service nối tới đúng kho nó dùng. CloudFront chỉ có ở sơ đồ triển khai |
+| `../hld/boundary.png` | Hai cột `core` và `ai`, năm điểm giao tiếp ở giữa; nhãn mũi tên chỉ giữ `REST nội bộ`, `job / event`, `presigned URL`, `MCP` |
+| `../hld/deployment.png` | Icon AWS chuẩn; khung lồng theo thứ bậc AWS Cloud, Region ap-southeast-1, VPC, subnet, ECS; ALB trong public subnet; S3, Bedrock, SES, CloudWatch, Secrets Manager ngoài VPC; đường mảnh, màu theo loại, có chú giải |
 
-Repo chỉ giữ ảnh `.png`; file nguồn `.drawio` không đưa vào repo. Muốn sửa sơ đồ thì vẽ lại.
+Sơ đồ vẽ bằng draw.io (bản desktop để xuất PNG). Repo chỉ giữ ảnh `.png`; file nguồn `.drawio`
+không đưa vào repo. Muốn sửa sơ đồ thì vẽ lại.
 
 ## 2. Cách làm
 
@@ -89,26 +91,15 @@ dòng output và dòng nghiệm thu về sequence diagram, ghi rằng phần đ�
 | Validator draw.io cho `architecture`, `boundary`, `deployment` | 0 lỗi ở bản cuối; ảnh PNG xuất ra đã xem lại |
 | Đối chiếu số liệu token trong `hld.md` với `TokenIssuer.java`, `application.yml`, `auth.py` | Khớp |
 
-## 7. Thay đổi ở PR khác cho khớp HLD
+## 7. PR
 
-| Việc | Ở đâu |
+| PR | Nội dung |
 |---|---|
-| Sửa chú thích `auth.py` và Javadoc `TokenIssuer` cho đúng chiều token nội bộ (core cấp, `ai` kiểm), không đổi logic | PR #5 |
-| Gán `CODEOWNERS` cho `com.kpa.core.ai` và `com.kpa.core.mcp` | PR #5 |
-| Sửa README của `services/ai`, `services/core` và work doc S01 cho khớp HLD | PR #5 |
-| `coding-rules.md` v3: migration chỉ ở core, `ai` không gọi ngược core, khóa BYOK chỉ trong bộ nhớ của request | PR #6 |
+| [#7](https://github.com/KnowPathAI/knowpath-ai/pull/7) | `hld.md`, ba sơ đồ, work doc này |
+| [#5](https://github.com/KnowPathAI/knowpath-ai/pull/5) | Sửa chú thích `auth.py` và Javadoc `TokenIssuer` cho đúng chiều token nội bộ (core cấp, `ai` kiểm), không đổi logic; gán `CODEOWNERS` cho `com.kpa.core.ai` và `com.kpa.core.mcp`; sửa README của `services/ai`, `services/core` và work doc S01 cho khớp HLD |
+| [#6](https://github.com/KnowPathAI/knowpath-ai/pull/6) | `coding-rules.md` v3: migration chỉ ở core, `ai` không gọi ngược core, khóa BYOK chỉ trong bộ nhớ của request |
 
-## 8. Sơ đồ
-
-Sơ đồ vẽ bằng draw.io (bản desktop để xuất PNG).
-
-| Sơ đồ | Cách trình bày |
-|---|---|
-| `architecture` | Xếp theo lớp từ trên xuống: giao diện, ALB, dịch vụ (`core` xanh dương, `ai` xanh lá, mỗi bên 6 ô), dữ liệu và hàng đợi (kho dữ liệu màu vàng, RabbitMQ màu riêng), dịch vụ ngoài màu cam. Mỗi service nối tới đúng kho nó dùng. Chỉ có ALB, CloudFront nằm ở sơ đồ triển khai. Tiêu đề lớp chữ đen, đậm, cỡ 18 |
-| `boundary` | Hai cột `core` và `ai`, năm điểm giao tiếp ở giữa; nhãn mũi tên chỉ giữ `REST nội bộ`, `job / event`, `presigned URL`, `MCP` |
-| `deployment` | Icon AWS chuẩn; khung lồng theo thứ bậc AWS Cloud, Region ap-southeast-1, VPC, subnet, ECS; ALB trong public subnet; S3, Bedrock, SES, CloudWatch, Secrets Manager ngoài VPC; đường mảnh, màu theo loại, có chú giải |
-
-## 9. Còn mở
+## 8. Còn mở
 
 Theo mục 8 và 9 của [`../hld.md`](../hld.md):
 
