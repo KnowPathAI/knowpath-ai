@@ -64,7 +64,6 @@ chọn từng quy tắc và kiểm tra bằng các lệnh ở mục 4.
 | Form web: `react-hook-form` + `zod`; dữ liệu server giữ ở TanStack Query | | Kiểu TypeScript suy ra từ schema `zod`; không copy dữ liệu server sang state riêng | |
 | Java: chỉ constructor injection, trả `Optional` thay vì `null` | Field injection `@Autowired` | Dễ test, phụ thuộc rõ ràng | |
 | Phân quyền: mọi endpoint mặc định phải đăng nhập; kiểm quyền theo workspace ở tầng service | Kiểm ở controller | Không tin dữ liệu client, một chỗ kiểm cho mỗi nghiệp vụ | |
-| Kích thước PR dưới 400 dòng (không tính file sinh, lockfile, format thuần) | | PR nhỏ review nhanh | Việc lớn phải tách nhiều PR |
 
 ## 4. Rủi ro và cách kiểm tra
 

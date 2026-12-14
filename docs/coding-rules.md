@@ -5,7 +5,7 @@
 | Task | [KPA S07: rules] https://bro73.atlassian.net/browse/SCRUM-301 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh, Hải Đăng |
-| Version hiện tại | 4 |
+| Version hiện tại | 5 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
@@ -13,6 +13,7 @@
 | 2 | Từ Phúc Nguyên | Thêm: mã lỗi theo module, CI hai tầng, test tích hợp, request id, fail-fast cấu hình, merge squash, migration, thiết kế API, form web |
 | 3 | Từ Phúc Nguyên | Khớp HLD 0.2: `ai` không đụng PostgreSQL nên không có migration; `ai` không gọi ngược core; ghi rõ khóa BYOK chỉ giữ trong bộ nhớ của request |
 | 4 | Từ Phúc Nguyên | Tách cách merge: PR vào `dev` chỉ squash, PR `dev` → `main` chỉ merge commit; GitHub chặn cách khác |
+| 5 | Từ Phúc Nguyên | Bỏ giới hạn kích thước PR |
 
 Phần nào có công cụ tự kiểm tra thì ghi lệnh. Phần còn lại là quy ước để reviewer đối chiếu khi
 review code (không chặn bằng máy, để giao hàng nhanh).
@@ -63,7 +64,6 @@ Không bỏ qua hook bằng `--no-verify`.
 | Luồng nhánh | Nhánh làm việc → PR vào `dev` → khi chốt đợt, PR `dev` → `main` |
 | Merge vào `dev` | Chỉ squash merge (ruleset `protect-dev` chặn cách khác). Tiêu đề PR thành tiêu đề commit, mô tả PR thành nội dung commit, nên tiêu đề PR phải đúng `type(scope): description` |
 | Merge vào `main` | Chỉ merge commit (ruleset `main-merge-commit-only`), chỉ dùng cho PR `dev` → `main`. Squash ở đây làm `main` có commit mà `dev` không có, lần chốt đợt sau bị conflict |
-| Kích thước PR | Dưới 400 dòng thay đổi (không tính file sinh tự động, lockfile, format thuần). Lớn hơn thì tách theo scope hoặc theo tầng |
 | Test | Code nghiệp vụ mới phải có test; sửa bug phải có test tái hiện. Mục tiêu coverage code mới từ **70%**, chỉ báo cáo, không chặn PR |
 | Review phần chung | `common/` (core và ai) và file này do Nguyên review (`CODEOWNERS`) |
 | Ranh giới module | Rule ghi trong doc, không chặn bằng máy; reviewer kiểm tra khi review |
