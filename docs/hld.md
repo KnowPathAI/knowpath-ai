@@ -13,7 +13,7 @@
 | 0.1 | Từ Phúc Nguyên | Bản nháp đầu: sơ đồ tổng thể và ranh giới |
 | 0.2 | Từ Phúc Nguyên | Mọi request vào core, Python không đụng PostgreSQL, ngữ cảnh vào và kết quả ra, cổng MCP ở core, khóa BYOK, RabbitMQ |
 
-Sơ đồ nguồn (`.drawio`, sửa được bằng draw.io) và ảnh `.png` nằm trong [`hld/`](hld/).
+Ảnh sơ đồ nằm trong [`hld/`](hld/).
 Tài liệu này bám đề cương đã nộp (SP27_TamTTT_KnowPathAI): hai service backend, Spring Boot cho phần nghiệp vụ, FastAPI cho phần AI, RabbitMQ cho việc chạy nền.
 
 ## 1. Quyết định kiến trúc

@@ -39,3 +39,5 @@ Các PR scaffold (#5) và quy tắc coding (#6) đã chỉnh chú thích và tà
 ## 4. Còn mở
 
 Nằm ở mục 8 và 9 của [`../hld.md`](../hld.md): định dạng `job.*` / `event.*`, danh sách endpoint của `ai`, nơi giữ khóa mã hóa BYOK, sơ đồ dữ liệu chi tiết (S03).
+
+Ảnh sơ đồ nằm trong `../hld/`. Repo chỉ giữ ảnh `.png`; file nguồn `.drawio` không đưa vào repo theo lựa chọn của người làm. Sơ đồ đã vẽ lại nhiều lần theo phản hồi; muốn sửa thì vẽ lại.
