@@ -35,5 +35,3 @@ Thumbs.db
 *.log
 logs/
 
-# local Claude Code instructions - not for the repo
-/CLAUDE.md
