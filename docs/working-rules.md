@@ -5,11 +5,12 @@
 | Task | [KPA S07: rules] https://bro73.atlassian.net/browse/SCRUM-301 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh, Hải Đăng |
-| Version hiện tại | 1 |
+| Version hiện tại | 2 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu |
+| 2 | Từ Phúc Nguyên | Chuyển hướng dẫn chi tiết về work doc sang `work-doc-guide.md` |
 
 Quy tắc code nằm ở [coding-rules.md](coding-rules.md). File này ghi cách nhóm làm một task, từ
 Jira đến PR và tài liệu.
@@ -18,11 +19,10 @@ Jira đến PR và tài liệu.
 
 | Mục | Quy tắc |
 |---|---|
-| Có work doc | Mỗi task Jira có một work doc `docs/work/<jira-key>-<slug>.md` (chữ thường, ví dụ `scrum-296-hld.md`), tạo trong cùng PR của task |
-| Mục tối thiểu | Task làm gì; quyết định riêng của người làm ảnh hưởng đến task và lý do; link PR; việc còn mở |
-| Mục nên có | Kiểm tra đã chạy (lệnh và kết quả); chỗ khác với đề cương hoặc mô tả Jira |
-| Quyết định lâu dài | Quyết định thành quy ước cả nhóm phải theo thì ghi vào knowledge doc tương ứng (`coding-rules.md`, `hld.md`…); work doc chỉ link sang |
-| Đổi phạm vi | Làm khác mô tả Jira (thêm, bớt output) thì sửa description Jira cho khớp và ghi lý do vào work doc |
+| Có work doc | Mỗi task Jira có một work doc `docs/work/<jira-key>-<slug>.md` (chữ thường), tạo trong cùng PR của task |
+| Nội dung | Theo khuôn của loại task trong [work-doc-guide.md](work-doc-guide.md); tối thiểu: task làm gì, quyết định riêng và lý do, link PR, việc còn mở |
+| Quyết định lâu dài | Chuyển vào knowledge doc tương ứng; work doc chỉ link tới |
+| Đổi phạm vi | Làm khác mô tả Jira thì sửa description Jira cho khớp và ghi lý do vào work doc |
 
 ## 2. PR và commit
 
