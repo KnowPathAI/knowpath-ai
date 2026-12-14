@@ -6,7 +6,7 @@
 | PR | https://github.com/KnowPathAI/knowpath-ai/pull/7 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh |
-| Version hiện tại | 5 |
+| Version hiện tại | 6 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
@@ -15,6 +15,7 @@
 | 3 | 2026-12-14 | Từ Phúc Nguyên | Sắp lại theo khuôn work doc cho task thiết kế |
 | 4 | 2026-12-14 | Từ Phúc Nguyên | Gộp mục sơ đồ vào kết quả, gộp mục PR khác vào mục PR, theo khuôn 3.3 đã bổ sung |
 | 5 | 2026-12-14 | Từ Phúc Nguyên | Bỏ các sửa ở PR #5; chuyển việc sửa code và README theo HLD sang mục còn mở, làm ở PR này sau khi PR #5 merge |
+| 6 | 2026-12-14 | Từ Phúc Nguyên | PR #5 đã merge vào `dev`; thêm phần sửa code và README S01 vào PR này |
 
 Task viết HLD cho toàn hệ thống: chia trách nhiệm giữa `services/core` (Spring Boot) và
 `services/ai` (FastAPI), service nào giữ dữ liệu nào, hai service giao tiếp ra sao, bảo mật, lỗi và
@@ -42,7 +43,7 @@ không đưa vào repo. Muốn sửa sơ đồ thì vẽ lại.
 | 4 | 2026-12-12 | Xem cấu trúc khoảng 15 dự án RAG mã nguồn mở: đa số dùng một ngôn ngữ backend, ít dự án có người dùng tách Java và Python. Đọc lại đề cương: FastAPI giữ phần AI (kể cả MCP server), Spring Boot giữ nghiệp vụ, RabbitMQ cho việc chạy nền |
 | 5 | 2026-12-14 | Viết `hld.md` 0.2. Đối chiếu phần bảo mật với code ở PR #5: `TokenIssuer.java`, `application.yml`, `services/ai/app/common/auth.py`. `auth.py` đã kiểm token nội bộ, chỉ chú thích còn viết theo chiều `ai` gọi ngược core |
 | 6 | 2026-12-14 | Bỏ 5 sequence diagram (mục 5); thêm các mục Jira yêu cầu: nguồn sự thật của dữ liệu, bảo mật, lỗi và retry, triển khai |
-| 7 | 2026-12-14 | Chỉnh `coding-rules.md` ở PR #6 cho khớp HLD (mục 7); phần sửa code S01 để sau khi PR #5 merge (mục 8) |
+| 7 | 2026-12-14 | Chỉnh `coding-rules.md` ở PR #6 cho khớp HLD. Sau khi PR #5 merge vào `dev`, sửa chú thích, README và `CODEOWNERS` của S01 trong PR này (mục 7) |
 | 8 | 2026-12-14 | Vẽ lại ba sơ đồ (mục 8), chạy validator draw.io và xem ảnh xuất ra sau mỗi lần sửa |
 
 AI hỗ trợ: Claude Code soạn bản nháp `hld.md`, liệt kê phương án cho từng quyết định, khảo sát dự
@@ -88,15 +89,16 @@ dòng output và dòng nghiệm thu về sequence diagram, ghi rằng phần đ�
 
 | Kiểm tra | Kết quả |
 |---|---|
-| `ruff check`, `ruff format --check`, `mypy`, `pytest` trên `services/ai` (Python 3.12 qua `uv`) | Qua, 2 test |
 | Validator draw.io cho `architecture`, `boundary`, `deployment` | 0 lỗi ở bản cuối; ảnh PNG xuất ra đã xem lại |
 | Đối chiếu số liệu token trong `hld.md` với `TokenIssuer.java`, `application.yml`, `auth.py` | Khớp |
+| `./mvnw test` trên `services/core` sau khi sửa chú thích | Qua |
+| `ruff check` trên `services/ai` | 2 lỗi dòng quá dài ở `config.py`, `errors.py`, có sẵn trên `dev` từ PR #5, sửa ở PR #6 |
 
 ## 7. PR
 
 | PR | Nội dung |
 |---|---|
-| [#7](https://github.com/KnowPathAI/knowpath-ai/pull/7) | `hld.md`, ba sơ đồ, work doc này |
+| [#7](https://github.com/KnowPathAI/knowpath-ai/pull/7) | `hld.md`, ba sơ đồ, work doc này. Sửa phần S01 cho khớp HLD, không đổi logic: docstring `auth.py` và Javadoc `TokenIssuer`, `SecurityConfiguration` (core cấp token nội bộ, `ai` chỉ kiểm); docstring các module `mcp`, `learning`, `wiki_agent` của `ai`; bỏ cấu hình `core_base_url` không dùng; README `services/ai`, `services/core`, `docs/api`; `CODEOWNERS` cho `com.kpa.core.ai` và `com.kpa.core.mcp` |
 | [#6](https://github.com/KnowPathAI/knowpath-ai/pull/6) | `coding-rules.md` v3: migration chỉ ở core, `ai` không gọi ngược core, khóa BYOK chỉ trong bộ nhớ của request |
 
 ## 8. Còn mở
@@ -111,5 +113,4 @@ Theo mục 8 và 9 của [`../hld.md`](../hld.md):
 | Danh sách endpoint của `ai` | Cùng API contract (S04) |
 | Nơi giữ khóa mã hóa BYOK | Sprint 1, cùng triển khai AWS |
 | Sơ đồ dữ liệu chi tiết | `docs/db/` (S03) |
-| Sửa theo HLD phần code của S01: chú thích `auth.py` và Javadoc `TokenIssuer` (core cấp token nội bộ, `ai` kiểm), `CODEOWNERS` cho `com.kpa.core.ai` và `com.kpa.core.mcp`, README của `services/ai` và `services/core` | Làm trong PR này sau khi PR #5 merge vào `main`; trước đó các file này chưa có trên `main` |
 | Người review: Jira ghi Minh, Khoa, Tuấn; PR và file này ghi Minh | Chốt trước khi merge PR #7 |
