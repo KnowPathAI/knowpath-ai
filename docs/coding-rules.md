@@ -5,12 +5,13 @@
 | Task | [KPA S07: rules] https://bro73.atlassian.net/browse/SCRUM-301 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh, Hải Đăng |
-| Version hiện tại | 2 |
+| Version hiện tại | 3 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu |
 | 2 | Từ Phúc Nguyên | Chốt thêm sau buổi thảo luận: mã lỗi theo module, CI hai tầng, test tích hợp, request id, fail-fast cấu hình, merge squash, migration, thiết kế API, form web |
+| 3 | Từ Phúc Nguyên | Khớp với HLD 0.2: `ai` không đụng PostgreSQL nên không có migration; `ai` không gọi ngược core; chạy kiểm tra `services/ai` thật trên Python 3.12 |
 
 Phần nào có công cụ tự kiểm tra thì ghi lệnh. Phần còn lại là quy ước để reviewer đối chiếu khi
 review code (không chặn bằng máy, để giao hàng nhanh).
@@ -153,7 +154,7 @@ throw new DomainException(CommonErrorCode.CONFLICT, "Name already used");
 - Tên file `V<số>__<mô_tả>.sql`; mỗi migration một việc.
 - **Không sửa migration đã merge**; sai thì thêm migration mới.
 - Mỗi bảng chỉ module sở hữu được ghi.
-- Quy tắc cho `services/ai` (có migration riêng không) chờ HLD (S02).
+- **Migration chỉ tồn tại ở `services/core`.** `services/ai` không có PostgreSQL nên không có migration; chỉ core được ghi PostgreSQL (HLD mục 1, quyết định 3). Index OpenSearch do `ai` tự quản, không dùng Flyway.
 
 ### 3.10. Test
 
@@ -171,7 +172,7 @@ của JUnit, dùng test slice (`@DataJpaTest`) thay vì `@SpringBootTest` khi kh
 
 ```
 app/
-  common/                  auth (verify token nội bộ), config, errors, gateway (LLM)
+  common/                  auth (verify token nội bộ của core), config, errors, gateway (LLM)
   modules/<domain>/
     router.py              endpoint FastAPI, chỉ validate và gọi service
     service.py             logic nghiệp vụ
@@ -186,11 +187,12 @@ app/
 | Kiểu | Type hint đầy đủ; `mypy --strict` phải qua |
 | Async | Endpoint và I/O dùng `async def`; không gọi code blocking trong event loop |
 | Gọi LLM | Chỉ qua `app/common/gateway`, không gọi SDK nhà cung cấp trực tiếp |
-| Gọi core | Qua API của `services/core`, không đọc/ghi database nghiệp vụ trực tiếp |
+| Gọi core | **Không gọi ngược core.** Ngữ cảnh do core gửi kèm request; kết quả trả qua response REST hoặc `event.*` trên RabbitMQ. Không có kết nối PostgreSQL trong `ai` |
+| Khóa BYOK | Nhận kèm từng request từ core, chỉ giữ trong bộ nhớ của request; không log, không lưu |
 | Lỗi | Ném `ProblemDetailError(status_code, code, title, detail)`; `code` `snake_case`, dùng chung bảng mã với core |
 | Cấu hình | `Settings` (pydantic-settings), biến `KPA_*`; `KPA_ENV=prod` thiếu biến bắt buộc thì không khởi động |
-| Logging | Module `logging`, không `print`; không log token hay nội dung tài liệu; đưa `X-Request-Id` vào log và truyền tiếp khi gọi core |
-| Test | pytest; test chạm ngoài (core, OpenSearch) dùng fake hoặc container, không gọi dịch vụ thật |
+| Logging | Module `logging`, không `print`; không log token hay nội dung tài liệu; đưa `X-Request-Id` (nhận từ core) vào log và gắn vào `event.*` phát ra |
+| Test | pytest; test chạm ngoài (OpenSearch, RabbitMQ, LLM) dùng fake hoặc container, không gọi dịch vụ thật |
 
 ## 5. `apps/web` (React + TypeScript)
 
@@ -220,10 +222,7 @@ Cả hai backend trả `application/problem+json`:
 
 | Mục | Trạng thái |
 |---|---|
-| Ví dụ mẫu cho từng tầng chạy qua linter | Đã có ví dụ chạy qua linter/test: core `MapperToolchainTest`, web `src/test/api-error.test.ts`, ai `tests/test_errors.py` (chưa chạy được trên máy tác giả). Ví dụ theo module bổ sung khi module đầu tiên có code (Sprint 1) |
-| Cấu hình `ruff`, `mypy`, `pytest` của `services/ai` và hook `ai-lint` | Chưa được chạy (máy tác giả không có Python) |
-| Filter `X-Request-Id` ở core và ai | Mới là rule, chưa có code; làm ở PR nhỏ riêng |
+| Filter `X-Request-Id` ở core và ai | Mới là rule, chưa có code |
 | Fail-fast `KPA_ENV=prod` ở core và ai | Mới là rule, chưa có code |
 | CI hai tầng (mục 1.2) | Chờ S06 |
-| Bảng mã lỗi dùng chung `docs/api/` | Chưa có, tạo cùng S04 |
-| Quy tắc migration cho `services/ai` | Chờ HLD (S02) |
+| Bảng mã lỗi dùng chung `docs/api/` | Tạo cùng S04 |
