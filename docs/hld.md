@@ -18,16 +18,16 @@ Tài liệu này bám đề cương đã nộp (SP27_TamTTT_KnowPathAI): hai ser
 
 ## 1. Quyết định kiến trúc
 
-| # | Quyết định | Lý do ngắn |
+| # | Quyết định | Lý do |
 |---|---|---|
-| 1 | **Hai service**: `services/core` (Spring Boot) và `services/ai` (FastAPI) | Nhóm quen Java; Whisper, BGE-M3, rerank, parse tài liệu chỉ thuận tiện ở Python; khớp đề cương |
-| 2 | **Người dùng chỉ gọi core.** Chat đi qua core (SSE relay). `ai` chỉ nhận request nội bộ từ core | Kiểm quyền ở một nơi; URL frontend ổn định nên đổi route phía sau không sửa frontend |
-| 3 | **Java giữ trạng thái và quyền; Python giữ suy luận và pipeline AI.** Python không đụng PostgreSQL, Java không đụng OpenSearch hay model | Dữ liệu một nơi, một công cụ migration |
-| 4 | **Mẫu giao tiếp: core đẩy ngữ cảnh vào, ai trả kết quả ra, core lưu.** `ai` không gọi ngược core | Không có đường gọi ngược; `ai` gần như không có trạng thái |
-| 5 | **Cổng MCP ở core**, gọi `ai` cho `search` và `ask` | Token đọc/ghi, quyền, revision đều ở Java |
-| 6 | **Khóa BYOK**: core giải mã và gửi kèm từng request; `ai` không lưu, không log | Không cần đường gọi ngược để lấy khóa |
-| 7 | **RabbitMQ** cho việc chạy lâu: core gửi `job.*`, worker Python xử lý rồi gửi `event.*`, core nhận và lưu | Job không mất khi restart; có retry và dead-letter; đã cam kết trong đề cương |
-| 8 | **Graph (F25) tính ở core** từ bảng trang và wikilink, cộng dữ liệu học | Là phép tính trên dữ liệu sẵn có, không cần AI |
+| 1 | Hai service: `services/core` (Spring Boot) và `services/ai` (FastAPI) | Nhóm quen Java; Whisper, BGE-M3, rerank, parse tài liệu chỉ thuận tiện ở Python; khớp đề cương |
+| 2 | Người dùng chỉ gọi core. Chat đi qua core (SSE relay). `ai` chỉ nhận request nội bộ từ core | Kiểm quyền ở một nơi; URL frontend ổn định nên đổi route phía sau không sửa frontend |
+| 3 | Java giữ trạng thái và quyền; Python giữ suy luận và pipeline AI. Python không đụng PostgreSQL, Java không đụng OpenSearch hay model | Dữ liệu một nơi, một công cụ migration |
+| 4 | Mẫu giao tiếp: core đẩy ngữ cảnh vào, ai trả kết quả ra, core lưu. `ai` không gọi ngược core | Không có đường gọi ngược; `ai` gần như không có trạng thái |
+| 5 | Cổng MCP ở core, gọi `ai` cho `search` và `ask` | Token đọc/ghi, quyền, revision đều ở Java |
+| 6 | Khóa BYOK: core giải mã và gửi kèm từng request; `ai` không lưu, không log | Không cần đường gọi ngược để lấy khóa |
+| 7 | RabbitMQ cho việc chạy lâu: core gửi `job.*`, worker Python xử lý rồi gửi `event.*`, core nhận và lưu | Job không mất khi restart; có retry và dead-letter; đã cam kết trong đề cương |
+| 8 | Graph (F25) tính ở core từ bảng trang và wikilink, cộng dữ liệu học | Là phép tính trên dữ liệu sẵn có, không cần AI |
 
 ## 2. Kiến trúc tổng thể
 
@@ -110,7 +110,7 @@ Số lần thử lại (3), timeout và giới hạn vào dead-letter là giá t
 
 ![Triển khai](hld/deployment.png)
 
-Sprint 0 chỉ chạy local bằng `infra/docker-compose.yml`: PostgreSQL, OpenSearch, Redis, RabbitMQ, MinIO thay S3, Ollama (tùy chọn). Hai service chạy trên máy dev, `ai-worker` là cùng image với `ai` nhưng khác lệnh chạy.
+Môi trường local dùng `infra/docker-compose.yml` (có từ task S04): PostgreSQL, OpenSearch, Redis, RabbitMQ, MinIO thay S3, Ollama (tùy chọn). Hai service chạy trên máy dev, `ai-worker` là cùng image với `ai` nhưng khác lệnh chạy.
 
 Sơ đồ trên là hướng lên AWS đã nêu trong đề cương, đặt ở region ap-southeast-1 (Singapore). Cấu hình mạng chi tiết và nơi giữ secrets chốt ở Sprint 1; CloudWatch nhận log và cảnh báo, Secrets Manager giữ cấu hình nhạy cảm.
 
