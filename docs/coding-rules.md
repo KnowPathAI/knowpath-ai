@@ -10,8 +10,8 @@
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu |
-| 2 | Từ Phúc Nguyên | Chốt thêm sau buổi thảo luận: mã lỗi theo module, CI hai tầng, test tích hợp, request id, fail-fast cấu hình, merge squash, migration, thiết kế API, form web |
-| 3 | Từ Phúc Nguyên | Khớp với HLD 0.2: `ai` không đụng PostgreSQL nên không có migration; `ai` không gọi ngược core; chạy kiểm tra `services/ai` thật trên Python 3.12 |
+| 2 | Từ Phúc Nguyên | Thêm: mã lỗi theo module, CI hai tầng, test tích hợp, request id, fail-fast cấu hình, merge squash, migration, thiết kế API, form web |
+| 3 | Từ Phúc Nguyên | Khớp HLD 0.2: `ai` không đụng PostgreSQL nên không có migration; `ai` không gọi ngược core; ghi rõ khóa BYOK chỉ giữ trong bộ nhớ của request |
 
 Phần nào có công cụ tự kiểm tra thì ghi lệnh. Phần còn lại là quy ước để reviewer đối chiếu khi
 review code (không chặn bằng máy, để giao hàng nhanh).
