@@ -3,15 +3,19 @@
 Business backend: Java, Spring Boot. Auth, workspaces, permissions, sharing, learning records (quiz results,
 flashcard schedules, study paths), notifications, AI model settings, administration.
 
-Owns the primary data store (PostgreSQL) and is the single writer for business entities per the HLD
-(task S02) — `services/ai` reads/writes through its APIs, not the database directly.
+Owns PostgreSQL and its Flyway migrations, and is the single writer for business entities per the
+HLD (task S02). Also hosts the MCP gateway and relays chat (SSE) from `services/ai`. `services/ai`
+never touches the database and never calls back into core (except to fetch core's JWKS): core pushes
+context in, ai returns results, core stores them.
 
 ## Package structure (`com.kpa.core`)
 
 ```
 com.kpa.core/
-  common/            cross-cutting only: security config, JWT filter, global exception
-                      handler, shared DTOs (PageResponse, ApiError). Nothing domain-specific here.
+  common/            cross-cutting only: security (JWT keys, token issuing, JWKS), global exception
+                      handler (ProblemDetail), shared DTOs (PageResponse). Nothing domain-specific here.
+  ai/                AiEngineClient, the only way modules call services/ai (Sprint 1, not created yet)
+  mcp/               MCP gateway (Sprint 1, not created yet)
   modules/
     auth/            controller/service/repository/dto/entity for this domain only
     workspace/
@@ -21,7 +25,7 @@ com.kpa.core/
     admin/
 ```
 
-Rule (binding, see `docs/coding-rules.md` once S07 lands): a new domain gets its own package
+Rule (binding, see `docs/rules/coding-rules.md` once S07 lands): a new domain gets its own package
 under `modules/`, never folded into another domain's package or into `common/`.
 
 ## Run locally

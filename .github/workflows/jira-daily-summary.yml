@@ -5,7 +5,7 @@ name: Jira daily summary
 
 on:
   schedule:
-    - cron: '30 14 * * *' # 14:30 UTC = 21:30 Asia/Ho_Chi_Minh
+    - cron: '33 14 * * *' # 14:33 UTC = 21:33 Asia/Ho_Chi_Minh
   workflow_dispatch:
 
 permissions:

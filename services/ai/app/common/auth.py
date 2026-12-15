@@ -1,5 +1,10 @@
-"""Verifies the internal token services/core issues (aud=kpa-internal) via core's JWKS endpoint —
-mirrors fcourt's auth-service/gateway-service trust model, adapted to a 2-service topology.
+"""Verifies the internal token services/core attaches to every call into this service.
+
+Per the HLD (docs/hld.md sections 3 and 5): users only talk to core. For each call to ai, core
+signs a short-lived token (aud=kpa-internal, carrying sub, workspace_id and roles); this module
+checks its signature against core's JWKS (public key, cached). That key fetch is the one allowed
+call from ai to core. ai never accepts user JWTs, never calls core's business APIs, and never
+touches PostgreSQL; workspace scope comes from the verified token, not from the request body.
 """
 
 from typing import Annotated, Any

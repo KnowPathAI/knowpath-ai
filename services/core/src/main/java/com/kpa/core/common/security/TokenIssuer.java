@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Mints every access token core issues: end-user login tokens AND the short-lived internal
- * token services/ai uses to call back into core. Same issuer, same key, different claims
+ * token core attaches when calling services/ai. Same issuer, same key, different claims
  * ({@code aud}) — services/ai's SecurityConfig-equivalent only accepts {@code aud=kpa-internal}.
  */
 @Service
@@ -38,8 +38,8 @@ public class TokenIssuer {
             @Value("${kpa.security.jwt.issuer:http://localhost:8080}") String issuer,
             @Value("${kpa.security.jwt.access-ttl:15m}") Duration accessTtl,
             @Value("${kpa.security.jwt.internal-ttl:1m}") Duration internalTtl) {
-        JWKSource<SecurityContext> jwkSource = new ImmutableJWKSet<>(
-                new com.nimbusds.jose.jwk.JWKSet(new RSAKey.Builder(keyService.publicKey())
+        JWKSource<SecurityContext> jwkSource =
+                new ImmutableJWKSet<>(new com.nimbusds.jose.jwk.JWKSet(new RSAKey.Builder(keyService.publicKey())
                         .privateKey(keyService.privateKey())
                         .keyID(keyService.keyId())
                         .build()));

@@ -1,1 +1,1 @@
-"""MCP server exposing KnowPath AI tools to external MCP clients."""
+"""Search and ask capabilities called by core's MCP gateway. Token and permission checks stay in core."""
