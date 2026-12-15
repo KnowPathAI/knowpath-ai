@@ -1,29 +1,54 @@
-# Discord notifications
+# Thông báo Discord
 
-| Event | Channel | Who gets pinged | Runs on |
+| Thông tin | Nội dung |
+|---|---|
+| Người làm docs | Từ Phúc Nguyên |
+| Version hiện tại | 2 |
+
+| Version | Người làm docs | Thay đổi |
+|---|---|---|
+| 1 | Từ Phúc Nguyên | Bản đầu (tiếng Anh) |
+| 2 | Từ Phúc Nguyên | Viết lại tiếng Việt; In Review chạy bằng GitHub Actions; nhắc hạn dạng khung màu và kế hoạch hôm nay; luật nhánh phải cập nhật |
+
+## 1. Khi nào bot báo
+
+| Sự kiện | Kênh | Ping ai | Chạy ở |
 |---|---|---|---|
-| PR opened as ready / draft → Ready for review | Captain Hook | all requested reviewers (one message) | `.github/workflows/discord-pr-review.yml` |
-| Reviewer added later | Captain Hook | that reviewer | same |
-| Review Approved / Changes requested | Captain Hook | PR author | same |
-| Jira task → **In Review** (needs **Evidence**) | Bot Jira | the task's **Reviewer** (PM if empty) | `.github/workflows/jira-in-review.yml` (every 5 min, polls each minute; only runs from `main`) |
-| Overdue (red embed) / due today (yellow embed), 08:30 daily | Bot Jira | each assignee + PM | `.github/workflows/jira-overdue.yml` (only runs from `main`) |
+| PR mở ở trạng thái ready, hoặc draft chuyển **Ready for review** | Captain Hook | Mọi reviewer được gán (gộp 1 tin) | `.github/workflows/discord-pr-review.yml` |
+| Gán thêm reviewer sau đó | Captain Hook | Người vừa được gán | như trên |
+| Review **Approved** / **Changes requested** | Captain Hook | Chủ PR, kèm link nhận xét | như trên |
+| Task Jira chuyển sang **In Review** | Bot Jira | **Reviewer** của task (trống thì ping PM) | `.github/workflows/jira-in-review.yml`: chạy 5 phút/lần, hỏi Jira mỗi phút, mỗi lần chuyển trạng thái chỉ báo 1 lần |
+| 8:30 mỗi ngày | Bot Jira | PM và mọi người có task trong tin | `.github/workflows/jira-overdue.yml` |
 
-Not notified: new PR, draft PR, comment-only reviews, merges.
+Không báo: PR mới (chưa gán reviewer), PR draft, review chỉ comment, PR merge.
 
-## Configuration (repo Settings → Secrets and variables → Actions)
+Tin 8:30 gồm 3 khung màu:
 
-- Secrets: `DISCORD_WEBHOOK_PR`, `DISCORD_WEBHOOK_JIRA`, `JIRA_EMAIL`, `JIRA_API_TOKEN`
-- Variables:
-  - `DISCORD_USER_MAP` — `{"<github login>": "<discord user id>"}`
-  - `DISCORD_USER_MAP_JIRA` — `{"<jira accountId>": "<discord user id>"}`
-  - `PM_DISCORD_ID` — Discord user ID of the PM
+| Khung | Nội dung |
+|---|---|
+| 🔴 Quá hạn | Task chưa Done/Cancelled đã qua hạn, trễ lâu nhất lên đầu |
+| 🟡 Hết hạn hôm nay | Task chưa Done/Cancelled có hạn hôm nay |
+| 📋 Kế hoạch hôm nay | Từng thành viên và các task **In Progress** của họ; ai chưa có task cũng được liệt kê |
 
-New member: add them to both maps. Discord ID: type `\@name` in any channel, copy the number.
+Workflow chạy theo lịch (`jira-overdue`, `jira-in-review`) chỉ chạy khi nằm trên nhánh mặc định `main`.
 
-Test the overdue reminder without pinging anyone: Actions → *Jira overdue reminder* → Run workflow → tick *sample*.
+## 2. Cấu hình (repo Settings → Secrets and variables → Actions)
 
-## Branch rule
+| Loại | Tên | Nội dung |
+|---|---|---|
+| Secret | `DISCORD_WEBHOOK_PR` | Webhook kênh Captain Hook |
+| Secret | `DISCORD_WEBHOOK_JIRA` | Webhook kênh Bot Jira |
+| Secret | `JIRA_EMAIL`, `JIRA_API_TOKEN` | Tài khoản Jira dùng để đọc task và ghi dấu "đã báo" |
+| Variable | `DISCORD_USER_MAP` | `{"<github login>": "<discord user id>"}` |
+| Variable | `DISCORD_USER_MAP_JIRA` | `{"<jira accountId>": "<discord user id>"}`; cũng là danh sách thành viên trong "Kế hoạch hôm nay" |
+| Variable | `PM_DISCORD_ID` | Discord user ID của PM |
 
-PRs into `dev` and `main` must be **up to date** with the base branch before merging (required check
-`up-to-date`, strict). If GitHub shows "This branch is out-of-date", click **Update branch** — or
-locally `git merge origin/dev` — then push. A PR with conflicts gets no CI run until it is updated.
+Thành viên mới: thêm vào cả hai bảng map. Lấy Discord ID: gõ `\@tên` trong kênh bất kỳ, copy dãy số.
+
+Gửi thử tin 8:30 mà không ping ai: Actions → *Jira overdue reminder* → Run workflow → tick *sample*.
+
+## 3. Luật nhánh
+
+PR vào `dev` và `main` phải **cập nhật** với nhánh đích trước khi merge (check bắt buộc `up-to-date`, chế độ strict).
+GitHub báo *This branch is out-of-date* thì bấm **Update branch**, hoặc chạy `git merge origin/dev` rồi push.
+Quy trình Jira và PR đầy đủ ở [working-rules.md](working-rules.md).

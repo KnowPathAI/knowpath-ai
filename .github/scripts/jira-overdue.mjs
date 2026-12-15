@@ -1,7 +1,7 @@
 // Nhắc task Jira quá hạn / hạn hôm nay lên Discord.
 // Env: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN, DISCORD_WEBHOOK_JIRA,
 //      DISCORD_USER_MAP_JIRA (JSON: Jira accountId -> Discord user ID),
-//      PM_DISCORD_ID, JIRA_PROJECT (mặc định SCRUM),
+//      PM_DISCORD_ID, JIRA_PROJECT (mặc định SCRUM), PLAN_STATUS (mặc định In Progress),
 //      SAMPLE=1 (tùy chọn: gửi thử, không ping ai).
 const {
   JIRA_BASE_URL = 'https://bro73.atlassian.net',
@@ -11,6 +11,7 @@ const {
   DISCORD_USER_MAP_JIRA = '{}',
   PM_DISCORD_ID = '',
   JIRA_PROJECT = 'SCRUM',
+  PLAN_STATUS = 'In Progress',
   SAMPLE,
 } = process.env;
 
@@ -52,17 +53,22 @@ const block = (i, extra) =>
   `**[${i.key}](${JIRA_BASE_URL}/browse/${i.key})** ${i.fields.summary}\n└ ${mention(i.fields.assignee)} · ${extra} · ${i.fields.status.name}`;
 
 const base = `project = ${JIRA_PROJECT} AND statusCategory != Done`;
-const [overdue, dueToday] = await Promise.all([
+const [overdue, dueToday, inProgress] = await Promise.all([
   searchIssues(`${base} AND duedate < startOfDay() ORDER BY duedate ASC, key ASC`),
   searchIssues(`${base} AND duedate >= startOfDay() AND duedate <= endOfDay() ORDER BY key ASC`),
+  searchIssues(`project = ${JIRA_PROJECT} AND status = "${PLAN_STATUS}" ORDER BY duedate ASC, key ASC`),
 ]);
 
-if (overdue.length === 0 && dueToday.length === 0) {
-  console.log('Không có task quá hạn hay hạn hôm nay, không gửi.');
-  process.exit(0);
+// Tên hiển thị của thành viên chưa có task nào trong kết quả (để vẫn liệt kê ở kế hoạch).
+async function displayName(accountId) {
+  const res = await fetch(new URL(`/rest/api/3/user?accountId=${encodeURIComponent(accountId)}`, JIRA_BASE_URL), {
+    headers: { Authorization: auth, Accept: 'application/json' },
+  });
+  return res.ok ? (await res.json()).displayName : accountId;
 }
 
 const RED = 0xed4245;
+const BLUE = 0x5865f2;
 const YELLOW = 0xfee75c;
 
 // Embed có thanh màu: đỏ = quá hạn, vàng = hết hạn hôm nay.
@@ -86,9 +92,37 @@ if (dueToday.length)
   embeds.push(...sectionEmbeds(`🟡 Hết hạn hôm nay (${dueToday.length})`, YELLOW,
     dueToday.map((i) => block(i, 'hết hạn hôm nay'))));
 
-const people = [...new Set([...overdue, ...dueToday]
+// Kế hoạch hôm nay: mỗi thành viên (theo bảng map) và các task đang In Progress của họ.
+const byPerson = new Map(Object.keys(userMap).map((id) => [id, []]));
+const names = new Map();
+for (const i of inProgress) {
+  const a = i.fields.assignee;
+  const key = a?.accountId ?? 'unassigned';
+  if (a) names.set(a.accountId, a.displayName);
+  if (!byPerson.has(key)) byPerson.set(key, []);
+  byPerson.get(key).push(i);
+}
+const planBlocks = [];
+for (const [accountId, issues] of byPerson) {
+  const who = accountId === 'unassigned' ? '**Chưa giao**'
+    : userMap[accountId] ? `<@${userMap[accountId]}>` : `**${names.get(accountId) ?? (await displayName(accountId))}**`;
+  planBlocks.push(issues.length
+    ? [who, ...issues.map((i) => `• [${i.key}](${JIRA_BASE_URL}/browse/${i.key}) ${i.fields.summary}${i.fields.duedate ? ` · hạn ${fmtDate(i.fields.duedate).slice(0, 5)}` : ''}`)].join('\n')
+    : `${who} · _chưa có task ${PLAN_STATUS}_`);
+}
+// Người có task trước, người trống việc cuối.
+planBlocks.sort((a, b) => b.includes('\n') - a.includes('\n'));
+if (planBlocks.length)
+  embeds.push(...sectionEmbeds(`📋 Kế hoạch hôm nay (${inProgress.length} task ${PLAN_STATUS})`, BLUE, planBlocks));
+
+const people = [...new Set([...overdue, ...dueToday, ...inProgress]
   .map((i) => i.fields.assignee && userMap[i.fields.assignee.accountId])
   .filter((id) => id && id !== PM_DISCORD_ID))];
+if (embeds.length === 0) {
+  console.log('Không có gì để nhắc, không gửi.');
+  process.exit(0);
+}
+
 const content = [
   `⏰ **Nhắc hạn task · ${fmtDate(today)}**`,
   [PM_DISCORD_ID && `PM <@${PM_DISCORD_ID}>`, ...people.map((id) => `<@${id}>`)].filter(Boolean).join(' · '),
@@ -117,4 +151,4 @@ for (const [n, batchEmbeds] of messages.entries()) {
   if (!res.ok) throw new Error(`Discord ${res.status}: ${await res.text()}`);
   console.log('Discord message id:', (await res.json()).id);
 }
-console.log(`Đã gửi: ${overdue.length} quá hạn, ${dueToday.length} hết hạn hôm nay (${messages.length} tin).`);
+console.log(`Đã gửi: ${overdue.length} quá hạn, ${dueToday.length} hết hạn hôm nay, ${inProgress.length} đang làm (${messages.length} tin).`);
