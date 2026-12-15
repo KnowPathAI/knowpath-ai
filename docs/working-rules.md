@@ -74,22 +74,21 @@ Khi task sang In Review, bot báo Reviewer trên Discord ([discord-notifications
 
 ### 5.3. Chọn Reviewer
 
-Ai review cũng được, nhưng **ưu tiên** người theo loại task dưới đây. Task thuộc nhiều loại thì chọn theo
+Ai review cũng được, nhưng **ưu tiên** theo thứ tự trong bảng: chọn người số 1, không được thì người số 2, rồi số 3. Task thuộc nhiều loại thì chọn theo
 phần chính của task (phần chiếm nhiều thay đổi nhất).
 
-| Loại task | Dấu hiệu | Ưu tiên Reviewer |
+| Loại task | Dấu hiệu | Thứ tự ưu tiên Reviewer |
 |---|---|---|
-| Coding (dev) | Code tính năng ở `services/core`, `services/ai` (phần không phải AI), API, database | Khoa (Phạm Đăng Khoa), Tuấn (Nguyễn Hữu Minh Tuấn) |
-| AI | Prompt, pipeline AI, RAG, agent, LLM Gateway, eval (`prompts/`, `evals/`, module AI trong `services/ai`) | Nguyên (Từ Phúc Nguyên) |
-| Document | Tài liệu trong `docs/` hoặc trên Drive: HLD, LLD, báo cáo, nghiên cứu, quy tắc | Minh (Hồng Minh Dương) |
-| DevOps | `infra/`, Docker, CI/CD (`.github/`), môi trường, secret | Nguyên (Từ Phúc Nguyên) |
-| UI | `apps/web`: giao diện, component, mock UI, design system | Đăng (Hải Đăng) |
+| Coding (dev) | Code tính năng ở `services/core`, `services/ai` (phần không phải AI), API, database | 1. Khoa (Phạm Đăng Khoa) → 2. Tuấn (Nguyễn Hữu Minh Tuấn) → 3. Nguyên (Từ Phúc Nguyên) |
+| AI | Prompt, pipeline AI, RAG, agent, LLM Gateway, eval (`prompts/`, `evals/`, module AI trong `services/ai`) | 1. Nguyên (Từ Phúc Nguyên) → 2. Minh (Hồng Minh Dương) |
+| Document | Tài liệu trong `docs/` hoặc trên Drive: HLD, LLD, báo cáo, nghiên cứu, quy tắc | 1. Minh (Hồng Minh Dương) → 2. Nguyên (Từ Phúc Nguyên) |
+| DevOps | `infra/`, Docker, CI/CD (`.github/`), môi trường, secret | 1. Nguyên (Từ Phúc Nguyên) → 2. Đăng (Hải Đăng) |
+| UI | `apps/web`: giao diện, component, mock UI, design system | 1. Đăng (Hải Đăng) → 2. Minh (Hồng Minh Dương) |
 
 | Trường hợp | Quy tắc |
 |---|---|
-| Không tự review | Người làm task không làm Reviewer của chính task đó. Người ưu tiên trùng với người làm thì chọn người ưu tiên tiếp theo trong cùng dòng; dòng chỉ có một người thì chọn bất kỳ thành viên khác |
-| Có hai người ưu tiên | Chọn người đang phải duyệt ít task hơn (lọc Jira: `status = "In Review" AND Reviewer = <người>`) |
-| Người ưu tiên bận | Chọn người khác và comment lý do trên task; không để task chờ quá 1 ngày làm việc |
+| Không tự review | Người làm task không làm Reviewer của chính task đó. Người số 1 trùng với người làm thì chọn người số 2 (ví dụ Nguyên làm task AI thì Minh review) |
+| Người ưu tiên bận | Chọn người tiếp theo trong thứ tự và comment lý do trên task; không để task chờ quá 1 ngày làm việc. Hết người trong thứ tự thì chọn bất kỳ thành viên khác |
 | Code thuộc module của người khác | Reviewer vẫn theo bảng trên; nhờ thêm người phụ trách module ([module-owners.md](module-owners.md)) review code trên GitHub nếu PR đụng sâu vào module đó |
 | PM chỉ định | PM có thể chỉ định Reviewer khác bảng; ghi trong comment task |
 
