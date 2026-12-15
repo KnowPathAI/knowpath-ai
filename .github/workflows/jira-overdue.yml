@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       sample:
-        description: 'Gửi dạng [MẪU], không ping ai'
+        description: 'Gửi thử, không ping ai'
         type: boolean
         default: false
 

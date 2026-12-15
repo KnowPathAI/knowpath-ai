@@ -10,7 +10,7 @@ const {
   GITHUB_EVENT_PATH,
   JIRA_BASE_URL = 'https://bro73.atlassian.net',
   JIRA_KEY_PATTERN = 'SCRUM-\\d+',
-  SAMPLE, // '1': gắn nhãn [MẪU] và không ping ai (để thử format)
+  SAMPLE, // '1': gửi thử, không ping ai
 } = process.env;
 
 if (!DISCORD_WEBHOOK_PR) {
@@ -75,7 +75,7 @@ function buildMessage() {
 }
 
 const built = buildMessage();
-const content = built && SAMPLE ? `**[MẪU]** ${built}` : built;
+const content = built;
 if (!content) {
   console.log(`Không cần gửi (${GITHUB_EVENT_NAME}/${event.action}).`);
   process.exit(0);
