@@ -49,7 +49,7 @@ const mention = (assignee) => {
   return id ? `<@${id}>` : assignee.displayName;
 };
 const block = (i, extra) =>
-  `**[${i.key}](<${JIRA_BASE_URL}/browse/${i.key}>)** ${i.fields.summary}\n└ ${mention(i.fields.assignee)} · ${extra} · ${i.fields.status.name}`;
+  `**[${i.key}](${JIRA_BASE_URL}/browse/${i.key})** ${i.fields.summary}\n└ ${mention(i.fields.assignee)} · ${extra} · ${i.fields.status.name}`;
 
 const base = `project = ${JIRA_PROJECT} AND statusCategory != Done`;
 const [overdue, dueToday] = await Promise.all([
@@ -62,39 +62,59 @@ if (overdue.length === 0 && dueToday.length === 0) {
   process.exit(0);
 }
 
-// Mỗi phần tử là một khối (tiêu đề hoặc 1 task); các khối cách nhau 1 dòng trống.
-const blocks = [
-  `⏰ **Nhắc hạn task · ${fmtDate(today)}**${PM_DISCORD_ID ? ` · PM <@${PM_DISCORD_ID}>` : ''}`,
-];
-if (overdue.length) {
-  blocks.push(`🔴 **QUÁ HẠN (${overdue.length})**`);
-  for (const i of overdue) blocks.push(block(i, `trễ **${daysBetween(i.fields.duedate, today)} ngày**`));
-}
-if (dueToday.length) {
-  blocks.push(`🟡 **HẠN HÔM NAY (${dueToday.length})**`);
-  for (const i of dueToday) blocks.push(block(i, 'hạn hôm nay'));
+const RED = 0xed4245;
+const YELLOW = 0xfee75c;
+
+// Embed có thanh màu: đỏ = quá hạn, vàng = hết hạn hôm nay.
+// Mention trong embed không ping, nên dòng ping (PM + người làm) nằm ở content.
+function sectionEmbeds(title, color, items) {
+  const embeds = [];
+  let desc = '';
+  for (const b of items) {
+    if (desc && (desc + '\n\n' + b).length > 3800) { embeds.push(desc); desc = b; }
+    else desc = desc ? `${desc}\n\n${b}` : b;
+  }
+  if (desc) embeds.push(desc);
+  return embeds.map((d, n) => ({ ...(n === 0 ? { title } : {}), description: d, color }));
 }
 
-// Discord giới hạn 2000 ký tự/tin: tách theo khối, không cắt giữa một task.
-const chunks = [];
-let cur = '';
-for (const b of blocks) {
-  if (cur && (cur + '\n\n' + b).length > 1900) { chunks.push(cur); cur = b; }
-  else cur = cur ? `${cur}\n\n${b}` : b;
-}
-if (cur) chunks.push(cur);
+const embeds = [];
+if (overdue.length)
+  embeds.push(...sectionEmbeds(`🔴 Quá hạn (${overdue.length})`, RED,
+    overdue.map((i) => block(i, `trễ **${daysBetween(i.fields.duedate, today)} ngày**`))));
+if (dueToday.length)
+  embeds.push(...sectionEmbeds(`🟡 Hết hạn hôm nay (${dueToday.length})`, YELLOW,
+    dueToday.map((i) => block(i, 'hết hạn hôm nay'))));
 
-for (const content of chunks) {
-  const res = await fetch(DISCORD_WEBHOOK_JIRA, {
+const people = [...new Set([...overdue, ...dueToday]
+  .map((i) => i.fields.assignee && userMap[i.fields.assignee.accountId])
+  .filter((id) => id && id !== PM_DISCORD_ID))];
+const content = [
+  `⏰ **Nhắc hạn task · ${fmtDate(today)}**`,
+  [PM_DISCORD_ID && `PM <@${PM_DISCORD_ID}>`, ...people.map((id) => `<@${id}>`)].filter(Boolean).join(' · '),
+].filter(Boolean).join('\n');
+
+// Discord: tối đa 10 embed và 6000 ký tự mỗi tin.
+const messages = [];
+let batch = [], size = 0;
+for (const e of embeds) {
+  const len = (e.title?.length ?? 0) + e.description.length;
+  if (batch.length && (batch.length === 10 || size + len > 5500)) { messages.push(batch); batch = []; size = 0; }
+  batch.push(e); size += len;
+}
+if (batch.length) messages.push(batch);
+
+for (const [n, batchEmbeds] of messages.entries()) {
+  const res = await fetch(`${DISCORD_WEBHOOK_JIRA}?wait=true`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      content,
-      // Discord chỉ báo mỗi người 1 lần cho mỗi tin dù được nhắc ở nhiều dòng.
+      ...(n === 0 ? { content } : {}),
+      embeds: batchEmbeds,
       allowed_mentions: SAMPLE ? { parse: [] } : { parse: ['users'] },
-      flags: 4, // SUPPRESS_EMBEDS: không hiện preview link
     }),
   });
   if (!res.ok) throw new Error(`Discord ${res.status}: ${await res.text()}`);
+  console.log('Discord message id:', (await res.json()).id);
 }
-console.log(`Đã gửi: ${overdue.length} quá hạn, ${dueToday.length} hạn hôm nay (${chunks.length} tin).`);
+console.log(`Đã gửi: ${overdue.length} quá hạn, ${dueToday.length} hết hạn hôm nay (${messages.length} tin).`);

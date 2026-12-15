@@ -6,7 +6,7 @@
 | Reviewer added later | Captain Hook | that reviewer | same |
 | Review Approved / Changes requested | Captain Hook | PR author | same |
 | Jira task → **In Review** (needs **Evidence**) | Bot Jira | the task's **Reviewer** (PM if empty) | Jira Automation rule |
-| Overdue / due today (08:30 daily) | Bot Jira | each assignee + PM | `.github/workflows/jira-overdue.yml` (only runs from `main`) |
+| Overdue (red embed) / due today (yellow embed), 08:30 daily | Bot Jira | each assignee + PM | `.github/workflows/jira-overdue.yml` (only runs from `main`) |
 
 Not notified: new PR, draft PR, comment-only reviews, merges.
 
