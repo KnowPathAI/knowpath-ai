@@ -1,0 +1,35 @@
+# Runs on every commit; CI (S06) runs the same checks on the whole repo.
+pre-commit:
+  parallel: true
+  commands:
+    web-format:
+      root: apps/web/
+      glob: "*.{ts,tsx,css,json,md,html}"
+      run: npx prettier --check {staged_files}
+    web-lint:
+      root: apps/web/
+      glob: "*.{ts,tsx}"
+      run: npx oxlint
+    core-format:
+      root: services/core/
+      glob: "*.java"
+      run: ./mvnw -q spotless:check
+    ai-lint:
+      root: services/ai/
+      glob: "*.py"
+      run: |
+        if command -v ruff >/dev/null 2>&1; then RUFF="ruff"
+        elif [ -x .venv/bin/ruff ]; then RUFF=".venv/bin/ruff"
+        elif [ -x .venv/Scripts/ruff.exe ]; then RUFF=".venv/Scripts/ruff.exe"
+        elif python3 -m ruff --version >/dev/null 2>&1; then RUFF="python3 -m ruff"
+        elif python -m ruff --version >/dev/null 2>&1; then RUFF="python -m ruff"
+        else
+          echo "ERROR: ruff not found. Set up once: cd services/ai && python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]'" >&2
+          exit 1
+        fi
+        $RUFF check . && $RUFF format --check .
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: node scripts/check-commit-msg.mjs {1}
