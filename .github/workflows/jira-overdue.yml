@@ -1,0 +1,37 @@
+# Discord: nhắc task Jira quá hạn / hạn hôm nay, 8:30 sáng (giờ VN) mỗi ngày.
+# Chỉ chạy theo lịch khi file này nằm trên nhánh mặc định (main).
+# Secret: JIRA_EMAIL, JIRA_API_TOKEN, DISCORD_WEBHOOK_JIRA
+# Variable: DISCORD_USER_MAP_JIRA (Jira accountId -> Discord ID), PM_DISCORD_ID
+name: Jira overdue reminder
+
+on:
+  schedule:
+    - cron: '30 1 * * *' # 01:30 UTC = 08:30 Asia/Ho_Chi_Minh
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: 'Gửi thử, không ping ai'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/scripts
+      - run: node .github/scripts/jira-overdue.mjs
+        env:
+          JIRA_BASE_URL: https://bro73.atlassian.net
+          JIRA_PROJECT: SCRUM
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          DISCORD_WEBHOOK_JIRA: ${{ secrets.DISCORD_WEBHOOK_JIRA }}
+          DISCORD_USER_MAP_JIRA: ${{ vars.DISCORD_USER_MAP_JIRA }}
+          PM_DISCORD_ID: ${{ vars.PM_DISCORD_ID }}
+          SAMPLE: ${{ inputs.sample && '1' || '' }}
