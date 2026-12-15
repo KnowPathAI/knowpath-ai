@@ -3,7 +3,7 @@
 | Thông tin | Nội dung |
 |---|---|
 | Người làm docs | Từ Phúc Nguyên |
-| Version hiện tại | 5 |
+| Version hiện tại | 6 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
@@ -12,6 +12,7 @@
 | 3 | Từ Phúc Nguyên | Chuyển vào `docs/rules/`; `main` không còn bắt buộc cập nhật nhánh |
 | 4 | Từ Phúc Nguyên | Ghi policy cho `pull_request_target`; lịch chạy lệch sang phút 33 |
 | 5 | Từ Phúc Nguyên | Tách kênh: yêu cầu review sang kênh riêng, tin hằng ngày giữ kênh Bot Jira |
+| 6 | Từ Phúc Nguyên | Bỏ lịch `schedule` của GitHub; cron-job.org gọi `workflow_dispatch`; In Review hỏi Jira một lần mỗi lượt |
 
 ## 1. Khi nào bot báo
 
@@ -20,9 +21,9 @@
 | PR mở ở trạng thái ready, hoặc draft chuyển **Ready for review** | Captain Hook | Mọi reviewer được gán (gộp 1 tin) | `.github/workflows/discord-pr-review.yml` |
 | Gán thêm reviewer sau đó | Captain Hook | Người vừa được gán | như trên |
 | Review **Approved** / **Changes requested** | Captain Hook | Chủ PR, kèm link nhận xét | như trên |
-| Task Jira chuyển sang **In Review** | Kênh review (webhook `DISCORD_WEBHOOK_JIRA_REVIEW`) | **Reviewer** của task (trống thì ping PM) | `.github/workflows/jira-in-review.yml`: chạy 5 phút/lần, hỏi Jira mỗi phút, mỗi lần chuyển trạng thái chỉ báo 1 lần |
-| 8:30 mỗi ngày (chạy lúc 8:33) | Bot Jira | PM và mọi người có task trong tin | `.github/workflows/jira-overdue.yml` |
-| 21:30 mỗi ngày: tổng kết (chạy lúc 21:33) | Bot Jira | Không ping (chỉ hiện tên) | `.github/workflows/jira-daily-summary.yml` |
+| Task Jira chuyển sang **In Review** | Kênh review (webhook `DISCORD_WEBHOOK_JIRA_REVIEW`) | **Reviewer** của task (trống thì ping PM) | `.github/workflows/jira-in-review.yml`: cron-job.org gọi mỗi 1-2 phút, mỗi lượt hỏi Jira 1 lần, mỗi lần chuyển trạng thái chỉ báo 1 lần |
+| 8:30 mỗi ngày | Bot Jira | PM và mọi người có task trong tin | `.github/workflows/jira-overdue.yml` |
+| 21:30 mỗi ngày: tổng kết | Bot Jira | Không ping (chỉ hiện tên) | `.github/workflows/jira-daily-summary.yml` |
 
 Không báo: PR mới (chưa gán reviewer), PR draft, review chỉ comment, PR merge.
 
@@ -36,8 +37,7 @@ Tin 8:30 gồm 3 khung màu:
 
 Tin 21:30 gom theo từng người: task chuyển sang **Done** và **In Review** trong ngày; ai không có tiến độ thì ghi "😴 Hôm nay chưa có task Done hay In Review".
 
-Workflow chạy theo lịch (`jira-overdue`, `jira-in-review`, `jira-daily-summary`) chỉ chạy khi nằm trên nhánh mặc định `main`.
-Lịch cố ý lệch vài phút (phút 33, và `2-57/5`) vì GitHub hay trễ hoặc bỏ lượt chạy ở phút :00 và :30.
+Cả ba workflow Jira chạy bằng `workflow_dispatch`, được gọi từ **cron-job.org** (lịch `schedule` của GitHub không chạy được ở repo này). Mỗi job gọi `POST /repos/KnowPathAI/knowpath-ai/actions/workflows/<file>/dispatches` với body `{"ref":"main"}`, token fine-grained chỉ có quyền Actions: Read and write trên repo này (hết hạn sau 90 ngày, nhớ đổi). Lịch: In Review mỗi 1-2 phút; nhắc hạn 8:30; tổng kết 21:30 (múi giờ Asia/Ho_Chi_Minh).
 
 Workflow `discord-pr-review.yml` dùng `pull_request_target`, mà GitHub chặn trigger này mặc định ở repo công khai. Đã có Actions policy "Allow pull_request_target for Discord PR review" (Settings → Actions → Policies) cho phép riêng workflow đó; xóa policy thì bot PR sẽ báo `startup_failure`.
 

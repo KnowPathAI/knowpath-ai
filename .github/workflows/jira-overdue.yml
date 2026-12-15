@@ -1,12 +1,10 @@
 # Discord: nhắc task Jira quá hạn / hạn hôm nay, 8:30 sáng (giờ VN) mỗi ngày.
-# Chỉ chạy theo lịch khi file này nằm trên nhánh mặc định (main).
+# Lịch gọi nằm ngoài GitHub: cron-job.org gọi workflow_dispatch lúc 8:30 hằng ngày (giờ VN).
 # Secret: JIRA_EMAIL, JIRA_API_TOKEN, DISCORD_WEBHOOK_JIRA
 # Variable: DISCORD_USER_MAP_JIRA (Jira accountId -> Discord ID), PM_DISCORD_ID
 name: Jira overdue reminder
 
 on:
-  schedule:
-    - cron: '33 1 * * *' # 01:33 UTC = 08:33 Asia/Ho_Chi_Minh
   workflow_dispatch:
     inputs:
       sample:

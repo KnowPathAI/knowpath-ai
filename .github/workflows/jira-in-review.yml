@@ -1,13 +1,11 @@
 # Discord: báo khi task Jira chuyển sang In Review.
-# GitHub chỉ cho lịch tối thiểu 5 phút, nên mỗi lượt chạy ~5 phút và hỏi Jira mỗi 60 giây
-# → độ trễ thường ~1 phút. Chỉ chạy theo lịch khi file này nằm trên nhánh mặc định (main).
+# Lịch gọi nằm ngoài GitHub: cron-job.org gọi workflow_dispatch mỗi 1-2 phút (lịch schedule của GitHub không chạy được ở repo này).
+# Mỗi lượt chỉ hỏi Jira 1 lần; chống gửi trùng bằng changelog id.
 # Secret: JIRA_EMAIL, JIRA_API_TOKEN, DISCORD_WEBHOOK_JIRA_REVIEW (kênh riêng cho yêu cầu review)
 # Variable: DISCORD_USER_MAP_JIRA, PM_DISCORD_ID
 name: Jira in review
 
 on:
-  schedule:
-    - cron: '2-57/5 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,7 +19,7 @@ concurrency:
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v5
         with:
@@ -31,7 +29,7 @@ jobs:
           JIRA_BASE_URL: https://bro73.atlassian.net
           JIRA_PROJECT: SCRUM
           REVIEW_STATUS: In Review
-          DURATION_SECONDS: '290'
+          DURATION_SECONDS: '0'
           POLL_SECONDS: '60'
           LOOKBACK_MINUTES: '60'
           JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
