@@ -3,7 +3,7 @@
 | Thông tin | Nội dung |
 |---|---|
 | Người làm docs | Từ Phúc Nguyên |
-| Version hiện tại | 4 |
+| Version hiện tại | 5 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
@@ -11,6 +11,7 @@
 | 2 | Từ Phúc Nguyên | Viết lại tiếng Việt; In Review chạy bằng GitHub Actions; nhắc hạn dạng khung màu và kế hoạch hôm nay; tổng kết 21:30; luật nhánh phải cập nhật |
 | 3 | Từ Phúc Nguyên | Chuyển vào `docs/rules/`; `main` không còn bắt buộc cập nhật nhánh |
 | 4 | Từ Phúc Nguyên | Ghi policy cho `pull_request_target`; lịch chạy lệch sang phút 33 |
+| 5 | Từ Phúc Nguyên | Tách kênh: yêu cầu review sang kênh riêng, tin hằng ngày giữ kênh Bot Jira |
 
 ## 1. Khi nào bot báo
 
@@ -19,7 +20,7 @@
 | PR mở ở trạng thái ready, hoặc draft chuyển **Ready for review** | Captain Hook | Mọi reviewer được gán (gộp 1 tin) | `.github/workflows/discord-pr-review.yml` |
 | Gán thêm reviewer sau đó | Captain Hook | Người vừa được gán | như trên |
 | Review **Approved** / **Changes requested** | Captain Hook | Chủ PR, kèm link nhận xét | như trên |
-| Task Jira chuyển sang **In Review** | Bot Jira | **Reviewer** của task (trống thì ping PM) | `.github/workflows/jira-in-review.yml`: chạy 5 phút/lần, hỏi Jira mỗi phút, mỗi lần chuyển trạng thái chỉ báo 1 lần |
+| Task Jira chuyển sang **In Review** | Kênh review (webhook `DISCORD_WEBHOOK_JIRA_REVIEW`) | **Reviewer** của task (trống thì ping PM) | `.github/workflows/jira-in-review.yml`: chạy 5 phút/lần, hỏi Jira mỗi phút, mỗi lần chuyển trạng thái chỉ báo 1 lần |
 | 8:30 mỗi ngày (chạy lúc 8:33) | Bot Jira | PM và mọi người có task trong tin | `.github/workflows/jira-overdue.yml` |
 | 21:30 mỗi ngày: tổng kết (chạy lúc 21:33) | Bot Jira | Không ping (chỉ hiện tên) | `.github/workflows/jira-daily-summary.yml` |
 
@@ -45,7 +46,8 @@ Workflow `discord-pr-review.yml` dùng `pull_request_target`, mà GitHub chặn 
 | Loại | Tên | Nội dung |
 |---|---|---|
 | Secret | `DISCORD_WEBHOOK_PR` | Webhook kênh Captain Hook |
-| Secret | `DISCORD_WEBHOOK_JIRA` | Webhook kênh Bot Jira |
+| Secret | `DISCORD_WEBHOOK_JIRA` | Webhook kênh Bot Jira: tin hằng ngày (nhắc hạn 8:30, tổng kết 21:30) |
+| Secret | `DISCORD_WEBHOOK_JIRA_REVIEW` | Webhook kênh nhận yêu cầu review khi task sang In Review |
 | Secret | `JIRA_EMAIL`, `JIRA_API_TOKEN` | Tài khoản Jira dùng để đọc task và ghi dấu "đã báo" |
 | Variable | `DISCORD_USER_MAP` | `{"<github login>": "<discord user id>"}` |
 | Variable | `DISCORD_USER_MAP_JIRA` | `{"<jira accountId>": "<discord user id>"}`; cũng là danh sách thành viên trong "Kế hoạch hôm nay" |
