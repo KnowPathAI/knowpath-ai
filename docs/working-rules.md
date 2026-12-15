@@ -88,7 +88,7 @@ phần chính của task (phần chiếm nhiều thay đổi nhất).
 | Trường hợp | Quy tắc |
 |---|---|
 | Không tự review | Người làm task không làm Reviewer của chính task đó. Người ưu tiên trùng với người làm thì chọn người ưu tiên tiếp theo trong cùng dòng; dòng chỉ có một người thì chọn bất kỳ thành viên khác |
-| Có hai người ưu tiên | Chọn người đang ít task In Review hơn (xem khung "Kế hoạch hôm nay" lúc 8:30) |
+| Có hai người ưu tiên | Chọn người đang phải duyệt ít task hơn (lọc Jira: `status = "In Review" AND Reviewer = <người>`) |
 | Người ưu tiên bận | Chọn người khác và comment lý do trên task; không để task chờ quá 1 ngày làm việc |
 | Code thuộc module của người khác | Reviewer vẫn theo bảng trên; nhờ thêm người phụ trách module ([module-owners.md](module-owners.md)) review code trên GitHub nếu PR đụng sâu vào module đó |
 | PM chỉ định | PM có thể chỉ định Reviewer khác bảng; ghi trong comment task |
