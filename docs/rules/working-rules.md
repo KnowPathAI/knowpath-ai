@@ -5,13 +5,14 @@
 | Task | [KPA S07: rules] https://bro73.atlassian.net/browse/SCRUM-301 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh, Hải Đăng |
-| Version hiện tại | 3 |
+| Version hiện tại | 4 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu |
 | 2 | Từ Phúc Nguyên | Chuyển hướng dẫn chi tiết về work doc sang `work-doc-guide.md` |
 | 3 | Từ Phúc Nguyên | Thêm quy trình Jira: trạng thái, Evidence, Reviewer và ưu tiên Reviewer theo loại task, duyệt, Done, task nhiều PR, hạn, thông báo Discord |
+| 4 | Từ Phúc Nguyên | Reviewer được phép nhiều người (ít nhất 1); Jira đã chặn chuyển In Review khi thiếu Reviewer hoặc Evidence |
 
 Quy tắc code nằm ở [coding-rules.md](coding-rules.md). File này ghi cách nhóm làm một task, từ
 Jira đến PR và tài liệu.
@@ -67,10 +68,10 @@ Chỉ chuyển khi đủ cả ba:
 | Mục | Quy tắc |
 |---|---|
 | Evidence | Field **Evidence** trên Jira có bằng chứng đã xong: link **mọi** PR của task, link tài liệu (repo hoặc Drive), ảnh chụp hoặc kết quả test khi cần. Không có Evidence thì không chuyển In Review |
-| Reviewer | Field **Reviewer** trên Jira là **một** người chịu trách nhiệm duyệt task. Chọn theo mục 5.3 |
-| Reviewer trên GitHub | Reviewer của Jira phải được request review trên **mọi** PR của task. Có thể nhờ thêm người khác review code, nhưng người duyệt task vẫn là Reviewer trên Jira |
+| Reviewer | Field **Reviewer** trên Jira gồm **ít nhất một** người chịu trách nhiệm duyệt task (Jira chặn chuyển In Review khi để trống). Cần nhiều người xem trước khi merge thì thêm vào field. Chọn theo mục 5.3 |
+| Reviewer trên GitHub | Mọi Reviewer của Jira phải được request review trên **mọi** PR của task. Có thể nhờ thêm người khác review code, nhưng người duyệt task vẫn là Reviewer trên Jira |
 
-Khi task sang In Review, bot báo Reviewer trên Discord ([discord-notifications.md](discord-notifications.md)).
+Khi task sang In Review, bot báo các Reviewer trên Discord (ping tất cả) ([discord-notifications.md](discord-notifications.md)).
 
 ### 5.3. Chọn Reviewer
 
@@ -106,7 +107,7 @@ Reviewer duyệt trong vòng 1 ngày làm việc kể từ khi được báo. Kh
 
 | Mục | Quy tắc |
 |---|---|
-| Điều kiện một PR "xanh" | Đã được Reviewer approve, check bắt buộc pass, nhánh đã cập nhật với `dev` (nếu GitHub báo *out-of-date* thì bấm **Update branch** hoặc `git merge origin/dev`) |
+| Điều kiện một PR "xanh" | Mọi Reviewer được gán đã approve, check bắt buộc pass, nhánh đã cập nhật với `dev` (nếu GitHub báo *out-of-date* thì bấm **Update branch** hoặc `git merge origin/dev`) |
 | Task có nhiều PR | Chỉ merge khi **tất cả** PR của task đều xanh. Một PR chưa xanh thì chưa merge PR nào của task, để `dev` không chứa task làm dở |
 | Thứ tự | PR phụ thuộc nhau thì merge theo thứ tự phụ thuộc, ghi thứ tự trong mô tả PR |
 | Không bỏ qua luật | Không dùng quyền admin để merge khi PR chưa xanh |
@@ -132,6 +133,4 @@ Task Done thì không mở lại; phát sinh việc mới thì tạo task mới 
 
 | Mục | Trạng thái |
 |---|---|
-| Field Evidence, Reviewer trên Jira | Chờ tạo field (Project settings → Work types) |
-| Chặn chuyển In Review khi thiếu Evidence | Chờ có field; trước đó Reviewer tự kiểm tra |
 | PR cuối merge thì task tự Done | Đang làm tay (mục 5.6); có thể tự động bằng bot sau |
