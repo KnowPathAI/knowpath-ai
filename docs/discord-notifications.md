@@ -28,7 +28,7 @@ Tin 8:30 gồm 3 khung màu:
 |---|---|
 | 🔴 Quá hạn | Task chưa Done/Cancelled đã qua hạn, trễ lâu nhất lên đầu |
 | 🟡 Hết hạn hôm nay | Task chưa Done/Cancelled có hạn hôm nay |
-| 📋 Kế hoạch hôm nay | Từng thành viên và các task **In Progress** của họ; ai chưa có task cũng được liệt kê |
+| 📋 Kế hoạch hôm nay | Từng thành viên và các task **In Progress** của họ; ai không có task In Progress thì ghi "⚠️ Đang không làm gì" để PM nhắc |
 
 Workflow chạy theo lịch (`jira-overdue`, `jira-in-review`) chỉ chạy khi nằm trên nhánh mặc định `main`.
 

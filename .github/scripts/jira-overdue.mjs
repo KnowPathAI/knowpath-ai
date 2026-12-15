@@ -108,7 +108,7 @@ for (const [accountId, issues] of byPerson) {
     : userMap[accountId] ? `<@${userMap[accountId]}>` : `**${names.get(accountId) ?? (await displayName(accountId))}**`;
   planBlocks.push(issues.length
     ? [who, ...issues.map((i) => `• [${i.key}](${JIRA_BASE_URL}/browse/${i.key}) ${i.fields.summary}${i.fields.duedate ? ` · hạn ${fmtDate(i.fields.duedate).slice(0, 5)}` : ''}`)].join('\n')
-    : `${who} · _chưa có task ${PLAN_STATUS}_`);
+    : `${who} · ⚠️ **Đang không làm gì**`);
 }
 // Người có task trước, người trống việc cuối.
 planBlocks.sort((a, b) => b.includes('\n') - a.includes('\n'));
