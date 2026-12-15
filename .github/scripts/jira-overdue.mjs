@@ -49,8 +49,6 @@ const mention = (assignee) => {
   const id = userMap[assignee.accountId];
   return id ? `<@${id}>` : assignee.displayName;
 };
-const block = (i, extra) =>
-  `**[${i.key}](${JIRA_BASE_URL}/browse/${i.key})** ${i.fields.summary}\n└ ${mention(i.fields.assignee)} · ${extra} · ${i.fields.status.name}`;
 
 const base = `project = ${JIRA_PROJECT} AND statusCategory != Done`;
 const [overdue, dueToday, inProgress] = await Promise.all([
@@ -68,29 +66,38 @@ async function displayName(accountId) {
 }
 
 const RED = 0xed4245;
-const BLUE = 0x5865f2;
 const YELLOW = 0xfee75c;
+const BLUE = 0x5865f2;
 
-// Embed có thanh màu: đỏ = quá hạn, vàng = hết hạn hôm nay.
-// Mention trong embed không ping, nên dòng ping (PM + người làm) nằm ở content.
-function sectionEmbeds(title, color, items) {
-  const embeds = [];
-  let desc = '';
-  for (const b of items) {
-    if (desc && (desc + '\n\n' + b).length > 3800) { embeds.push(desc); desc = b; }
-    else desc = desc ? `${desc}\n\n${b}` : b;
+// Tin dạng Components V2: container có thanh màu, chữ to bằng tin nhắn thường
+// (embed bị Discord hiển thị chữ nhỏ). Mention trong Text Display vẫn ping.
+const text = (content) => ({ type: 10, content });
+const separator = () => ({ type: 14, divider: true, spacing: 1 });
+const link = (key) => `[${key}](${JIRA_BASE_URL}/browse/${key})`;
+const due = (i) => (i.fields.duedate ? `hạn ${fmtDate(i.fields.duedate).slice(0, 5)}` : 'chưa có hạn');
+
+// Mỗi mục là một Text Display; tách thành nhiều container nếu một container quá dài.
+function sections(title, color, items) {
+  const out = [];
+  let cur = [text(`### ${title}`)], len = title.length;
+  for (const it of items) {
+    if (len + it.length > 3000 || cur.length >= 30) { out.push(cur); cur = []; len = 0; }
+    cur.push(text(it)); len += it.length;
   }
-  if (desc) embeds.push(desc);
-  return embeds.map((d, n) => ({ ...(n === 0 ? { title } : {}), description: d, color }));
+  out.push(cur);
+  return out.map((components) => ({ type: 17, accent_color: color, components }));
 }
 
-const embeds = [];
+const taskBlock = (i, extra) =>
+  `**${link(i.key)}** ${i.fields.summary}\n└ ${mention(i.fields.assignee)} · ${extra} · ${i.fields.status.name}`;
+
+const containers = [];
 if (overdue.length)
-  embeds.push(...sectionEmbeds(`🔴 Quá hạn (${overdue.length})`, RED,
-    overdue.map((i) => block(i, `trễ **${daysBetween(i.fields.duedate, today)} ngày**`))));
+  containers.push(...sections(`🔴 Quá hạn (${overdue.length})`, RED,
+    overdue.map((i) => taskBlock(i, `trễ **${daysBetween(i.fields.duedate, today)} ngày**`))));
 if (dueToday.length)
-  embeds.push(...sectionEmbeds(`🟡 Hết hạn hôm nay (${dueToday.length})`, YELLOW,
-    dueToday.map((i) => block(i, 'hết hạn hôm nay'))));
+  containers.push(...sections(`🟡 Hết hạn hôm nay (${dueToday.length})`, YELLOW,
+    dueToday.map((i) => taskBlock(i, 'hết hạn hôm nay'))));
 
 // Kế hoạch hôm nay: mỗi thành viên (theo bảng map) và các task đang In Progress của họ.
 const byPerson = new Map(Object.keys(userMap).map((id) => [id, []]));
@@ -102,49 +109,49 @@ for (const i of inProgress) {
   if (!byPerson.has(key)) byPerson.set(key, []);
   byPerson.get(key).push(i);
 }
-const planBlocks = [];
+const busy = [], idle = [];
 for (const [accountId, issues] of byPerson) {
   const who = accountId === 'unassigned' ? '**Chưa giao**'
     : userMap[accountId] ? `<@${userMap[accountId]}>` : `**${names.get(accountId) ?? (await displayName(accountId))}**`;
-  planBlocks.push(issues.length
-    ? [who, ...issues.map((i) => `• [${i.key}](${JIRA_BASE_URL}/browse/${i.key}) ${i.fields.summary}${i.fields.duedate ? ` · hạn ${fmtDate(i.fields.duedate).slice(0, 5)}` : ''}`)].join('\n')
-    : `${who} · ⚠️ **Đang không làm gì**`);
+  if (issues.length)
+    busy.push([`👤 ${who}`, ...issues.map((i) => `**${link(i.key)}** ${i.fields.summary}\n└ ${due(i)}`)].join('\n'));
+  else idle.push(`👤 ${who}\n└ ⚠️ **Đang không làm gì**`);
 }
-// Người có task trước, người trống việc cuối.
-planBlocks.sort((a, b) => b.includes('\n') - a.includes('\n'));
-if (planBlocks.length)
-  embeds.push(...sectionEmbeds(`📋 Kế hoạch hôm nay (${inProgress.length} task ${PLAN_STATUS})`, BLUE, planBlocks));
+const planItems = [...busy, ...idle]; // người có task trước, người trống việc cuối
+if (planItems.length)
+  containers.push(...sections(`📋 Kế hoạch hôm nay (${inProgress.length} task ${PLAN_STATUS})`, BLUE, planItems));
 
-const people = [...new Set([...overdue, ...dueToday, ...inProgress]
-  .map((i) => i.fields.assignee && userMap[i.fields.assignee.accountId])
-  .filter((id) => id && id !== PM_DISCORD_ID))];
-if (embeds.length === 0) {
+if (containers.length === 0) {
   console.log('Không có gì để nhắc, không gửi.');
   process.exit(0);
 }
 
-const content = [
-  `⏰ **Nhắc hạn task · ${fmtDate(today)}**`,
+const people = [...new Set([...overdue, ...dueToday, ...inProgress]
+  .map((i) => i.fields.assignee && userMap[i.fields.assignee.accountId])
+  .filter((id) => id && id !== PM_DISCORD_ID))];
+const header = text([
+  `## ⏰ Nhắc hạn task · ${fmtDate(today)}`,
   [PM_DISCORD_ID && `PM <@${PM_DISCORD_ID}>`, ...people.map((id) => `<@${id}>`)].filter(Boolean).join(' · '),
-].filter(Boolean).join('\n');
+].filter(Boolean).join('\n'));
 
-// Discord: tối đa 10 embed và 6000 ký tự mỗi tin.
+// Discord: tối đa 40 component và 4000 ký tự chữ mỗi tin → gom container theo giới hạn.
+const count = (c) => 1 + c.components.length;
+const chars = (c) => c.components.reduce((n, t) => n + t.content.length, 0);
 const messages = [];
-let batch = [], size = 0;
-for (const e of embeds) {
-  const len = (e.title?.length ?? 0) + e.description.length;
-  if (batch.length && (batch.length === 10 || size + len > 5500)) { messages.push(batch); batch = []; size = 0; }
-  batch.push(e); size += len;
+let batch = [header], n = 1, size = header.content.length;
+for (const c of containers) {
+  if (batch.length && (n + count(c) > 40 || size + chars(c) > 3800)) { messages.push(batch); batch = []; n = 0; size = 0; }
+  batch.push(c); n += count(c); size += chars(c);
 }
 if (batch.length) messages.push(batch);
 
-for (const [n, batchEmbeds] of messages.entries()) {
-  const res = await fetch(`${DISCORD_WEBHOOK_JIRA}?wait=true`, {
+for (const components of messages) {
+  const res = await fetch(`${DISCORD_WEBHOOK_JIRA}?wait=true&with_components=true`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      ...(n === 0 ? { content } : {}),
-      embeds: batchEmbeds,
+      flags: 1 << 15, // IS_COMPONENTS_V2
+      components,
       allowed_mentions: SAMPLE ? { parse: [] } : { parse: ['users'] },
     }),
   });
