@@ -5,7 +5,7 @@
 | PR opened as ready / draft → Ready for review | Captain Hook | all requested reviewers (one message) | `.github/workflows/discord-pr-review.yml` |
 | Reviewer added later | Captain Hook | that reviewer | same |
 | Review Approved / Changes requested | Captain Hook | PR author | same |
-| Jira task → **In Review** (needs **Evidence**) | Bot Jira | the task's **Reviewer** (PM if empty) | Jira Automation rule |
+| Jira task → **In Review** (needs **Evidence**) | Bot Jira | the task's **Reviewer** (PM if empty) | `.github/workflows/jira-in-review.yml` (every 5 min, polls each minute; only runs from `main`) |
 | Overdue (red embed) / due today (yellow embed), 08:30 daily | Bot Jira | each assignee + PM | `.github/workflows/jira-overdue.yml` (only runs from `main`) |
 
 Not notified: new PR, draft PR, comment-only reviews, merges.
