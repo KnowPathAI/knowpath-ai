@@ -1,0 +1,31 @@
+{
+  "slug": "connected-learning",
+  "title": {
+    "en": "Learning, connected",
+    "vi": "Học tập, kết nối"
+  },
+  "pages": [
+    {
+      "id": "understanding",
+      "title": {
+        "en": "From ideas to understanding",
+        "vi": "Từ ý tưởng đến hiểu biết"
+      },
+      "content": {
+        "en": "Connect a concept to an example. Explain it in your own words. Revisit it with a question. These connections help organize your learning.",
+        "vi": "Kết nối khái niệm với ví dụ. Giải thích bằng lời của bạn. Ôn lại qua câu hỏi. Các kết nối này giúp tổ chức việc học."
+      }
+    },
+    {
+      "id": "practice",
+      "title": {
+        "en": "Practice with intention",
+        "vi": "Luyện tập có chủ đích"
+      },
+      "content": {
+        "en": "A deliberate question can reveal what needs another look. Use feedback to choose your next step.",
+        "vi": "Câu hỏi có chủ đích giúp nhận ra điều cần xem lại. Dùng phản hồi để chọn bước tiếp theo."
+      }
+    }
+  ]
+}

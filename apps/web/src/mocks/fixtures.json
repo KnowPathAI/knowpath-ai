@@ -1,0 +1,482 @@
+{
+  "workspaces": [
+    {
+      "id": "ml",
+      "name": {
+        "en": "Machine Learning",
+        "vi": "Học máy"
+      },
+      "description": {
+        "en": "From data to understanding",
+        "vi": "Từ dữ liệu đến hiểu biết"
+      },
+      "initials": "ML"
+    },
+    {
+      "id": "ds",
+      "name": {
+        "en": "Data Structures",
+        "vi": "Cấu trúc dữ liệu"
+      },
+      "description": {
+        "en": "The shape of efficient thinking",
+        "vi": "Cấu trúc của tư duy hiệu quả"
+      },
+      "initials": "DS"
+    }
+  ],
+  "users": [
+    {
+      "id": "demo-learner",
+      "name": "Demo Learner",
+      "role": "Learner"
+    }
+  ],
+  "sources": [
+    {
+      "id": "ml-s1",
+      "wid": "ml",
+      "name": "Learning from data.pdf",
+      "title": {
+        "en": "Learning from data",
+        "vi": "Học từ dữ liệu"
+      },
+      "status": "INDEXED",
+      "tag": "foundations",
+      "folder": "foundations",
+      "size": 246000,
+      "passage": {
+        "id": "ml-passage1",
+        "page": 2,
+        "text": {
+          "en": "A model learns patterns from training examples. Generalization describes how well those patterns apply to unseen data.",
+          "vi": "Mô hình học quy luật từ ví dụ huấn luyện. Khái quát hóa mô tả khả năng áp dụng quy luật cho dữ liệu chưa gặp."
+        }
+      }
+    },
+    {
+      "id": "ml-s2",
+      "wid": "ml",
+      "name": "Generalization.pdf",
+      "title": {
+        "en": "Generalization",
+        "vi": "Khái quát hóa"
+      },
+      "status": "INDEXED",
+      "tag": "foundations",
+      "folder": "foundations",
+      "size": 492000,
+      "passage": {
+        "id": "ml-passage2",
+        "page": 5,
+        "text": {
+          "en": "A separate validation set helps estimate performance beyond the training examples. Training accuracy alone cannot establish generalization.",
+          "vi": "Tập xác thực riêng giúp ước lượng hiệu quả ngoài ví dụ huấn luyện. Độ chính xác huấn luyện không đủ để đánh giá khái quát hóa."
+        }
+      }
+    },
+    {
+      "id": "ml-s3",
+      "wid": "ml",
+      "name": "Overfitting.pdf",
+      "title": {
+        "en": "Overfitting",
+        "vi": "Quá khớp"
+      },
+      "status": "INDEXED",
+      "tag": "practice",
+      "folder": "applications",
+      "size": 738000,
+      "passage": {
+        "id": "ml-passage3",
+        "page": 8,
+        "text": {
+          "en": "Overfitting occurs when a model fits the training data too closely, including noise. Regularization and validation can help identify and reduce it.",
+          "vi": "Quá khớp xảy ra khi mô hình khớp quá sát dữ liệu huấn luyện, kể cả nhiễu. Điều chuẩn và xác thực giúp phát hiện và giảm hiện tượng này."
+        }
+      }
+    },
+    {
+      "id": "ds-s1",
+      "wid": "ds",
+      "name": "Trees and traversal.pdf",
+      "title": {
+        "en": "Trees and traversal",
+        "vi": "Cây và duyệt cây"
+      },
+      "status": "INDEXED",
+      "tag": "foundations",
+      "folder": "foundations",
+      "size": 246000,
+      "passage": {
+        "id": "ds-passage1",
+        "page": 2,
+        "text": {
+          "en": "A tree is a connected graph without cycles. Traversal visits nodes in a deliberate order, such as depth first or breadth first.",
+          "vi": "Cây là đồ thị liên thông không có chu trình. Duyệt cây thăm các nút theo thứ tự, chẳng hạn chiều sâu hoặc chiều rộng."
+        }
+      }
+    },
+    {
+      "id": "ds-s2",
+      "wid": "ds",
+      "name": "Time complexity.pdf",
+      "title": {
+        "en": "Time complexity",
+        "vi": "Độ phức tạp thời gian"
+      },
+      "status": "INDEXED",
+      "tag": "foundations",
+      "folder": "foundations",
+      "size": 492000,
+      "passage": {
+        "id": "ds-passage2",
+        "page": 5,
+        "text": {
+          "en": "Big O describes an upper bound on how an algorithm grows with input size. Balanced binary search trees support logarithmic search.",
+          "vi": "Big O mô tả giới hạn trên của tốc độ tăng theo kích thước đầu vào. Cây tìm kiếm nhị phân cân bằng hỗ trợ tìm kiếm logarit."
+        }
+      }
+    },
+    {
+      "id": "ds-s3",
+      "wid": "ds",
+      "name": "Hash tables.pdf",
+      "title": {
+        "en": "Hash tables",
+        "vi": "Bảng băm"
+      },
+      "status": "INDEXED",
+      "tag": "practice",
+      "folder": "applications",
+      "size": 738000,
+      "passage": {
+        "id": "ds-passage3",
+        "page": 8,
+        "text": {
+          "en": "A hash table maps keys to buckets using a hash function. Collisions require a resolution strategy; average lookup can be constant time.",
+          "vi": "Bảng băm ánh xạ khóa vào ô bằng hàm băm. Xung đột cần chiến lược xử lý; tra cứu trung bình có thể đạt thời gian hằng số."
+        }
+      }
+    }
+  ],
+  "wiki": [
+    {
+      "id": "ml-p1",
+      "wid": "ml",
+      "title": {
+        "en": "Learning from data",
+        "vi": "Học từ dữ liệu"
+      },
+      "content": {
+        "en": "A model learns patterns from training examples. Generalization describes how well those patterns apply to unseen data.",
+        "vi": "Mô hình học quy luật từ ví dụ huấn luyện. Khái quát hóa mô tả khả năng áp dụng quy luật cho dữ liệu chưa gặp."
+      },
+      "sourceId": "ml-s1",
+      "related": ["ml-p2"]
+    },
+    {
+      "id": "ml-p2",
+      "wid": "ml",
+      "title": {
+        "en": "Generalization",
+        "vi": "Khái quát hóa"
+      },
+      "content": {
+        "en": "A separate validation set helps estimate performance beyond the training examples. Training accuracy alone cannot establish generalization.",
+        "vi": "Tập xác thực riêng giúp ước lượng hiệu quả ngoài ví dụ huấn luyện. Độ chính xác huấn luyện không đủ để đánh giá khái quát hóa."
+      },
+      "sourceId": "ml-s2",
+      "related": ["ml-p3"]
+    },
+    {
+      "id": "ml-p3",
+      "wid": "ml",
+      "title": {
+        "en": "Overfitting",
+        "vi": "Quá khớp"
+      },
+      "content": {
+        "en": "Overfitting occurs when a model fits the training data too closely, including noise. Regularization and validation can help identify and reduce it.",
+        "vi": "Quá khớp xảy ra khi mô hình khớp quá sát dữ liệu huấn luyện, kể cả nhiễu. Điều chuẩn và xác thực giúp phát hiện và giảm hiện tượng này."
+      },
+      "sourceId": "ml-s3",
+      "related": ["ml-p1"]
+    },
+    {
+      "id": "ds-p1",
+      "wid": "ds",
+      "title": {
+        "en": "Trees and traversal",
+        "vi": "Cây và duyệt cây"
+      },
+      "content": {
+        "en": "A tree is a connected graph without cycles. Traversal visits nodes in a deliberate order, such as depth first or breadth first.",
+        "vi": "Cây là đồ thị liên thông không có chu trình. Duyệt cây thăm các nút theo thứ tự, chẳng hạn chiều sâu hoặc chiều rộng."
+      },
+      "sourceId": "ds-s1",
+      "related": ["ds-p2"]
+    },
+    {
+      "id": "ds-p2",
+      "wid": "ds",
+      "title": {
+        "en": "Time complexity",
+        "vi": "Độ phức tạp thời gian"
+      },
+      "content": {
+        "en": "Big O describes an upper bound on how an algorithm grows with input size. Balanced binary search trees support logarithmic search.",
+        "vi": "Big O mô tả giới hạn trên của tốc độ tăng theo kích thước đầu vào. Cây tìm kiếm nhị phân cân bằng hỗ trợ tìm kiếm logarit."
+      },
+      "sourceId": "ds-s2",
+      "related": ["ds-p3"]
+    },
+    {
+      "id": "ds-p3",
+      "wid": "ds",
+      "title": {
+        "en": "Hash tables",
+        "vi": "Bảng băm"
+      },
+      "content": {
+        "en": "A hash table maps keys to buckets using a hash function. Collisions require a resolution strategy; average lookup can be constant time.",
+        "vi": "Bảng băm ánh xạ khóa vào ô bằng hàm băm. Xung đột cần chiến lược xử lý; tra cứu trung bình có thể đạt thời gian hằng số."
+      },
+      "sourceId": "ds-s3",
+      "related": ["ds-p1"]
+    }
+  ],
+  "graph": [
+    {
+      "id": "ml-p1",
+      "wid": "ml",
+      "title": {
+        "en": "Learning from data",
+        "vi": "Học từ dữ liệu"
+      },
+      "x": 200,
+      "y": 110,
+      "mastery": 0.35
+    },
+    {
+      "id": "ml-p2",
+      "wid": "ml",
+      "title": {
+        "en": "Generalization",
+        "vi": "Khái quát hóa"
+      },
+      "x": 440,
+      "y": 190,
+      "mastery": 0.72
+    },
+    {
+      "id": "ml-p3",
+      "wid": "ml",
+      "title": {
+        "en": "Overfitting",
+        "vi": "Quá khớp"
+      },
+      "x": 330,
+      "y": 350,
+      "mastery": 0.5
+    },
+    {
+      "id": "ds-p1",
+      "wid": "ds",
+      "title": {
+        "en": "Trees and traversal",
+        "vi": "Cây và duyệt cây"
+      },
+      "x": 200,
+      "y": 110,
+      "mastery": 0.35
+    },
+    {
+      "id": "ds-p2",
+      "wid": "ds",
+      "title": {
+        "en": "Time complexity",
+        "vi": "Độ phức tạp thời gian"
+      },
+      "x": 440,
+      "y": 190,
+      "mastery": 0.72
+    },
+    {
+      "id": "ds-p3",
+      "wid": "ds",
+      "title": {
+        "en": "Hash tables",
+        "vi": "Bảng băm"
+      },
+      "x": 330,
+      "y": 350,
+      "mastery": 0.5
+    }
+  ],
+  "edges": [
+    {
+      "wid": "ml",
+      "from": "ml-p1",
+      "to": "ml-p2"
+    },
+    {
+      "wid": "ml",
+      "from": "ml-p2",
+      "to": "ml-p3"
+    },
+    {
+      "wid": "ml",
+      "from": "ml-p3",
+      "to": "ml-p1"
+    },
+    {
+      "wid": "ds",
+      "from": "ds-p1",
+      "to": "ds-p2"
+    },
+    {
+      "wid": "ds",
+      "from": "ds-p2",
+      "to": "ds-p3"
+    },
+    {
+      "wid": "ds",
+      "from": "ds-p3",
+      "to": "ds-p1"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ml-q1",
+      "wid": "ml",
+      "question": {
+        "en": "What best checks generalization?",
+        "vi": "Điều gì kiểm tra khái quát hóa tốt nhất?"
+      },
+      "options": [
+        {
+          "en": "Training accuracy only",
+          "vi": "Chỉ độ chính xác huấn luyện"
+        },
+        {
+          "en": "A held-out validation set",
+          "vi": "Tập xác thực độc lập"
+        },
+        {
+          "en": "More model parameters",
+          "vi": "Thêm tham số mô hình"
+        }
+      ],
+      "correct": 1,
+      "sourceId": "ml-s2",
+      "passageId": "ml-passage2"
+    },
+    {
+      "id": "ml-q2",
+      "wid": "ml",
+      "question": {
+        "en": "What is overfitting?",
+        "vi": "Quá khớp là gì?"
+      },
+      "options": [
+        {
+          "en": "Learning only broad patterns",
+          "vi": "Chỉ học quy luật chung"
+        },
+        {
+          "en": "Fitting training noise too closely",
+          "vi": "Khớp quá sát nhiễu huấn luyện"
+        },
+        {
+          "en": "Using a separate test set",
+          "vi": "Dùng tập kiểm tra riêng"
+        }
+      ],
+      "correct": 1,
+      "sourceId": "ml-s3",
+      "passageId": "ml-passage3"
+    },
+    {
+      "id": "ds-q1",
+      "wid": "ds",
+      "question": {
+        "en": "Which structure has no cycles?",
+        "vi": "Cấu trúc nào không có chu trình?"
+      },
+      "options": [
+        {
+          "en": "A tree",
+          "vi": "Cây"
+        },
+        {
+          "en": "Any graph",
+          "vi": "Mọi đồ thị"
+        },
+        {
+          "en": "A hash table",
+          "vi": "Bảng băm"
+        }
+      ],
+      "correct": 0,
+      "sourceId": "ds-s1",
+      "passageId": "ds-passage1"
+    },
+    {
+      "id": "ds-q2",
+      "wid": "ds",
+      "question": {
+        "en": "What does Big O describe?",
+        "vi": "Big O mô tả điều gì?"
+      },
+      "options": [
+        {
+          "en": "Exact seconds",
+          "vi": "Số giây chính xác"
+        },
+        {
+          "en": "Input growth bound",
+          "vi": "Giới hạn tăng theo đầu vào"
+        },
+        {
+          "en": "Screen resolution",
+          "vi": "Độ phân giải màn hình"
+        }
+      ],
+      "correct": 1,
+      "sourceId": "ds-s2",
+      "passageId": "ds-passage2"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "n1",
+      "kind": "reviewReady"
+    },
+    {
+      "id": "n2",
+      "kind": "invitation"
+    },
+    {
+      "id": "n3",
+      "kind": "healthNotice"
+    }
+  ],
+  "learning": [
+    {
+      "id": "e1",
+      "wid": "ml",
+      "kind": "quiz",
+      "score": 1,
+      "total": 2
+    },
+    {
+      "id": "e2",
+      "wid": "ds",
+      "kind": "quiz",
+      "score": 1,
+      "total": 2
+    }
+  ],
+  "chat": []
+}
