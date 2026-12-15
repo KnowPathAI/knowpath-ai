@@ -10,6 +10,7 @@ const {
   GITHUB_EVENT_PATH,
   JIRA_BASE_URL = 'https://bro73.atlassian.net',
   JIRA_KEY_PATTERN = 'SCRUM-\\d+',
+  SAMPLE, // '1': gắn nhãn [MẪU] và không ping ai (để thử format)
 } = process.env;
 
 if (!DISCORD_WEBHOOK_PR) {
@@ -33,7 +34,11 @@ function jiraLinks() {
 function reviewRequestMessage(logins) {
   if (logins.length === 0) return null;
   const jira = jiraLinks();
-  return `📣 ${logins.map(who).join(' ')} được nhờ review ${prLink}${jira ? ` · ${jira}` : ''} · bởi ${who(pr.user.login)}`;
+  return [
+    `📣 **Nhờ review** · ${logins.map(who).join(' ')}`,
+    prLink,
+    `✍️ Tác giả: ${who(pr.user.login)}${jira ? ` · 🎫 ${jira}` : ''}`,
+  ].join('\n');
 }
 
 function buildMessage() {
@@ -60,13 +65,17 @@ function buildMessage() {
     const reviewer = event.review.user.login;
     if (reviewer === pr.user.login) return null;
     const state = event.review.state.toLowerCase();
-    if (state === 'approved') return `✅ ${who(pr.user.login)} PR ${prLink} đã được ${who(reviewer)} **approve**`;
-    if (state === 'changes_requested') return `🔁 ${who(pr.user.login)} PR ${prLink}: ${who(reviewer)} **yêu cầu sửa**`;
+    const reviewLink = `[Xem nhận xét](<${event.review.html_url}>)`;
+    if (state === 'approved')
+      return [`✅ **Đã approve** · ${who(pr.user.login)}`, prLink, `👤 Reviewer: ${who(reviewer)}${event.review.body ? ` · 💬 ${reviewLink}` : ''}`].join('\n');
+    if (state === 'changes_requested')
+      return [`🔁 **Yêu cầu sửa** · ${who(pr.user.login)}`, prLink, `👤 Reviewer: ${who(reviewer)} · 💬 ${reviewLink}`].join('\n');
   }
   return null;
 }
 
-const content = buildMessage();
+const built = buildMessage();
+const content = built && SAMPLE ? `**[MẪU]** ${built}` : built;
 if (!content) {
   console.log(`Không cần gửi (${GITHUB_EVENT_NAME}/${event.action}).`);
   process.exit(0);
@@ -75,7 +84,7 @@ if (!content) {
 const res = await fetch(DISCORD_WEBHOOK_PR, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ content: content.slice(0, 2000), allowed_mentions: { parse: ['users'] }, flags: 4 }),
+  body: JSON.stringify({ content: content.slice(0, 2000), allowed_mentions: { parse: SAMPLE ? [] : ['users'] }, flags: 4 }),
 });
 if (!res.ok) throw new Error(`Discord ${res.status}: ${await res.text()}`);
 console.log('Đã gửi:', content);

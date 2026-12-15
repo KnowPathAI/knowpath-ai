@@ -48,8 +48,8 @@ const mention = (assignee) => {
   const id = userMap[assignee.accountId];
   return id ? `<@${id}>` : assignee.displayName;
 };
-const line = (i, extra) =>
-  `• [${i.key}](<${JIRA_BASE_URL}/browse/${i.key}>) ${i.fields.summary} · ${mention(i.fields.assignee)} · ${extra} · ${i.fields.status.name}`;
+const block = (i, extra) =>
+  `**[${i.key}](<${JIRA_BASE_URL}/browse/${i.key}>)** ${i.fields.summary}\n└ ${mention(i.fields.assignee)} · ${extra} · ${i.fields.status.name}`;
 
 const base = `project = ${JIRA_PROJECT} AND statusCategory != Done`;
 const [overdue, dueToday] = await Promise.all([
@@ -62,24 +62,25 @@ if (overdue.length === 0 && dueToday.length === 0) {
   process.exit(0);
 }
 
-const lines = [
+// Mỗi phần tử là một khối (tiêu đề hoặc 1 task); các khối cách nhau 1 dòng trống.
+const blocks = [
   `${SAMPLE ? '**[MẪU]** ' : ''}⏰ **Nhắc hạn task · ${fmtDate(today)}**${PM_DISCORD_ID ? ` · PM <@${PM_DISCORD_ID}>` : ''}`,
 ];
 if (overdue.length) {
-  lines.push('', `🔴 **Quá hạn (${overdue.length})**`);
-  for (const i of overdue) lines.push(line(i, `trễ **${daysBetween(i.fields.duedate, today)} ngày**`));
+  blocks.push(`🔴 **QUÁ HẠN (${overdue.length})**`);
+  for (const i of overdue) blocks.push(block(i, `trễ **${daysBetween(i.fields.duedate, today)} ngày**`));
 }
 if (dueToday.length) {
-  lines.push('', `🟡 **Hạn hôm nay (${dueToday.length})**`);
-  for (const i of dueToday) lines.push(line(i, 'hạn hôm nay'));
+  blocks.push(`🟡 **HẠN HÔM NAY (${dueToday.length})**`);
+  for (const i of dueToday) blocks.push(block(i, 'hạn hôm nay'));
 }
 
-// Discord giới hạn 2000 ký tự/tin: tách theo dòng nếu dài.
+// Discord giới hạn 2000 ký tự/tin: tách theo khối, không cắt giữa một task.
 const chunks = [];
 let cur = '';
-for (const l of lines) {
-  if ((cur + '\n' + l).length > 1900) { chunks.push(cur); cur = l; }
-  else cur = cur ? `${cur}\n${l}` : l;
+for (const b of blocks) {
+  if (cur && (cur + '\n\n' + b).length > 1900) { chunks.push(cur); cur = b; }
+  else cur = cur ? `${cur}\n\n${b}` : b;
 }
 if (cur) chunks.push(cur);
 
