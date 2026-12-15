@@ -66,12 +66,13 @@ async function checkOnce() {
     if (transitionId && sent?.value?.transitionId === transitionId) continue;
 
     const f = issue.fields;
-    // Reviewer là field nhiều người (mảng, luật workflow bắt đúng 1 người) → lấy người đầu; mảng rỗng = chưa có.
+    // Reviewer là field nhiều người (mảng, ít nhất 1 người) → ping tất cả; rỗng hoặc không có = chưa có reviewer.
     const rawReviewer = reviewerField ? f[reviewerField] : null;
-    const reviewer = (Array.isArray(rawReviewer) ? rawReviewer[0] : rawReviewer) ?? null;
+    const reviewers = (Array.isArray(rawReviewer) ? rawReviewer : rawReviewer ? [rawReviewer] : []).filter(Boolean);
+    const reviewer = reviewers.length > 0;
     const lines = [
       reviewer
-        ? `🔍 **Nhờ review task** · ${mention(reviewer)}`
+        ? `🔍 **Nhờ review task** · ${reviewers.map(mention).join(" ")}`
         : `🔍 **Nhờ review task** · PM${PM_DISCORD_ID ? ` <@${PM_DISCORD_ID}>` : ''}`,
       `**[${issue.key}](<${JIRA_BASE_URL}/browse/${issue.key}>)** ${f.summary}`,
       `└ 👤 Người làm: ${mention(f.assignee)}`,
