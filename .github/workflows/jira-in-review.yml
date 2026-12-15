@@ -1,5 +1,5 @@
 # Discord: báo khi task Jira chuyển sang In Review.
-# Lịch gọi nằm ngoài GitHub: cron-job.org gọi workflow_dispatch mỗi 1-2 phút (lịch schedule của GitHub không chạy được ở repo này).
+# Lịch gọi nằm ngoài GitHub: cron-job.org gọi workflow_dispatch mỗi 1 phút (lịch schedule của GitHub không chạy được ở repo này).
 # Mỗi lượt chỉ hỏi Jira 1 lần; chống gửi trùng bằng changelog id.
 # Secret: JIRA_EMAIL, JIRA_API_TOKEN, DISCORD_WEBHOOK_JIRA_REVIEW (kênh riêng cho yêu cầu review)
 # Variable: DISCORD_USER_MAP_JIRA, PM_DISCORD_ID

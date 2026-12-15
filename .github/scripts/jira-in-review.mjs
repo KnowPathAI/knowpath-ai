@@ -1,5 +1,5 @@
 // Báo Discord khi task Jira chuyển sang In Review (ping Reviewer, thiếu thì ping PM).
-// Hỏi Jira một lần mỗi lượt chạy (DURATION_SECONDS=0); cron-job.org gọi workflow mỗi 1-2 phút nên độ trễ ~1-2 phút.
+// Hỏi Jira một lần mỗi lượt chạy (DURATION_SECONDS=0); cron-job.org gọi workflow mỗi 1 phút nên độ trễ ~1 phút.
 // Chống gửi trùng: ghi issue property `discord-in-review` = id của lần chuyển trạng thái đã báo.
 // Env: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN, DISCORD_WEBHOOK_JIRA, DISCORD_USER_MAP_JIRA,
 //      PM_DISCORD_ID, JIRA_PROJECT, REVIEW_STATUS (mặc định "In Review"),
