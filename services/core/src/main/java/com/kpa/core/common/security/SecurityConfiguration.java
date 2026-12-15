@@ -21,9 +21,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
  * Core is both the JWT issuer (login) and its own resource server (validates the same token on
- * its protected endpoints) — one key pair, no network round-trip needed, unlike fcourt's
- * auth-service/gateway-service split where services are physically separate. Core additionally
- * accepts {@code aud=kpa-internal} tokens it issued for services/ai's own calls back in.
+ * its protected endpoints), so one key pair and no network round-trip. Internal tokens
+ * ({@code aud=kpa-internal}) flow one way only: core signs them for its calls into services/ai,
+ * which verifies them via the JWKS endpoint. services/ai does not call back into core.
  */
 @Configuration
 @EnableWebSecurity
