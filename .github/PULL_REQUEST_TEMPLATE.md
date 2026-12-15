@@ -15,11 +15,11 @@
 ## Checklist
 
 - [ ] Tests added or updated, and passing locally
-- [ ] Linter passes (`docs/coding-rules.md`)
+- [ ] Linter passes (`docs/rules/coding-rules.md`)
 - [ ] CI is green
 - [ ] No secrets committed (`.env`, keys, tokens)
 - [ ] Docs updated if behavior or API changed
-- [ ] Work doc added or updated for this task (`docs/work-doc-guide.md`)
+- [ ] Work doc added or updated for this task (`docs/rules/work-doc-guide.md`)
 - [ ] Durable decisions moved to the matching knowledge doc, not left only in the work doc
 
 ## How to test

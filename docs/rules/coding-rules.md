@@ -65,9 +65,9 @@ Không bỏ qua hook bằng `--no-verify`.
 | Merge vào `dev` | Chỉ squash merge (ruleset `protect-dev` chặn cách khác). Tiêu đề PR thành tiêu đề commit, mô tả PR thành nội dung commit, nên tiêu đề PR phải đúng `type(scope): description` |
 | Merge vào `main` | Chỉ merge commit (ruleset `main-merge-commit-only`), chỉ dùng cho PR `dev` → `main`. Squash ở đây làm `main` có commit mà `dev` không có, lần chốt đợt sau bị conflict |
 | Test | Code nghiệp vụ mới phải có test; sửa bug phải có test tái hiện. Mục tiêu coverage code mới từ **70%**, chỉ báo cáo, không chặn PR |
-| Review phần chung | `common/` (core và ai) và file này do Nguyên review (`docs/module-owners.md`) |
+| Review phần chung | `common/` (core và ai) và file này do Nguyên review (`docs/rules/module-owners.md`) |
 | Ranh giới module | Rule ghi trong doc, không chặn bằng máy; reviewer kiểm tra khi review |
-| Docs | Đặt tên và phân loại theo [README.md](README.md). Quy tắc làm việc, quy trình Jira (trạng thái, Evidence, Reviewer, merge, Done) xem [working-rules.md](working-rules.md) |
+| Docs | Đặt tên và phân loại theo [docs/README.md](../README.md). Quy tắc làm việc, quy trình Jira (trạng thái, Evidence, Reviewer, merge, Done) xem [working-rules.md](working-rules.md) |
 
 ## 3. `services/core` (Spring Boot)
 

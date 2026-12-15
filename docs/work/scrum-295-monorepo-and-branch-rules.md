@@ -184,4 +184,4 @@ https://github.com/KnowPathAI/knowpath-ai/pull/5
 - Quyền `push` (write) đã cấp cho Minh; Khoa (`Nibphamm`), Hải Đăng (`haidang2312`), Tuấn
   (`tuall-205`) cần chấp nhận lời mời org và lời mời repo. Sau đó `CODEOWNERS` hết báo "Unknown
   owner" và approval của họ mới được tính.
-- `docs/coding-rules.md` (S07) chưa có trong PR này, nằm ở PR #6.
+- `docs/rules/coding-rules.md` (S07) chưa có trong PR này, nằm ở PR #6.

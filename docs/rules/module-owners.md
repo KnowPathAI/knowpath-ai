@@ -13,6 +13,6 @@ tự gán reviewer nữa (đã bỏ `CODEOWNERS`), người mở PR tự chọn.
 | Tuấn | @tuall-205 | Generation Studio, Account & Workspace | `services/ai/app/modules/generation/`, `apps/web/src/features/account/` |
 
 **Phần chung ảnh hưởng mọi module** (`services/core/src/main/java/com/kpa/core/common/`, `services/ai/app/common/`,
-`docs/coding-rules.md`): luôn do Nguyên review.
+`docs/rules/coding-rules.md`): luôn do Nguyên review.
 
 `docs/` (các file khác), `evals/`, `prompts/` và cấu hình ở thư mục gốc: ai review cũng được.

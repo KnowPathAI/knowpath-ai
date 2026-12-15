@@ -113,7 +113,7 @@ sơ đồ thuộc "Kết quả"). Khuôn thiếu mục thật sự cần thì s�
 
 ## 5. Ví dụ
 
-Trích từ [work/scrum-296-hld.md](work/scrum-296-hld.md), mục "Quyết định và đánh đổi":
+Trích từ [work/scrum-296-hld.md](../work/scrum-296-hld.md), mục "Quyết định và đánh đổi":
 
 | Quyết định | Phương án khác | Lý do chọn | Đánh đổi |
 |---|---|---|---|

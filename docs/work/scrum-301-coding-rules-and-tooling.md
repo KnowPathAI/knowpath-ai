@@ -24,13 +24,13 @@ pre-commit hook) trước khi Sprint 1 bắt đầu, để S06 (CI) và S09 (AI 
 
 | Phần | Thay đổi |
 |---|---|
-| [`../coding-rules.md`](../coding-rules.md) | Quy tắc coding: công cụ từng tầng, quy ước chung, Spring layering, FastAPI, TypeScript, định dạng lỗi, logging, cấu hình, migration, test |
-| [`../working-rules.md`](../working-rules.md), [`../work-doc-guide.md`](../work-doc-guide.md) | Quy tắc làm việc (work doc, PR, ngôn ngữ tài liệu, sơ đồ) và hướng dẫn viết work doc |
+| [`../rules/coding-rules.md`](../rules/coding-rules.md) | Quy tắc coding: công cụ từng tầng, quy ước chung, Spring layering, FastAPI, TypeScript, định dạng lỗi, logging, cấu hình, migration, test |
+| [`../rules/working-rules.md`](../rules/working-rules.md), [`../rules/work-doc-guide.md`](../rules/work-doc-guide.md) | Quy tắc làm việc (work doc, PR, ngôn ngữ tài liệu, sơ đồ) và hướng dẫn viết work doc |
 | `services/core` | Spotless + palantir-java-format, kiểm ở `verify`; format lại code hiện có. `ErrorCode` thành interface, `CommonErrorCode` cho mã chung, mỗi module một enum |
 | `services/ai` | `ruff format`, pytest trong `pyproject.toml`; lỗi `problem+json` có trường `code`; thêm `tests/test_errors.py`; sửa dòng quá dài (E501) ở `config.py`, `errors.py` |
 | `apps/web` | Prettier (`format`, `format:check`), format lại code hiện có; `tsconfig.app.json` ghi rõ `"strict": true` |
 | Gốc repo | `lefthook.yml` (pre-commit theo tầng, `commit-msg`), `scripts/check-commit-msg.mjs`, `package.json` chỉ cho lefthook, `.gitattributes` ép LF |
-| `.github/CODEOWNERS` | Nguyên là owner của `common/` (core, ai) và `docs/coding-rules.md` |
+| `.github/CODEOWNERS` | Nguyên là owner của `common/` (core, ai) và `docs/rules/coding-rules.md` |
 
 Cách làm: dựng công cụ và viết bản đầu `coding-rules.md`; rà từng quy tắc với best practice của
 từng tầng (bảng ở mục 3); áp quyết định vào code và doc; sửa theo review của Minh; chỉnh cho khớp
@@ -82,6 +82,6 @@ https://github.com/KnowPathAI/knowpath-ai/pull/6
 ## 6. Còn mở
 
 - Ví dụ theo module bổ sung khi module đầu tiên có code (Sprint 1).
-- Filter `X-Request-Id`, fail-fast `KPA_ENV`, CI hai tầng, bảng mã lỗi: mục 7 của [`../coding-rules.md`](../coding-rules.md).
+- Filter `X-Request-Id`, fail-fast `KPA_ENV`, CI hai tầng, bảng mã lỗi: mục 7 của [`../rules/coding-rules.md`](../rules/coding-rules.md).
 - Tiêu chí "cả nhóm đã đọc và đồng ý" của Jira: cần mọi người xác nhận trên task.
 - Luật commit/branch có thể tách khỏi `coding-rules.md` sang `git-conventions.md`. Chưa chốt; quyết định khi review PR #6.

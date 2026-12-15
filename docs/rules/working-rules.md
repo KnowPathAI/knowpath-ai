@@ -39,7 +39,7 @@ Jira đến PR và tài liệu.
 |---|---|
 | Ngôn ngữ | Tài liệu làm việc trong repo (`docs/`, trừ `README.md`) viết tiếng Việt. Mọi `README.md` và tài liệu nộp giảng viên viết tiếng Anh. Code và comment tiếng Anh ([coding-rules.md](coding-rules.md) mục 2) |
 | Sơ đồ | Chỉ commit ảnh `.png` vào `docs/`, không commit file nguồn `.drawio` |
-| Đặt tên | Theo [README.md](README.md); tài liệu trên Drive theo [drive-naming.md](drive-naming.md) |
+| Đặt tên | Theo [docs/README.md](../README.md); tài liệu trên Drive theo [drive-naming.md](drive-naming.md) |
 
 ## 4. Trạng thái Jira
 
