@@ -26,6 +26,8 @@ Named by topic: no Jira code, lowercase kebab-case. People find them by what the
 - `hld.md`: high-level design (S02); diagrams are exported `.png` images in `hld/`
 - `lld/`: low-level design per flow (S08)
 - `db/`: ER diagram, migrations reference (S03)
+- [`design/ui.md`](design/ui.md): shared design system, component usage and app shell (S05)
+- [`design/assets.md`](design/assets.md): provenance of shared frontend assets
 - `ui/`: mock UI flow write-ups (S13a-e)
 - `research/`: slide/video (S11) and memory/Feynman (S12) research reports
 - `api/`: API contract reference (S04, Sprint 1)
