@@ -66,7 +66,9 @@ async function checkOnce() {
     if (transitionId && sent?.value?.transitionId === transitionId) continue;
 
     const f = issue.fields;
-    const reviewer = reviewerField ? f[reviewerField] : null;
+    // Reviewer là field nhiều người (mảng, luật workflow bắt đúng 1 người) → lấy người đầu; mảng rỗng = chưa có.
+    const rawReviewer = reviewerField ? f[reviewerField] : null;
+    const reviewer = (Array.isArray(rawReviewer) ? rawReviewer[0] : rawReviewer) ?? null;
     const lines = [
       reviewer
         ? `🔍 **Nhờ review task** · ${mention(reviewer)}`
