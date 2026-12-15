@@ -1,5 +1,5 @@
-# Discord: tổng kết cuối ngày lúc 21:30 (giờ VN): mỗi người hôm nay có task nào sang Done / In Review.
-# Lịch gọi nằm ngoài GitHub: cron-job.org gọi workflow_dispatch lúc 21:30 hằng ngày (giờ VN).
+# Discord: tổng kết cuối ngày lúc 22:50 (giờ VN): mỗi người hôm nay có task nào sang Done / In Review.
+# Lịch gọi nằm ngoài GitHub: cron-job.org gọi workflow_dispatch lúc 22:50 hằng ngày (giờ VN).
 # Secret: JIRA_EMAIL, JIRA_API_TOKEN, DISCORD_WEBHOOK_JIRA · Variable: DISCORD_USER_MAP_JIRA
 name: Jira daily summary
 
