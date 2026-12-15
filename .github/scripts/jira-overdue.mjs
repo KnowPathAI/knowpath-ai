@@ -2,7 +2,7 @@
 // Env: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN, DISCORD_WEBHOOK_JIRA,
 //      DISCORD_USER_MAP_JIRA (JSON: Jira accountId -> Discord user ID),
 //      PM_DISCORD_ID, JIRA_PROJECT (mặc định SCRUM),
-//      SAMPLE=1 (tùy chọn: gắn nhãn [MẪU] và không ping ai).
+//      SAMPLE=1 (tùy chọn: gửi thử, không ping ai).
 const {
   JIRA_BASE_URL = 'https://bro73.atlassian.net',
   JIRA_EMAIL,
@@ -64,7 +64,7 @@ if (overdue.length === 0 && dueToday.length === 0) {
 
 // Mỗi phần tử là một khối (tiêu đề hoặc 1 task); các khối cách nhau 1 dòng trống.
 const blocks = [
-  `${SAMPLE ? '**[MẪU]** ' : ''}⏰ **Nhắc hạn task · ${fmtDate(today)}**${PM_DISCORD_ID ? ` · PM <@${PM_DISCORD_ID}>` : ''}`,
+  `⏰ **Nhắc hạn task · ${fmtDate(today)}**${PM_DISCORD_ID ? ` · PM <@${PM_DISCORD_ID}>` : ''}`,
 ];
 if (overdue.length) {
   blocks.push(`🔴 **QUÁ HẠN (${overdue.length})**`);
