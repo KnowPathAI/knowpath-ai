@@ -2,10 +2,12 @@
 # Secret: DISCORD_WEBHOOK_PR · Variable: DISCORD_USER_MAP (GitHub login -> Discord ID)
 name: Discord PR review
 
+# pull_request_target: chạy bằng code của nhánh base, nên PR đang conflict vẫn được báo.
+# An toàn vì chỉ chạy script của base và đọc dữ liệu sự kiện, không chạy code của PR.
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, ready_for_review, review_requested]
-  pull_request_review:
+  pull_request_review: # không có bản _target; PR conflict sẽ không báo kết quả review
     types: [submitted]
 
 permissions:
