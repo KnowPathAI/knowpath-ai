@@ -67,7 +67,7 @@ Không bỏ qua hook bằng `--no-verify`.
 | Test | Code nghiệp vụ mới phải có test; sửa bug phải có test tái hiện. Mục tiêu coverage code mới từ **70%**, chỉ báo cáo, không chặn PR |
 | Review phần chung | `common/` (core và ai) và file này do Nguyên review (`docs/module-owners.md`) |
 | Ranh giới module | Rule ghi trong doc, không chặn bằng máy; reviewer kiểm tra khi review |
-| Docs | Đặt tên và phân loại theo [README.md](README.md). Quy tắc làm việc xem [working-rules.md](working-rules.md) |
+| Docs | Đặt tên và phân loại theo [README.md](README.md). Quy tắc làm việc, quy trình Jira (trạng thái, Evidence, Reviewer, merge, Done) xem [working-rules.md](working-rules.md) |
 
 ## 3. `services/core` (Spring Boot)
 
