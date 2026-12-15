@@ -3,12 +3,13 @@
 | Thông tin | Nội dung |
 |---|---|
 | Người làm docs | Từ Phúc Nguyên |
-| Version hiện tại | 2 |
+| Version hiện tại | 3 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu (tiếng Anh) |
 | 2 | Từ Phúc Nguyên | Viết lại tiếng Việt; In Review chạy bằng GitHub Actions; nhắc hạn dạng khung màu và kế hoạch hôm nay; tổng kết 21:30; luật nhánh phải cập nhật |
+| 3 | Từ Phúc Nguyên | Chuyển vào `docs/rules/`; `main` không còn bắt buộc cập nhật nhánh |
 
 ## 1. Khi nào bot báo
 
@@ -52,6 +53,6 @@ Gửi thử tin 8:30 mà không ping ai: Actions → *Jira overdue reminder* →
 
 ## 3. Luật nhánh
 
-PR vào `dev` và `main` phải **cập nhật** với nhánh đích trước khi merge (check bắt buộc `up-to-date`, chế độ strict).
+PR vào `dev` phải **cập nhật** với nhánh đích trước khi merge (check bắt buộc `up-to-date`, chế độ strict). `main` chỉ nhận merge commit từ `dev`, không bắt buộc cập nhật.
 GitHub báo *This branch is out-of-date* thì bấm **Update branch**, hoặc chạy `git merge origin/dev` rồi push.
 Quy trình Jira và PR đầy đủ ở [working-rules.md](working-rules.md).

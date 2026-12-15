@@ -16,7 +16,7 @@ Jira: project `SCRUM` (team "Bro73"), epic `SCRUM-294` for Sprint 0.
 | `infra` | Infra, Docker Compose, CI/CD, IaC | Docker, GitHub Actions |
 | `evals` | Eval datasets and scripts (retrieval, citation, lint) | — |
 | `prompts` | Versioned LLM prompts | — |
-| `docs` | HLD, LLD, design, coding rules | Markdown |
+| `docs` | HLD, LLD, design, team rules (`docs/rules`) | Markdown |
 
 Each top-level folder has its own `README.md` with specifics.
 
@@ -44,7 +44,20 @@ starting it needs a local PostgreSQL (see `services/core/README.md`).
 
 ## Contributing
 
-- Branch off `main`, open a PR — see `.github/PULL_REQUEST_TEMPLATE.md`.
-- `main` is protected: no direct pushes, ≥ 1 approval required.
-- Coding rules: `docs/coding-rules.md` (added in task S07).
-- AI-agent setup (Claude Code skills, hooks): `CLAUDE.md` (added in task S09).
+Read [`docs/rules/working-rules.md`](docs/rules/working-rules.md) before your first task. Team docs are in Vietnamese;
+READMEs and code are in English.
+
+| Need | Read |
+|---|---|
+| Code rules, lint, commits, branches | [`docs/rules/coding-rules.md`](docs/rules/coding-rules.md) |
+| How a Jira task runs: reviewer, evidence, merge | [`docs/rules/working-rules.md`](docs/rules/working-rules.md) |
+| Who owns which module | [`docs/rules/module-owners.md`](docs/rules/module-owners.md) |
+| Writing the work doc for a task | [`docs/rules/work-doc-guide.md`](docs/rules/work-doc-guide.md) |
+| What the Discord bots post and who they ping | [`docs/rules/discord-notifications.md`](docs/rules/discord-notifications.md) |
+| AI-agent setup (Claude Code) | `CLAUDE.md` (task S09) |
+
+In short:
+
+- Branch off `dev` and open a PR into `dev` using `.github/PULL_REQUEST_TEMPLATE.md`. `main` only takes merges from `dev`.
+- `dev` and `main` are protected: no direct pushes, at least 1 approval; PRs into `dev` must be up to date with `dev`.
+- A task moves to In Review only with one Reviewer and its Evidence filled in on Jira.
