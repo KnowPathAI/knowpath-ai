@@ -1,7 +1,7 @@
 # Người phụ trách module
 
-Ai phụ trách phần nào của code (theo `KnowPathAI_PhanCong_Module.docx`). Dùng bảng này để chọn reviewer
-khi mở PR và chọn **Reviewer** cho task Jira ([working-rules.md](working-rules.md) mục 5.2). GitHub không
+Ai phụ trách phần nào của code (theo `KnowPathAI_PhanCong_Module.docx`). Reviewer của task Jira chọn theo loại task
+([working-rules.md](working-rules.md) mục 5.3); bảng này dùng khi cần nhờ thêm người phụ trách module review code. GitHub không
 tự gán reviewer nữa (đã bỏ `CODEOWNERS`), người mở PR tự chọn.
 
 | Người phụ trách | GitHub | Phạm vi | Đường dẫn |

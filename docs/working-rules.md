@@ -11,7 +11,7 @@
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu |
 | 2 | Từ Phúc Nguyên | Chuyển hướng dẫn chi tiết về work doc sang `work-doc-guide.md` |
-| 3 | Từ Phúc Nguyên | Thêm quy trình Jira: trạng thái, Evidence, Reviewer, duyệt, Done, task nhiều PR, hạn, thông báo Discord |
+| 3 | Từ Phúc Nguyên | Thêm quy trình Jira: trạng thái, Evidence, Reviewer và ưu tiên Reviewer theo loại task, duyệt, Done, task nhiều PR, hạn, thông báo Discord |
 
 Quy tắc code nằm ở [coding-rules.md](coding-rules.md). File này ghi cách nhóm làm một task, từ
 Jira đến PR và tài liệu.
@@ -48,7 +48,7 @@ Jira đến PR và tài liệu.
 | To Do | Chưa bắt đầu | PM khi tạo task |
 | In Progress | Đang làm, hoặc đang sửa theo góp ý review | Người làm |
 | In Review | Đã xong, chờ duyệt. Phải có **Evidence** và **Reviewer** | Người làm |
-| Done | Đã duyệt; task có PR thì mọi PR đã merge | Xem mục 5.5 |
+| Done | Đã duyệt; task có PR thì mọi PR đã merge | Xem mục 5.6 |
 | Cancelled | Hủy, không làm nữa. Comment lý do trên task | PM |
 
 ## 5. Luồng một task
@@ -67,22 +67,43 @@ Chỉ chuyển khi đủ cả ba:
 | Mục | Quy tắc |
 |---|---|
 | Evidence | Field **Evidence** trên Jira có bằng chứng đã xong: link **mọi** PR của task, link tài liệu (repo hoặc Drive), ảnh chụp hoặc kết quả test khi cần. Không có Evidence thì không chuyển In Review |
-| Reviewer | Field **Reviewer** trên Jira là **một** người chịu trách nhiệm duyệt task. Chọn theo [module-owners.md](module-owners.md) hoặc theo phân công của PM |
+| Reviewer | Field **Reviewer** trên Jira là **một** người chịu trách nhiệm duyệt task. Chọn theo mục 5.3 |
 | Reviewer trên GitHub | Reviewer của Jira phải được request review trên **mọi** PR của task. Có thể nhờ thêm người khác review code, nhưng người duyệt task vẫn là Reviewer trên Jira |
 
 Khi task sang In Review, bot báo Reviewer trên Discord ([discord-notifications.md](discord-notifications.md)).
 
-### 5.3. Review
+### 5.3. Chọn Reviewer
+
+Ai review cũng được, nhưng **ưu tiên** người theo loại task dưới đây. Task thuộc nhiều loại thì chọn theo
+phần chính của task (phần chiếm nhiều thay đổi nhất).
+
+| Loại task | Dấu hiệu | Ưu tiên Reviewer |
+|---|---|---|
+| Coding (dev) | Code tính năng ở `services/core`, `services/ai` (phần không phải AI), API, database | Khoa (Phạm Đăng Khoa), Tuấn (Nguyễn Hữu Minh Tuấn) |
+| AI | Prompt, pipeline AI, RAG, agent, LLM Gateway, eval (`prompts/`, `evals/`, module AI trong `services/ai`) | Nguyên (Từ Phúc Nguyên) |
+| Document | Tài liệu trong `docs/` hoặc trên Drive: HLD, LLD, báo cáo, nghiên cứu, quy tắc | Minh (Hồng Minh Dương) |
+| DevOps | `infra/`, Docker, CI/CD (`.github/`), môi trường, secret | Nguyên (Từ Phúc Nguyên) |
+| UI | `apps/web`: giao diện, component, mock UI, design system | Đăng (Hải Đăng) |
+
+| Trường hợp | Quy tắc |
+|---|---|
+| Không tự review | Người làm task không làm Reviewer của chính task đó. Người ưu tiên trùng với người làm thì chọn người ưu tiên tiếp theo trong cùng dòng; dòng chỉ có một người thì chọn bất kỳ thành viên khác |
+| Có hai người ưu tiên | Chọn người đang ít task In Review hơn (xem khung "Kế hoạch hôm nay" lúc 8:30) |
+| Người ưu tiên bận | Chọn người khác và comment lý do trên task; không để task chờ quá 1 ngày làm việc |
+| Code thuộc module của người khác | Reviewer vẫn theo bảng trên; nhờ thêm người phụ trách module ([module-owners.md](module-owners.md)) review code trên GitHub nếu PR đụng sâu vào module đó |
+| PM chỉ định | PM có thể chỉ định Reviewer khác bảng; ghi trong comment task |
+
+### 5.4. Review
 
 | Kết quả | Reviewer làm | Người làm làm |
 |---|---|---|
-| Đạt, task có PR | **Approve mọi PR** của task trên GitHub. Approve PR là duyệt task | Merge (mục 5.4) |
+| Đạt, task có PR | **Approve mọi PR** của task trên GitHub. Approve PR là duyệt task | Merge (mục 5.5) |
 | Đạt, task không có PR (tài liệu Drive, nghiên cứu…) | Comment `Duyệt` trên Jira và chuyển task sang **Done** | — |
 | Chưa đạt | **Request changes** trên PR, hoặc comment trên Jira nếu task không có PR, ghi rõ cần sửa gì | Chuyển task về **In Progress**, sửa xong chuyển lại **In Review** (bot báo lại Reviewer) |
 
 Reviewer duyệt trong vòng 1 ngày làm việc kể từ khi được báo. Không kịp thì báo PM để đổi Reviewer.
 
-### 5.4. Merge PR
+### 5.5. Merge PR
 
 | Mục | Quy tắc |
 |---|---|
@@ -91,12 +112,12 @@ Reviewer duyệt trong vòng 1 ngày làm việc kể từ khi được báo. Kh
 | Thứ tự | PR phụ thuộc nhau thì merge theo thứ tự phụ thuộc, ghi thứ tự trong mô tả PR |
 | Không bỏ qua luật | Không dùng quyền admin để merge khi PR chưa xanh |
 
-### 5.5. Done
+### 5.6. Done
 
 | Loại task | Khi nào Done | Ai chuyển |
 |---|---|---|
 | Có PR | PR cuối cùng của task đã merge vào `dev` | Người làm, ngay sau khi merge |
-| Không có PR | Reviewer duyệt trên Jira (mục 5.3) | Reviewer |
+| Không có PR | Reviewer duyệt trên Jira (mục 5.4) | Reviewer |
 
 Task Done thì không mở lại; phát sinh việc mới thì tạo task mới và link tới task cũ.
 
@@ -114,4 +135,4 @@ Task Done thì không mở lại; phát sinh việc mới thì tạo task mới 
 |---|---|
 | Field Evidence, Reviewer trên Jira | Chờ tạo field (Project settings → Work types) |
 | Chặn chuyển In Review khi thiếu Evidence | Chờ có field; trước đó Reviewer tự kiểm tra |
-| PR cuối merge thì task tự Done | Đang làm tay (mục 5.5); có thể tự động bằng bot sau |
+| PR cuối merge thì task tự Done | Đang làm tay (mục 5.6); có thể tự động bằng bot sau |
