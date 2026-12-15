@@ -37,7 +37,7 @@ function reviewRequestMessage(logins) {
   return [
     `📣 **Nhờ review** · ${logins.map(who).join(' ')}`,
     prLink,
-    `✍️ Tác giả: ${who(pr.user.login)}${jira ? ` · 🎫 ${jira}` : ''}`,
+    `└ ✍️ Tác giả: ${who(pr.user.login)}${jira ? ` · 🎫 ${jira}` : ''}`,
   ].join('\n');
 }
 
@@ -67,9 +67,9 @@ function buildMessage() {
     const state = event.review.state.toLowerCase();
     const reviewLink = `[Xem nhận xét](<${event.review.html_url}>)`;
     if (state === 'approved')
-      return [`✅ **Đã approve** · ${who(pr.user.login)}`, prLink, `👤 Reviewer: ${who(reviewer)}${event.review.body ? ` · 💬 ${reviewLink}` : ''}`].join('\n');
+      return [`✅ **Đã approve** · ${who(pr.user.login)}`, prLink, `└ 👤 Reviewer: ${who(reviewer)}${event.review.body ? ` · 💬 ${reviewLink}` : ''}`].join('\n');
     if (state === 'changes_requested')
-      return [`🔁 **Yêu cầu sửa** · ${who(pr.user.login)}`, prLink, `👤 Reviewer: ${who(reviewer)} · 💬 ${reviewLink}`].join('\n');
+      return [`🔁 **Yêu cầu sửa** · ${who(pr.user.login)}`, prLink, `└ 👤 Reviewer: ${who(reviewer)} · 💬 ${reviewLink}`].join('\n');
   }
   return null;
 }
