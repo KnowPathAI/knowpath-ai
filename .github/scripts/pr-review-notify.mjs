@@ -42,7 +42,7 @@ function reviewRequestMessage(logins) {
 }
 
 function buildMessage() {
-  if (GITHUB_EVENT_NAME === 'pull_request') {
+  if (GITHUB_EVENT_NAME === 'pull_request' || GITHUB_EVENT_NAME === 'pull_request_target') {
     if (pr.draft) return null; // draft: chờ Ready for review
     const all = (pr.requested_reviewers ?? []).map((u) => u.login);
     switch (event.action) {

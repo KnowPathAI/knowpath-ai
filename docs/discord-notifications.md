@@ -21,3 +21,9 @@ Not notified: new PR, draft PR, comment-only reviews, merges.
 New member: add them to both maps. Discord ID: type `\@name` in any channel, copy the number.
 
 Test the overdue reminder without pinging anyone: Actions → *Jira overdue reminder* → Run workflow → tick *sample*.
+
+## Branch rule
+
+PRs into `dev` and `main` must be **up to date** with the base branch before merging (required check
+`up-to-date`, strict). If GitHub shows "This branch is out-of-date", click **Update branch** — or
+locally `git merge origin/dev` — then push. A PR with conflicts gets no CI run until it is updated.
