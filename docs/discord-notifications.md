@@ -8,7 +8,7 @@
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu (tiếng Anh) |
-| 2 | Từ Phúc Nguyên | Viết lại tiếng Việt; In Review chạy bằng GitHub Actions; nhắc hạn dạng khung màu và kế hoạch hôm nay; luật nhánh phải cập nhật |
+| 2 | Từ Phúc Nguyên | Viết lại tiếng Việt; In Review chạy bằng GitHub Actions; nhắc hạn dạng khung màu và kế hoạch hôm nay; tổng kết 21:30; luật nhánh phải cập nhật |
 
 ## 1. Khi nào bot báo
 
@@ -19,6 +19,7 @@
 | Review **Approved** / **Changes requested** | Captain Hook | Chủ PR, kèm link nhận xét | như trên |
 | Task Jira chuyển sang **In Review** | Bot Jira | **Reviewer** của task (trống thì ping PM) | `.github/workflows/jira-in-review.yml`: chạy 5 phút/lần, hỏi Jira mỗi phút, mỗi lần chuyển trạng thái chỉ báo 1 lần |
 | 8:30 mỗi ngày | Bot Jira | PM và mọi người có task trong tin | `.github/workflows/jira-overdue.yml` |
+| 21:30 mỗi ngày: tổng kết | Bot Jira | Không ping (chỉ hiện tên) | `.github/workflows/jira-daily-summary.yml` |
 
 Không báo: PR mới (chưa gán reviewer), PR draft, review chỉ comment, PR merge.
 
@@ -30,7 +31,9 @@ Tin 8:30 gồm 3 khung màu:
 | 🟡 Hết hạn hôm nay | Task chưa Done/Cancelled có hạn hôm nay |
 | 📋 Kế hoạch hôm nay | Từng thành viên và các task **In Progress** của họ; ai không có task In Progress thì ghi "⚠️ Đang không làm gì" để PM nhắc |
 
-Workflow chạy theo lịch (`jira-overdue`, `jira-in-review`) chỉ chạy khi nằm trên nhánh mặc định `main`.
+Tin 21:30 gom theo từng người: task chuyển sang **Done** và **In Review** trong ngày; ai không có tiến độ thì ghi "😴 Hôm nay chưa có task Done hay In Review".
+
+Workflow chạy theo lịch (`jira-overdue`, `jira-in-review`, `jira-daily-summary`) chỉ chạy khi nằm trên nhánh mặc định `main`.
 
 ## 2. Cấu hình (repo Settings → Secrets and variables → Actions)
 
