@@ -17,6 +17,8 @@ what it's about:
 - `research/` — slide/video (S11) and memory/Feynman (S12) research reports
 - `api/` — API contract reference (S04, Sprint 1)
 - `drive-naming.md` — how to name documents on the team Drive (submission docs only)
+- `module-owners.md` — who owns which module; use it to pick PR reviewers
+- `discord-notifications.md` — what the team gets pinged for on Discord, and how it is configured
 
 ## Work docs (`work/`, one per task, named by Jira code)
 
