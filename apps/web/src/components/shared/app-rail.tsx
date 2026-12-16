@@ -10,7 +10,7 @@ export function AppRail({ items, footer }: { items: RailItem[]; footer?: React.R
     <nav aria-label="Main navigation" className="flex w-[72px] shrink-0 flex-col items-center gap-1 bg-rail py-3">
       <NavLink
         to="/"
-        aria-label="All pages"
+        aria-label="Home"
         className="mb-2 flex size-10 items-center justify-center rounded-xl bg-ink text-sm font-bold text-ink-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
       >
         K

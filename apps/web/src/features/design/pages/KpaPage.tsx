@@ -10,6 +10,7 @@ import { Logo } from '@/components/shared/logo'
 import { SidePanel } from '@/components/shared/side-panel'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { WikiTree } from '@/components/shared/wiki-tree'
+import { wikiPages } from '@/mocks/kb'
 import { Block, DocPage } from './Block'
 
 export function KpaPage() {
@@ -51,7 +52,7 @@ export function KpaPage() {
       </Block>
       <Block title="Wiki tree">
         <div className="h-72 w-64 overflow-hidden rounded-xl border border-border">
-          <WikiTree activeId="overfitting" onSelect={() => {}} />
+          <WikiTree pages={wikiPages} activeId="overfitting" onSelect={() => {}} />
         </div>
       </Block>
       <Block title="Side panel">

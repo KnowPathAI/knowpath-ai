@@ -18,7 +18,7 @@ export function ApiKeyRow({ value, label, onRevoke }: { value: string; label?: s
       >
         <Icon icon={show ? EyeOff : Eye} />
       </Button>
-      <Button size="sm" className="bg-danger text-white hover:bg-danger/90" onClick={onRevoke}>
+      <Button size="sm" variant="danger" onClick={onRevoke}>
         Revoke
       </Button>
     </div>

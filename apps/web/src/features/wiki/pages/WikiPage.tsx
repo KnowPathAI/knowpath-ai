@@ -28,7 +28,7 @@ export function WikiPage() {
   const link = (id: string) => <WikiLink onClick={() => open(id)}>[[{byId(id)?.title ?? id}]]</WikiLink>
   return (
     <div className="flex h-full bg-background text-foreground">
-      <WikiTree activeId={active} onSelect={open} />
+      <WikiTree pages={wikiPages} activeId={active} onSelect={open} />
       <div className="flex min-w-0 flex-1 flex-col">
         <div role="tablist" className="flex items-end gap-1 border-b border-border bg-rail px-2 pt-2">
           {tabs.map((id) => (

@@ -4,9 +4,19 @@ import { cn } from 'cn'
 import { Icon } from '@/components/ui/icon'
 import { SearchInput } from '@/components/ui/input'
 import { KIND_LABEL, KIND_ORDER } from '@/lib/kinds'
-import { wikiPages } from '@/mocks/kb'
+import type { PageKind } from '@/types/kb'
 
-export function WikiTree({ activeId, onSelect }: { activeId?: string; onSelect: (id: string) => void }) {
+export type WikiTreePage = { id: string; title: string; kind: PageKind }
+
+export function WikiTree({
+  pages: allPages,
+  activeId,
+  onSelect,
+}: {
+  pages: WikiTreePage[]
+  activeId?: string
+  onSelect: (id: string) => void
+}) {
   const [open, setOpen] = useState<Record<string, boolean>>({ concept: true, entity: true })
   const [query, setQuery] = useState('')
   const match = (title: string) => title.toLowerCase().includes(query.toLowerCase())
@@ -15,7 +25,7 @@ export function WikiTree({ activeId, onSelect }: { activeId?: string; onSelect: 
       <SearchInput placeholder="Search wiki" value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className="flex-1 overflow-y-auto">
         {KIND_ORDER.map((kind) => {
-          const pages = wikiPages.filter((p) => p.kind === kind && match(p.title))
+          const pages = allPages.filter((p) => p.kind === kind && match(p.title))
           if (pages.length === 0) return null
           const expanded = query ? true : open[kind]
           return (
