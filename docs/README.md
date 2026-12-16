@@ -24,6 +24,7 @@ The team's docs space, in three groups. The enforced rule is in `../CLAUDE.md`.
 Named by topic: no Jira code, lowercase kebab-case. People find them by what they are about, not by task.
 
 - `hld.md`: high-level design (S02); diagrams are exported `.png` images in `hld/`
+- [`ci.md`](ci.md): CI jobs, secret scanning, protected merge gate and local verification (S06)
 - `lld/`: low-level design per flow (S08)
 - `db/`: ER diagram, migrations reference (S03)
 - `ui/`: mock UI flow write-ups (S13a-e)
