@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom'
 import { cn } from 'cn'
 import { Icon } from '@/components/ui/icon'
 
-export type NavGroup = { title?: string; items: Array<{ to: string; label: string; icon: LucideIcon }> }
+export type NavGroup = { title?: string; items: Array<{ to: string; label: string; icon: LucideIcon; end?: boolean }> }
 
 const base =
   'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium outline-none transition-colors hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring/40'
@@ -36,7 +36,12 @@ export function SidebarNav({
                 <Icon icon={it.icon} /> {it.label}
               </button>
             ) : (
-              <NavLink key={it.to} to={it.to} className={({ isActive }) => cn(base, isActive && 'bg-selected')}>
+              <NavLink
+                key={it.to}
+                to={it.to}
+                end={it.end}
+                className={({ isActive }) => cn(base, isActive && 'bg-selected')}
+              >
                 <Icon icon={it.icon} /> {it.label}
               </NavLink>
             ),

@@ -1,4 +1,15 @@
-import { BookOpen, Files, Palette, GraduationCap, MessageSquare, Network, Settings, User } from 'lucide-react'
+import {
+  BookOpen,
+  Clapperboard,
+  Files,
+  GraduationCap,
+  MessageSquare,
+  Network,
+  Palette,
+  Settings,
+  ShieldCheck,
+  User,
+} from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { AppRail, type RailItem } from '@/components/shared/app-rail'
 import { Icon } from '@/components/ui/icon'
@@ -10,6 +21,8 @@ const items: RailItem[] = [
   { to: '/graph', label: 'Graph', icon: Network },
   { to: '/sources', label: 'Sources', icon: Files },
   { to: '/study', label: 'Study', icon: GraduationCap },
+  { to: '/studio', label: 'Studio', icon: Clapperboard },
+  { to: '/admin', label: 'Admin', icon: ShieldCheck },
 ]
 
 export function RootLayout() {
