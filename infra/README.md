@@ -6,8 +6,11 @@ run migrations or provision application queues, indexes or S3 buckets.
 
 ## Run locally
 
-The setup target is at most 15 minutes; it has not yet been measured. The first
-run downloads images and compiles MinIO, so time depends on CPU and network.
+The base stack was verified healthy within about 7 minutes on Windows/WSL 2 with
+12 CPUs and 7.6 GiB available to Docker, including first service image downloads
+and the MinIO build. Docker itself was already installed; some shared image layers
+were cached. The target is at most 15 minutes after prerequisites are ready;
+actual time depends on CPU and network.
 Install Docker Engine/Desktop with Linux
 containers and Docker Compose v2.20+. Allocate 4 CPUs, 6 GB RAM and 15 GB free disk
 to Docker, plus extra resources for optional Ollama models.
@@ -99,7 +102,7 @@ separate from the base setup target. Stop only Ollama with
 | PostgreSQL | `pg_isready` for the configured database/user |
 | OpenSearch | HTTP cluster health reaches yellow or green within 3 seconds |
 | Redis | `redis-cli ping` returns `PONG` |
-| RabbitMQ | Node running and listeners accepting connections |
+| RabbitMQ | Node running and listeners accepting connections; 30-second timeout for diagnostics under load |
 | MinIO | HTTP `/minio/health/ready` succeeds |
 | Ollama | `ollama list` connects to the server |
 
