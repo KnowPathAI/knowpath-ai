@@ -65,5 +65,5 @@ https://github.com/KnowPathAI/knowpath-ai/pull/25
 |---|---|
 | Graph canvas thật (sigma hoặc force-graph) và trang Sources thật | Người phụ trách task Graph và Sources |
 | `LoginForm` còn tự kiểm tra, chưa dùng `react-hook-form` + `zod` như `coding-rules.md` mục 5 | Làm khi nối API đăng nhập |
-| Nhiều tên file trong `components/ui` và `components/shared` trùng với PR #12 | Chốt khi PR đầu tiên merge; PR sau xử lý conflict |
+| Nhiều tên file trong `components/ui` và `components/shared` trùng với PR #12 (cùng task) | Chốt khi PR đầu tiên merge; PR sau xử lý conflict |
 | Test cho phần lớn component còn thiếu | Bổ sung theo từng task dùng component đó |

@@ -15,27 +15,25 @@ Mã giao diện (`apps/web`) làm theo tài liệu này. Chỗ nào tài liệu 
 
 ## 1. Nguyên tắc
 
-1. **Gu TypingMind:** nền gần như trắng, một màu nhấn xanh, nút bo tròn lớn, chữ đậm rõ phân cấp.
-2. **Khung của WeKnora và llm_wiki (nashsu):** thanh điều hướng trái, vùng nội dung, panel chi tiết bên phải.
-3. **Wiki và graph theo Obsidian:** cây thư mục, liên kết `[[...]]`, backlinks, graph có bộ lọc, nền tối.
-4. **Chỉ học, không chép:** ba nguồn trên chỉ để tham khảo. Mã (llm_wiki là GPL-3.0, WeKnora có license riêng) không đưa vào repo. Logo, icon, ảnh, chữ của họ không dùng.
+1. **Sạch và rõ phân cấp:** nền gần như trắng, một màu nhấn xanh, nút bo tròn lớn, chữ đậm rõ phân cấp.
+2. **Bố cục ba vùng:** thanh điều hướng trái, vùng nội dung ở giữa, panel chi tiết bên phải.
+3. **Wiki và graph:** cây thư mục, liên kết `[[...]]`, backlinks, graph có bộ lọc, nền tối.
+4. **Tự thiết kế, không chép:** logo, icon, ảnh và chữ của sản phẩm khác không dùng. Icon lấy từ `lucide-react`.
 5. **Một cách làm cho mỗi việc:** một cỡ icon, một kiểu badge, một nút chính mỗi màn hình. Cần cái mới thì thêm vào tài liệu này trước.
 
-## 2. Nguồn tham khảo và lấy gì
+## 2. Hướng thiết kế theo từng phần
 
-| Nguồn | Lấy gì | Không lấy |
-|---|---|---|
-| TypingMind (app đã đăng nhập, ảnh nhóm chụp) | Màu, nút, ô tìm kiếm, công tắc, thẻ có ô icon màu, tab, danh sách chọn, panel chi tiết | Logo, tên, nội dung |
-| WeKnora | Cấu trúc thanh trái (có danh sách hội thoại và thẻ người dùng), settings chia nhóm, trang danh sách | Màu xanh lá, hộp hướng dẫn nhiều bước |
-| llm_wiki (nashsu) | Khung 4 vùng, panel đọc bên phải, graph có chú giải loại nút, chat có trích dẫn | Mã nguồn (GPL-3.0) |
-| Obsidian | Cây thư mục, backlinks, graph và bảng lọc, nền tối | Plugin, canvas |
-
-Màu của TypingMind đo từ ảnh app và SkillUI: đó là bảng Tailwind **slate + blue-600**. Cái đẹp nằm ở **cách dùng**
-(mục 5 và 6), không ở bảng màu.
+| Phần | Hướng |
+|---|---|
+| Màu, nút, ô tìm kiếm, công tắc, thẻ có ô icon màu, tab, danh sách chọn, panel chi tiết | Bảng Tailwind slate + blue-600; cái đẹp nằm ở cách dùng (mục 5 và 6), không ở bảng màu |
+| Thanh trái | Danh sách hội thoại, thẻ người dùng cố định dưới cùng; cài đặt chia nhóm; trang danh sách dùng hàng chọn |
+| Khung ứng dụng | Bốn vùng: thanh trái, nội dung, panel đọc bên phải, chat có trích dẫn; graph có chú giải loại nút |
+| Wiki và graph | Cây thư mục, backlinks, graph kèm bảng lọc, nền tối |
+| Tránh | Màu xanh lá làm màu chính, hộp hướng dẫn nhiều bước |
 
 ## 3. Token
 
-Giá trị có nhãn **đo** lấy từ ảnh app TypingMind. Nhãn **đề xuất** là chọn của nhóm, cần duyệt.
+Nhãn **đo** là giá trị đã đối chiếu trên giao diện thật. Nhãn **đề xuất** là chọn của nhóm, cần duyệt.
 Mọi token là biến CSS trong `apps/web/src/styles/tokens.css`. Trong mã không viết mã màu (`#...`) hay kích thước rời.
 
 ### 3.1 Màu (chế độ sáng)
@@ -45,15 +43,15 @@ Mọi token là biến CSS trong `apps/web/src/styles/tokens.css`. Trong mã kh�
 | `--background` | `#ffffff` | Nền trang | đo |
 | `--surface` | `#f8fafc` | Nền panel chi tiết, vùng phụ | đo |
 | `--rail` | `#f1f5f9` | Thanh điều hướng trái, ô tìm kiếm | đo |
-| `--selected` | `#e2e8f0` | Hàng, mục đang chọn | đề xuất (ảnh: xám `#cfd1d4`, quá đục) |
-| `--border` | `#e5e7eb` | Viền thẻ, đường kẻ | SkillUI |
-| `--foreground` | `#111827` | Chữ chính, tiêu đề | SkillUI |
-| `--muted-foreground` | `#6b7280` | Chữ phụ, mô tả | SkillUI |
+| `--selected` | `#e2e8f0` | Hàng, mục đang chọn | đề xuất (xám `#cfd1d4` quá đục) |
+| `--border` | `#e5e7eb` | Viền thẻ, đường kẻ | bảng Tailwind |
+| `--foreground` | `#111827` | Chữ chính, tiêu đề | bảng Tailwind |
+| `--muted-foreground` | `#6b7280` | Chữ phụ, mô tả | bảng Tailwind |
 | `--primary` | `#2563eb` | Nút chính, liên kết, tab đang chọn | đo |
 | `--primary-soft` | `#dbeafe` | Nền ô icon tính năng, nhãn thông tin | đo |
 | `--ink` | `#0f172a` | Nút tối (hành động phụ nổi bật) | đo |
-| `--success` / `--success-soft` | `#16a34a` / `#dcfce7` | Thành công, nhãn "Default" | SkillUI, đo |
-| `--danger` | `#dc2626` | Lỗi, xóa | SkillUI |
+| `--success` / `--success-soft` | `#16a34a` / `#dcfce7` | Thành công, nhãn "Default" | bảng Tailwind, đo |
+| `--danger` | `#dc2626` | Lỗi, xóa | bảng Tailwind |
 | `--warning` | `#d97706` | Đang xử lý, cảnh báo | đề xuất |
 | `--switch-off` | `#475569` | Công tắc tắt | đo |
 
@@ -81,7 +79,7 @@ Màu loại đối tượng (dùng cho ô icon, nút graph, nhãn loại):
 | `--muted-foreground` | `#94a3b8` |
 | `--primary` | `#3b82f6` |
 
-Chế độ tối là mặc định của **graph và wiki** (kiểu Obsidian); toàn app mặc định sáng. Có nút chuyển.
+Chế độ tối là mặc định của **graph và wiki** ; toàn app mặc định sáng. Có nút chuyển.
 
 ### 3.3 Chữ
 
@@ -95,7 +93,7 @@ Chế độ tối là mặc định của **graph và wiki** (kiểu Obsidian); 
 | Bài wiki | 16px / 400, cao dòng 1.7 | Cột đọc rộng tối đa 720px |
 | Code | 13px | `ui-monospace` |
 
-Font chữ là **Inter** (đề xuất; PR #12 đang dùng Geist). Tối đa 4 cỡ chữ trên một màn hình.
+Font chữ là **Inter**. Tối đa 4 cỡ chữ trên một màn hình.
 
 ### 3.4 Khoảng cách, bo góc, bóng, icon
 
@@ -168,7 +166,7 @@ Chiều rộng tối đa nội dung 1280px. Dưới 768px thanh trái thành tha
 
 Không có dải demo trong bản sản phẩm; công cụ dev (đổi role, reset demo) nằm trong menu người dùng, chỉ hiện khi ở chế độ dev.
 
-### 5.2 Wiki (kiểu Obsidian)
+### 5.2 Wiki
 
 ```
 ┌──────┬────────────────┬──────────────────────────┬──────────────┐
@@ -247,10 +245,10 @@ mở từ thẻ người dùng. Thanh trái trong chia nhóm: Tài khoản, Work
 | Việc | Ghi chú |
 |---|---|
 | Duyệt token (mục 3) | Màu nhãn **đề xuất** và bo góc ước lượng cần chốt bằng thử trên trang mẫu |
-| Font | Đã chốt Inter (giống TypingMind), bỏ Geist khỏi dependency |
+| Font | Đã chốt Inter, bỏ Geist khỏi dependency |
 | Bộ icon | lucide hiện có; cần kiểm tra có đủ icon cho loại nút graph, loại nguồn |
 | Chế độ tối của toàn app | Mới chốt cho graph và wiki |
-| Landing | Làm sau cùng, nội dung thật, tham khảo Obsidian và Linear |
+| Landing | Làm sau cùng, nội dung thật, làm theo mục 1 |
 | Chế độ trả lời của chat (nhanh, sâu) | Để sau |
 
 ## 8. Cấu trúc code `apps/web/src`
