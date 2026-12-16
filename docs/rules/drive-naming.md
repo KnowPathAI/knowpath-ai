@@ -3,11 +3,12 @@
 | Thông tin | Nội dung |
 |---|---|
 | Người làm docs | Từ Phúc Nguyên |
-| Version hiện tại | 1 |
+| Version hiện tại | 2 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu |
+| 2 | Từ Phúc Nguyên | Thư mục con ghi rõ mã và nghĩa (`SRS-Yeu-Cau`...), có ở cả `01-Tai-Lieu-FPT` và `99-Luu-Tru` |
 
 ## 1. Phạm vi: cái gì nằm ở đâu
 
@@ -48,9 +49,21 @@ Thêm loại mới: ghi vào bảng này trước, không tự đặt mã.
 
 | Thư mục | Chứa |
 |---|---|
-| `01-Tai-Lieu-FPT` | Tài liệu nộp giảng viên/mentor, mỗi loại một thư mục con (`SRS`, `SDS`…) |
+| `01-Tai-Lieu-FPT` | Tài liệu nộp giảng viên/mentor, mỗi loại một thư mục con (bảng bên dưới) |
 | `02-Meeting` | Biên bản họp |
 | `99-Luu-Tru` | Các version cũ. Khi ra `v2`, chuyển `v1` vào đây, không xóa |
+
+**Thư mục con của `01-Tai-Lieu-FPT` và `99-Luu-Tru`** (cùng tên ở cả hai nơi): tên thư mục là mã loại + nghĩa, để người mới không phải nhớ mã.
+
+| Thư mục | Mã trong tên file | Chứa |
+|---|---|---|
+| `SRS-Yeu-Cau` | `SRS` | Đặc tả yêu cầu phần mềm |
+| `SDS-Thiet-Ke` | `SDS` | Thiết kế hệ thống (HLD, LLD, DB) |
+| `PMP-Ke-Hoach` | `PMP` | Kế hoạch quản lý dự án |
+| `TEST-Kiem-Thu` | `TEST` | Tài liệu kiểm thử |
+| `UG-Huong-Dan` | `UG` | Hướng dẫn sử dụng |
+
+Biên bản họp (`MTG`) nằm ở `02-Meeting`, không có thư mục con.
 
 ## 5. Đúng và sai
 
