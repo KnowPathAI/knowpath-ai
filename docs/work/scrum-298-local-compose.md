@@ -6,11 +6,12 @@
 | PR | [#26](https://github.com/KnowPathAI/knowpath-ai/pull/26) |
 | Người làm docs | dangnh |
 | Người review | Từ Phúc Nguyên (@donan2k5) |
-| Version hiện tại | 1 |
+| Version hiện tại | 2 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-16 | dangnh | Cấu hình local, hướng dẫn vận hành, kết quả kiểm tra và giới hạn nghiệm thu |
+| 2 | 2026-12-16 | dangnh | Kiểm thử runtime khi Docker hoạt động; tăng timeout RabbitMQ, xác nhận health, kết nối, persistence và reset |
 
 ## Mục tiêu
 
@@ -31,18 +32,19 @@ Ollama chỉ chạy khi bật profile. Chuẩn bị hạ tầng cho migration S0
 Ứng dụng vẫn chạy trên host theo HLD. Không thêm migration, model, bucket, index hay
 queue nghiệp vụ. Quy trình dùng chung được ghi tại [infra/README.md](../../infra/README.md).
 Codex hỗ trợ cấu hình, tài liệu và kiểm tra tự động; đã đối chiếu với convention,
-cấu hình core, Compose validator và registry, còn kiểm tra runtime do người làm chạy sau khi bật Docker.
+cấu hình core, Compose validator, registry và kiểm tra đọc/ghi dữ liệu thực tế trên Docker.
 
 ## Quyết định và đánh đổi
 
 | Quyết định | Phương án khác | Lý do chọn | Đánh đổi |
 |---|---|---|---|
 | Tách hạ tầng trong `infra/`, ứng dụng chạy trên host | Container hóa cả ứng dụng | Khớp phạm vi Jira và HLD | `.env` của Compose không tự truyền sang shell chạy ứng dụng |
-| Build MinIO chính thức từ source release có checksum | Image upstream hoặc mirror bên thứ ba | Kiểm tra thực tế Docker Hub và Quay đều trả 401 cho image MinIO; không yêu cầu tài khoản mới hay tin mirror lạ | Lần đầu phải compile Go, cần mạng và CPU; chưa đo được mục tiêu 15 phút |
+| Build MinIO chính thức từ source release có checksum | Image upstream hoặc mirror bên thứ ba | Kiểm tra thực tế Docker Hub và Quay đều trả 401 cho image MinIO; không yêu cầu tài khoản mới hay tin mirror lạ | Lần đầu phải compile Go, cần mạng và CPU; stack mặc định đã healthy trong khoảng 7 phút trên máy kiểm thử |
 | OpenSearch single-node, tắt security, chỉ publish localhost | Bật demo security/TLS | Giảm bước cấu hình local; không cần secret thật | Chỉ dành cho local; yellow vẫn hợp lệ khi replica không có node thứ hai |
 | Ollama trong profile, không tải model tự động | Luôn khởi động và tải model | Nhóm không bị buộc tải model lớn; model chốt ở S10 | Healthy chỉ xác nhận server, chưa xác nhận khả năng inference |
 | Named volume và hostname RabbitMQ ổn định | Bind mount dữ liệu vào repo | Tránh lệ thuộc đường dẫn/permission của host; giữ định danh node sau khi tạo lại | Muốn reset phải xóa volume, thao tác mất dữ liệu được ghi rõ trong README |
 | Yêu cầu password từ `.env`, chỉ commit giá trị mẫu local | Hardcode password trong Compose | `.env` đã được ignore; phân biệt cấu hình máy với file chia sẻ | Thành viên mới phải copy `.env.example` trước |
+| Timeout RabbitMQ 30 giây | Giữ 10 giây | Khi máy chạy đồng thời nhiều container, hai lệnh diagnostics có lần vượt 10 giây dù server đã boot | Cho phép healthcheck lâu hơn trước khi kết luận thất bại |
 
 ## Rủi ro và cách kiểm tra
 
@@ -57,12 +59,35 @@ cấu hình core, Compose validator và registry, còn kiểm tra runtime do ng�
 | `git diff --check origin/dev`; Git hooks khi commit | Qua; commit-msg đúng chuẩn, không có source ứng dụng cần lint |
 | HTTP manifest registry cho PostgreSQL, OpenSearch, Redis, RabbitMQ, Ollama | HTTP 200 cho cả 5 tag |
 | Tải archive MinIO release, tính SHA-256 bằng Node.js | Khớp checksum trong Dockerfile |
-| Docker Desktop / `docker compose --project-directory infra up -d --wait --wait-timeout 180` | Chưa chạy được container: log backend báo `Virtual Machine Platform not enabled`; đã dừng lệnh chờ Engine |
+| Lần kiểm tra trước khi bật Docker | Bị chặn bởi `Virtual Machine Platform not enabled`; sau khi Engine khởi động xong đã chạy tiếp các kiểm tra bên dưới |
+| `docker compose ... up -d --wait --wait-timeout 240` trên project `scrum298-retest` | Qua: 5 service healthy; build MinIO từ source thành công |
+| `docker compose ... --profile ollama up -d --wait --wait-timeout 240` | Qua: 6 service healthy; timeout RabbitMQ đã áp dụng là 30 giây |
+| Kết nối TCP từ host đến 7 cổng của stack mặc định | Qua; dùng cổng riêng để tránh stack khác đang chạy |
+| PostgreSQL: `psql` qua TCP trong container, xác thực password, tạo bảng và insert | Qua: user `knowpath`, ghi/đọc giá trị mẫu thành công |
+| Redis: `PING`, `SET`, `GET` | Qua: `PONG`, giữ đúng giá trị mẫu |
+| OpenSearch: cluster health, tạo index/document, đọc document | Qua: cluster yellow hợp lệ cho single-node; document trả đúng dữ liệu |
+| RabbitMQ: management login, tạo durable queue, publish persistent message, đọc với requeue | Qua; hostname và queue/message giữ được sau khi tạo lại container |
+| MinIO: HTTP readiness, console, ký AWS SigV4 để tạo bucket và PUT/GET object | Qua; credentials mẫu có hiệu lực, object trả đúng nội dung |
+| Sai credentials RabbitMQ / truy cập bucket MinIO không xác thực | Bị từ chối đúng với HTTP 401 / 403 |
+| DNS nội bộ: từ MinIO gọi `http://opensearch:9200/_cluster/health` | Qua |
+| Ollama: HTTP `/api/tags` | Qua khi chưa tải model; không chạy inference trong phạm vi S04 |
+| `docker compose ... --profile ollama down`, rồi `up -d --wait --wait-timeout 180` | Qua: tạo lại toàn bộ container; dữ liệu ở cả 5 service và file đánh dấu volume Ollama vẫn tồn tại |
+| `docker compose ... --profile ollama down --volumes --remove-orphans`, rồi dựng lại | Qua: 6 volume test bị xóa; cả 6 service healthy sau khi dựng lại; bảng/khóa/index/queue/bucket và file đánh dấu Ollama đều không còn |
+| Dọn sau kiểm thử | Đã xóa container/network/volume của `scrum298-retest`; dừng container của lần thử cổng mặc định, giữ nguyên volume; stack khác tiếp tục chạy |
+| Kiểm tra file thay đổi bằng Node.js | Qua: UTF-8 không BOM, LF, newline cuối file, 10 link nội bộ, đủ biến `.env.example`, không khớp mẫu private key/token phổ biến |
 
-Chưa khẳng định build MinIO thành công, mọi container healthy, dữ liệu tồn tại sau restart,
-reset thành công hay onboarding dưới 15 phút. Sau khi bật Docker, chạy các bước ở mục
-How to test của PR; chỉ đánh dấu các tiêu chí này khi có kết quả thật. Không đổi trạng thái
-Jira sang In Review khi chưa đủ bằng chứng nghiệm thu.
+Máy kiểm thử: Windows/WSL 2, Docker 27.4.0, Compose 2.31.0, 12 CPU và khoảng 7,6 GiB
+RAM cho Docker; đồng thời có stack khác chạy. Project riêng `scrum298-retest` dùng
+các cổng PostgreSQL 25432, OpenSearch 29200, Redis 26379, RabbitMQ 25672/25673,
+MinIO 29000/29001 và Ollama 21434. Không đổi `.env` của người dùng.
+Lần gọi `up` với cổng mặc định gặp xung đột do stack khác chiếm cổng; kết quả healthy
+được xác nhận trên cấu hình override cổng như README hướng dẫn.
+
+Lệnh dựng stack mặc định bắt đầu lúc 19:42:21, xác nhận đủ 5 service healthy trước
+19:49:35 ngày 16/12/2026 (giờ Việt Nam): khoảng 7 phút, gồm tải các image service và
+compile MinIO; bước compile Go mất 160,4 giây. Docker đã cài sẵn, một số layer dùng
+chung đã được cache. Đây là số đo trên máy này, chưa bao gồm thời gian thành viên mới
+cài Docker/WSL hoặc tải model. Mọi lệnh xóa volume chỉ áp dụng project kiểm thử.
 
 ## PR
 
@@ -72,7 +97,6 @@ Các phần cấu hình, hướng dẫn và work-doc được commit riêng, bod
 
 ## Còn mở
 
-- Khi Docker Engine hoạt động: build MinIO, chạy cả hai chế độ, xác nhận 5/6 service healthy;
-  kiểm tra đăng nhập console, persistence, reset trên dữ liệu thử và đo thời gian onboarding.
-- Khi đủ bằng chứng: cập nhật checklist PR, Evidence của SCRUM-298 và trạng thái Jira theo quy trình nhóm.
+- Cập nhật Evidence của SCRUM-298 và trạng thái Jira theo quy trình nhóm; không có thay đổi Jira trong lần kiểm thử này.
+- Thời gian thành viên mới tự cài Docker/WSL chưa được đo; số đo hiện tại bắt đầu khi Docker Engine đã sẵn sàng.
 - S03 thực hiện Flyway migration; S10 chọn và tải model Ollama. Bucket/index/queue được tạo cùng module sử dụng.
