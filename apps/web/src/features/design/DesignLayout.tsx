@@ -3,6 +3,7 @@ import {
   Blocks,
   Compass,
   LayoutDashboard,
+  Network,
   ListChecks,
   MousePointerClick,
   Palette,
@@ -27,6 +28,7 @@ const GROUPS = [
     title: 'Composed',
     items: [
       { to: '/design/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { to: '/design/graph', label: 'Graph', icon: Network },
       { to: '/design/kpa', label: 'KPA components', icon: Blocks },
       { to: '/design/patterns', label: 'Form patterns', icon: Workflow },
     ],

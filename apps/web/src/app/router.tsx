@@ -12,6 +12,7 @@ import { InputPage } from '@/features/design/pages/InputPage'
 import { DisplayPage } from '@/features/design/pages/DisplayPage'
 import { FeedbackPage } from '@/features/design/pages/FeedbackPage'
 import { NavigationPage } from '@/features/design/pages/NavigationPage'
+import { GraphDocPage } from '@/features/design/pages/GraphDocPage'
 import { KpaPage } from '@/features/design/pages/KpaPage'
 import { PatternsPage } from '@/features/design/pages/PatternsPage'
 import { DashboardPage } from '@/features/design/pages/DashboardPage'
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
           { path: 'display', element: <DisplayPage /> },
           { path: 'feedback', element: <FeedbackPage /> },
           { path: 'dashboard', element: <DashboardPage /> },
+          { path: 'graph', element: <GraphDocPage /> },
           { path: 'kpa', element: <KpaPage /> },
           { path: 'patterns', element: <PatternsPage /> },
         ],

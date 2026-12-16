@@ -5,7 +5,6 @@ import { WikiLink } from '@/components/shared/wiki-link'
 import { ApiKeyRow } from '@/components/shared/api-key-row'
 import { CatalogCard } from '@/components/shared/catalog-card'
 import { CitationChip } from '@/components/shared/citation-chip'
-import { GraphCanvas } from '@/components/shared/graph-canvas'
 import { Logo } from '@/components/shared/logo'
 import { SidePanel } from '@/components/shared/side-panel'
 import { StatusBadge } from '@/components/shared/status-badge'
@@ -43,11 +42,6 @@ export function KpaPage() {
             </p>
             <Callout>Use the test set only once.</Callout>
           </MarkdownReader>
-        </div>
-      </Block>
-      <Block title="Graph canvas (placeholder)">
-        <div className="h-64 overflow-hidden rounded-xl border border-border">
-          <GraphCanvas nodes={[]} edges={[]} />
         </div>
       </Block>
       <Block title="Wiki tree">
