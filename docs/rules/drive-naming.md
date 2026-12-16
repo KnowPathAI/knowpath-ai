@@ -8,7 +8,7 @@
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
 | 1 | Từ Phúc Nguyên | Bản đầu |
-| 2 | Từ Phúc Nguyên | Thư mục con ghi rõ mã và nghĩa (`SRS-Dac-Ta-Yeu-Cau`...), có ở cả `01-Tai-Lieu-FPT` và `99-Luu-Tru` |
+| 2 | Từ Phúc Nguyên | Thư mục con ghi rõ mã và nghĩa (`SRS-Yeu-Cau`...), có ở cả `01-Tai-Lieu-FPT` và `99-Luu-Tru` |
 
 ## 1. Phạm vi: cái gì nằm ở đâu
 
@@ -57,11 +57,11 @@ Thêm loại mới: ghi vào bảng này trước, không tự đặt mã.
 
 | Thư mục | Mã trong tên file | Chứa |
 |---|---|---|
-| `SRS-Dac-Ta-Yeu-Cau` | `SRS` | Đặc tả yêu cầu phần mềm |
-| `SDS-Thiet-Ke-He-Thong` | `SDS` | Thiết kế hệ thống (HLD, LLD, DB) |
-| `PMP-Ke-Hoach-Du-An` | `PMP` | Kế hoạch quản lý dự án |
+| `SRS-Yeu-Cau` | `SRS` | Đặc tả yêu cầu phần mềm |
+| `SDS-Thiet-Ke` | `SDS` | Thiết kế hệ thống (HLD, LLD, DB) |
+| `PMP-Ke-Hoach` | `PMP` | Kế hoạch quản lý dự án |
 | `TEST-Kiem-Thu` | `TEST` | Tài liệu kiểm thử |
-| `UG-Huong-Dan-Su-Dung` | `UG` | Hướng dẫn sử dụng |
+| `UG-Huong-Dan` | `UG` | Hướng dẫn sử dụng |
 
 Biên bản họp (`MTG`) nằm ở `02-Meeting`, không có thư mục con.
 
