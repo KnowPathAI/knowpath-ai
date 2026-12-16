@@ -6,8 +6,9 @@ run migrations or provision application queues, indexes or S3 buckets.
 
 ## Run locally
 
-Allow 5–15 minutes for setup and first image downloads on a broadband connection;
-actual time depends on the network. Install Docker Engine/Desktop with Linux
+The setup target is at most 15 minutes; it has not yet been measured. The first
+run downloads images and compiles MinIO, so time depends on CPU and network.
+Install Docker Engine/Desktop with Linux
 containers and Docker Compose v2.20+. Allocate 4 CPUs, 6 GB RAM and 15 GB free disk
 to Docker, plus extra resources for optional Ollama models.
 On Windows, enable WSL 2 and the Virtual Machine Platform Windows feature, reboot
@@ -33,6 +34,13 @@ cp .env.example .env
 docker compose up -d --wait --wait-timeout 180
 docker compose ps
 ```
+
+MinIO is built automatically from the official `RELEASE.2025-10-15T17-29-55Z`
+source archive with a pinned SHA-256 checksum, using a multi-stage Dockerfile.
+Its upstream Docker Hub/Quay images no longer allow anonymous pulls. The local
+build avoids requiring registry credentials or trusting a third-party mirror.
+Docker's build cache keeps subsequent starts fast; no host Go installation is needed.
+See the [upstream release](https://github.com/minio/minio/releases/tag/RELEASE.2025-10-15T17-29-55Z).
 
 In PowerShell, copy with
 `Copy-Item .env.example .env`. Copy only on first setup to keep your overrides.
@@ -110,7 +118,9 @@ If startup times out, inspect the failing service's logs. OpenSearch bootstrap
 errors may require the host setting above; exit code 137 usually means Docker
 needs more memory. Missing Docker named pipes or an unreachable daemon require
 fixing/starting Docker Desktop. For image pull failures, check registry access
-and retry `docker compose pull`. Release tags are pinned; upgrade deliberately
+and retry `docker compose pull --ignore-buildable`. For MinIO build failures,
+check access to GitHub/codeload, `proxy.golang.org` and Alpine package repositories,
+then retry `docker compose build minio`. Release tags are pinned; upgrade deliberately
 and repeat health and persistence checks.
 
 ## Stop and reset data
