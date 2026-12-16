@@ -11,17 +11,22 @@ const PROPS = [
   ['edges', 'GraphEdge[]', 'Each edge: source id, target id'],
   ['selectedId', 'string | null', 'Highlighted node; optional'],
   ['onSelect', '(id: string | null) => void', 'Called when a node is clicked; optional'],
+  ['title', 'string', 'Heading with page and link counts in the top-left; optional'],
 ]
 
 export function GraphDocPage() {
   return (
-    <DocPage title="Graph" description="Placeholder. The graph owner implements GraphCanvas and keeps the props below.">
+    <DocPage
+      title="Graph"
+      description="SVG graph with force layout, filters, legend, pan and zoom. Swap the engine if needed, keep the props below."
+    >
       <Block title="GraphCanvas">
-        <div className="h-96 overflow-hidden rounded-xl border border-border">
-          <GraphCanvas nodes={nodes} edges={edges} />
+        <div className="h-[560px] overflow-hidden rounded-xl border border-border">
+          <GraphCanvas nodes={nodes} edges={edges} title="Knowledge Graph" />
         </div>
         <p className="text-sm text-muted-foreground">
-          File: components/shared/graph-canvas.tsx. Used by the Graph page. Node colors come from the type-* tokens.
+          File: components/shared/graph-canvas.tsx. Used by the Graph page, which adds the detail panel. Node colors
+          come from the type-* tokens. Layout is lib/graph-layout.ts.
         </p>
       </Block>
       <Block title="Props contract">
