@@ -267,16 +267,17 @@ Trang lỗi toàn màn hình dùng `ErrorState` (không `compact`). `*` trong ro
 
 Layout riêng (`DesignLayout`): sidebar 256px + vùng nội dung, tách hoàn toàn khỏi rail của app. Hai nhóm:
 
-| Nhóm     | Trang           | Chứa                                                                                                |
-| -------- | --------------- | --------------------------------------------------------------------------------------------------- |
-| Basics   | Colors          | Ô màu token                                                                                         |
-|          | Buttons & forms | Button, ô nhập, lựa chọn                                                                            |
-|          | Navigation      | Tabs, SidebarNav, DropdownMenu, Accordion, CollapsibleSection                                       |
-|          | Data display    | Badge, Avatar, Tile, ListRow, Card, KeyValue, Table, CodeBlock                                      |
-|          | Feedback        | Alert, Progress, Skeleton, Toast, Dialog, Tooltip, EmptyState, ErrorState                           |
-| Composed | Dashboard       | StatCard, KpiCard, biểu đồ, Leaderboard, ActivityFeed                                               |
-|          | KPA components  | Logo, CitationChip, StatusBadge, Markdown, WikiTree, SidePanel, GraphCanvas, CatalogCard, ApiKeyRow |
-|          | Form patterns   | SettingRow, LoginForm, bố cục soạn thảo                                                             |
+| Nhóm     | Trang           | Chứa                                                                                   |
+| -------- | --------------- | -------------------------------------------------------------------------------------- |
+| Basics   | Colors          | Ô màu token                                                                            |
+|          | Buttons & forms | Button, ô nhập, lựa chọn                                                               |
+|          | Navigation      | Tabs, SidebarNav, DropdownMenu, Accordion, CollapsibleSection                          |
+|          | Data display    | Badge, Avatar, Tile, ListRow, Card, KeyValue, Table, CodeBlock                         |
+|          | Feedback        | Alert, Progress, Skeleton, Toast, Dialog, Tooltip, EmptyState, ErrorState              |
+| Composed | Dashboard       | StatCard, KpiCard, biểu đồ, Leaderboard, ActivityFeed                                  |
+|          | Graph           | GraphCanvas (chỗ trống) và bảng props cần giữ                                          |
+|          | KPA components  | Logo, CitationChip, StatusBadge, Markdown, WikiTree, SidePanel, CatalogCard, ApiKeyRow |
+|          | Form patterns   | SettingRow, LoginForm, bố cục soạn thảo                                                |
 
 Trang trong `/design` dùng `DocPage` và `Block` (`features/design/pages/Block.tsx`). Demo không được dùng router thật.
 
