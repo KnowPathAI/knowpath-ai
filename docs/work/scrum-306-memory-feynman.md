@@ -3,7 +3,7 @@
 | Thông tin | Nội dung |
 |---|---|
 | Task | [KPA S12 · Nghiên cứu learner memory và Feynman](https://bro73.atlassian.net/browse/SCRUM-306) |
-| PR | Bổ sung liên kết khi mở PR của S12 |
+| PR | [#30](https://github.com/KnowPathAI/knowpath-ai/pull/30) |
 | Người làm docs | Phạm Đăng Khoa |
 | Người review | Dương Hồng Minh, Từ Phúc Nguyên |
 | Version hiện tại | 3 |
@@ -44,4 +44,4 @@ Codex hỗ trợ rà nguồn, viết tài liệu, mã và test, với kết qu�
 
 ## PR
 
-Chưa mở. PR của SCRUM-306 sẽ có base `dev` và reviewer Minh, Nguyên.
+[PR #30](https://github.com/KnowPathAI/knowpath-ai/pull/30) vào `dev` gồm báo cáo, work doc, prompt, fixture, kết quả chấm và spike. Reviewer của S12 là Minh và Nguyên.
