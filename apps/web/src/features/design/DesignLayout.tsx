@@ -1,0 +1,50 @@
+import {
+  AlertCircle,
+  Blocks,
+  Compass,
+  LayoutDashboard,
+  ListChecks,
+  MousePointerClick,
+  Palette,
+  Table2,
+  Workflow,
+} from 'lucide-react'
+import { Outlet } from 'react-router-dom'
+import { SidebarNav } from '@/components/shared/sidebar-nav'
+
+const GROUPS = [
+  {
+    title: 'Basics',
+    items: [
+      { to: '/design/colors', label: 'Colors', icon: Palette },
+      { to: '/design/input', label: 'Buttons & forms', icon: MousePointerClick },
+      { to: '/design/navigation', label: 'Navigation', icon: Compass },
+      { to: '/design/display', label: 'Data display', icon: Table2 },
+      { to: '/design/feedback', label: 'Feedback', icon: AlertCircle },
+    ],
+  },
+  {
+    title: 'Composed',
+    items: [
+      { to: '/design/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { to: '/design/kpa', label: 'KPA components', icon: Blocks },
+      { to: '/design/patterns', label: 'Form patterns', icon: Workflow },
+    ],
+  },
+]
+
+export function DesignLayout() {
+  return (
+    <div className="flex h-full">
+      <aside className="w-64 shrink-0 overflow-y-auto border-r border-border p-4">
+        <p className="mb-3 flex items-center gap-2 px-3 text-sm font-semibold">
+          <ListChecks className="size-4" /> UI kit
+        </p>
+        <SidebarNav groups={GROUPS} />
+      </aside>
+      <div className="min-w-0 flex-1 overflow-y-auto">
+        <Outlet />
+      </div>
+    </div>
+  )
+}

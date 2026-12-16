@@ -1,0 +1,45 @@
+import * as React from 'react'
+import { Star } from 'lucide-react'
+import { cn } from 'cn'
+import { Icon } from '@/components/ui/icon'
+
+export function EditorHeader({
+  title,
+  status,
+  starred,
+  onStar,
+  actions,
+}: {
+  title: string
+  status?: string
+  starred?: boolean
+  onStar?: () => void
+  actions?: React.ReactNode
+}) {
+  return (
+    <header className="flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-border px-6">
+      <div>
+        <div className="flex items-center gap-2">
+          <h1 className="text-lg font-semibold">{title}</h1>
+          {onStar && (
+            <button
+              type="button"
+              onClick={onStar}
+              aria-label="Star"
+              aria-pressed={starred}
+              className="rounded-md p-1 text-muted-foreground outline-none hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              <Icon icon={Star} className={cn(starred && 'fill-warning text-warning')} />
+            </button>
+          )}
+        </div>
+        {status && (
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="size-2 rounded-full bg-muted-foreground/60" /> {status}
+          </p>
+        )}
+      </div>
+      <div className="flex items-center gap-2">{actions}</div>
+    </header>
+  )
+}
