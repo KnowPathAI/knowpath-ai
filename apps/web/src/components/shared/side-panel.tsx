@@ -2,6 +2,8 @@ import * as React from 'react'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { useMediaQuery } from '@/hooks/use-media-query'
 
 export function SidePanel({
   title,
@@ -12,8 +14,23 @@ export function SidePanel({
   onClose?: () => void
   children: React.ReactNode
 }) {
+  const desktop = useMediaQuery('(min-width: 1280px)')
+  if (!desktop && onClose) {
+    return (
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open) onClose()
+        }}
+      >
+        <DialogContent title={title} className="max-h-[85dvh] overflow-y-auto">
+          {children}
+        </DialogContent>
+      </Dialog>
+    )
+  }
   return (
-    <aside className="flex w-80 shrink-0 flex-col border-l border-border bg-surface">
+    <aside className="flex w-80 max-w-full shrink-0 flex-col border-l border-border bg-surface">
       <div className="flex items-center justify-between gap-2 px-4 py-3">
         <h2 className="truncate text-sm font-semibold">{title}</h2>
         {onClose && (
