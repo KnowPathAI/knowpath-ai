@@ -38,7 +38,7 @@ export function SettingsPage() {
         </SettingRow>
         <SettingRow title="Language">
           <Select defaultValue="en">
-            <SelectTrigger className="w-44">
+            <SelectTrigger aria-label="Language" className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
