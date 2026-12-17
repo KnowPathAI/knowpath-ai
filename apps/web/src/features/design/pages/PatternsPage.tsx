@@ -24,7 +24,7 @@ export function PatternsPage() {
           <SettingsSection title="Preferences">
             <SettingRow title="Language" description="Interface language.">
               <Select defaultValue="en">
-                <SelectTrigger className="w-44">
+                <SelectTrigger aria-label="Language" className="w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
