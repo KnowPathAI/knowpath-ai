@@ -2,21 +2,25 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from './copy-button'
 
+export type SecretRevealMode = { revealOnce: true; secretId: string } | { revealOnce?: false; secretId?: string }
+
 export function SecretReveal({
   value,
   label = 'Secret',
-  revealOnce = false,
+  revealOnce,
+  secretId,
 }: {
   value: string
   label?: string
-  revealOnce?: boolean
-}) {
-  const [state, setState] = useState({ value, visible: false, dismissed: false })
+} & SecretRevealMode) {
+  const [state, setState] = useState({ value, secretId, revealOnce, visible: false })
+  const [dismissedIds, setDismissedIds] = useState<ReadonlySet<string>>(() => new Set())
   // Reset before commit so returning to an earlier value cannot restore its reveal.
-  if (state.value !== value) setState({ value, visible: false, dismissed: false })
-  const visible = state.value === value && state.visible
-  const dismissed = state.value === value && state.dismissed
-  if (revealOnce && dismissed)
+  if (state.value !== value || state.secretId !== secretId || state.revealOnce !== revealOnce)
+    setState({ value, secretId, revealOnce, visible: false })
+  const visible =
+    state.value === value && state.secretId === secretId && state.revealOnce === revealOnce && state.visible
+  if (secretId !== undefined && dismissedIds.has(secretId))
     return (
       <p role="status" className="text-sm text-muted-foreground">
         {label} is hidden. It cannot be revealed again in this view.
@@ -34,7 +38,8 @@ export function SecretReveal({
           variant="outline"
           size="sm"
           onClick={() => {
-            setState({ value, visible: !visible, dismissed: visible && revealOnce })
+            if (visible && revealOnce) setDismissedIds((ids) => new Set([...ids, secretId]))
+            setState({ value, secretId, revealOnce, visible: !visible })
           }}
         >
           {visible ? 'Hide secret' : 'Reveal secret'}

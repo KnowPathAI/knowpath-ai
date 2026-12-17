@@ -97,7 +97,7 @@ export function WorkflowsPage() {
             Reset sample key
           </Button>
         )}
-        <SecretReveal label="One-time sample token" value="sample_one_time_token" revealOnce />
+        <SecretReveal label="One-time sample token" value="sample_one_time_token" secretId="sample-token" revealOnce />
       </Block>
       <Block title="Usage and quotas">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

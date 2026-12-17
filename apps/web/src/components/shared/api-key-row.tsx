@@ -1,25 +1,29 @@
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { SecretReveal } from './secret-reveal'
+import { SecretReveal, type SecretRevealMode } from './secret-reveal'
 
 export function ApiKeyRow({
   value,
   label = 'API key',
   scope,
   expiresLabel,
-  revealOnce = false,
+  revealOnce,
+  secretId,
   onRevoke,
 }: {
   value: string
   label?: string
   scope?: string
   expiresLabel?: string
-  revealOnce?: boolean
   onRevoke?: () => void
-}) {
+} & SecretRevealMode) {
   return (
     <div className="grid min-w-0 gap-3 rounded-xl border border-border p-3">
-      <SecretReveal value={value} label={label} revealOnce={revealOnce} />
+      {revealOnce ? (
+        <SecretReveal value={value} label={label} revealOnce secretId={secretId} />
+      ) : (
+        <SecretReveal value={value} label={label} secretId={secretId} />
+      )}
       {(scope || expiresLabel || onRevoke) && (
         <div className="flex flex-wrap items-center gap-2">
           {scope && <Badge>{scope}</Badge>}
