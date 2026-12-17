@@ -5,13 +5,26 @@ export type Theme = 'light' | 'dark'
 const KEY = 'theme'
 const listeners = new Set<() => void>()
 
-const read = (): Theme => (localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light')
+const readStored = (): Theme => {
+  try {
+    return window.localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'
+  } catch {
+    return 'light'
+  }
+}
+let current = readStored()
+const read = () => current
 const apply = (t: Theme) => document.documentElement.classList.toggle('dark', t === 'dark')
 
 apply(read())
 
 function write(t: Theme) {
-  localStorage.setItem(KEY, t)
+  current = t
+  try {
+    window.localStorage.setItem(KEY, t)
+  } catch {
+    // Keep the shared in-memory choice when browser storage is unavailable.
+  }
   apply(t)
   listeners.forEach((l) => l())
 }
