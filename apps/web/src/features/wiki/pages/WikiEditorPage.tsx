@@ -10,7 +10,7 @@ import { EditorHeader } from '@/components/shared/editor-header'
 import { EditorColumns } from '@/components/shared/editor-columns'
 import { UnsavedChangesDialog } from '@/components/shared/unsaved-changes-dialog'
 import { saveWikiDocument, useWikiDocuments, wikiHref, type WikiDocument } from '@/mocks/wiki'
-import { WikiMarkdown } from '../WikiMarkdown'
+import { WikiContent } from '../WikiContent'
 import { WikilinkEditor } from '../WikilinkEditor'
 import { WikiLinksPanel } from '../WikiLinksPanel'
 import { WikiState } from '../WikiState'
@@ -115,7 +115,7 @@ function Editor({ page, pages }: { page: WikiDocument; pages: WikiDocument[] }) 
           right={
             <section aria-label="Live preview" className="min-w-0">
               <h2 className="mb-4 text-sm font-semibold text-muted-foreground">Live preview</h2>
-              <WikiMarkdown content={content} pages={pages} />
+              <WikiContent content={content} pages={pages} />
             </section>
           }
         />

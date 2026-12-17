@@ -7,7 +7,7 @@ import { WikiTree } from '@/components/shared/wiki-tree'
 import { ResponsiveSidebar } from '@/components/shared/responsive-sidebar'
 import { Alert } from '@/components/ui/alert'
 import { useWikiDocuments, wikiHref } from '@/mocks/wiki'
-import { WikiMarkdown } from '../WikiMarkdown'
+import { WikiContent } from '../WikiContent'
 import { WikiLinksPanel } from '../WikiLinksPanel'
 import { WikiState } from '../WikiState'
 
@@ -58,7 +58,7 @@ export function WikiPage() {
                   <Badge>{page.revisions.length} revisions</Badge>
                   <span className="text-xs text-muted-foreground">Latest: {page.revisions[0].summary}</span>
                 </div>
-                <WikiMarkdown content={page.content} pages={pages} />
+                <WikiContent content={page.content} pages={pages} />
               </div>
             ) : (
               <Alert tone="danger" title="Page not found">
