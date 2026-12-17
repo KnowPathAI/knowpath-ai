@@ -6,12 +6,13 @@
 | PR | [#27](https://github.com/KnowPathAI/knowpath-ai/pull/27) |
 | Người làm docs | Nguyễn Hữu Minh Tuấn |
 | Người review | Từ Phúc Nguyên, Dương Hồng Minh |
-| Version hiện tại | 2 |
+| Version hiện tại | 3 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-16 | Nguyễn Hữu Minh Tuấn | Bản đầu |
 | 2 | 2026-12-17 | Nguyễn Hữu Minh Tuấn | Sửa theo review của Minh: `run_all.sh` không xóa file ngoài output của spike, `check_sync.sh` không báo đạt khi thiếu mốc đổi slide, thêm test; ghi kết quả mở PPTX bằng PowerPoint |
+| 3 | 2026-12-17 | Nguyễn Hữu Minh Tuấn | Sửa theo review vòng 2 của Minh: mẫu `slide-*` quá rộng nên xóa nhầm `slide-interview.mp3`, `slide-draft.png`; chỉ còn nhận tên đánh số `slide-<số>`, dùng chung một định nghĩa (`lib.sh`) cho `clean_out.sh`, `to_pdf.sh`, `tts.py` |
 
 Kết quả lâu dài (so sánh phương án, quyết định, gắn vào kiến trúc) nằm ở knowledge doc
 [`docs/research/slide-video.md`](../research/slide-video.md). File này ghi task đã thử gì, đo được gì
@@ -106,16 +107,25 @@ Còn một lỗi nhỏ ở phụ đề: đôi khi một cue chỉ còn một t�
 | `ruff format --check`, `ruff check` (cấu hình chép từ `services/ai`) | Sạch |
 | `mypy --strict` | Sạch, 3 file |
 | `bash -n` cho các script và test | Sạch |
-| `bash tests/run_tests.sh` trong Docker | 4 test của `check_sync.sh` và 12 kiểm tra của `clean_out.sh`/`run_all.sh` đều đạt |
-| Cùng bộ test chạy với script của commit `55e64c1` (trước khi sửa) | 5 kiểm tra không đạt: thiếu mốc vẫn exit 0; `keep.txt` bị xóa khi deck lỗi. Tức là test bắt đúng hai lỗi Minh nêu |
-| Chạy cả pipeline với `keep.txt` đặt sẵn trong `out/` | `SYNC OK`, `keep.txt` còn nguyên |
+| `bash tests/run_tests.sh` trong Docker | 27 kiểm tra đạt: 5 của `check_sync.sh`, 20 của `clean_out.sh`, `run_all.sh` và `to_pdf.sh` (chạy LibreOffice thật), 2 của `slide_images()` trong `tts.py` |
+| Cùng bộ test chạy với script cũ | Với `55e64c1`: 5 kiểm tra không đạt (thiếu mốc vẫn exit 0; `keep.txt` bị xóa khi deck lỗi). Với `5eb94c1`: 7 kiểm tra không đạt (4 do xóa nhầm `slide-interview.mp3`, `slide-draft.png`, `slide-1-old.png` ở `clean_out.sh` và `to_pdf.sh` đúng như Minh nêu ở vòng 2; 2 do chưa có `slide_images()`; 1 do `check_sync.sh` chưa báo lỗi rõ khi thiếu file đầu vào) |
+| Chạy `run_all.sh` với `sample_deck.json`, `out/` có sẵn `keep.txt`, `audio/slide-interview.mp3`, `png/slide-draft.png`, chạy 2 lần liên tiếp | `SYNC OK` cả 2 lần, 3 file còn nguyên, `timeline.tsv` đúng 3 dòng trỏ tới `slide-1..3.png` |
+| `ruff format --check`, `ruff check`, `mypy --strict` sau khi sửa `tts.py` | Sạch |
 
-### 3.5. Sửa theo review (version 2)
+### 3.5. Sửa theo review (version 2 và 3)
 
 | Comment của Minh | Nguyên nhân | Cách sửa |
 |---|---|---|
 | `run_all.sh`: `find "$OUT" -delete` xóa cả file không do spike tạo, kể cả khi deck lỗi | Dọn cả thư mục `OUT` (do người chạy chọn) trước khi kiểm tra deck | Kiểm tra deck trước; dọn bằng `clean_out.sh`, chỉ xóa đúng các file spike tự ghi (`deck.*`, `lecture.*`, `timeline.*`, `audio/slide-*.mp3`, `png/slide-*.png`, ...); `to_pdf.sh` không còn `rm -rf` cả `png/` |
 | `check_sync.sh`: báo `SYNC OK` dù thiếu một mốc đổi slide | `NF == 2` bỏ qua dòng không ghép được; ghép theo thứ tự nên mốc sau bị lệch cặp | Chỉ so từng mốc khi số mốc phát hiện đúng bằng N−1; không đủ thì in `UNVERIFIED` và exit 2 (khác 0 = đạt, 1 = lệch); lệch tổng độ dài vẫn là `FAILED` |
+
+Vòng 2 (review `5eb94c1`):
+
+| Comment của Minh | Nguyên nhân | Cách sửa |
+|---|---|---|
+| `clean_out.sh:14`: mất `audio/slide-interview.mp3`, `png/slide-draft.png` khi dùng deck hợp lệ; cần xử lý cả `to_pdf.sh:12` và `tts.py:242` | Glob `slide-*` khớp cả tên không do spike sinh; 4 chỗ dùng cùng mẫu rộng (`clean_out.sh`, `to_pdf.sh` xóa và đếm, `tts.py` đọc ảnh vào timeline). Test vòng 1 chỉ dùng tên `slide-1.*` nên không bắt được | Chỉ nhận `slide-<số>.png`/`.mp3`: `lib.sh` cho hai script bash, `slide_images()` cho `tts.py` (lọc bằng regex, sắp xếp theo số). Đã rà mọi `rm`, `find`, `glob` còn lại trong spike, không còn chỗ nào dùng mẫu rộng |
+
+Ghi chú giới hạn: file nằm trong `out/` mà trùng đúng tên output cố định (`deck.pptx`, `lecture.mp4`, ...) hoặc dạng `slide-<số>` vẫn bị ghi đè khi chạy lại, vì đó là tên spike sinh ra. Muốn tránh hẳn thì trỏ `OUT` tới một thư mục riêng.
 
 Test mới: `spikes/slide-video/tests/` (`bash tests/run_tests.sh`, chạy trong Docker, FFmpeg tạo video giả có mốc đổi slide biết trước).
 

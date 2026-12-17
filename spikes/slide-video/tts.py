@@ -237,9 +237,20 @@ def write_subtitles(cues: list[Cue], out_dir: Path) -> None:
     (out_dir / "lecture.vtt").write_text("WEBVTT\n\n" + "\n".join(vtt), encoding="utf-8")
 
 
+_SLIDE_IMAGE = re.compile(r"slide-(\d+)\.png")
+
+
+def slide_images(png_dir: Path) -> list[Path]:
+    """Images pdftoppm wrote (slide-<number>.png) in slide order; other files in the folder are not ours."""
+    if not png_dir.is_dir():
+        return []
+    found = [(int(m.group(1)), p) for p in png_dir.iterdir() if (m := _SLIDE_IMAGE.fullmatch(p.name))]
+    return [p for _, p in sorted(found)]
+
+
 async def run(deck_path: Path, out_dir: Path) -> None:
     deck = load_deck(deck_path)
-    pngs = sorted((out_dir / "png").glob("slide-*.png"))
+    pngs = slide_images(out_dir / "png")
     if len(pngs) != len(deck.slides):
         raise SystemExit(f"{len(pngs)} slide images in {out_dir / 'png'}, deck has {len(deck.slides)} slides")
     (out_dir / "audio").mkdir(parents=True, exist_ok=True)

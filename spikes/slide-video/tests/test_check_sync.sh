@@ -58,4 +58,8 @@ expect "change off by 0.7 s fails" "$work/late" 1 "SYNC FAILED"
 make_video "$work/long" red:1 white:2; write_timeline "$work/long" 1 1 3
 expect "total drift fails before unverified" "$work/long" 1 "SYNC FAILED"
 
+# 5. Inputs missing: a clear error and exit 1, never a pass.
+mkdir -p "$work/empty"
+expect "missing inputs fail with a message" "$work/empty" 1 "missing"
+
 [ "$fails" -eq 0 ] && echo "check_sync: all passed" || { echo "check_sync: $fails failed"; exit 1; }

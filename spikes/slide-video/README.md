@@ -24,8 +24,9 @@ sample_deck.json ──make_deck.py──▶ deck.pptx ──to_pdf.sh──▶ 
 | `make_video.sh` | One FFmpeg pass: each image lasts exactly as long as its narration; H.264 + AAC, `+faststart`, soft subtitles |
 | `check_sync.sh` | Exit 0 = OK, 1 = audio/video length or a slide change drifts more than 0.5 s, 2 = unverified (scene detection did not find exactly N-1 slide changes; check the frames by hand) |
 | `run_all.sh` | Validates the deck, then runs everything and writes `out/bench.md` with timings and tool versions |
-| `clean_out.sh` | Removes only the files this spike writes into the output directory; anything else there is left alone |
-| `tests/` | `bash tests/run_tests.sh`: synthetic-video tests for `check_sync.sh` and tests that existing files in the output directory survive |
+| `clean_out.sh` | Removes only the files this spike writes into the output directory (fixed names plus `slide-<number>.png/.mp3`); anything else there, such as `slide-draft.png`, is left alone |
+| `lib.sh` | The single definition of those numbered per-slide names, shared by `clean_out.sh` and `to_pdf.sh` (`tts.py` applies the same rule) |
+| `tests/` | `bash tests/run_tests.sh`: synthetic-video tests for `check_sync.sh`, tests that existing files in the output directory survive, and a check that only numbered slide images enter the timeline |
 | `bench.md` | Measured results of the spike (Vietnamese, feeds `docs/research/slide-video.md`) |
 | `pyproject.toml` | ruff and mypy settings copied from `services/ai` |
 

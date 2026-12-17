@@ -11,6 +11,10 @@ set -euo pipefail
 OUT="${OUT:-out}"
 LIMIT=0.5
 
+for f in timeline.tsv lecture.mp4; do
+  if [ ! -s "$OUT/$f" ]; then echo "ERROR: missing or empty $OUT/$f; run the pipeline first"; exit 1; fi
+done
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
