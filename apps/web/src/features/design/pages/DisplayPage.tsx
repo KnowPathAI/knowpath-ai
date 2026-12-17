@@ -39,22 +39,22 @@ export function DisplayPage() {
               leading={<Tile icon={Cpu} kind="entity" />}
               title="Claude Sonnet 5.5"
               description="1M context"
-              trailing={<Switch defaultChecked />}
+              trailing={<Switch defaultChecked aria-label="Enable Claude Sonnet" />}
             />
             <ListRow
               leading={<Tile icon={BookOpen} kind="concept" />}
               title="Claude Haiku 5.5"
               description="1M context"
-              trailing={<Switch />}
+              trailing={<Switch aria-label="Enable Claude Haiku" />}
             />
             <ListRow
               leading={<Tile icon={Network} kind="query" />}
               title="Gemini 4"
               description="2M context"
-              trailing={<Switch />}
+              trailing={<Switch aria-label="Enable Gemini" />}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(['entity', 'concept', 'source', 'query'] as const).map((k) => (
               <Card key={k} className="flex items-center gap-3 p-3">
                 <Tile icon={Cpu} kind={k} />
