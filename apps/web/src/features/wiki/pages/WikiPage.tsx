@@ -49,10 +49,10 @@ export function WikiPage() {
             </>
           }
         />
-        <div className="flex-1 overflow-y-auto p-6 sm:p-8">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           <WikiState>
             {page ? (
-              <div className="mx-auto grid max-w-[720px] gap-4">
+              <div className="grid w-full min-w-0 gap-4 [&_article]:mx-0 [&_article]:max-w-none [&_article>:first-child]:mt-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="info">{page.kind}</Badge>
                   <Badge>{page.revisions.length} revisions</Badge>
