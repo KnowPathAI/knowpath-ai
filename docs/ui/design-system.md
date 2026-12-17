@@ -5,11 +5,12 @@
 | Task             | [KPA S05: UI chung] https://bro73.atlassian.net/browse/SCRUM-299 |
 | Người làm docs   | Từ Phúc Nguyên                                                   |
 | Người review     | Hải Đăng                                                         |
-| Version hiện tại | 1                                                                |
+| Version hiện tại | 2                                                                |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                                             |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------------------------------- |
 | 1       | 2026-12-16 | Từ Phúc Nguyên | Viết lại thành bộ luật khớp với code: token, API từng component, mẫu bố cục, quy tắc cho người và AI |
+| 2 | 2026-12-17 | dangnh | Bổ sung shell workspace, navigation responsive, trang lỗi và token tương phản AA sau review PR #25 |
 
 Tài liệu này là luật cho mọi người và mọi AI agent viết giao diện trong `apps/web`. Đọc hết mục 0 và mục 8 trước khi viết dòng UI đầu tiên. Chỗ nào tài liệu và code khác nhau thì sửa cả hai trong cùng một PR. Bản xem được của mọi component nằm ở route `/design`.
 
@@ -84,18 +85,18 @@ Mọi token là biến CSS trong `apps/web/src/styles/tokens.css`, đã ánh x�
 | `selected`         | `#e2e8f0` | `#303d52` | Hàng hoặc mục đang chọn                                                     |
 | `border`           | `#e5e7eb` | `#3a4860` | Viền thẻ, ô nhập, đường kẻ. Mặc định mọi `border` đã dùng màu này           |
 | `foreground`       | `#111827` | `#f1f5f9` | Chữ chính, tiêu đề                                                          |
-| `muted-foreground` | `#6b7280` | `#b4c0d2` | Chữ phụ, mô tả, icon phụ                                                    |
+| `muted-foreground` | `#596579` | `#b4c0d2` | Chữ phụ, mô tả, icon phụ                                                    |
 
 ### 3.2 Màu nhấn và trạng thái
 
 | Token                            | Sáng                  | Tối                   | Dùng cho                                         |
 | -------------------------------- | --------------------- | --------------------- | ------------------------------------------------ |
-| `primary` / `primary-foreground` | `#2563eb` / `#ffffff` | `#3b82f6` / `#ffffff` | Nút chính, liên kết, tab đang chọn, công tắc bật |
-| `primary-soft`                   | `#dbeafe`             | `#1e3a6e`             | Nền nhạt cho thông tin, chip trích dẫn, avatar   |
+| `primary` / `primary-foreground` | `#1d4ed8` / `#ffffff` | `#60a5fa` / `#0f172a` | Nút chính, liên kết, tab đang chọn, công tắc bật |
+| `primary-soft`                   | `#dbeafe`             | `#172f59`             | Nền nhạt cho thông tin, chip trích dẫn, avatar   |
 | `ink` / `ink-foreground`         | `#0f172a` / `#ffffff` | `#e2e8f0` / `#0f172a` | Nút tối, logo, avatar rail                       |
-| `success` / `success-soft`       | `#16a34a` / `#dcfce7` | `#4ade80` / `#052e16` | Thành công, tăng                                 |
-| `warning` / `warning-soft`       | `#d97706` / `#fef3c7` | `#fbbf24` / `#451a03` | Đang xử lý, cảnh báo                             |
-| `danger` / `danger-soft`         | `#dc2626` / `#fee2e2` | `#f87171` / `#450a0a` | Lỗi, xóa, giảm                                   |
+| `success` / `success-soft`       | `#15803d` / `#dcfce7` | `#4ade80` / `#052e16` | Thành công, tăng                                 |
+| `warning` / `warning-soft`       | `#92400e` / `#fef3c7` | `#fbbf24` / `#451a03` | Đang xử lý, cảnh báo                             |
+| `danger` / `danger-soft`         | `#b91c1c` / `#fee2e2` | `#f87171` / `#450a0a` | Lỗi, xóa, giảm                                   |
 | `switch-off`                     | `#475569`             | `#55657d`             | Công tắc tắt                                     |
 | `ring`                           | `#2563eb`             | `#2563eb`             | Viền focus                                       |
 
@@ -140,7 +141,7 @@ Dùng cho `Tile`, nút graph, nhãn loại. Giống nhau ở hai chế độ.
 
 | Mục        | Quy tắc                                                                                                                                   |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Cơ chế     | Class `dark` trên `<html>`. Giá trị lưu ở `localStorage` khóa `theme`                                                                     |
+| Cơ chế     | Class `dark` trên `<html>`. Lưu khóa `theme` nếu truy cập được `localStorage`; khi bị chặn hoặc ghi lỗi, giữ lựa chọn trong bộ nhớ của phiên trang |
 | Cách đổi   | Chỉ qua hook `useTheme()` (`hooks/use-theme.ts`): `{ theme, setTheme, toggle }`. Mọi nơi dùng chung một store nên không bao giờ lệch nhau |
 | Viết style | Chỉ dùng class token. Không viết `dark:` trong component, vì token đã đổi giá trị theo chế độ                                             |
 | Mặc định   | Sáng. Graph và wiki nên kiểm tra cả hai chế độ                                                                                            |
@@ -240,7 +241,14 @@ Mọi biểu đồ nằm trong `ChartCard` (có tiêu đề), không đặt tr�
 
 ### 5.1 Khung ứng dụng
 
-`RootLayout` là `flex h-screen`: `AppRail` rộng cố định 72px bên trái, `<Outlet />` chiếm phần còn lại. Mục rail: Chat, Wiki, Graph, Sources, Study. Chân rail: `ThemeToggle`, liên kết `/design`, Settings, Account. Trang tự cuộn bên trong (`overflow-y-auto`), `body` không cuộn.
+`RootLayout` dùng chiều cao `h-dvh`: `AppRail` rộng 72px bên trái; cột còn lại có `WorkspaceTopbar` và `<Outlet />`. Topbar có hai workspace mẫu (Personal, Team), giữ lựa chọn khi điều hướng client trong shell; tải lại trang sẽ về Personal. Mục rail: Chat, Wiki, Graph, Sources, Study, Studio, Admin. Chân rail: `ThemeToggle`, liên kết `/design`, Settings, Account. Trang tự cuộn bên trong (`overflow-y-auto`).
+
+| Component shell | Props | Ví dụ |
+| --- | --- | --- |
+| `WorkspaceTopbar` | `value`, `onChange` | `/design/patterns` |
+| `ResponsiveSidebar` | `title`, `children` | `/design/navigation` |
+
+Dưới 1280px, `ResponsiveSidebar` thay sidebar bằng nút mở dialog, giữ focus và đóng bằng Escape; điều hướng sang route khác sẽ đóng dialog. `SidePanel` có `onClose` mở dưới dạng dialog ở cùng breakpoint; panel mẫu không có `onClose` vẫn nằm trong bố cục. Ở desktop, sidebar và panel nằm cạnh nội dung. Chat mở citation khi bấm chip; Wiki mở Links khi bấm nút. Nội dung nút giữ nguyên một dòng, nhóm hành động được xuống hàng để không đè vùng đọc. Các trang `/design`, Sources, Study, Studio, Admin, Store dùng chung mẫu thu gọn.
 
 ### 5.2 Độ rộng nội dung
 
@@ -273,7 +281,7 @@ Từ trên xuống: `StatCard` hoặc `KpiCard` (lưới 3 cột), rồi `ChartC
 
 ### 5.8 Trang lỗi, trống, đăng nhập
 
-Trang lỗi toàn màn hình dùng `ErrorState` (không `compact`). `*` trong router trỏ tới `NotFoundPage`. Đăng nhập, đăng ký, quên mật khẩu dùng `AuthLayout` bọc `LoginForm` và các form tương tự.
+Trang lỗi toàn màn hình dùng `ErrorState` (không `compact`). `/403` hiển thị `ForbiddenPage`, `/500` hiển thị `ServerErrorPage`, `*` giữ `NotFoundPage`. Đây là trang mẫu có URL để kiểm tra hiển thị, chưa nối xử lý lỗi API. Đăng nhập, đăng ký, quên mật khẩu dùng `AuthLayout` bọc `LoginForm` và các form tương tự.
 
 ### 5.9 Trang `/design`
 
