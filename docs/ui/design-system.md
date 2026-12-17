@@ -5,13 +5,14 @@
 | Task             | [KPA S05: UI chung] https://bro73.atlassian.net/browse/SCRUM-299 |
 | Người làm docs   | Từ Phúc Nguyên                                                   |
 | Người review     | Hải Đăng                                                         |
-| Version hiện tại | 3                                                                |
+| Version hiện tại | 4                                                                |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                                             |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------------------------------- |
 | 1       | 2026-12-16 | Từ Phúc Nguyên | Viết lại thành bộ luật khớp với code: token, API từng component, mẫu bố cục, quy tắc cho người và AI |
 | 2 | 2026-12-17 | dangnh | Bổ sung shell workspace, navigation responsive, trang lỗi và token tương phản AA sau review PR #25 |
 | 3 | 2026-12-17 | dangnh | Bổ sung component dùng chung cho collection, file/job, action/form và quy tắc tích hợp |
+| 4 | 2026-12-17 | Nguyễn Hữu Minh Tuấn | Bổ sung `OtpInput`, `MemberRow`, `SlidePreview`, `SlideThumbnail`, `VideoPlayer` (SCRUM-311) |
 
 Tài liệu này là luật cho mọi người và mọi AI agent viết giao diện trong `apps/web`. Đọc hết mục 0 và mục 8 trước khi viết dòng UI đầu tiên. Chỗ nào tài liệu và code khác nhau thì sửa cả hai trong cùng một PR. Bản xem được của mọi component nằm ở route `/design`.
 
@@ -262,6 +263,11 @@ Component dùng chung nhận dữ liệu và callback qua props; feature giữ v
 | `SecretReveal` | `value`, `label`, `revealOnce`, `secretId`; bật `revealOnce` bắt buộc có ID ổn định; đổi value/ID sẽ che lại, không phục hồi Reveal khi quay về giá trị cũ; token đã Hide không mở lại trong cùng view | `/design/workflows` |
 | `FormField<T>` | `control`, `name`, `label`, `hint`, `render`; ghép `react-hook-form` và `Field`; schema `zod`/resolver do form cung cấp | `/design/workflows` |
 | `UsageMeter` | `label`, `used`, `limit?`, `unit?`, `warningAt?`; bỏ/null limit là không giới hạn, 0 là không có quota | `/design/workflows` |
+| `OtpInput` | `value`, `onChange`, `length?` (mặc định 6), `invalid?`, `disabled?`, `label?`; gõ tự nhảy ô, dán cả mã, Backspace lùi; không đặt trong `Field` | `/design/workflows` |
+| `MemberRow` | `name`, `email`, `role`: `owner`, `editor`, `viewer`; `pending?`, `isYou?`, `onRoleChange?`, `onRemove?`; đặt trong `<ul>`; Owner không đổi được vai trò | `/design/workflows` |
+| `SlidePreview` | `index`, `total`, `title`, `bullets`, `citations: number[]`, `onCitationClick?`; khung 16:9 | `/design/files` |
+| `SlideThumbnail` | `index`, `title`, `selected?`, `onSelect`; xếp dọc từ `xl`, xếp ngang cuộn dưới `xl` | `/design/files` |
+| `VideoPlayer` | `title`, `durationSec`, `cues`, `src?`; không có `src` thì mô phỏng phát từ props, có `src` thì dùng `<video controls>` | `/design/files` |
 
 Các phần mở rộng của kit:
 
