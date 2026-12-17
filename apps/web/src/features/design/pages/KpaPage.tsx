@@ -51,7 +51,7 @@ export function KpaPage() {
       </Block>
       <Block title="Side panel">
         <div className="flex h-56 justify-end overflow-hidden rounded-xl border border-border">
-          <SidePanel title="Source [1]" onClose={() => {}}>
+          <SidePanel title="Source [1]">
             <p className="text-sm font-medium">textbook-ch4.pdf</p>
             <p className="text-xs text-muted-foreground">Page 12</p>
           </SidePanel>
