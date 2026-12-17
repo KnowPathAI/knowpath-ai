@@ -2,9 +2,20 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CopyButton } from './copy-button'
 import { SecretReveal } from './secret-reveal'
+import { ApiKeyRow } from './api-key-row'
 
 afterEach(() => vi.unstubAllGlobals())
 describe('secret controls', () => {
+  it('preserves one-time token identities through ApiKeyRow', () => {
+    const { rerender } = render(<ApiKeyRow value="row-secret-a" secretId="row-token-a" revealOnce />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal secret' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hide secret' }))
+    rerender(<ApiKeyRow value="row-secret-b" secretId="row-token-b" revealOnce />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal secret' }))
+    rerender(<ApiKeyRow value="row-secret-a" secretId="row-token-a" revealOnce />)
+    expect(screen.queryByText('row-secret-a')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reveal secret' })).not.toBeInTheDocument()
+  })
   it('does not restore plaintext or Copy when returning to a previously revealed value', () => {
     const { rerender } = render(<SecretReveal value="secret-a" />)
     fireEvent.click(screen.getByRole('button', { name: 'Reveal secret' }))
