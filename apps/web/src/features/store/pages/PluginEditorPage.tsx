@@ -18,8 +18,8 @@ export function PluginEditorPage() {
   const [preview, setPreview] = useState(false)
   const json = JSON.stringify({ name, overview, settings: {} }, null, 2)
   return (
-    <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between gap-4 px-6 py-4">
+    <div className="flex min-h-full flex-col">
+      <header className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <p className="flex items-center gap-2 text-sm">
           <Icon icon={BookOpen} /> Need help creating plugins?{' '}
           <a href="#docs" className="font-medium text-primary underline underline-offset-2">
@@ -44,8 +44,8 @@ export function PluginEditorPage() {
           </Button>
         </div>
       </header>
-      <div className="grid min-h-0 flex-1 gap-8 px-6 pb-6 lg:grid-cols-[1.2fr_1fr]">
-        <Tabs defaultValue="ui" className="min-h-0 overflow-y-auto pr-2">
+      <div className="grid min-h-0 flex-1 gap-8 px-4 pb-6 sm:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <Tabs defaultValue="ui" className="min-h-0 min-w-0 pr-2">
           <TabsList>
             <TabsTrigger value="ui">Interactive Editor</TabsTrigger>
             <TabsTrigger value="json">JSON Editor</TabsTrigger>
@@ -62,7 +62,7 @@ export function PluginEditorPage() {
                     className="h-12 border-0 bg-rail"
                   />
                 </Field>
-                <div className="flex items-end gap-4">
+                <div className="flex flex-wrap items-end gap-4">
                   <span className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-rail text-muted-foreground">
                     <Icon icon={Blocks} size="md" />
                   </span>
@@ -106,7 +106,7 @@ export function PluginEditorPage() {
             <CodeBlock>{json}</CodeBlock>
           </TabsContent>
         </Tabs>
-        <section className="flex min-h-0 flex-col gap-3">
+        <section className="flex min-h-64 min-w-0 flex-col gap-3">
           <h2 className="text-lg font-semibold">Test & preview</h2>
           <div className="flex flex-1 items-center justify-center rounded-2xl bg-rail">
             {preview ? (
