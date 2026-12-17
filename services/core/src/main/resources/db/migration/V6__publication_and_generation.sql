@@ -10,7 +10,7 @@ CREATE TABLE wiki_publications (
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (workspace_id, id),
   UNIQUE (link_digest),
-  CHECK (state IN ('PENDING', 'FLAGGED', 'PUBLIC', 'REJECTED', 'HIDDEN', 'REVOKED')),
+  CHECK (state IN ('PENDING', 'FLAGGED', 'PUBLIC', 'HIDDEN', 'REVOKED')),
   FOREIGN KEY (workspace_id) REFERENCES workspaces (id),
   FOREIGN KEY (requested_by) REFERENCES users (id)
 );
@@ -19,13 +19,25 @@ CREATE TABLE publication_pages (
   workspace_id uuid NOT NULL,
   publication_id uuid NOT NULL,
   page_id uuid NOT NULL,
-  version integer NOT NULL,
   PRIMARY KEY (workspace_id, publication_id, page_id),
   FOREIGN KEY (workspace_id, publication_id) REFERENCES wiki_publications (workspace_id, id),
-  FOREIGN KEY (workspace_id, page_id, version) REFERENCES wiki_revisions (workspace_id, page_id, version)
+  FOREIGN KEY (workspace_id, page_id) REFERENCES wiki_pages (workspace_id, id)
 );
 
--- Writer: core / admin
+CREATE TABLE wiki_guidelines (
+  workspace_id uuid NOT NULL,
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  content text NOT NULL,
+  enabled boolean NOT NULL DEFAULT true,
+  updated_by uuid NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (workspace_id, id),
+  UNIQUE (workspace_id, name),
+  CHECK (btrim(name) <> '' AND btrim(content) <> ''),
+  FOREIGN KEY (workspace_id) REFERENCES workspaces (id),
+  FOREIGN KEY (updated_by) REFERENCES users (id)
+);
 
 CREATE TABLE moderation_events (
   workspace_id uuid NOT NULL,
@@ -36,8 +48,8 @@ CREATE TABLE moderation_events (
   reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (workspace_id, id),
-  CHECK (action NOT IN ('APPROVE', 'REJECT', 'HIDE') OR actor_id IS NOT NULL),
-  CHECK (action IN ('SCAN_PASS', 'FLAG', 'REPORT', 'APPROVE', 'REJECT', 'HIDE')),
+  CHECK (action <> 'HIDE' OR actor_id IS NOT NULL),
+  CHECK (action IN ('SCAN_PASS', 'FLAG', 'REPORT', 'HIDE')),
   FOREIGN KEY (workspace_id, publication_id) REFERENCES wiki_publications (workspace_id, id),
   FOREIGN KEY (actor_id) REFERENCES users (id)
 );

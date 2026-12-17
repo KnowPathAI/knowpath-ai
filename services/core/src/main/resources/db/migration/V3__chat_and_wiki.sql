@@ -63,6 +63,11 @@ CREATE TABLE answer_reports (
   message_id uuid NOT NULL,
   citation_position integer,
   reported_by uuid NOT NULL,
+  status text NOT NULL DEFAULT 'OPEN',
+  resolved_by uuid,
+  resolved_at timestamptz,
+  CHECK ((status = 'OPEN' AND resolved_by IS NULL AND resolved_at IS NULL) OR (status = 'RESOLVED' AND resolved_by IS NOT NULL AND resolved_at IS NOT NULL)),
+  FOREIGN KEY (resolved_by) REFERENCES users (id),
   reason text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (workspace_id, id),
@@ -73,7 +78,16 @@ CREATE TABLE answer_reports (
 
 -- Writer: core / wiki
 
+CREATE TABLE page_kinds (
+  code text PRIMARY KEY
+);
+INSERT INTO page_kinds VALUES ('overview'), ('concept'), ('entity'), ('source'), ('query');
+
 CREATE TABLE wiki_pages (
+  slug text NOT NULL,
+  kind text NOT NULL,
+  CHECK (slug = lower(btrim(slug)) AND slug <> ''),
+  FOREIGN KEY (kind) REFERENCES page_kinds (code),
   workspace_id uuid NOT NULL,
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   folder_id uuid,
@@ -84,6 +98,9 @@ CREATE TABLE wiki_pages (
   FOREIGN KEY (workspace_id, folder_id) REFERENCES folders (workspace_id, id)
 );
 CREATE INDEX ON wiki_pages (workspace_id, folder_id);
+
+CREATE UNIQUE INDEX active_page_slug ON wiki_pages (workspace_id, slug)
+  WHERE archived_at IS NULL;
 
 CREATE TABLE wiki_revisions (
   workspace_id uuid NOT NULL,
@@ -159,3 +176,12 @@ CREATE TABLE wiki_lint_findings (
   FOREIGN KEY (workspace_id, page_id, version) REFERENCES wiki_revisions (workspace_id, page_id, version)
 );
 CREATE INDEX ON wiki_lint_findings (workspace_id, page_id, version);
+
+CREATE VIEW wiki_pages_current AS
+SELECT DISTINCT ON (p.workspace_id, p.id)
+  p.workspace_id, p.id AS page_id, p.slug, p.kind, p.folder_id,
+  r.version, r.title, r.markdown, r.created_at AS updated_at
+FROM wiki_pages p
+JOIN wiki_revisions r ON (r.workspace_id, r.page_id) = (p.workspace_id, p.id)
+WHERE p.archived_at IS NULL
+ORDER BY p.workspace_id, p.id, r.version DESC;

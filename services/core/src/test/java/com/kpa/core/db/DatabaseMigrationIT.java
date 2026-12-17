@@ -55,8 +55,9 @@ class DatabaseMigrationIT {
         assertThat(db.queryForObject("""
                 SELECT count(*) FROM users u
                 JOIN workspaces w ON w.owner_id = u.id
+                JOIN workspace_members m ON m.workspace_id = w.id AND m.user_id = u.id AND m.role = 'OWNER'
                 JOIN sources s ON s.workspace_id = w.id
-                WHERE u.role = 'ADMIN' AND u.status = 'SUSPENDED'
+                WHERE u.role = 'PLATFORM_ADMIN' AND u.status = 'SUSPENDED'
                   AND u.password_hash IS NULL AND u.google_subject IS NULL
                 """, Long.class)).isEqualTo(3L);
         assertThat(db.queryForObject("SELECT count(*) FROM workspaces", Long.class))
@@ -83,8 +84,8 @@ class DatabaseMigrationIT {
         UUID tag = db.queryForObject(
                 "INSERT INTO tags (workspace_id, name) VALUES (?, 'Java') RETURNING id", UUID.class, second);
         UUID source = db.queryForObject("""
-                INSERT INTO sources (workspace_id, added_by, title, kind, url)
-                VALUES (?, ?, 'Article', 'WEB', 'https://example.org') RETURNING id
+                INSERT INTO sources (workspace_id, added_by, title, kind, url, content_sha256)
+                VALUES (?, ?, 'Article', 'WEB', 'https://example.org', sha256('example')) RETURNING id
                 """, UUID.class, first, user);
         assertThatThrownBy(() -> db.update(
                         "INSERT INTO source_tags (workspace_id, source_id, tag_id) VALUES (?, ?, ?)",
@@ -123,7 +124,9 @@ class DatabaseMigrationIT {
         UUID author = addUser("alice@example.org");
         UUID workspace = addWorkspace(author);
         UUID page = db.queryForObject(
-                "INSERT INTO wiki_pages (workspace_id) VALUES (?) RETURNING id", UUID.class, workspace);
+                "INSERT INTO wiki_pages (workspace_id, slug, kind) VALUES (?, 'intro', 'concept') RETURNING id",
+                UUID.class,
+                workspace);
         String insert = """
                 INSERT INTO wiki_revisions
                   (workspace_id, page_id, version, title, markdown, origin, author_id, restored_version)
@@ -135,7 +138,83 @@ class DatabaseMigrationIT {
         assertThat(db.queryForList("""
                 SELECT markdown FROM wiki_revisions WHERE workspace_id = ? AND page_id = ? ORDER BY version
                 """, String.class, workspace, page)).containsExactly("A", "B", "A");
+        assertThat(db.queryForObject("SELECT version FROM wiki_pages_current WHERE page_id = ?", Integer.class, page))
+                .isEqualTo(3);
         assertThatThrownBy(() -> db.update(insert, workspace, page, 4, "C", "ROLLBACK", author, 5))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void rejectsSecondOwner() {
+        UUID workspace = addWorkspace(addUser("alice@example.org"));
+        UUID bob = addUser("bob@example.org");
+        assertThatThrownBy(() -> db.update(
+                        "INSERT INTO workspace_members (workspace_id,user_id,role) VALUES (?,?,'OWNER')",
+                        workspace,
+                        bob))
+                .isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @Test
+    void allowsReinvitingOnlyAfterClosingPendingInvitation() {
+        UUID owner = addUser("alice@example.org");
+        UUID workspace = addWorkspace(owner);
+        String insert = """
+                INSERT INTO workspace_invitations (workspace_id, invited_by, email, role, token_digest, expires_at)
+                VALUES (?, ?, 'bob@example.org', 'ADMIN', ?, now() + interval '1 day')
+                """;
+        db.update(insert, workspace, owner, "first");
+        db.update("UPDATE workspace_invitations SET revoked_at = now() WHERE workspace_id = ?", workspace);
+        db.update(insert, workspace, owner, "second");
+        assertThatThrownBy(() -> db.update(insert, workspace, owner, "third"))
+                .isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @Test
+    void uniqueSlugAppliesOnlyToActivePagesInSameWorkspace() {
+        UUID owner = addUser("alice@example.org");
+        UUID workspace = addWorkspace(owner);
+        String insert = "INSERT INTO wiki_pages (workspace_id, slug, kind) VALUES (?, 'intro', 'overview')";
+        db.update(insert, workspace);
+        db.update(insert, addWorkspace(owner));
+        db.update("UPDATE wiki_pages SET archived_at = now() WHERE workspace_id = ?", workspace);
+        db.update(insert, workspace);
+        assertThatThrownBy(() -> db.update(insert, workspace)).isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @Test
+    void findsDuplicateContentWithoutBlockingAnExplicitCopy() {
+        UUID owner = addUser("alice@example.org");
+        UUID workspace = addWorkspace(owner);
+        String insert = """
+                INSERT INTO sources (workspace_id, added_by, title, kind, original_key, size_bytes, content_sha256)
+                VALUES (?, ?, 'Lecture', 'VIDEO', ?, 60000000, sha256('lecture'))
+                """;
+        db.update(insert, workspace, owner, "video1");
+        db.update(insert, workspace, owner, "video2");
+        db.update(insert, addWorkspace(owner), owner, "video3");
+        assertThat(db.queryForObject(
+                        "SELECT count(*) FROM sources WHERE workspace_id = ? AND content_sha256 = sha256('lecture')",
+                        Long.class,
+                        workspace))
+                .isEqualTo(2);
+    }
+
+    @Test
+    void wikiBatchCannotIncludeAnotherWorkspaceSource() {
+        UUID owner = addUser("alice@example.org");
+        UUID workspace = addWorkspace(owner);
+        UUID job = db.queryForObject(
+                "INSERT INTO jobs (workspace_id,requested_by,kind) VALUES (?,?,'WIKI_UPDATE') RETURNING id",
+                UUID.class,
+                workspace,
+                owner);
+        UUID source = db.queryForObject(
+                "INSERT INTO sources (workspace_id,added_by,title,kind,url,content_sha256) VALUES (?,?,'Intro','WEB','https://example.org',sha256('example')) RETURNING id",
+                UUID.class,
+                addWorkspace(owner),
+                owner);
+        assertThatThrownBy(() -> db.update("INSERT INTO job_sources VALUES (?,?,?)", workspace, job, source))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
@@ -145,7 +224,9 @@ class DatabaseMigrationIT {
     }
 
     private UUID addWorkspace(UUID owner) {
-        return db.queryForObject(
+        UUID workspace = db.queryForObject(
                 "INSERT INTO workspaces (owner_id, name) VALUES (?, 'Demo') RETURNING id", UUID.class, owner);
+        db.update("INSERT INTO workspace_members (workspace_id,user_id,role) VALUES (?,?,'OWNER')", workspace, owner);
+        return workspace;
     }
 }

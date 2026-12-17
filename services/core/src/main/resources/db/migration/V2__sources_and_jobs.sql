@@ -39,12 +39,14 @@ CREATE TABLE sources (
   parsed_key text,
   media_type text,
   size_bytes bigint,
+  content_sha256 bytea NOT NULL,
   status text NOT NULL DEFAULT 'PENDING',
   archived_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (workspace_id, id),
   CHECK ((kind = 'WEB' AND url IS NOT NULL AND original_key IS NULL) OR (kind <> 'WEB' AND original_key IS NOT NULL AND url IS NULL)),
-  CHECK (size_bytes BETWEEN 1 AND 52428800),
+  CHECK (size_bytes >= 1),
+  CHECK (octet_length(content_sha256) = 32),
   CHECK (btrim(title) <> ''),
   CHECK (kind IN ('DOCUMENT', 'WEB', 'AUDIO', 'VIDEO')),
   CHECK (status IN ('PENDING', 'PARSING', 'INDEXED', 'FAILED')),
@@ -52,6 +54,7 @@ CREATE TABLE sources (
   FOREIGN KEY (added_by) REFERENCES users (id),
   FOREIGN KEY (workspace_id, folder_id) REFERENCES folders (workspace_id, id)
 );
+CREATE INDEX ON sources (workspace_id, content_sha256);
 CREATE INDEX ON sources (workspace_id, folder_id, created_at);
 
 CREATE TABLE source_tags (
@@ -84,7 +87,13 @@ CREATE TABLE jobs (
   kind text NOT NULL,
   attempt integer NOT NULL DEFAULT 1,
   status text NOT NULL DEFAULT 'PENDING',
+  params jsonb NOT NULL DEFAULT '{}',
+  run_after timestamptz NOT NULL DEFAULT now(),
+  started_at timestamptz,
   failure_code text,
+  failure_detail text,
+  CHECK (jsonb_typeof(params) = 'object'),
+  CHECK (failure_detail IS NULL OR status = 'FAILED'),
   finished_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (workspace_id, id),
@@ -100,3 +109,15 @@ CREATE TABLE jobs (
 );
 CREATE INDEX ON jobs (workspace_id, status, created_at);
 CREATE INDEX ON jobs (workspace_id, source_id);
+
+CREATE INDEX ON jobs (status, run_after);
+
+CREATE TABLE job_sources (
+  workspace_id uuid NOT NULL,
+  job_id uuid NOT NULL,
+  source_id uuid NOT NULL,
+  PRIMARY KEY (workspace_id, job_id, source_id),
+  FOREIGN KEY (workspace_id, job_id) REFERENCES jobs (workspace_id, id),
+  FOREIGN KEY (workspace_id, source_id) REFERENCES sources (workspace_id, id)
+);
+CREATE INDEX ON job_sources (workspace_id, source_id);

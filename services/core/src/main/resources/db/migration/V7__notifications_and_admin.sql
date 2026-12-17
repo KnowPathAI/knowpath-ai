@@ -15,6 +15,7 @@ CREATE TABLE notifications (
   user_id uuid NOT NULL,
   workspace_id uuid,
   kind text NOT NULL,
+  CHECK (kind IN ('INVITATION', 'JOB_SUCCEEDED', 'JOB_FAILED', 'REVIEW_DUE', 'MODERATION', 'QUOTA')),
   body text NOT NULL,
   read_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -77,9 +78,13 @@ CREATE TABLE audit_events (
   action text NOT NULL,
   target_type text NOT NULL,
   target_id uuid NOT NULL,
+  request_id text NOT NULL,
+  details jsonb NOT NULL DEFAULT '{}',
+  CHECK (jsonb_typeof(details) = 'object'),
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (actor_id) REFERENCES users (id),
   FOREIGN KEY (workspace_id) REFERENCES workspaces (id)
 );
 CREATE INDEX ON audit_events (actor_id, created_at);
 CREATE INDEX ON audit_events (workspace_id, created_at);
+CREATE INDEX ON audit_events (request_id);
