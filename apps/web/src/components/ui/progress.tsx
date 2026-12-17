@@ -10,8 +10,8 @@ export function Progress({ value, className, ...props }: React.ComponentProps<ty
       {...props}
     >
       <ProgressPrimitive.Indicator
-        className="h-full rounded-full bg-primary transition-all"
-        style={{ width: `${value ?? 0}%` }}
+        className={cn('h-full rounded-full bg-primary transition-all', value == null && 'w-1/3 animate-pulse')}
+        style={value == null ? undefined : { width: `${Math.max(0, Math.min(100, value))}%` }}
       />
     </ProgressPrimitive.Root>
   )
