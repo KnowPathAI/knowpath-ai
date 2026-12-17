@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { Combobox } from './combobox'
 import { MultiSelect } from './multi-select'
 
-const options = [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta', disabled: true }, { value: 'c', label: 'Charlie' }]
+const options = [
+  { value: 'a', label: 'Alpha' },
+  { value: 'b', label: 'Beta', disabled: true },
+  { value: 'c', label: 'Charlie' },
+]
 describe('OptionPicker', () => {
   it('filters and selects using the keyboard while skipping disabled options', () => {
     const change = vi.fn()
