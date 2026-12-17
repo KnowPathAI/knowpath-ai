@@ -45,14 +45,14 @@ export function OptionPicker({ label, options, value, onChange, multiple = false
         }} />
       {loading ? <p role="status" className="p-2 text-muted-foreground">Loading options…</p> : error ? <p role="alert" className="p-2 text-danger">{error}</p> : null}
       <div id={listId} role="listbox" aria-label={label} aria-multiselectable={multiple || undefined} className="max-h-60 overflow-y-auto">
-        {!loading && !error && filtered.map((item) => <div key={item.value} id={`${listId}-${options.indexOf(item)}`} role="option" aria-selected={value.includes(item.value)} aria-disabled={item.disabled || undefined}
+        {!loading && !error && filtered.map((item) => <button type="button" tabIndex={-1} disabled={item.disabled} key={item.value} id={`${listId}-${options.indexOf(item)}`} role="option" aria-selected={value.includes(item.value)} aria-disabled={item.disabled || undefined}
           onPointerMove={() => { const index = enabled.indexOf(item); if (index >= 0) setActive(index) }}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => { if (!item.disabled) choose(item) }}
-          className={cn('flex cursor-pointer items-center gap-2 rounded-lg p-2', current === item && 'bg-rail', item.disabled && 'cursor-not-allowed opacity-50')}>
+          className={cn('flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-left', current === item && 'bg-rail', item.disabled && 'cursor-not-allowed opacity-50')}>
           <span className="min-w-0 flex-1 break-words">{item.label}{item.description && <span className="block text-xs text-muted-foreground">{item.description}</span>}</span>
           {value.includes(item.value) && <Icon icon={Check} />}
-        </div>)}
+        </button>)}
         {!loading && !error && filtered.length === 0 && <p role="status" className="p-2 text-muted-foreground">No options found.</p>}
       </div>
     </PopoverContent>
