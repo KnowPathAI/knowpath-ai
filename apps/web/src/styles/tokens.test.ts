@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import css from './tokens.css?raw'
+import { readFileSync } from 'node:fs'
+
+const css = readFileSync('src/styles/tokens.css', 'utf8')
 
 const tokens = (selector: string) =>
   Object.fromEntries(
