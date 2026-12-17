@@ -259,7 +259,7 @@ Component dùng chung nhận dữ liệu và callback qua props; feature giữ v
 | `ConfirmDialog` | Controlled `open`, `onOpenChange`; `title`, `description`, `onConfirm`, `destructive`, `pending`, `error`; đợi callback async, giữ mở nếu thất bại | `/design/workflows` |
 | `UnsavedChangesDialog` | Controlled `open`, `onOpenChange`, `onDiscard`, `onSave?`, `pending`, `error` | `/design/workflows` |
 | `CopyButton` | `value`, `label`, `disabled`; thông báo khi clipboard thành công hoặc bị chặn | `/design/workflows` |
-| `SecretReveal` | `value`, `label`, `revealOnce`; chỉ render giá trị khi người dùng chọn Reveal; không hiện lại sau Hide trong cùng view nếu `revealOnce` | `/design/workflows` |
+| `SecretReveal` | `value`, `label`, `revealOnce`, `secretId`; bật `revealOnce` bắt buộc có ID ổn định; đổi value/ID sẽ che lại, không phục hồi Reveal khi quay về giá trị cũ; token đã Hide không mở lại trong cùng view | `/design/workflows` |
 | `FormField<T>` | `control`, `name`, `label`, `hint`, `render`; ghép `react-hook-form` và `Field`; schema `zod`/resolver do form cung cấp | `/design/workflows` |
 | `UsageMeter` | `label`, `used`, `limit?`, `unit?`, `warningAt?`; bỏ/null limit là không giới hạn, 0 là không có quota | `/design/workflows` |
 
@@ -267,7 +267,7 @@ Các phần mở rộng của kit:
 
 - `Field` sinh id và nối label/hint/error cho `Input`, `Textarea`, `SelectTrigger`, `TagInput`, `Combobox`/`MultiSelect`. Có id riêng thì đặt `htmlFor` khớp id; mỗi Field chỉ chứa một control chính. `aria-describedby` được gộp với mô tả của caller.
 - `StatusBadge` giữ API và tên trạng thái nguồn cũ, dùng `ProcessStatusBadge` để thống nhất hiển thị.
-- `ApiKeyRow` ghép `SecretReveal` và `CopyButton`, có thêm `scope`, `expiresLabel`, `revealOnce`. Chỉ hiện Revoke khi truyền callback.
+- `ApiKeyRow` ghép `SecretReveal` và `CopyButton`, có thêm `scope`, `expiresLabel`, `revealOnce`, `secretId`. Bật `revealOnce` bắt buộc truyền `secretId`; wrapper giữ cùng ID khi chuyển token. Chỉ hiện Revoke khi truyền callback.
 - `SidePanel` nhận `actions` để đặt hành động ở footer cho desktop và dialog trên màn hình nhỏ.
 - `DialogContent` có `closeDisabled` cho callback đang chạy và giới hạn chiều cao; `Progress` hỗ trợ `value={null}` khi chưa biết tỷ lệ.
 
@@ -278,7 +278,7 @@ Quy tắc tích hợp:
 3. `FilePreview` không tự fetch hay cấp URL. Feature truyền URL hợp lệ còn hạn và dọn object URL khi bỏ file; text render dưới dạng văn bản. Renderer không hỗ trợ thì dùng fallback và download. PDF dùng iframe sandbox; trình duyệt không hỗ trợ xem trực tiếp thì mở qua Download.
 4. `JobProgress` chỉ trình bày trạng thái từ feature; không quản lý kết nối SSE, retry hay cancel job.
 5. `UnsavedChangesDialog` không tự chặn router. Feature mở dialog từ navigation blocker khi có thay đổi chưa lưu; `onOpenChange(false)` ở Keep editing/Close/Escape giữ người dùng ở trang hiện tại. Chỉ `onSave` thành công hoặc `onDiscard` mới tiếp tục điều hướng.
-6. `SecretReveal.revealOnce` là hành vi trong view, không phải cơ chế bảo vệ dữ liệu. Với token chỉ được cấp một lần, feature phải loại secret khỏi state/cache khi đóng view; server không gửi lại secret đã cấp. Không lưu token demo thành credential thật.
+6. `SecretReveal.revealOnce` là hành vi trong view, không phải cơ chế bảo vệ dữ liệu. Truyền `secretId` ổn định và riêng cho từng token được cấp; không dùng secret thô, nhãn hiển thị hoặc index của hàng làm ID. Component chỉ ghi nhớ tập ID đã Hide trong vòng đời instance: A đã Hide vẫn không mở lại khi chuyển A → B → A, kể cả hai token có cùng chuỗi giả. Mỗi lần đổi value/ID/chế độ đều che lại trước khi React commit. Sau khi unmount, feature phải loại secret khỏi state/cache hoặc giữ trạng thái đã hủy ở cấp cha nếu cần tồn tại qua các view; server không gửi lại secret đã cấp. Không lưu token demo thành credential thật.
 7. Chạy `npm test`, `npm run test:ui`, `npm run lint`, `npm run build` khi thay đổi component; bộ test trình duyệt có các trang catalog mới ở năm kích thước màn hình.
 
 ## 5. Mẫu bố cục
