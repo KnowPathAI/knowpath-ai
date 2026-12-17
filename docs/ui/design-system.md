@@ -237,6 +237,49 @@ Mọi biểu đồ nằm trong `ChartCard` (có tiêu đề), không đặt tr�
 |                 | `CodeBlock`                                     | `children: string`                                                                                                                          | Khối mã nền `rail`                                                                                                                                                                                                                |
 |                 | `GraphCanvas`                                   | `nodes`, `edges`, `selectedId?`, `onSelect?`, `title?`                                                                                      | Đồ thị SVG: bố cục lực đẩy (`lib/graph-layout.ts`), bộ lọc theo loại, chú giải có số lượng, kéo và zoom, làm mờ nút không liên quan. Trang `/graph` ngoài app để trống cho người phụ trách, không dùng chung code với bản mẫu này |
 
+### 4.4 Component cho các chức năng mở rộng
+
+Component dùng chung nhận dữ liệu và callback qua props; feature giữ việc gọi API, SSE, upload và kiểm tra quyền. Không đưa logic nghiệp vụ vào UI kit.
+
+| Component | API chính | Ví dụ |
+| --- | --- | --- |
+| `Combobox` (`ui/`) | `label`, `options`, `value`, `onChange`; tìm kiếm, bàn phím, option disabled, `loading`, `error` | `/design/collections` |
+| `MultiSelect` (`ui/`) | Cùng mẫu chọn; `value: string[]`, `onChange`; chọn nhiều và giữ lựa chọn khi lọc | `/design/collections` |
+| `FilterBar` | `query`, `onQueryChange`, `filters`, `onRemoveFilter`, `onClear`, `children` | `/design/collections` |
+| `Pagination` | `page` bắt đầu từ 1, `pageSize`, `total`, `onPageChange`, `onPageSizeChange?` | `/design/collections` |
+| `DataTable<T>` | `rows`, `columns`, `getRowId`, `getRowLabel?`; sort, selection và pagination đều controlled; `loading`, `error`, `onRetry`, `actions?` | `/design/collections` |
+| `ResourcePicker` | `resources`, `selectedIds`, `onSelectionChange`, `maxSelected?`, `loading`, `error`; tìm kiếm và chọn các mục đang hiển thị | `/design/collections` |
+| `SearchResultItem` | `title`, `snippet?`, `meta?`, `leading?`, `selected`, `disabled`, `onSelect` | `/design/collections` |
+| `FileDropzone` | `onFiles`, `onReject?`, `accept`, `maxBytes`, `maxFiles`, `disabled`; kiểm tra giống nhau cho chọn file và kéo thả | `/design/files` |
+| `UploadQueueItem` | `name`, `size`, `status`, `progress?`, `error?`; callback retry/cancel/remove/preview tùy trạng thái | `/design/files` |
+| `FilePreview` | `name`, `src?`, `kind`, `text?`, `loading`, `error`, `onRetry`, `toolbar?`; image/PDF/video/audio/text và fallback | `/design/files` |
+| `ProcessStatusBadge` | `status`: `queued`, `running`, `completed`, `failed`, `cancelled`; `label?` | `/design/files` |
+| `JobProgress` | `title`, `status`, `progress?`, `steps?`, `error?`, `actions?`; bỏ progress khi chưa biết tỷ lệ | `/design/files` |
+| `ConfirmDialog` | Controlled `open`, `onOpenChange`; `title`, `description`, `onConfirm`, `destructive`, `pending`, `error`; đợi callback async, giữ mở nếu thất bại | `/design/workflows` |
+| `UnsavedChangesDialog` | Controlled `open`, `onOpenChange`, `onDiscard`, `onSave?`, `pending`, `error` | `/design/workflows` |
+| `CopyButton` | `value`, `label`, `disabled`; thông báo khi clipboard thành công hoặc bị chặn | `/design/workflows` |
+| `SecretReveal` | `value`, `label`, `revealOnce`; chỉ render giá trị khi người dùng chọn Reveal; không hiện lại sau Hide trong cùng view nếu `revealOnce` | `/design/workflows` |
+| `FormField<T>` | `control`, `name`, `label`, `hint`, `render`; ghép `react-hook-form` và `Field`; schema `zod`/resolver do form cung cấp | `/design/workflows` |
+| `UsageMeter` | `label`, `used`, `limit?`, `unit?`, `warningAt?`; bỏ/null limit là không giới hạn, 0 là không có quota | `/design/workflows` |
+
+Các phần mở rộng của kit:
+
+- `Field` sinh id và nối label/hint/error cho `Input`, `Textarea`, `SelectTrigger`, `TagInput`, `Combobox`/`MultiSelect`. Có id riêng thì đặt `htmlFor` khớp id; mỗi Field chỉ chứa một control chính. `aria-describedby` được gộp với mô tả của caller.
+- `StatusBadge` giữ API và tên trạng thái nguồn cũ, dùng `ProcessStatusBadge` để thống nhất hiển thị.
+- `ApiKeyRow` ghép `SecretReveal` và `CopyButton`, có thêm `scope`, `expiresLabel`, `revealOnce`. Chỉ hiện Revoke khi truyền callback.
+- `SidePanel` nhận `actions` để đặt hành động ở footer cho desktop và dialog trên màn hình nhỏ.
+- `DialogContent` có `closeDisabled` cho callback đang chạy và giới hạn chiều cao; `Progress` hỗ trợ `value={null}` khi chưa biết tỷ lệ.
+
+Quy tắc tích hợp:
+
+1. `DataTable` chỉ hiển thị trang dữ liệu được truyền vào, không tự sort hoặc slice dữ liệu; feature xử lý request phân trang/sort. Chọn tất cả chỉ áp dụng cho trang hiện tại và giữ các id từ trang khác. Bảng rộng có cuộn ngang có chủ đích; không ép nhãn cột xuống nhiều dòng.
+2. `FileDropzone.maxFiles` áp dụng cho một lượt chọn/thả. Feature trừ số file đã có nếu giới hạn cả hàng đợi. Component không upload file và không kiểm tra thay cho backend.
+3. `FilePreview` không tự fetch hay cấp URL. Feature truyền URL hợp lệ còn hạn và dọn object URL khi bỏ file; text render dưới dạng văn bản. Renderer không hỗ trợ thì dùng fallback và download. PDF dùng iframe sandbox; trình duyệt không hỗ trợ xem trực tiếp thì mở qua Download.
+4. `JobProgress` chỉ trình bày trạng thái từ feature; không quản lý kết nối SSE, retry hay cancel job.
+5. `UnsavedChangesDialog` không tự chặn router. Feature mở dialog từ navigation blocker khi có thay đổi chưa lưu; `onOpenChange(false)` ở Keep editing/Close/Escape giữ người dùng ở trang hiện tại. Chỉ `onSave` thành công hoặc `onDiscard` mới tiếp tục điều hướng.
+6. `SecretReveal.revealOnce` là hành vi trong view, không phải cơ chế bảo vệ dữ liệu. Với token chỉ được cấp một lần, feature phải loại secret khỏi state/cache khi đóng view; server không gửi lại secret đã cấp. Không lưu token demo thành credential thật.
+7. Chạy `npm test`, `npm run test:ui`, `npm run lint`, `npm run build` khi thay đổi component; bộ test trình duyệt có các trang catalog mới ở năm kích thước màn hình.
+
 ## 5. Mẫu bố cục
 
 ### 5.1 Khung ứng dụng
