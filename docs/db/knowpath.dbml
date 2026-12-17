@@ -3,7 +3,11 @@ Project KnowPathAI {
   Note: 'Core owns PostgreSQL. See docs/db/design.md for module ownership and services/core for Flyway migrations.'
 }
 
-// Identity and access
+// Partial unique indexes, lookup data and wiki_pages_current are defined in Flyway only.
+
+Table system_roles [headercolor: #285F94] {
+  code text [pk]
+}
 
 Table users [headercolor: #285F94] {
   id uuid [pk, default: `gen_random_uuid()`]
@@ -24,7 +28,6 @@ Table users [headercolor: #285F94] {
   checks {
     `email = lower(btrim(email)) AND email <> ''`
     `status <> 'ACTIVE' OR password_hash IS NOT NULL OR google_subject IS NOT NULL`
-    `role IN ('LEARNER', 'ADMIN')`
     `status IN ('PENDING', 'ACTIVE', 'SUSPENDED', 'DELETED')`
   }
 }
@@ -77,6 +80,10 @@ Table learner_preferences [headercolor: #285F94] {
   time_zone text [not null, default: 'UTC']
 }
 
+Table workspace_roles [headercolor: #285F94] {
+  code text [pk]
+}
+
 Table workspaces [headercolor: #285F94] {
   id uuid [pk, default: `gen_random_uuid()`]
   owner_id uuid [not null]
@@ -92,7 +99,7 @@ Table workspaces [headercolor: #285F94] {
     `btrim(name) <> ''`
   }
 
-  Note: 'The owner is stored once here. Membership rows grant additional access.'
+  Note: 'Keep owner_id and OWNER membership in sync in one transaction. Flyway enforces at most one OWNER per workspace.'
 }
 
 Table workspace_members [headercolor: #285F94] {
@@ -104,10 +111,6 @@ Table workspace_members [headercolor: #285F94] {
   indexes {
     (workspace_id, user_id) [pk]
     (user_id, workspace_id)
-  }
-
-  checks {
-    `role IN ('EDITOR', 'VIEWER')`
   }
 }
 
@@ -132,7 +135,7 @@ Table workspace_invitations [headercolor: #285F94] {
     `expires_at > created_at`
     `accepted_at IS NULL OR revoked_at IS NULL`
     `email = lower(btrim(email))`
-    `role IN ('EDITOR', 'VIEWER')`
+    `role <> 'OWNER'`
   }
 }
 
@@ -141,6 +144,9 @@ Table mcp_tokens [headercolor: #285F94] {
   id uuid [not null, default: `gen_random_uuid()`]
   user_id uuid [not null]
   token_digest text [not null]
+  name text [not null]
+  token_prefix text [not null]
+  last_used_at timestamptz
   scope text [not null]
   expires_at timestamptz
   revoked_at timestamptz
@@ -152,23 +158,25 @@ Table mcp_tokens [headercolor: #285F94] {
   }
 
   checks {
+    `btrim(name) <> ''`
+    `char_length(token_prefix) BETWEEN 8 AND 12`
     `expires_at IS NULL OR expires_at > created_at`
     `scope IN ('READ', 'READ_WRITE')`
   }
 }
 
 TableGroup identity_and_workspaces [color: #285F94] {
+  system_roles
   users
   email_challenges
   user_sessions
   learner_preferences
+  workspace_roles
   workspaces
   workspace_members
   workspace_invitations
   mcp_tokens
 }
-
-// Source library and jobs
 
 Table folders [headercolor: #0B806B] {
   workspace_id uuid [not null]
@@ -215,18 +223,21 @@ Table sources [headercolor: #0B806B] {
   parsed_key text
   media_type text
   size_bytes bigint
+  content_sha256 bytea [not null]
   status text [not null, default: 'PENDING']
   archived_at timestamptz
   created_at timestamptz [not null, default: `now()`]
 
   indexes {
     (workspace_id, id) [pk]
+    (workspace_id, content_sha256)
     (workspace_id, folder_id, created_at)
   }
 
   checks {
     `(kind = 'WEB' AND url IS NOT NULL AND original_key IS NULL) OR (kind <> 'WEB' AND original_key IS NOT NULL AND url IS NULL)`
-    `size_bytes BETWEEN 1 AND 52428800`
+    `size_bytes >= 1`
+    `octet_length(content_sha256) = 32`
     `btrim(title) <> ''`
     `kind IN ('DOCUMENT', 'WEB', 'AUDIO', 'VIDEO')`
     `status IN ('PENDING', 'PARSING', 'INDEXED', 'FAILED')`
@@ -269,7 +280,11 @@ Table jobs [headercolor: #0B806B] {
   kind text [not null]
   attempt integer [not null, default: 1]
   status text [not null, default: 'PENDING']
+  params jsonb [not null, default: '{}']
+  run_after timestamptz [not null, default: `now()`]
+  started_at timestamptz
   failure_code text
+  failure_detail text
   finished_at timestamptz
   created_at timestamptz [not null, default: `now()`]
 
@@ -277,9 +292,12 @@ Table jobs [headercolor: #0B806B] {
     (workspace_id, id) [pk]
     (workspace_id, status, created_at)
     (workspace_id, source_id)
+    (status, run_after)
   }
 
   checks {
+    `jsonb_typeof(params) = 'object'`
+    `failure_detail IS NULL OR status = 'FAILED'`
     `attempt >= 1`
     `(kind <> 'INGEST' OR source_id IS NOT NULL)`
     `(status = 'FAILED') = (failure_code IS NOT NULL)`
@@ -291,6 +309,17 @@ Table jobs [headercolor: #0B806B] {
   Note: 'One logical job. Increment attempt only on manual retry. Filter terminal events by attempt and active status.'
 }
 
+Table job_sources [headercolor: #0B806B] {
+  workspace_id uuid [not null]
+  job_id uuid [not null]
+  source_id uuid [not null]
+
+  indexes {
+    (workspace_id, job_id, source_id) [pk]
+    (workspace_id, source_id)
+  }
+}
+
 TableGroup sources_and_jobs [color: #0B806B] {
   folders
   tags
@@ -298,9 +327,8 @@ TableGroup sources_and_jobs [color: #0B806B] {
   source_tags
   suggested_questions
   jobs
+  job_sources
 }
-
-// Chat and wiki
 
 Table chat_threads [headercolor: #6955A4] {
   workspace_id uuid [not null]
@@ -375,15 +403,28 @@ Table answer_reports [headercolor: #6955A4] {
   message_id uuid [not null]
   citation_position integer
   reported_by uuid [not null]
+  status text [not null, default: 'OPEN']
+  resolved_by uuid
+  resolved_at timestamptz
   reason text [not null]
   created_at timestamptz [not null, default: `now()`]
 
   indexes {
     (workspace_id, id) [pk]
   }
+
+  checks {
+    `(status = 'OPEN' AND resolved_by IS NULL AND resolved_at IS NULL) OR (status = 'RESOLVED' AND resolved_by IS NOT NULL AND resolved_at IS NOT NULL)`
+  }
+}
+
+Table page_kinds [headercolor: #6955A4] {
+  code text [pk]
 }
 
 Table wiki_pages [headercolor: #6955A4] {
+  slug text [not null]
+  kind text [not null]
   workspace_id uuid [not null]
   id uuid [not null, default: `gen_random_uuid()`]
   folder_id uuid
@@ -393,6 +434,10 @@ Table wiki_pages [headercolor: #6955A4] {
   indexes {
     (workspace_id, id) [pk]
     (workspace_id, folder_id)
+  }
+
+  checks {
+    `slug = lower(btrim(slug)) AND slug <> ''`
   }
 }
 
@@ -491,6 +536,7 @@ TableGroup chat_and_wiki [color: #6955A4] {
   message_sources
   citations
   answer_reports
+  page_kinds
   wiki_pages
   wiki_revisions
   wiki_links
@@ -498,8 +544,6 @@ TableGroup chat_and_wiki [color: #6955A4] {
   wiki_tags
   wiki_lint_findings
 }
-
-// Quizzes and flashcards
 
 Table quizzes [headercolor: #A75720] {
   workspace_id uuid [not null]
@@ -658,8 +702,6 @@ TableGroup quizzes_and_flashcards [color: #A75720] {
   card_reviews
 }
 
-// Learner memory and study paths
-
 Table feynman_sessions [headercolor: #167495] {
   workspace_id uuid [not null]
   id uuid [not null, default: `gen_random_uuid()`]
@@ -789,8 +831,6 @@ TableGroup learning_and_memory [color: #167495] {
   learner_profiles
 }
 
-// Sharing and generation
-
 Table wiki_publications [headercolor: #845169] {
   workspace_id uuid [not null]
   id uuid [not null, default: `gen_random_uuid()`]
@@ -806,20 +846,38 @@ Table wiki_publications [headercolor: #845169] {
   }
 
   checks {
-    `state IN ('PENDING', 'FLAGGED', 'PUBLIC', 'REJECTED', 'HIDDEN', 'REVOKED')`
+    `state IN ('PENDING', 'FLAGGED', 'PUBLIC', 'HIDDEN', 'REVOKED')`
   }
 
-  Note: 'Serve only approved snapshots in PUBLIC state. New revisions require another review.'
+  Note: 'Only serve PUBLIC pages after scanning the latest revision. Reset to PENDING before exposing an update.'
 }
 
 Table publication_pages [headercolor: #845169] {
   workspace_id uuid [not null]
   publication_id uuid [not null]
   page_id uuid [not null]
-  version integer [not null]
 
   indexes {
     (workspace_id, publication_id, page_id) [pk]
+  }
+}
+
+Table wiki_guidelines [headercolor: #845169] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  name text [not null]
+  content text [not null]
+  enabled boolean [not null, default: true]
+  updated_by uuid [not null]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, name) [unique]
+  }
+
+  checks {
+    `btrim(name) <> '' AND btrim(content) <> ''`
   }
 }
 
@@ -838,8 +896,8 @@ Table moderation_events [headercolor: #845169] {
   }
 
   checks {
-    `action NOT IN ('APPROVE', 'REJECT', 'HIDE') OR actor_id IS NOT NULL`
-    `action IN ('SCAN_PASS', 'FLAG', 'REPORT', 'APPROVE', 'REJECT', 'HIDE')`
+    `action <> 'HIDE' OR actor_id IS NOT NULL`
+    `action IN ('SCAN_PASS', 'FLAG', 'REPORT', 'HIDE')`
   }
 }
 
@@ -894,13 +952,12 @@ Table generated_files [headercolor: #845169] {
 TableGroup publication_and_generation [color: #845169] {
   wiki_publications
   publication_pages
+  wiki_guidelines
   moderation_events
   slide_decks
   slide_references
   generated_files
 }
-
-// Notifications and administration
 
 Table notification_channels [headercolor: #425882] {
   user_id uuid [not null]
@@ -928,6 +985,10 @@ Table notifications [headercolor: #425882] {
 
   indexes {
     (user_id, read_at, created_at)
+  }
+
+  checks {
+    `kind IN ('INVITATION', 'JOB_SUCCEEDED', 'JOB_FAILED', 'REVIEW_DUE', 'MODERATION', 'QUOTA')`
   }
 }
 
@@ -1002,11 +1063,18 @@ Table audit_events [headercolor: #425882] {
   action text [not null]
   target_type text [not null]
   target_id uuid [not null]
+  request_id text [not null]
+  details jsonb [not null, default: '{}']
   created_at timestamptz [not null, default: `now()`]
 
   indexes {
     (actor_id, created_at)
     (workspace_id, created_at)
+    request_id
+  }
+
+  checks {
+    `jsonb_typeof(details) = 'object'`
   }
 }
 
@@ -1021,12 +1089,15 @@ TableGroup notifications_and_admin [color: #425882] {
 }
 
 // Relationships
+Ref: users.role > system_roles.code
 Ref: email_challenges.user_id > users.id
 Ref: user_sessions.user_id > users.id
 Ref: users.id - learner_preferences.user_id
 Ref: workspaces.owner_id > users.id
+Ref: workspace_members.role > workspace_roles.code
 Ref: workspace_members.workspace_id > workspaces.id
 Ref: workspace_members.user_id > users.id
+Ref: workspace_invitations.role > workspace_roles.code
 Ref: workspace_invitations.workspace_id > workspaces.id
 Ref: workspace_invitations.invited_by > users.id
 Ref: mcp_tokens.workspace_id > workspaces.id
@@ -1043,6 +1114,8 @@ Ref: suggested_questions.(workspace_id, source_id) > sources.(workspace_id, id)
 Ref: jobs.workspace_id > workspaces.id
 Ref: jobs.requested_by > users.id
 Ref: jobs.(workspace_id, source_id) > sources.(workspace_id, id)
+Ref: job_sources.(workspace_id, job_id) > jobs.(workspace_id, id)
+Ref: job_sources.(workspace_id, source_id) > sources.(workspace_id, id)
 Ref: chat_threads.workspace_id > workspaces.id
 Ref: chat_threads.user_id > users.id
 Ref: chat_messages.(workspace_id, thread_id) > chat_threads.(workspace_id, id)
@@ -1051,9 +1124,11 @@ Ref: message_sources.(workspace_id, message_id) > chat_messages.(workspace_id, i
 Ref: message_sources.(workspace_id, source_id) > sources.(workspace_id, id)
 Ref: citations.(workspace_id, message_id) > chat_messages.(workspace_id, id)
 Ref: citations.(workspace_id, source_id) > sources.(workspace_id, id)
+Ref: answer_reports.resolved_by > users.id
 Ref: answer_reports.(workspace_id, message_id) > chat_messages.(workspace_id, id)
 Ref: answer_reports.reported_by > users.id
 Ref: answer_reports.(workspace_id, message_id, citation_position) > citations.(workspace_id, message_id, position)
+Ref: wiki_pages.kind > page_kinds.code
 Ref: wiki_pages.workspace_id > workspaces.id
 Ref: wiki_pages.(workspace_id, folder_id) > folders.(workspace_id, id)
 Ref: wiki_revisions.(workspace_id, page_id) > wiki_pages.(workspace_id, id)
@@ -1101,7 +1176,9 @@ Ref: learner_profiles.user_id > users.id
 Ref: wiki_publications.workspace_id > workspaces.id
 Ref: wiki_publications.requested_by > users.id
 Ref: publication_pages.(workspace_id, publication_id) > wiki_publications.(workspace_id, id)
-Ref: publication_pages.(workspace_id, page_id, version) > wiki_revisions.(workspace_id, page_id, version)
+Ref: publication_pages.(workspace_id, page_id) > wiki_pages.(workspace_id, id)
+Ref: wiki_guidelines.workspace_id > workspaces.id
+Ref: wiki_guidelines.updated_by > users.id
 Ref: moderation_events.(workspace_id, publication_id) > wiki_publications.(workspace_id, id)
 Ref: moderation_events.actor_id > users.id
 Ref: slide_decks.workspace_id > workspaces.id

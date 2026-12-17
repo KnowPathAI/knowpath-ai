@@ -6,16 +6,17 @@
 | PR | [#24](https://github.com/KnowPathAI/knowpath-ai/pull/24) |
 | Người làm docs | Dương Hồng Minh |
 | Người review | Từ Phúc Nguyên theo mô tả Jira |
-| Version hiện tại | 2 |
+| Version hiện tại | 3 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-16 | Dương Hồng Minh | Thiết kế PostgreSQL, ERD, DBML, Flyway, seed và test tích hợp |
 | 2 | 2026-12-16 | Dương Hồng Minh | Thêm sơ đồ tổng thể và sửa ràng buộc tên thư mục gốc sau khi tái hiện lỗi trên PostgreSQL |
+| 3 | 2026-12-17 | Dương Hồng Minh | Theo review #24, cập nhật V1–V3, V6–V7, phân quyền, DBML, ERD và test |
 
 ## Kết quả
 
-- [Thiết kế và bảng quyền](../db/design.md) liệt kê 53 bảng, module ghi, bên đọc và bảy sơ đồ ER xuất từ Mermaid.
+- [Thiết kế và bảng quyền](../db/design.md) liệt kê 58 bảng, module ghi, bên đọc và bảy sơ đồ ER xuất từ Mermaid.
 - [Ảnh ERD tổng thể](../db/knowpath-erd.png) và [DBML](../db/knowpath.dbml) dùng để xem toàn bộ khóa, cột và quan hệ trên dbdiagram.io.
 - [Flyway V1–V7](../../services/core/src/main/resources/db/migration/) chạy khi core khởi động. [Seed](../db/seed.sql) dùng riêng cho local.
 - [DatabaseMigrationIT](../../services/core/src/test/java/com/kpa/core/db/DatabaseMigrationIT.java) kiểm tra trên PostgreSQL 16 qua Testcontainers.
@@ -29,7 +30,7 @@
 | Chọn | Phương án khác | Lý do và đánh đổi | Hệ quả với Java, Python và web |
 |---|---|---|---|
 | Khóa ghép theo workspace | Chỉ tham chiếu UUID | PostgreSQL chặn liên kết chéo workspace. Khóa dài hơn | Java truy vấn theo cặp khóa, Python nhận phạm vi đã ký, web giữ ngữ cảnh workspace |
-| Revision tăng dần và chốt bản xuất bản | Public luôn đọc bản mới nhất | Giữ đúng nội dung đã duyệt. Cần duyệt lại khi cập nhật | Java ghi revision, Python đề xuất thay đổi, web tách bản nháp và bản công khai |
+| Công khai theo trang | Cố định revision | Nội dung mới cần quét lại trước khi hiển thị | Core trả về PENDING khi cập nhật, AI quét lại, web hiển thị thời điểm cập nhật |
 | Lưu khóa đối tượng và vị trí trích dẫn | Sao chép nội dung tìm kiếm vào PostgreSQL | Giảm dữ liệu lặp. Cần giữ định danh đoạn ổn định khi index lại | Java kiểm quyền, Python quản lý chỉ mục, web mở đúng trang hoặc mốc thời gian |
 | Seed rời và tài khoản bị khóa | Nạp mẫu cùng Flyway | Tránh tạo quyền Admin đăng nhập được khi triển khai. Local cần chạy thêm một lệnh | Java chỉ tự tạo schema, Python không chạy job mẫu, web cần tài khoản phát triển riêng để đăng nhập |
 
@@ -41,7 +42,14 @@
 
 Giữ các đầu ra Jira. Bổ sung DBML để chỉnh sửa trên dbdiagram.io và kiểm thử tự động cho các tiêu chí nghiệm thu. Chưa thay đổi mô tả Jira.
 
-## Kiểm tra đã chạy
+## Kiểm tra sau review
+
+Đối chiếu [yêu cầu sửa](https://github.com/KnowPathAI/knowpath-ai/pull/24#pullrequestreview-6388152946). V5 giữ nguyên theo phân công SCRUM-306. Bổ sung wiki_guidelines theo phương án sơ bộ của workspace. Các quy tắc chuyển chủ, xử lý lời mời, kiểm tra hash, quét lại khi công khai và quản lý khóa được ghi ở [thiết kế](../db/design.md).
+
+- JDK 21, `./mvnw spotless:apply clean verify` đạt 1 unit test và 11 test tích hợp, không bỏ qua. Kiểm tra thêm OWNER, mời lại sau thu hồi, slug sau lưu trữ, phiên bản mới nhất, trùng nội dung và cách ly nguồn theo lô.
+- Nạp riêng SQL từ DBML và bảy migration vào hai schema PostgreSQL 16. Đối chiếu 58 bảng, 366 cột với kiểu và nullability trùng nhau, mỗi schema có 107 khóa ngoại. Seed hai lần trên Flyway vẫn giữ ba nguồn. Kiểm tra mỗi bảng có đúng một dòng phân quyền. Xuất lại 8 ảnh PNG từ Mermaid.
+
+## Kiểm tra bản trước review
 
 Codex hỗ trợ soạn schema, migration, test và tài liệu. Việc kiểm chứng gồm chạy PostgreSQL thực, đối chiếu SQL xuất từ DBML với Flyway và kiểm tra các trường hợp vi phạm ràng buộc.
 
@@ -61,4 +69,4 @@ Codex hỗ trợ soạn schema, migration, test và tài liệu. Việc kiểm c
 
 ## Còn mở
 
-Đối chiếu mục 2 của `KnowPathAI_PhanCong_Module.docx` khi có file. Chốt mô hình bằng chứng và Feynman với [SCRUM-306](https://bro73.atlassian.net/browse/SCRUM-306), payload job cùng K1.4 và nơi giữ khóa BYOK ở Sprint 1. Các quy tắc cần thực thi tại service được ghi trong [thiết kế](../db/design.md#cần-chốt).
+Đối chiếu mục 2 của `KnowPathAI_PhanCong_Module.docx` khi có file. Chốt mô hình bằng chứng và Feynman với [SCRUM-306](https://bro73.atlassian.net/browse/SCRUM-306), payload job cùng K1.4 và kế hoạch cấp khóa trên AWS ở Sprint 1. Các quy tắc cần thực thi tại service được ghi trong [thiết kế](../db/design.md#cần-chốt).
