@@ -73,6 +73,14 @@ for (const theme of ['light', 'dark']) {
           // Wiki tabs deliberately scroll horizontally to retain complete page titles.
           const tabs = control.closest('[role="tablist"]')
           if (tabs && tabs.scrollWidth > tabs.clientWidth) continue
+          // Wide data tables retain their columns in an explicitly scrollable container.
+          const tableViewport = control.closest('[data-slot="table"]')?.parentElement
+          if (
+            tableViewport &&
+            tableViewport.scrollWidth > tableViewport.clientWidth &&
+            getComputedStyle(tableViewport).overflowX === 'auto'
+          )
+            continue
           if (box.left < -1 || box.right > innerWidth + 1)
             problems.push(`Outside viewport: ${control.outerHTML.slice(0, 180)}`)
           if (control.matches('button') && control.scrollWidth > control.clientWidth + 2)
