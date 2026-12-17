@@ -15,7 +15,23 @@ const colors: Record<PageKind, string> = {
 }
 export function KnowledgeCanvas({ nodes, edges, center }: { nodes: GraphNode[]; edges: GraphEdge[]; center: string }) {
   const navigate = useNavigate()
-  const positions = useMemo(() => layoutGraph(nodes, edges, { width: 1000, height: 640, padding: 110 }), [nodes, edges])
+  const positions = useMemo(() => {
+    const linkedIds = new Set(edges.flatMap((edge) => [edge.source, edge.target]))
+    const connected = nodes.filter((node) => linkedIds.has(node.id))
+    const isolated = nodes.filter((node) => !linkedIds.has(node.id))
+    const result = layoutGraph(connected, edges, { width: isolated.length ? 800 : 1000, height: 360, padding: 80 })
+    if (isolated.length)
+      result.forEach((position) => {
+        position.x += 160
+      })
+    isolated.forEach((node, index) =>
+      result.set(node.id, {
+        x: connected.length ? 100 : 160 + (index % 4) * 220,
+        y: connected.length ? 90 + index * 100 : 100 + Math.floor(index / 4) * 150,
+      }),
+    )
+    return result
+  }, [nodes, edges])
   const [view, setView] = useState({ x: 0, y: 0, zoom: 1 })
   const drag = useRef<{ x: number; y: number } | null>(null)
   const zoom = (delta: number) =>
@@ -51,11 +67,11 @@ export function KnowledgeCanvas({ nodes, edges, center }: { nodes: GraphNode[]; 
         </div>
       </div>
       <svg
-        viewBox="0 0 1000 640"
+        viewBox="0 0 1000 360"
         role="group"
         aria-label="Knowledge graph. Arrow keys pan; plus and minus zoom. Select a node to open its page."
         tabIndex={0}
-        className="min-h-80 w-full cursor-grab touch-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-72 w-full cursor-grab touch-none focus-visible:ring-2 focus-visible:ring-ring sm:h-80 xl:h-72"
         onKeyDown={(event) => {
           const offsets: Record<string, [number, number]> = {
             ArrowLeft: [40, 0],
@@ -86,8 +102,9 @@ export function KnowledgeCanvas({ nodes, edges, center }: { nodes: GraphNode[]; 
         onPointerMove={(event) => {
           if (!drag.current) return
           const box = event.currentTarget.getBoundingClientRect()
-          const x = ((event.clientX - drag.current.x) * 1000) / box.width
-          const y = ((event.clientY - drag.current.y) * 640) / box.height
+          const scale = Math.min(box.width / 1000, box.height / 360)
+          const x = (event.clientX - drag.current.x) / scale
+          const y = (event.clientY - drag.current.y) / scale
           setView((value) => ({ ...value, x: value.x + x, y: value.y + y }))
           drag.current = { x: event.clientX, y: event.clientY }
         }}
@@ -98,7 +115,7 @@ export function KnowledgeCanvas({ nodes, edges, center }: { nodes: GraphNode[]; 
           drag.current = null
         }}
       >
-        <g transform={`translate(${view.x + 500} ${view.y + 320}) scale(${view.zoom}) translate(-500 -320)`}>
+        <g transform={`translate(${view.x + 500} ${view.y + 180}) scale(${view.zoom}) translate(-500 -180)`}>
           {edges.map((edge) => {
             const from = positions.get(edge.source)!
             const to = positions.get(edge.target)!

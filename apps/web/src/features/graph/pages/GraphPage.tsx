@@ -39,7 +39,7 @@ export function GraphPage() {
   const backlinks = backlinksTo(center, pages)
   return (
     <div className="flex min-h-full flex-col xl:flex-row">
-      <div className="grid min-w-0 flex-1 content-start gap-6 p-4 sm:p-8">
+      <div className="grid min-w-0 flex-1 content-start gap-4 p-4 sm:p-8">
         <PageHeader
           title="Knowledge Graph"
           description="Explore connections between wiki pages and their sources."
