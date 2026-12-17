@@ -41,8 +41,7 @@ Nhánh `dangnh/feat-wiki-graph-mock` tạo từ `dev`; commit tách theo depende
 | Đặt nút không có cạnh riêng khỏi bố cục lực đẩy                                              | Cho mọi nút vào cùng phép tính                   | Tránh nút mồ côi làm cụm có liên kết bị co và chồng nhãn                                                   | Vị trí nút thay đổi khi bộ lọc làm thay đổi cạnh                               |
 | Diff theo phần đầu/cuối chung, đánh dấu khối giữa                                            | Thêm thư viện diff theo dòng/từ                  | Đủ so sánh và rollback cho màn mock, xử lý tuyến tính với giới hạn 30.000 ký tự                            | Dòng giống nhau bên trong khối có thể vẫn được đánh dấu thay đổi               |
 | Lint là fixture có bằng chứng và gợi ý, Run lint mô phỏng tải                                | Tự suy diễn kết quả phân tích từ Markdown        | Review được UI cho mâu thuẫn/lỗi thời/mồ côi/thiếu trang mà không tạo cảm giác đã có AI lint thật          | Sửa trang không tự giải quyết finding; giới hạn được ghi trong tài liệu luồng  |
-
-| Trang đọc Wiki dùng hết chiều rộng vùng làm việc, căn cùng header | Giữ cột 720px căn giữa | Giảm khoảng trống hai bên trên desktop rộng theo yêu cầu review | Dòng văn bản dài hơn; editor và MarkdownReader dùng chung giữ cách hiển thị cũ |
+| Trang đọc Wiki dùng hết chiều rộng vùng làm việc, căn cùng header                            | Giữ cột 720px căn giữa                           | Giảm khoảng trống hai bên trên desktop rộng theo yêu cầu review                                            | Dòng văn bản dài hơn; editor và MarkdownReader dùng chung giữ cách hiển thị cũ |
 
 ## 4. Kiểm tra đã chạy
 
