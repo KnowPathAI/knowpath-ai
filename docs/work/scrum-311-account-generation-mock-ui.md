@@ -3,7 +3,7 @@
 | Thông tin        | Nội dung                                                         |
 | ---------------- | ---------------------------------------------------------------- |
 | Task             | [KPA S13e: mock UI] https://bro73.atlassian.net/browse/SCRUM-311 |
-| PR               | (điền sau khi mở PR)                                             |
+| PR               | https://github.com/KnowPathAI/knowpath-ai/pull/33                |
 | Người làm docs   | Nguyễn Hữu Minh Tuấn                                             |
 | Người review     | Hải Đăng                                                         |
 | Version hiện tại | 1                                                                |
@@ -60,7 +60,7 @@ AI hỗ trợ: Claude Code viết code, test và bản nháp tài liệu; ngư�
 
 ## 5. PR
 
-Chưa mở. Mở sau khi người làm duyệt giao diện.
+https://github.com/KnowPathAI/knowpath-ai/pull/33 (một PR duy nhất cho task).
 
 ## 6. Còn mở
 
