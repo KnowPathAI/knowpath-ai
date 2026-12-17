@@ -43,7 +43,8 @@ export function FileDropzone({
           if (!disabled) setDragging(true)
         }}
         onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
+          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget))
+            setDragging(false)
         }}
         onDrop={(event) => {
           event.preventDefault()
