@@ -47,7 +47,7 @@ export function LintReportPage() {
   }
   return (
     <div className="flex min-h-full flex-col xl:flex-row">
-      <div className="grid min-w-0 flex-1 content-start gap-8 p-4 sm:p-8">
+      <div className="grid min-w-0 flex-1 grid-cols-1 content-start gap-8 p-4 sm:p-8">
         <PageHeader
           title="Lint report"
           description={`Sample findings · last run ${lastRun}`}
@@ -82,11 +82,11 @@ export function LintReportPage() {
             emptyDescription="The wiki is ready to explore."
             onRetry={run}
           >
-            <Tabs value={category} onValueChange={setCategory} className="grid min-w-0 gap-4">
+            <Tabs value={category} onValueChange={setCategory} className="grid min-w-0 grid-cols-1 gap-4">
               <div className="overflow-x-auto">
-                <TabsList className="min-w-max" aria-label="Issue category">
+                <TabsList className="overflow-x-auto whitespace-nowrap" aria-label="Issue category">
                   {['All', ...categories.map((item) => item.kind)].map((kind) => (
-                    <TabsTrigger key={kind} value={kind}>
+                    <TabsTrigger key={kind} value={kind} className="shrink-0">
                       {kind} (
                       {kind === 'All' ? lintIssues.length : lintIssues.filter((issue) => issue.kind === kind).length})
                     </TabsTrigger>
@@ -99,7 +99,7 @@ export function LintReportPage() {
                 searchLabel="Search findings"
                 onClear={() => setQuery('')}
               />
-              <TabsContent value={category}>
+              <TabsContent value={category} className="min-w-0">
                 <p role="status" className="mb-3 text-sm text-muted-foreground">
                   {filtered.length} findings · review evidence before editing a claim
                 </p>
