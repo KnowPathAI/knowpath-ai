@@ -91,11 +91,11 @@ export function GraphCanvas({ nodes, edges, selectedId, onSelect, title }: Graph
   const kinds = KIND_ORDER.filter((k) => nodes.some((n) => n.kind === k))
 
   return (
-    <div className="relative size-full min-h-72 bg-graph-bg">
+    <div className="relative flex size-full min-h-72 flex-col overflow-y-auto bg-graph-bg @container">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
-        className="size-full cursor-grab touch-none select-none active:cursor-grabbing"
+        className="order-2 min-h-72 w-full flex-1 cursor-grab touch-none select-none active:cursor-grabbing"
         role="group"
         aria-label="Knowledge graph"
         onPointerDown={(e) => {
@@ -191,8 +191,8 @@ export function GraphCanvas({ nodes, edges, selectedId, onSelect, title }: Graph
       </svg>
 
       {title && (
-        <div className="absolute top-4 left-4 flex items-center gap-2">
-          <h1 className="text-sm font-semibold">{title}</h1>
+        <div className="order-0 flex flex-wrap items-center gap-2 p-4 @3xl:absolute @3xl:top-4 @3xl:left-4 @3xl:p-0">
+          <h2 className="text-sm font-semibold">{title}</h2>
           <span className="rounded-full bg-rail px-2.5 py-1 text-xs text-muted-foreground">{shown.size} pages</span>
           <span className="rounded-full bg-rail px-2.5 py-1 text-xs text-muted-foreground">
             {visibleEdges.length} links
@@ -200,7 +200,7 @@ export function GraphCanvas({ nodes, edges, selectedId, onSelect, title }: Graph
         </div>
       )}
 
-      <div className="absolute top-4 right-4 grid w-56 gap-2 rounded-xl border border-border bg-background/95 p-3 shadow-card">
+      <div className="order-1 mx-4 grid shrink-0 gap-2 rounded-xl border border-border bg-background/95 p-3 shadow-card @3xl:absolute @3xl:top-4 @3xl:right-4 @3xl:mx-0 @3xl:w-56">
         <p className="text-xs font-medium text-muted-foreground">Filters</p>
         {kinds.map((k) => (
           <div key={k} className="flex items-center gap-2">
@@ -216,7 +216,7 @@ export function GraphCanvas({ nodes, edges, selectedId, onSelect, title }: Graph
         </Button>
       </div>
 
-      <ul className="absolute bottom-4 left-4 grid w-44 gap-1.5 rounded-xl border border-border bg-background/95 p-3 text-xs shadow-card">
+      <ul className="order-3 m-4 grid shrink-0 gap-1.5 rounded-xl border border-border bg-background/95 p-3 text-xs shadow-card @3xl:absolute @3xl:bottom-4 @3xl:left-4 @3xl:m-0 @3xl:w-44">
         <li className="font-medium text-muted-foreground">Node types</li>
         {kinds.map((k) => (
           <li key={k} className="flex items-center gap-2">
