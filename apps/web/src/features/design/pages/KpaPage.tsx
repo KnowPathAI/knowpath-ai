@@ -45,7 +45,7 @@ export function KpaPage() {
         </div>
       </Block>
       <Block title="Wiki tree">
-        <div className="h-72 w-64 overflow-hidden rounded-xl border border-border">
+        <div className="h-72 w-64 max-w-full overflow-hidden rounded-xl border border-border">
           <WikiTree pages={wikiPages} activeId="overfitting" onSelect={() => {}} />
         </div>
       </Block>
@@ -75,7 +75,7 @@ export function KpaPage() {
         </div>
       </Block>
       <Block title="API key row">
-        <div className="grid max-w-2xl gap-3">
+        <div className="grid max-w-2xl grid-cols-1 gap-3">
           <ApiKeyRow value="kpa_live_9f3a7c1d2b5e48a0b6d4c8e1f7a2b390" label="study-bot" />
         </div>
       </Block>
