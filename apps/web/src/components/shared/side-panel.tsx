@@ -9,10 +9,12 @@ export function SidePanel({
   title,
   onClose,
   children,
+  actions,
 }: {
   title: string
   onClose?: () => void
   children: React.ReactNode
+  actions?: React.ReactNode
 }) {
   const desktop = useMediaQuery('(min-width: 1280px)')
   if (!desktop && onClose) {
@@ -25,6 +27,7 @@ export function SidePanel({
       >
         <DialogContent title={title} className="max-h-[85dvh] overflow-y-auto">
           {children}
+          {actions && <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">{actions}</div>}
         </DialogContent>
       </Dialog>
     )
@@ -40,6 +43,7 @@ export function SidePanel({
         )}
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-4">{children}</div>
+      {actions && <div className="flex shrink-0 flex-wrap gap-2 border-t border-border p-4">{actions}</div>}
     </aside>
   )
 }
