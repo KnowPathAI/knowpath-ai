@@ -57,15 +57,17 @@ export function InputPage() {
       </Block>
       <Block title="Choices">
         <div className="grid max-w-xl gap-4">
-          <Select defaultValue="en">
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="en">English</SelectItem>
-              <SelectItem value="vi">Tiếng Việt</SelectItem>
-            </SelectContent>
-          </Select>
+          <Field label="Language" htmlFor="demo-language">
+            <Select defaultValue="en">
+              <SelectTrigger id="demo-language">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="vi">Tiếng Việt</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
           <RadioGroup defaultValue="a" className="grid-flow-col justify-start gap-6">
             {['a', 'b', 'c'].map((v) => (
               <label key={v} className="flex items-center gap-2 text-sm">
