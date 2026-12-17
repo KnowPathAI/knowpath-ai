@@ -32,6 +32,9 @@ const GROUPS = [
       { to: '/design/graph', label: 'Graph', icon: Network },
       { to: '/design/kpa', label: 'KPA components', icon: Blocks },
       { to: '/design/patterns', label: 'Form patterns', icon: Workflow },
+      { to: '/design/collections', label: 'Collections', icon: Table2 },
+      { to: '/design/files', label: 'Files & jobs', icon: Blocks },
+      { to: '/design/workflows', label: 'Actions & forms', icon: Workflow },
     ],
   },
 ]
