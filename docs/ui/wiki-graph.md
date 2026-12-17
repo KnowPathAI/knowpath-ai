@@ -16,7 +16,7 @@
 | Knowledge Graph | `/graph?page=overfitting`          | Màu theo nhóm, kích thước theo số liên kết đang hiện; Global/Local view, Focus page, lọc nhóm, zoom, pan, click nút mở trang |
 | Báo cáo lint    | `/wiki/lint`                       | Số lượng và lọc theo mâu thuẫn, lỗi thời, mồ côi, thiếu trang; tìm kiếm, Review xem bằng chứng, mở nguồn hoặc editor         |
 
-Trang đọc có sẵn `/wiki` được nối với bốn màn hình trên, giữ WikiTree và panel Links của S05.
+Trang đọc có sẵn `/wiki` được nối với bốn màn hình trên, giữ WikiTree và panel Links của S05. Vùng đọc dùng hết chiều rộng còn lại và căn cùng header với lề 16px trên mobile, 24px từ tablet; không giữ cột 720px căn giữa trên desktop. [Ảnh trang đọc màn hình rộng](wiki-graph/reader-wide.png).
 
 1. Mở `/wiki?page=overfitting` → **Edit page** → sửa Markdown. Gõ `[[`, dùng ↑/↓ và Enter hoặc click để chèn trang; Escape đóng gợi ý. Preview cập nhật ngay.
 2. **Save changes** → **Read page** để đọc nội dung vừa lưu → **History** để chọn revision và xem diff. **Restore selected revision** → xác nhận; lịch sử cũ được giữ lại. Rời editor khi còn thay đổi sẽ hỏi giữ lại hoặc bỏ bản nháp.

@@ -6,11 +6,12 @@
 | PR               | https://github.com/KnowPathAI/knowpath-ai/pull/32                 |
 | Người làm docs   | Hải Đăng                                                          |
 | Người review     | Từ Phúc Nguyên                                                    |
-| Version hiện tại | 1                                                                 |
+| Version hiện tại | 2                                                                 |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                     |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------- |
 | 1       | 2026-12-17 | Hải Đăng       | Mock Wiki editor, revision, graph, lint; ghi quyết định và kiểm tra của task |
+| 2       | 2026-12-17 | Hải Đăng       | Mở rộng vùng đọc Wiki, căn cùng header và kiểm tra lại theo góp ý UI         |
 
 ## 1. Task làm gì
 
@@ -41,6 +42,8 @@ Nhánh `dangnh/feat-wiki-graph-mock` tạo từ `dev`; commit tách theo depende
 | Diff theo phần đầu/cuối chung, đánh dấu khối giữa                                            | Thêm thư viện diff theo dòng/từ                  | Đủ so sánh và rollback cho màn mock, xử lý tuyến tính với giới hạn 30.000 ký tự                            | Dòng giống nhau bên trong khối có thể vẫn được đánh dấu thay đổi               |
 | Lint là fixture có bằng chứng và gợi ý, Run lint mô phỏng tải                                | Tự suy diễn kết quả phân tích từ Markdown        | Review được UI cho mâu thuẫn/lỗi thời/mồ côi/thiếu trang mà không tạo cảm giác đã có AI lint thật          | Sửa trang không tự giải quyết finding; giới hạn được ghi trong tài liệu luồng  |
 
+| Trang đọc Wiki dùng hết chiều rộng vùng làm việc, căn cùng header | Giữ cột 720px căn giữa | Giảm khoảng trống hai bên trên desktop rộng theo yêu cầu review | Dòng văn bản dài hơn; editor và MarkdownReader dùng chung giữ cách hiển thị cũ |
+
 ## 4. Kiểm tra đã chạy
 
 | Lệnh/kiểm tra                                                | Kết quả                                                                                                                                                                             |
@@ -54,7 +57,7 @@ Nhánh `dangnh/feat-wiki-graph-mock` tạo từ `dev`; commit tách theo depende
 | Impeccable detector trên feature Wiki, Graph và ContentState | Không có finding tự động; đã xem ảnh editor, graph và lint ở sáng/tối trên desktop/tablet                                                                                           |
 | `git diff --check`                                           | Qua                                                                                                                                                                                 |
 
-Sau ?i?u ch?nh v?ng ??c: ch?y l?i lint, TypeScript v? 14 UI test desktop/tablet, ??u qua. Ki?m tra tr?nh duy?t ? 1920, 1366, 768 v? 390px: n?i dung th?ng h?ng v?i header, kh?ng tr?n ngang, Links m?/??ng ???c; ? 1920px v?ng ??c r?ng 1544px v? l? ph?i 24px.
+Sau điều chỉnh vùng đọc: chạy lại lint, TypeScript và 14 UI test desktop/tablet, đều qua. Kiểm tra trình duyệt ở 1920, 1366, 768 và 390px: nội dung thẳng hàng với header, không tràn ngang, Links mở/đóng được; ở 1920px vùng đọc rộng 1544px và lề phải 24px.
 
 ## 5. PR
 
