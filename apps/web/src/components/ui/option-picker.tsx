@@ -73,7 +73,7 @@ export function OptionPicker({
           disabled={disabled}
           aria-label={label}
           {...control}
-          aria-haspopup="listbox"
+          aria-haspopup="dialog"
           aria-expanded={open}
           className="w-full min-w-0 justify-between"
         >
@@ -85,6 +85,7 @@ export function OptionPicker({
       </PopoverTrigger>
       <FieldContext.Provider value={undefined}>
         <PopoverContent
+          aria-label={`Choose ${label}`}
           align="start"
           onOpenAutoFocus={(event) => {
             event.preventDefault()
