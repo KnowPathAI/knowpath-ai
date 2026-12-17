@@ -12,6 +12,8 @@ export function SecretReveal({
   revealOnce?: boolean
 }) {
   const [state, setState] = useState({ value, visible: false, dismissed: false })
+  // Reset before commit so returning to an earlier value cannot restore its reveal.
+  if (state.value !== value) setState({ value, visible: false, dismissed: false })
   const visible = state.value === value && state.visible
   const dismissed = state.value === value && state.dismissed
   if (revealOnce && dismissed)

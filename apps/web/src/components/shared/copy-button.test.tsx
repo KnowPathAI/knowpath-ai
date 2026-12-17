@@ -5,6 +5,15 @@ import { SecretReveal } from './secret-reveal'
 
 afterEach(() => vi.unstubAllGlobals())
 describe('secret controls', () => {
+  it('does not restore plaintext or Copy when returning to a previously revealed value', () => {
+    const { rerender } = render(<SecretReveal value="secret-a" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal secret' }))
+    rerender(<SecretReveal value="secret-b" />)
+    rerender(<SecretReveal value="secret-a" />)
+    expect(screen.queryByText('secret-a')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copy secret' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reveal secret' })).toBeVisible()
+  })
   it('hides a replacement secret until it is explicitly revealed', () => {
     const { rerender } = render(<SecretReveal value="first-secret" />)
     fireEvent.click(screen.getByRole('button', { name: 'Reveal secret' }))
