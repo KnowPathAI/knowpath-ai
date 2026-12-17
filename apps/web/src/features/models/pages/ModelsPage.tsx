@@ -57,12 +57,20 @@ export function ModelsPage() {
               <Switch defaultChecked aria-label="Streaming" />
             </KeyValue>
           </dl>
-          <Field label="Temperature" hint="Lower is more focused, higher is more creative.">
-            <Input type="number" step="0.1" min="0" max="2" defaultValue="0.7" className="max-w-32" />
+          <Field label="Temperature" htmlFor="model-temperature" hint="Lower is more focused, higher is more creative.">
+            <Input
+              id="model-temperature"
+              type="number"
+              step="0.1"
+              min="0"
+              max="2"
+              defaultValue="0.7"
+              className="max-w-32"
+            />
           </Field>
-          <Field label="Reasoning effort">
+          <Field label="Reasoning effort" htmlFor="model-reasoning">
             <Select defaultValue="medium">
-              <SelectTrigger className="max-w-48">
+              <SelectTrigger id="model-reasoning" className="max-w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
