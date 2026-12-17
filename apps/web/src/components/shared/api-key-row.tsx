@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon'
 export function ApiKeyRow({ value, label, onRevoke }: { value: string; label?: string; onRevoke?: () => void }) {
   const [show, setShow] = useState(false)
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2">
+    <div className="flex min-w-0 items-center gap-2 rounded-lg border border-border px-3 py-2">
       <span className="min-w-0 flex-1 truncate font-mono text-sm">
         {show ? value : '•'.repeat(32)} {label && <span className="text-muted-foreground">({label})</span>}
       </span>
