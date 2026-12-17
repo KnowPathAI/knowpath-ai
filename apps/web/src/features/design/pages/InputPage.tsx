@@ -68,14 +68,14 @@ export function InputPage() {
               </SelectContent>
             </Select>
           </Field>
-          <RadioGroup defaultValue="a" className="grid-flow-col justify-start gap-6">
+          <RadioGroup defaultValue="a" className="flex flex-wrap gap-6">
             {['a', 'b', 'c'].map((v) => (
               <label key={v} className="flex items-center gap-2 text-sm">
                 <RadioItem value={v} /> Option {v.toUpperCase()}
               </label>
             ))}
           </RadioGroup>
-          <div className="flex gap-6 text-sm">
+          <div className="flex flex-wrap gap-6 text-sm">
             <label className="flex items-center gap-2">
               <Checkbox defaultChecked /> Checked
             </label>
