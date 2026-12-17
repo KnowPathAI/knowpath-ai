@@ -17,7 +17,7 @@ export function EditorHeader({
   actions?: React.ReactNode
 }) {
   return (
-    <header className="flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-border px-6">
+    <header className="flex min-h-[72px] shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-3 sm:px-6">
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-lg font-semibold">{title}</h1>
@@ -39,7 +39,7 @@ export function EditorHeader({
           </p>
         )}
       </div>
-      <div className="flex items-center gap-2">{actions}</div>
+      <div className="flex flex-wrap items-center gap-2">{actions}</div>
     </header>
   )
 }
