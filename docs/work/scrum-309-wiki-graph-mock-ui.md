@@ -54,6 +54,8 @@ Nhánh `dangnh/feat-wiki-graph-mock` tạo từ `dev`; commit tách theo depende
 | Impeccable detector trên feature Wiki, Graph và ContentState | Không có finding tự động; đã xem ảnh editor, graph và lint ở sáng/tối trên desktop/tablet                                                                                           |
 | `git diff --check`                                           | Qua                                                                                                                                                                                 |
 
+Sau ?i?u ch?nh v?ng ??c: ch?y l?i lint, TypeScript v? 14 UI test desktop/tablet, ??u qua. Ki?m tra tr?nh duy?t ? 1920, 1366, 768 v? 390px: n?i dung th?ng h?ng v?i header, kh?ng tr?n ngang, Links m?/??ng ???c; ? 1920px v?ng ??c r?ng 1544px v? l? ph?i 24px.
+
 ## 5. PR
 
 https://github.com/KnowPathAI/knowpath-ai/pull/32 — vào `dev`, reviewer Từ Phúc Nguyên (`donan2k5`).
