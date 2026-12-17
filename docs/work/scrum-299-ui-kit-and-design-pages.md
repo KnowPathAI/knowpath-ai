@@ -3,8 +3,8 @@
 | Thông tin        | Nội dung                                                         |
 | ---------------- | ---------------------------------------------------------------- |
 | Task             | [KPA S05: UI chung] https://bro73.atlassian.net/browse/SCRUM-299 |
-| PR               | https://github.com/KnowPathAI/knowpath-ai/pull/25                |
-| Người làm docs   | Từ Phúc Nguyên                                                   |
+| PR               | https://github.com/KnowPathAI/knowpath-ai/pull/25; sửa review: https://github.com/KnowPathAI/knowpath-ai/pull/31 |
+| Người làm docs   | Từ Phúc Nguyên; dangnh (sửa review) |
 | Người review     | Hải Đăng                                                         |
 | Version hiện tại | 2                                                                |
 
@@ -73,6 +73,7 @@ Quy tắc shell responsive, token và trang lỗi đã cập nhật tại [desig
 
 | Kiểm tra | Kết quả |
 | --- | --- |
+| `npm ci` sau khi bổ sung Playwright | Cài sạch thành công, audit không phát hiện vulnerability |
 | `npm test` trên Node 24.15.0 | 6 suite, 32/32 test qua |
 | `npx --yes --package=node@26 node node_modules/vitest/vitest.mjs run` | 32/32 qua, không cần `NODE_OPTIONS=--no-experimental-webstorage` |
 | `npm run test:ui` | 55/55 test Chromium qua trên bản production; 48 route × 5 kích thước × 2 theme = 480 lượt kiểm tra bố cục |
@@ -97,6 +98,8 @@ Codex hỗ trợ sửa UI, viết test và cập nhật docs; đã kiểm chứn
 ## 5. PR
 
 https://github.com/KnowPathAI/knowpath-ai/pull/25
+
+Sửa review: https://github.com/KnowPathAI/knowpath-ai/pull/31 (base `nguyentp/feat-ui-kit`; merge trước PR #25).
 
 ## 6. Còn mở
 
