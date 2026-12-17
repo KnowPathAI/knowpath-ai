@@ -9,6 +9,9 @@ import { InputPage } from './pages/InputPage'
 import { KpaPage } from './pages/KpaPage'
 import { NavigationPage } from './pages/NavigationPage'
 import { PatternsPage } from './pages/PatternsPage'
+import { CollectionsPage } from './pages/CollectionsPage'
+import { FilesPage } from './pages/FilesPage'
+import { WorkflowsPage } from './pages/WorkflowsPage'
 
 export const designRoutes: RouteObject[] = [
   {
@@ -25,6 +28,9 @@ export const designRoutes: RouteObject[] = [
       { path: 'graph', element: <GraphDocPage /> },
       { path: 'kpa', element: <KpaPage /> },
       { path: 'patterns', element: <PatternsPage /> },
+      { path: 'collections', element: <CollectionsPage /> },
+      { path: 'files', element: <FilesPage /> },
+      { path: 'workflows', element: <WorkflowsPage /> },
     ],
   },
 ]

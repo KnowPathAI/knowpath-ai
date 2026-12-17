@@ -22,9 +22,9 @@ export function CatalogCard({
   onToggle?: () => void
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-border bg-background p-4 transition-shadow hover:shadow-card">
+    <div className="flex min-w-0 flex-wrap items-center gap-4 rounded-xl border border-border bg-background p-4 transition-shadow hover:shadow-card">
       <Tile icon={icon} kind={kind} size="lg" className="size-12 rounded-xl" />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-24">
         <p className="font-semibold">{name}</p>
         <p className="line-clamp-2 text-sm text-muted-foreground">{description}</p>
       </div>

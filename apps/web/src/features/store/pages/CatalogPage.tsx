@@ -58,16 +58,16 @@ export function CatalogPage({ variant }: { variant: Variant }) {
   const list = items.filter((i) => i.name.toLowerCase().includes(q.toLowerCase()))
   return (
     <div className="flex flex-col gap-5 p-6">
-      <header className="flex items-center justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[32px] leading-tight font-bold tracking-tight">{cfg.title}</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           {showSearch && (
             <SearchInput
               autoFocus
               placeholder={`Search ${cfg.title.toLowerCase()}…`}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              className="w-64"
+              className="w-64 max-w-full"
             />
           )}
           <Button variant="ghost" size="icon" aria-label="Search" onClick={() => setShowSearch((s) => !s)}>

@@ -14,6 +14,8 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { AppRail, type RailItem } from '@/components/shared/app-rail'
 import { Icon } from '@/components/ui/icon'
 import { ThemeToggle } from '@/components/shared/theme-toggle'
+import { WorkspaceTopbar } from '@/components/shared/workspace-topbar'
+import { useState } from 'react'
 
 const items: RailItem[] = [
   { to: '/qa', label: 'Chat', icon: MessageSquare },
@@ -26,8 +28,9 @@ const items: RailItem[] = [
 ]
 
 export function RootLayout() {
+  const [workspace, setWorkspace] = useState('personal')
   return (
-    <div className="flex h-screen">
+    <div className="flex h-dvh">
       <AppRail
         items={items}
         footer={
@@ -57,9 +60,12 @@ export function RootLayout() {
           </>
         }
       />
-      <main className="min-w-0 flex-1 overflow-y-auto">
-        <Outlet />
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <WorkspaceTopbar value={workspace} onChange={setWorkspace} />
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <Outlet />
+        </main>
+      </div>
     </div>
   )
 }

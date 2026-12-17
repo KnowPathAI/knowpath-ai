@@ -3,10 +3,12 @@ import { Check, ChevronDown } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
 import { cn } from 'cn'
 import { Icon } from './icon'
+import { useFieldControl } from '@/lib/field-context'
 
 export const Select = SelectPrimitive.Root
 
 export function SelectTrigger({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Trigger>) {
+  const control = useFieldControl(props)
   return (
     <SelectPrimitive.Trigger
       className={cn(
@@ -14,6 +16,7 @@ export function SelectTrigger({ className, children, ...props }: React.Component
         className,
       )}
       {...props}
+      {...control}
     >
       {children}
       <SelectPrimitive.Icon>

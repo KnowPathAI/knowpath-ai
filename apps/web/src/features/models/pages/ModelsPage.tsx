@@ -17,7 +17,7 @@ export function ModelsPage() {
   const [selected, setSelected] = useState(models[0].id)
   const m = models.find((x) => x.id === selected)!
   return (
-    <div className="flex h-full flex-col gap-6 p-8">
+    <div className="flex min-h-full flex-col gap-6 p-4 sm:p-8">
       <PageHeader
         title="Models"
         description="Choose which models are available in chat."
@@ -30,7 +30,7 @@ export function ModelsPage() {
           <TabsTrigger value="global">Global settings</TabsTrigger>
         </TabsList>
       </Tabs>
-      <div className="grid min-h-0 flex-1 grid-cols-[380px_1fr] gap-6">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
         <div className="space-y-0.5 overflow-y-auto">
           {models.map((x) => (
             <ListRow
@@ -44,8 +44,8 @@ export function ModelsPage() {
             />
           ))}
         </div>
-        <section className="grid content-start gap-4 overflow-y-auto rounded-2xl bg-surface p-6">
-          <div className="flex items-center gap-3">
+        <section className="grid min-w-0 content-start gap-4 rounded-2xl bg-surface p-4 sm:p-6">
+          <div className="flex flex-wrap items-center gap-3">
             <Tile icon={Cpu} kind={m.kind} size="lg" />
             <h2 className="text-lg font-semibold">{m.name}</h2>
             {m.def && <Badge tone="success">Default</Badge>}
@@ -57,12 +57,20 @@ export function ModelsPage() {
               <Switch defaultChecked aria-label="Streaming" />
             </KeyValue>
           </dl>
-          <Field label="Temperature" hint="Lower is more focused, higher is more creative.">
-            <Input type="number" step="0.1" min="0" max="2" defaultValue="0.7" className="max-w-32" />
+          <Field label="Temperature" htmlFor="model-temperature" hint="Lower is more focused, higher is more creative.">
+            <Input
+              id="model-temperature"
+              type="number"
+              step="0.1"
+              min="0"
+              max="2"
+              defaultValue="0.7"
+              className="max-w-32"
+            />
           </Field>
-          <Field label="Reasoning effort">
+          <Field label="Reasoning effort" htmlFor="model-reasoning">
             <Select defaultValue="medium">
-              <SelectTrigger className="max-w-48">
+              <SelectTrigger id="model-reasoning" className="max-w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

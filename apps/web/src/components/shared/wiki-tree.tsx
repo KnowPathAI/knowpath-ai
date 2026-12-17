@@ -21,7 +21,7 @@ export function WikiTree({
   const [query, setQuery] = useState('')
   const match = (title: string) => title.toLowerCase().includes(query.toLowerCase())
   return (
-    <div className="flex w-64 shrink-0 flex-col gap-3 border-r border-border bg-background p-3">
+    <div className="flex w-64 max-w-full shrink-0 flex-col gap-3 border-r border-border bg-background p-3">
       <SearchInput placeholder="Search wiki" value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className="flex-1 overflow-y-auto">
         {KIND_ORDER.map((kind) => {

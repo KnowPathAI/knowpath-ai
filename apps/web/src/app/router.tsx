@@ -22,6 +22,7 @@ import { CatalogPage } from '@/features/store/pages/CatalogPage'
 import { PluginEditorPage } from '@/features/store/pages/PluginEditorPage'
 import { WorkspaceHomePage } from '@/features/home/pages/WorkspaceHomePage'
 import { NotFoundPage } from '@/features/errors/pages/NotFoundPage'
+import { errorRoutes } from '@/features/errors/routes'
 
 // Each feature owns its routes in features/<domain>/routes.tsx. Add a route there, not here.
 export const router = createBrowserRouter([
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
   { path: '/welcome', element: <LandingPage /> },
   ...authRoutes,
   ...publicRoutes,
+  ...errorRoutes,
   {
     element: <RootLayout />,
     children: [
