@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { WorkspaceTopbar } from '@/components/shared/workspace-topbar'
 import { Button } from '@/components/ui/button'
 import { Input, Textarea } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -14,11 +16,15 @@ import { PenLine, Settings } from 'lucide-react'
 import { Block, DocPage } from './Block'
 
 export function PatternsPage() {
+  const [workspace, setWorkspace] = useState('personal')
   return (
     <DocPage
       title="Form patterns"
       description="Ready-made layouts built from the basics. Full pages that use them: Settings, Login, Prompt editor."
     >
+      <Block title="Workspace topbar">
+        <WorkspaceTopbar value={workspace} onChange={setWorkspace} />
+      </Block>
       <Block title="Setting rows">
         <div className="max-w-2xl">
           <SettingsSection title="Preferences">
