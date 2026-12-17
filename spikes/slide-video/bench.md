@@ -70,10 +70,9 @@ từng slide; mọi lần chạy pipeline thành công đều ở mức `word`.
 | PDF | 3 trang, khớp 3 slide |
 | MP4 | H.264 `yuv420p` 1280x720, AAC, phụ đề mềm `mov_text`, `+faststart` |
 | Phụ đề `.srt`, `.vtt` | Có dấu câu (lấy lại từ notes vì word event không mang dấu câu); đôi khi còn cue một từ ở cuối câu (`lại.`) |
-| Mở PPTX trong PowerPoint | **Chưa kiểm tra**: cần mở `out/deck.pptx` bằng PowerPoint thật |
+| Mở PPTX trong PowerPoint | Đạt: Tuấn mở `out/deck.pptx` bằng PowerPoint ngày 2026-12-17, mở không lỗi, nội dung 3 slide đúng. Phiên bản PowerPoint: Microsoft PowerPoint LTSC MSO (16.0.14326.20450) 32-bit |
 
 ## 5. Còn mở
 
-- Kiểm tra PPTX trong PowerPoint (tiêu chí nghiệm thu SCRUM-305).
 - Đo thời gian khi deck có 20 slide và notes dài hơn; deck 10 slide ở đây lặp lại nội dung.
 - Thử nhà cung cấp TTS chính thức (Azure AI Speech) và Piper offline để so sánh độ ổn định.

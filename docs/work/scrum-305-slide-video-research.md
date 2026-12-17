@@ -3,14 +3,15 @@
 | Thông tin | Nội dung |
 |---|---|
 | Task | [KPA S11: research] Nghiên cứu công nghệ slide và video — https://bro73.atlassian.net/browse/SCRUM-305 |
-| PR | Chưa mở |
+| PR | [#27](https://github.com/KnowPathAI/knowpath-ai/pull/27) |
 | Người làm docs | Nguyễn Hữu Minh Tuấn |
 | Người review | Từ Phúc Nguyên, Dương Hồng Minh |
-| Version hiện tại | 1 |
+| Version hiện tại | 2 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-16 | Nguyễn Hữu Minh Tuấn | Bản đầu |
+| 2 | 2026-12-17 | Nguyễn Hữu Minh Tuấn | Sửa theo review của Minh: `run_all.sh` không xóa file ngoài output của spike, `check_sync.sh` không báo đạt khi thiếu mốc đổi slide, thêm test; ghi kết quả mở PPTX bằng PowerPoint |
 
 Kết quả lâu dài (so sánh phương án, quyết định, gắn vào kiến trúc) nằm ở knowledge doc
 [`docs/research/slide-video.md`](../research/slide-video.md). File này ghi task đã thử gì, đo được gì
@@ -68,7 +69,7 @@ Số đo đầy đủ: [`spikes/slide-video/bench.md`](../../spikes/slide-video/
 | Spike tạo deck 3 slide có citation và speaker notes, xuất PPTX và PDF | Đạt | `out/deck.pptx`, `out/deck.pdf`, `out/png/` sau khi chạy |
 | Spike tạo MP4 từ deck, có giọng TTS và file phụ đề | Đạt: H.264 1280x720 `yuv420p`, AAC, phụ đề mềm `mov_text` và file `.srt`, `.vtt` | `out/lecture.mp4`, `out/lecture.vtt` |
 | Một trang "quyết định đã chọn và lý do" | Đạt | [`docs/research/slide-video.md`](../research/slide-video.md) mục 5 |
-| PPTX mở được trong PowerPoint không lỗi | **Chưa kiểm tra** bằng PowerPoint thật; LibreOffice mở và xuất PDF được | Mở `out/deck.pptx` bằng PowerPoint |
+| PPTX mở được trong PowerPoint không lỗi | Đạt: Tuấn mở `out/deck.pptx` bằng PowerPoint ngày 2026-12-17, mở không lỗi, nội dung 3 slide đúng. Phiên bản PowerPoint: Microsoft PowerPoint LTSC MSO (16.0.14326.20450) 32-bit | Mở `out/deck.pptx` bằng PowerPoint |
 | PDF đúng nội dung | Đạt: 3 trang, đúng chữ có dấu, không tràn chữ | `out/png/slide-*.png` |
 | MP4 phát được, lệch audio từng slide ≤ 0,5 s | Đạt: lệch lớn nhất 0,008 s (3 slide), 0,032 s (10 slide) | `out/sync.txt`, script `check_sync.sh` |
 | Ghi rõ thời gian render của deck mẫu | Đạt: 7,8 s (3 slide), 19,7 s (10 slide) | `out/bench.md` |
@@ -104,7 +105,19 @@ Còn một lỗi nhỏ ở phụ đề: đôi khi một cue chỉ còn một t�
 |---|---|
 | `ruff format --check`, `ruff check` (cấu hình chép từ `services/ai`) | Sạch |
 | `mypy --strict` | Sạch, 3 file |
-| `bash -n` cho 4 script | Sạch |
+| `bash -n` cho các script và test | Sạch |
+| `bash tests/run_tests.sh` trong Docker | 4 test của `check_sync.sh` và 12 kiểm tra của `clean_out.sh`/`run_all.sh` đều đạt |
+| Cùng bộ test chạy với script của commit `55e64c1` (trước khi sửa) | 5 kiểm tra không đạt: thiếu mốc vẫn exit 0; `keep.txt` bị xóa khi deck lỗi. Tức là test bắt đúng hai lỗi Minh nêu |
+| Chạy cả pipeline với `keep.txt` đặt sẵn trong `out/` | `SYNC OK`, `keep.txt` còn nguyên |
+
+### 3.5. Sửa theo review (version 2)
+
+| Comment của Minh | Nguyên nhân | Cách sửa |
+|---|---|---|
+| `run_all.sh`: `find "$OUT" -delete` xóa cả file không do spike tạo, kể cả khi deck lỗi | Dọn cả thư mục `OUT` (do người chạy chọn) trước khi kiểm tra deck | Kiểm tra deck trước; dọn bằng `clean_out.sh`, chỉ xóa đúng các file spike tự ghi (`deck.*`, `lecture.*`, `timeline.*`, `audio/slide-*.mp3`, `png/slide-*.png`, ...); `to_pdf.sh` không còn `rm -rf` cả `png/` |
+| `check_sync.sh`: báo `SYNC OK` dù thiếu một mốc đổi slide | `NF == 2` bỏ qua dòng không ghép được; ghép theo thứ tự nên mốc sau bị lệch cặp | Chỉ so từng mốc khi số mốc phát hiện đúng bằng N−1; không đủ thì in `UNVERIFIED` và exit 2 (khác 0 = đạt, 1 = lệch); lệch tổng độ dài vẫn là `FAILED` |
+
+Test mới: `spikes/slide-video/tests/` (`bash tests/run_tests.sh`, chạy trong Docker, FFmpeg tạo video giả có mốc đổi slide biết trước).
 
 ## 4. Đề xuất
 

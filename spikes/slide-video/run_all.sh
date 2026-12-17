@@ -6,9 +6,13 @@ cd "$(dirname "$0")"
 export OUT="${OUT:-out}"
 DECK="${1:-sample_deck.json}"
 
-# Empty the directory instead of removing it: it is a bind mount when run in Docker.
+# Validate the deck before touching $OUT: a bad deck must not cost anyone any files.
+python -c 'import sys; from pathlib import Path; from deck_schema import load_deck; load_deck(Path(sys.argv[1]))' "$DECK"
+
+# $OUT may be a bind mount or a directory the caller already uses, so remove only the files this
+# spike writes (clean_out.sh) instead of emptying the directory.
 mkdir -p "$OUT"
-find "$OUT" -mindepth 1 -delete
+bash clean_out.sh "$OUT"
 : > "$OUT/timings.tsv"
 
 step() {

@@ -134,7 +134,7 @@ Theo HLD (quyết định 4 và 7): core đẩy ngữ cảnh vào, `ai` không g
 
 | Mục | Ghi chú |
 |---|---|
-| PPTX mở trong PowerPoint | Chưa kiểm tra bằng PowerPoint thật |
+| PPTX mở trong PowerPoint | Đạt: mở không lỗi (xem `spikes/slide-video/bench.md` mục 4) |
 | TTS có đi qua LLM Gateway không | Hỏi Nguyên |
 | Dùng thêm Azure ngoài AWS cho TTS tiếng Việt | Cần chốt trong HLD |
 | Phần ingest có cần LibreOffice không (để dùng chung Gotenberg) | Hỏi Minh |

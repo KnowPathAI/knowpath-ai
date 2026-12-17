@@ -8,8 +8,8 @@ OUT="${OUT:-out}"
 soffice -env:UserInstallation="file://${TMPDIR:-/tmp}/lo-profile-slide-video" \
   --headless --convert-to pdf --outdir "$OUT" "$OUT/deck.pptx"
 
-rm -rf "$OUT/png"
 mkdir -p "$OUT/png"
+rm -f "$OUT"/png/slide-*.png
 pdftoppm -png -scale-to-x 1280 -scale-to-y 720 "$OUT/deck.pdf" "$OUT/png/slide"
 
 echo "pdf pages: $(pdfinfo "$OUT/deck.pdf" | awk '/^Pages:/ {print $2}'), images: $(find "$OUT/png" -name 'slide-*.png' | wc -l)"
