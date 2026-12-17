@@ -1,18 +1,28 @@
-import { ScaffoldPage } from '@/components/shared/scaffold-page'
+import { useCallback, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { SlideGenerateStep } from '../SlideGenerateStep'
+import { SlideReviewStep } from '../SlideReviewStep'
+import { SlideSourceStep, type DeckOptions } from '../SlideSourceStep'
 
-// Owner: Tuan (SCRUM-311)
+type Stage = { name: 'select' } | { name: 'generate'; options: DeckOptions } | { name: 'review' }
+
+// Three steps in one route: choose pages, generate, review and export. `?step=review` jumps to the review for demos.
 export function SlidesPage() {
-  return (
-    <ScaffoldPage
-      title="Slide deck"
-      description="Create a slide deck from wiki pages."
-      screens={[
-        { name: 'Choose pages', note: 'pick wiki pages as the source of the deck' },
-        { name: 'Preview', note: 'slide thumbnails and a large preview' },
-        { name: 'Export', note: 'export action with progress and result' },
-      ]}
-      uses={['WikiTree', 'ListRow', 'Checkbox', 'Progress', 'Button', 'Dialog']}
-      doc="docs/ui/account-generation.md"
-    />
-  )
+  const [params] = useSearchParams()
+  const [stage, setStage] = useState<Stage>(params.get('step') === 'review' ? { name: 'review' } : { name: 'select' })
+  const back = useCallback(() => setStage({ name: 'select' }), [])
+  const done = useCallback(() => setStage({ name: 'review' }), [])
+
+  if (stage.name === 'generate') {
+    return (
+      <SlideGenerateStep
+        pageCount={stage.options.pageIds.length}
+        slideCount={stage.options.slideCount}
+        onDone={done}
+        onBack={back}
+      />
+    )
+  }
+  if (stage.name === 'review') return <SlideReviewStep title="Overfitting and regularization" onRestart={back} />
+  return <SlideSourceStep onGenerate={(options) => setStage({ name: 'generate', options })} />
 }
