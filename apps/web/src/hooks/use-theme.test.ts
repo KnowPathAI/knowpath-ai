@@ -35,7 +35,7 @@ describe('useTheme', () => {
   })
 
   it('keeps the selected theme when writing storage fails', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
       throw new DOMException('Storage full', 'QuotaExceededError')
     })
     const { result } = renderHook(() => useTheme())
@@ -46,7 +46,7 @@ describe('useTheme', () => {
 
   it('can initialize when reading storage fails', async () => {
     vi.resetModules()
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    vi.spyOn(window.localStorage, 'getItem').mockImplementation(() => {
       throw new DOMException('Storage blocked', 'SecurityError')
     })
     await expect(import('./use-theme')).resolves.toBeDefined()
