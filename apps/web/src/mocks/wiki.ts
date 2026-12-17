@@ -137,7 +137,13 @@ export function saveWikiDocument(id: string, content: string, summary = 'Edit Ma
 }
 
 export const wikiHref = (path: string, id: string) => `${path}?page=${encodeURIComponent(id)}`
-export const wikilinkTitles = (content: string) => [...content.matchAll(/\[\[([^\]\n]+)\]\]/g)].map((match) => match[1])
+export const wikilinkTitles = (content: string) => {
+  const prose = content
+    .split(/(```[\s\S]*?```|`[^`\n]*`)/g)
+    .filter((_, index) => index % 2 === 0)
+    .join('')
+  return [...prose.matchAll(/\[\[([^\]\n]+)\]\]/g)].map((match) => match[1])
+}
 export function linkedDocuments(page: WikiDocument, pages: WikiDocument[]) {
   const titles = new Set(wikilinkTitles(page.content).map((title) => title.toLowerCase()))
   return pages.filter((candidate) => titles.has(candidate.title.toLowerCase()))

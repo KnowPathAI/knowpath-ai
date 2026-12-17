@@ -8,6 +8,7 @@ describe('wiki mock navigation and revisions', () => {
     expect(linkedDocuments(page, pages).map((item) => item.id)).toContain('regularization')
     expect(backlinksTo(page, pages).map((item) => item.id)).toContain('index')
     expect(wikilinkTitles('[[One]] and [[Two]]')).toEqual(['One', 'Two'])
+    expect(wikilinkTitles('`[[Example]]`\n```md\n[[Code]]\n```\n[[Real page]]')).toEqual(['Real page'])
   })
   it('saves a revision and restores old text without deleting history', () => {
     const before = getWikiDocuments().find((item) => item.id === 'overfitting')!
