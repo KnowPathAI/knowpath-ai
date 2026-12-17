@@ -1,26 +1,36 @@
-import { useState } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Icon } from '@/components/ui/icon'
+import { Badge } from '@/components/ui/badge'
+import { SecretReveal } from './secret-reveal'
 
-export function ApiKeyRow({ value, label, onRevoke }: { value: string; label?: string; onRevoke?: () => void }) {
-  const [show, setShow] = useState(false)
+export function ApiKeyRow({
+  value,
+  label = 'API key',
+  scope,
+  expiresLabel,
+  revealOnce = false,
+  onRevoke,
+}: {
+  value: string
+  label?: string
+  scope?: string
+  expiresLabel?: string
+  revealOnce?: boolean
+  onRevoke?: () => void
+}) {
   return (
-    <div className="flex min-w-0 items-center gap-2 rounded-lg border border-border px-3 py-2">
-      <span className="min-w-0 flex-1 truncate font-mono text-sm">
-        {show ? value : '•'.repeat(32)} {label && <span className="text-muted-foreground">({label})</span>}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={show ? 'Hide key' : 'Show key'}
-        onClick={() => setShow((s) => !s)}
-      >
-        <Icon icon={show ? EyeOff : Eye} />
-      </Button>
-      <Button size="sm" variant="danger" onClick={onRevoke}>
-        Revoke
-      </Button>
+    <div className="grid min-w-0 gap-3 rounded-xl border border-border p-3">
+      <SecretReveal value={value} label={label} revealOnce={revealOnce} />
+      {(scope || expiresLabel || onRevoke) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {scope && <Badge>{scope}</Badge>}
+          {expiresLabel && <span className="text-xs text-muted-foreground">{expiresLabel}</span>}
+          {onRevoke && (
+            <Button type="button" size="sm" variant="danger" onClick={onRevoke}>
+              Revoke
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   )
 }
