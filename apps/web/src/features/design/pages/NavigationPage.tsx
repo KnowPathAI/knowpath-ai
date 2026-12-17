@@ -29,7 +29,7 @@ export function NavigationPage() {
         </Tabs>
       </Block>
       <Block title="Sidebar nav">
-        <div className="w-64 rounded-xl border border-border p-3">
+        <div className="w-64 max-w-full rounded-xl border border-border p-3">
           <SidebarNav
             activeTo={active}
             onNavigate={setActive}
