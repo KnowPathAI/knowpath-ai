@@ -32,7 +32,7 @@ export function DisplayPage() {
         </div>
       </Block>
       <Block title="Tile, list row, card">
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="space-y-0.5">
             <ListRow
               selected
