@@ -2,8 +2,10 @@ import * as React from 'react'
 import { Search } from 'lucide-react'
 import { cn } from 'cn'
 import { Icon } from './icon'
+import { useFieldControl } from '@/lib/field-context'
 
 export function Input({ className, type = 'text', ...props }: React.ComponentProps<'input'>) {
+  const control = useFieldControl(props)
   return (
     <input
       type={type}
@@ -13,6 +15,7 @@ export function Input({ className, type = 'text', ...props }: React.ComponentPro
         className,
       )}
       {...props}
+      {...control}
     />
   )
 }
@@ -37,6 +40,7 @@ export function SearchInput({ className, ...props }: React.ComponentProps<'input
 }
 
 export function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
+  const control = useFieldControl(props)
   return (
     <textarea
       data-slot="textarea"
@@ -45,6 +49,7 @@ export function Textarea({ className, ...props }: React.ComponentProps<'textarea
         className,
       )}
       {...props}
+      {...control}
     />
   )
 }

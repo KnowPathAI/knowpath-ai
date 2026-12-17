@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { Label } from './label'
+import { FieldContext } from '@/lib/field-context'
 
 export function Field({
   label,
@@ -14,17 +15,26 @@ export function Field({
   htmlFor?: string
   children: React.ReactNode
 }) {
+  const generated = React.useId()
+  const id = htmlFor ?? generated
+  const descriptionId = error || hint ? `${id}-description` : undefined
   return (
-    <div className="grid gap-1.5">
-      <Label htmlFor={htmlFor}>{label}</Label>
-      {children}
-      {error ? (
-        <p role="alert" className="text-xs text-danger">
-          {error}
-        </p>
-      ) : (
-        hint && <p className="text-xs text-muted-foreground">{hint}</p>
-      )}
-    </div>
+    <FieldContext.Provider value={{ id, descriptionId, invalid: !!error }}>
+      <div className="grid min-w-0 gap-1.5">
+        <Label htmlFor={id}>{label}</Label>
+        {children}
+        {error ? (
+          <p id={descriptionId} role="alert" className="text-xs text-danger">
+            {error}
+          </p>
+        ) : (
+          hint && (
+            <p id={descriptionId} className="text-xs text-muted-foreground">
+              {hint}
+            </p>
+          )
+        )}
+      </div>
+    </FieldContext.Provider>
   )
 }

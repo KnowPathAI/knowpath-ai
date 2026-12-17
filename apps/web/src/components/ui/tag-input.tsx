@@ -3,18 +3,22 @@ import { X } from 'lucide-react'
 import { cn } from 'cn'
 import { Badge } from './badge'
 import { Icon } from './icon'
+import { useFieldControl } from '@/lib/field-context'
 
 export function TagInput({
   value,
   onChange,
   placeholder = 'Enter new tag',
   className,
+  id,
 }: {
   value: string[]
   onChange: (tags: string[]) => void
   placeholder?: string
   className?: string
+  id?: string
 }) {
+  const control = useFieldControl({ id })
   const [draft, setDraft] = useState('')
   const add = () => {
     const t = draft.trim()
@@ -24,6 +28,7 @@ export function TagInput({
   return (
     <div className={cn('grid gap-2', className)}>
       <input
+        {...control}
         value={draft}
         placeholder={placeholder}
         onChange={(e) => setDraft(e.target.value)}
