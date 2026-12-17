@@ -13,6 +13,7 @@ import {
 import { Icon } from '@/components/ui/icon'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SidebarNav } from '@/components/shared/sidebar-nav'
+import { ResponsiveSidebar } from '@/components/shared/responsive-sidebar'
 import { Block, DocPage } from './Block'
 
 export function NavigationPage() {
@@ -27,6 +28,24 @@ export function NavigationPage() {
             <TabsTrigger value="c">Global settings</TabsTrigger>
           </TabsList>
         </Tabs>
+      </Block>
+      <Block title="Responsive sidebar">
+        <div className="flex flex-col xl:flex-row">
+          <ResponsiveSidebar title="Sample navigation">
+            <SidebarNav
+              activeTo={active}
+              onNavigate={setActive}
+              groups={[
+                {
+                  items: [
+                    { to: '/a', label: 'Overview', icon: Users },
+                    { to: '/b', label: 'Reports', icon: Database },
+                  ],
+                },
+              ]}
+            />
+          </ResponsiveSidebar>
+        </div>
       </Block>
       <Block title="Sidebar nav">
         <div className="w-64 max-w-full rounded-xl border border-border p-3">
