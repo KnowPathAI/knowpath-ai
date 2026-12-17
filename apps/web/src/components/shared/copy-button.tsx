@@ -36,9 +36,10 @@ export function CopyButton({
           void copy()
         }}
         aria-label={label}
+        className="max-w-full"
       >
         <Icon icon={state === 'copied' ? Check : Copy} />
-        {state === 'copied' ? 'Copied' : label}
+        <span className="truncate">{state === 'copied' ? 'Copied' : label}</span>
       </Button>
       <span role="status" className={state === 'failed' ? 'text-xs text-danger' : 'sr-only'}>
         {state === 'failed'

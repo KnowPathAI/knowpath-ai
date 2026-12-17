@@ -5,6 +5,13 @@ import { SecretReveal } from './secret-reveal'
 
 afterEach(() => vi.unstubAllGlobals())
 describe('secret controls', () => {
+  it('hides a replacement secret until it is explicitly revealed', () => {
+    const { rerender } = render(<SecretReveal value="first-secret" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal secret' }))
+    rerender(<SecretReveal value="replacement-secret" />)
+    expect(screen.queryByText('replacement-secret')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reveal secret' })).toBeVisible()
+  })
   it('reports rejected clipboard access instead of claiming success', async () => {
     vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.reject(new Error('blocked')) } })
     render(<CopyButton value="sample" />)
