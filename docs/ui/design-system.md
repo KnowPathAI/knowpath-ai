@@ -5,12 +5,13 @@
 | Task             | [KPA S05: UI chung] https://bro73.atlassian.net/browse/SCRUM-299 |
 | Người làm docs   | Từ Phúc Nguyên                                                   |
 | Người review     | Hải Đăng                                                         |
-| Version hiện tại | 2                                                                |
+| Version hiện tại | 3                                                                |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                                             |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------------------------------- |
 | 1       | 2026-12-16 | Từ Phúc Nguyên | Viết lại thành bộ luật khớp với code: token, API từng component, mẫu bố cục, quy tắc cho người và AI |
 | 2 | 2026-12-17 | dangnh | Bổ sung shell workspace, navigation responsive, trang lỗi và token tương phản AA sau review PR #25 |
+| 3 | 2026-12-17 | dangnh | Bổ sung component dùng chung cho collection, file/job, action/form và quy tắc tích hợp |
 
 Tài liệu này là luật cho mọi người và mọi AI agent viết giao diện trong `apps/web`. Đọc hết mục 0 và mục 8 trước khi viết dòng UI đầu tiên. Chỗ nào tài liệu và code khác nhau thì sửa cả hai trong cùng một PR. Bản xem được của mọi component nằm ở route `/design`.
 
@@ -341,6 +342,9 @@ Layout riêng (`DesignLayout`): sidebar 256px + vùng nội dung, tách hoàn to
 |          | Graph           | GraphCanvas (đồ thị, bộ lọc, chú giải) và bảng props                                   |
 |          | KPA components  | Logo, CitationChip, StatusBadge, Markdown, WikiTree, SidePanel, CatalogCard, ApiKeyRow |
 |          | Form patterns   | SettingRow, LoginForm, bố cục soạn thảo                                                |
+|          | Collections | Combobox, MultiSelect, FilterBar, DataTable, Pagination, ResourcePicker, SearchResultItem |
+|          | Files & jobs | FileDropzone, UploadQueueItem, FilePreview, ProcessStatusBadge, JobProgress |
+|          | Actions & forms | ConfirmDialog, UnsavedChangesDialog, FormField, CopyButton, SecretReveal, ApiKeyRow, UsageMeter |
 
 Trang trong `/design` dùng `DocPage` và `Block` (`features/design/pages/Block.tsx`). Demo không được dùng router thật.
 

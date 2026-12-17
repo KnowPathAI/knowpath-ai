@@ -50,12 +50,22 @@ Study (Khoa) và Studio (Tuấn) là hai route và hai thư mục khác nhau nê
 
 ## 4. Component còn thiếu theo người
 
-Chưa có trong kit; người cần thì tự viết thành component dùng chung (mục 1) rồi người khác dùng lại.
+Kit đã có thêm các mẫu dùng chung ở `/design/collections`, `/design/files`, `/design/workflows`; API và cách tích hợp nằm ở [design-system.md mục 4.4](design-system.md#44-component-cho-các-chức-năng-mở-rộng). Feature truyền dữ liệu/callback, không đưa API và nghiệp vụ vào component.
+
+| Nhu cầu | Component có thể dùng |
+| --- | --- |
+| Upload, preview, tiến độ | `FileDropzone`, `UploadQueueItem`, `FilePreview`, `JobProgress` |
+| Tìm kiếm, lọc, danh sách | `FilterBar`, `DataTable`, `Pagination`, `SearchResultItem` |
+| Chọn nguồn/trang/model | `Combobox`, `MultiSelect`, `ResourcePicker` |
+| Xác nhận và form | `ConfirmDialog`, `UnsavedChangesDialog`, `FormField` |
+| Token, quota | `ApiKeyRow`, `SecretReveal`, `CopyButton`, `UsageMeter` |
+
+Các phần đặc thù còn cần làm trong feature tương ứng:
 
 | Người  | Còn thiếu                                                                            |
 | ------ | ------------------------------------------------------------------------------------ |
-| Minh   | Vùng kéo thả upload (`Dropzone`), xem trước tệp, lọc theo tag                        |
-| Nguyên | Ô chọn phạm vi hỏi, bảng token có phạm vi đọc hoặc đọc ghi                           |
+| Minh   | Ghép thư viện nguồn, upload và preview với dữ liệu thật; renderer đặc thù nếu định dạng chưa có trong `FilePreview` |
+| Nguyên | Ghép phạm vi hỏi với `ResourcePicker`; cấu hình scope/hiện token một lần bằng `ApiKeyRow` và bảng token bằng `DataTable` |
 | Đăng   | Gợi ý wikilink khi gõ `[[` (cần Popover hoặc Command), khung so sánh revision (diff) |
 | Khoa   | Thẻ lật flashcard, đáp án quiz, bước lộ trình có khóa và mở khóa                     |
 | Tuấn   | Ô nhập OTP, hàng thành viên có vai trò, ảnh thu nhỏ slide, vùng phát video           |
