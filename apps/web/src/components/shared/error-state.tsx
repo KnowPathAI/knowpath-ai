@@ -28,7 +28,7 @@ export function ErrorState({
       <p className="text-sm font-medium text-muted-foreground">{code}</p>
       <h1 className={cn('font-semibold tracking-tight', compact ? 'text-lg' : 'text-3xl')}>{title}</h1>
       <p className="max-w-md text-sm text-muted-foreground">{text}</p>
-      {actions && <div className="mt-3 flex gap-3">{actions}</div>}
+      {actions && <div className="mt-3 flex flex-wrap justify-center gap-3">{actions}</div>}
     </div>
   )
 }
