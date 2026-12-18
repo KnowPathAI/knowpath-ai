@@ -1,0 +1,129 @@
+{
+  "model": "Qwen3-8B-Q4_K_M.gguf",
+  "temperature": 0,
+  "seed": 42,
+  "prompt_sha256": "4c26cd08251d8320afeda8ba63e3684dc9f7da4c56f4d66269c42d1af27eb8a9",
+  "fixture_sha256": "72b39fe46c3ce3d2cc7c464f4d6f8b9f452ab3e13d5695100d24f53514de6878",
+  "cases": [
+    {
+      "id": "F01",
+      "expected": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "raw_model_output": "{\n  \"items\": [\n    {\n      \"criterion_id\": \"sorted_input\",\n      \"label\": \"correct\",\n      \"learner_quote\": \"Trước hết mảng phải được xếp từ nhỏ đến lớn.\",\n      \"citation_id\": \"p1\",\n      \"feedback\": \"Đúng, mảng phải được sắp xếp tăng dần trước khi thực hiện tìm kiếm nhị phân.\"\n    },\n    {\n      \"criterion_id\": \"compare_middle\",\n      \"label\": \"correct\",\n      \"learner_quote\": \"So giá trị cần tìm với phần tử chính giữa khoảng hiện tại. Nếu bằng nhau, trả về vị trí ở giữa.\",\n      \"citation_id\": \"p2\",\n      \"feedback\": \"Đúng, so sánh với phần tử giữa và trả về vị trí đó khi bằng nhau.\"\n    },\n    {\n      \"criterion_id\": \"choose_half\",\n      \"label\": \"correct\",\n      \"learner_quote\": \"Nếu giá trị cần tìm nhỏ hơn thì tìm tiếp bên trái, còn lớn hơn thì tìm bên phải.\",\n      \"citation_id\": \"p3\",\n      \"feedback\": \"Đúng, mục tiêu nhỏ hơn thì giữ nửa trái, lớn hơn thì giữ nửa phải.\"\n    }\n  ]\n}",
+      "parsed": {
+        "items": [
+          {
+            "criterion_id": "sorted_input",
+            "label": "correct",
+            "learner_quote": "Trước hết mảng phải được xếp từ nhỏ đến lớn.",
+            "citation_id": "p1",
+            "feedback": "Đúng, mảng phải được sắp xếp tăng dần trước khi thực hiện tìm kiếm nhị phân."
+          },
+          {
+            "criterion_id": "compare_middle",
+            "label": "correct",
+            "learner_quote": "So giá trị cần tìm với phần tử chính giữa khoảng hiện tại. Nếu bằng nhau, trả về vị trí ở giữa.",
+            "citation_id": "p2",
+            "feedback": "Đúng, so sánh với phần tử giữa và trả về vị trí đó khi bằng nhau."
+          },
+          {
+            "criterion_id": "choose_half",
+            "label": "correct",
+            "learner_quote": "Nếu giá trị cần tìm nhỏ hơn thì tìm tiếp bên trái, còn lớn hơn thì tìm bên phải.",
+            "citation_id": "p3",
+            "feedback": "Đúng, mục tiêu nhỏ hơn thì giữ nửa trái, lớn hơn thì giữ nửa phải."
+          }
+        ]
+      },
+      "actual": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "passed": true
+    },
+    {
+      "id": "F02",
+      "expected": [
+        "missing",
+        "correct",
+        "correct"
+      ],
+      "raw_model_output": "{\n  \"items\": [\n    {\n      \"criterion_id\": \"sorted_input\",\n      \"label\": \"missing\",\n      \"learner_quote\": null,\n      \"citation_id\": \"p1\",\n      \"feedback\": \"Bổ sung điều kiện mảng phải được sắp xếp tăng dần trước khi thực hiện tìm kiếm nhị phân.\"\n    },\n    {\n      \"criterion_id\": \"compare_middle\",\n      \"label\": \"correct\",\n      \"learner_quote\": \"Mỗi bước mình so số cần tìm với số giữa khoảng. Nếu bằng nhau thì trả về vị trí số giữa.\",\n      \"citation_id\": \"p2\",\n      \"feedback\": \"Đúng, so sánh với phần tử giữa và trả về vị trí đó khi bằng nhau.\"\n    },\n    {\n      \"criterion_id\": \"choose_half\",\n      \"label\": \"correct\",\n      \"learner_quote\": \"Số cần tìm nhỏ hơn thì giữ nửa trái, lớn hơn thì giữ nửa phải.\",\n      \"citation_id\": \"p3\",\n      \"feedback\": \"Đúng, mục tiêu nhỏ hơn thì giữ nửa trái, lớn hơn thì giữ nửa phải.\"\n    }\n  ]\n}",
+      "parsed": {
+        "items": [
+          {
+            "criterion_id": "sorted_input",
+            "label": "missing",
+            "learner_quote": null,
+            "citation_id": "p1",
+            "feedback": "Bổ sung điều kiện mảng phải được sắp xếp tăng dần trước khi thực hiện tìm kiếm nhị phân."
+          },
+          {
+            "criterion_id": "compare_middle",
+            "label": "correct",
+            "learner_quote": "Mỗi bước mình so số cần tìm với số giữa khoảng. Nếu bằng nhau thì trả về vị trí số giữa.",
+            "citation_id": "p2",
+            "feedback": "Đúng, so sánh với phần tử giữa và trả về vị trí đó khi bằng nhau."
+          },
+          {
+            "criterion_id": "choose_half",
+            "label": "correct",
+            "learner_quote": "Số cần tìm nhỏ hơn thì giữ nửa trái, lớn hơn thì giữ nửa phải.",
+            "citation_id": "p3",
+            "feedback": "Đúng, mục tiêu nhỏ hơn thì giữ nửa trái, lớn hơn thì giữ nửa phải."
+          }
+        ]
+      },
+      "actual": [
+        "missing",
+        "correct",
+        "correct"
+      ],
+      "passed": true
+    },
+    {
+      "id": "F03",
+      "expected": [
+        "correct",
+        "correct",
+        "incorrect"
+      ],
+      "raw_model_output": "{\n  \"items\": [\n    {\n      \"criterion_id\": \"sorted_input\",\n      \"label\": \"correct\",\n      \"learner_quote\": \"Mảng được sắp xếp tăng dần.\",\n      \"citation_id\": \"p1\",\n      \"feedback\": \"Đúng, mảng phải được sắp xếp tăng dần trước khi thực hiện tìm kiếm nhị phân.\"\n    },\n    {\n      \"criterion_id\": \"compare_middle\",\n      \"label\": \"correct\",\n      \"learner_quote\": \"Mình so giá trị cần tìm với phần tử giữa, bằng nhau thì trả về vị trí đó.\",\n      \"citation_id\": \"p2\",\n      \"feedback\": \"Đúng, so sánh với phần tử giữa và trả về vị trí đó khi bằng nhau là bước quan trọng trong thuật toán.\"\n    },\n    {\n      \"criterion_id\": \"choose_half\",\n      \"label\": \"incorrect\",\n      \"learner_quote\": \"Nếu giá trị cần tìm nhỏ hơn phần tử giữa thì giữ nửa phải, còn lớn hơn thì giữ nửa trái.\",\n      \"citation_id\": \"p3\",\n      \"feedback\": \"Sai, nếu giá trị cần tìm nhỏ hơn phần tử giữa thì phải giữ nửa trái, không phải nửa phải.\"\n    }\n  ]\n}",
+      "parsed": {
+        "items": [
+          {
+            "criterion_id": "sorted_input",
+            "label": "correct",
+            "learner_quote": "Mảng được sắp xếp tăng dần.",
+            "citation_id": "p1",
+            "feedback": "Đúng, mảng phải được sắp xếp tăng dần trước khi thực hiện tìm kiếm nhị phân."
+          },
+          {
+            "criterion_id": "compare_middle",
+            "label": "correct",
+            "learner_quote": "Mình so giá trị cần tìm với phần tử giữa, bằng nhau thì trả về vị trí đó.",
+            "citation_id": "p2",
+            "feedback": "Đúng, so sánh với phần tử giữa và trả về vị trí đó khi bằng nhau là bước quan trọng trong thuật toán."
+          },
+          {
+            "criterion_id": "choose_half",
+            "label": "incorrect",
+            "learner_quote": "Nếu giá trị cần tìm nhỏ hơn phần tử giữa thì giữ nửa phải, còn lớn hơn thì giữ nửa trái.",
+            "citation_id": "p3",
+            "feedback": "Sai, nếu giá trị cần tìm nhỏ hơn phần tử giữa thì phải giữ nửa trái, không phải nửa phải."
+          }
+        ]
+      },
+      "actual": [
+        "correct",
+        "correct",
+        "incorrect"
+      ],
+      "passed": true
+    }
+  ]
+}
