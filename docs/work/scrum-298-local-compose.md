@@ -6,12 +6,13 @@
 | PR | [#26](https://github.com/KnowPathAI/knowpath-ai/pull/26) |
 | Người làm docs | dangnh |
 | Người review | Từ Phúc Nguyên (@donan2k5) |
-| Version hiện tại | 2 |
+| Version hiện tại | 3 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-16 | dangnh | Cấu hình local, hướng dẫn vận hành, kết quả kiểm tra và giới hạn nghiệm thu |
 | 2 | 2026-12-16 | dangnh | Kiểm thử runtime khi Docker hoạt động; tăng timeout RabbitMQ, xác nhận health, kết nối, persistence và reset |
+| 3 | 2026-12-18 | dangnh | Xử lý review: kéo MinIO dựng sẵn từ GHCR, workflow phát hành đa kiến trúc, source/license và OCI labels; tắt tự khởi động lại, giải thích biến DB và memlock |
 
 ## Mục tiêu
 
@@ -25,6 +26,7 @@ Ollama chỉ chạy khi bật profile. Chuẩn bị hạ tầng cho migration S0
 | `infra/docker-compose.yml` | Năm service mặc định, profile `ollama`, healthcheck từng service, named volume, cổng localhost, image có phiên bản |
 | `infra/.env.example` | Cổng, tài khoản mẫu chỉ dùng local; PostgreSQL khớp mặc định hiện tại của core |
 | `infra/minio/Dockerfile` | Build MinIO từ source release chính thức có SHA-256; runtime có curl để kiểm tra readiness và chạy bằng user riêng |
+| `.github/workflows/publish-minio.yml` | Dựng image amd64/arm64 và phát hành GHCR bằng GITHUB_TOKEN; chạy khi push đường dẫn liên quan, không đổi check up-to-date |
 | `infra/README.md` | Điều kiện máy, lệnh chạy, cổng và tài khoản, kết nối ứng dụng, healthcheck, Ollama, dừng và reset |
 | `README.md` | Mục Run locally (Chạy local), bỏ thông báo Compose chưa có |
 | `services/core/README.md` | Trỏ tới PostgreSQL trong Compose, giải thích biến môi trường khi đổi cấu hình |
@@ -39,7 +41,7 @@ cấu hình core, Compose validator, registry và kiểm tra đọc/ghi dữ li�
 | Quyết định | Phương án khác | Lý do chọn | Đánh đổi |
 |---|---|---|---|
 | Tách hạ tầng trong `infra/`, ứng dụng chạy trên host | Container hóa cả ứng dụng | Khớp phạm vi Jira và HLD | `.env` của Compose không tự truyền sang shell chạy ứng dụng |
-| Build MinIO chính thức từ source release có checksum | Image upstream hoặc mirror bên thứ ba | Kiểm tra thực tế Docker Hub và Quay đều trả 401 cho image MinIO; không yêu cầu tài khoản mới hay tin mirror lạ | Lần đầu phải compile Go, cần mạng và CPU; stack mặc định đã healthy trong khoảng 7 phút trên máy kiểm thử |
+| Phát hành MinIO từ source release có checksum lên GHCR, Compose chỉ kéo image | Compile Go trên máy từng thành viên hoặc mirror bên thứ ba | Tránh compile ở lần chạy đầu, giữ nguồn dựng lại trong repo | Cần owner đổi package thành Public lần đầu; chỉ ghim digest và đo thời gian mới sau khi phát hành thành công |
 | OpenSearch single-node, tắt security, chỉ publish localhost | Bật demo security/TLS | Giảm bước cấu hình local; không cần secret thật | Chỉ dành cho local; yellow vẫn hợp lệ khi replica không có node thứ hai |
 | Ollama trong profile, không tải model tự động | Luôn khởi động và tải model | Nhóm không bị buộc tải model lớn; model chốt ở S10 | Healthy chỉ xác nhận server, chưa xác nhận khả năng inference |
 | Named volume và hostname RabbitMQ ổn định | Bind mount dữ liệu vào repo | Tránh lệ thuộc đường dẫn/permission của host; giữ định danh node sau khi tạo lại | Muốn reset phải xóa volume, thao tác mất dữ liệu được ghi rõ trong README |
@@ -47,6 +49,17 @@ cấu hình core, Compose validator, registry và kiểm tra đọc/ghi dữ li�
 | Timeout RabbitMQ 30 giây | Giữ 10 giây | Khi máy chạy đồng thời nhiều container, hai lệnh diagnostics có lần vượt 10 giây dù server đã boot | Cho phép healthcheck lâu hơn trước khi kết luận thất bại |
 
 ## Rủi ro và cách kiểm tra
+
+Các kết quả runtime ngày 16/12 bên dưới thuộc cấu hình cũ tự build MinIO, không
+chứng minh anonymous pull của image GHCR. Lần xử lý review ngày 18/12 đã kiểm tra
+`config --quiet` cho cả mặc định và profile Ollama bằng `--env-file infra/.env.example`:
+đều qua. Các commit chạy hook thật, không bỏ qua hook. File check `up-to-date`
+không thay đổi. Giấy phép đối chiếu từ `LICENSE` và header `main.go` của đúng tag:
+AGPL-3.0-or-later; image chứa source archive, LICENSE và OCI metadata.
+
+Nghiệm thu GHCR còn chờ workflow phát hành và package Public: kéo image với Docker
+config trống, chạy project riêng bằng `up -d --wait`, xác nhận MinIO healthy và đo
+thời gian. Chưa có số đo mới; không dùng số đo compile cũ làm bằng chứng cho GHCR.
 
 | Kiểm tra đã chạy | Kết quả |
 |---|---|
@@ -97,6 +110,8 @@ Các phần cấu hình, hướng dẫn và work-doc được commit riêng, bod
 
 ## Còn mở
 
+- Chờ workflow Publish MinIO thành công, owner đổi package `ghcr.io/knowpathai/minio` thành Public, ghim digest, rồi kiểm tra anonymous pull và ghi thời gian mới ở README/work doc.
+- Cập nhật mô tả PR: thay mô tả tự build bằng image GHCR, dùng link tuyệt đối `https://github.com/KnowPathAI/knowpath-ai/blob/dangnh/feat-scrum-298-local-compose/docs/work/scrum-298-local-compose.md`; cần kết nối GitHub để sửa body.
 - Cập nhật Evidence của SCRUM-298 và trạng thái Jira theo quy trình nhóm; không có thay đổi Jira trong lần kiểm thử này.
 - Thời gian thành viên mới tự cài Docker/WSL chưa được đo; số đo hiện tại bắt đầu khi Docker Engine đã sẵn sàng.
 - S03 thực hiện Flyway migration; S10 chọn và tải model Ollama. Bucket/index/queue được tạo cùng module sử dụng.
