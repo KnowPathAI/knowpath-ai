@@ -1,0 +1,56 @@
+# AGENTS.md
+
+Entry point for AI coding agents (Claude Code, Codex and others) working in this repo. The full guide for people
+is `docs/rules/ai-workflow.md` (Vietnamese). Keep this file short: link to docs, do not copy them.
+
+## How to work here
+
+- Start from the requested outcome. The repo is the source of truth: `docs/README.md` is the map, `docs/rules/` holds
+  the rules, `docs/modules/<module>/` holds what each module decided and the spec of each task.
+- Stay inside the requested scope. Reading does not authorize editing, starting services or installing tools.
+- Before building a feature or changing behavior, find the task spec `docs/modules/<module>/<jira-key>-<slug>.md`.
+  If there is none, offer the `spec-interview` skill: first ask whether the person wants it and at which depth.
+- Stop and ask, and write the question under "Câu hỏi còn mở" in the spec, when: roles or permissions are unclear,
+  a new library is needed, business behavior is unclear, or important docs would be deleted. Do not invent policy;
+  a configurable default is not a decision.
+- Check that a command, fixture or access exists before relying on it. Report what is unavailable instead of faking a result.
+- When you finish, report to the person: what matches the spec, what differs (extra or missing), what you ran, and what
+  you could not run or verify. Then wait for their check. Work is not done without this report.
+- After review feedback, change only what was asked. If you see a larger improvement, say so and let the person decide.
+- A lasting decision goes into `docs/modules/<module>/README.md` in the same PR as the code, not only in chat.
+- If the same agent mistake happens twice, propose one line for this file in a PR.
+
+## When the person confirms the task is done
+
+Do these in order, only now and only because they asked: commit (small commits, one scope each), push, open the PR into
+`dev` with every section of `.github/PULL_REQUEST_TEMPLATE.md` filled (Reviewer assigned from the Jira Reviewer field),
+write the PR link and other evidence (docs, test results) into the Jira **Evidence** field, then move the task to
+**In Review**. Jira blocks In Review without Evidence and Reviewer (`docs/rules/working-rules.md` section 5.2).
+Never move a task to Done: the Reviewer's approval and the PR merge decide that.
+
+## Hard rules
+
+- Commit message: `type(scope): description`; `type` is feat, fix, docs, refactor, test or chore; `scope` is core, ai, web,
+  infra, docs, repo, evals or prompts, one scope per commit. Jira goes in the body as `Refs: SCRUM-XXX`.
+- No AI attribution lines in commits, PR descriptions or review comments (no `Co-Authored-By`, no "Generated with ...").
+  AI use is declared in the PR template section "AI assistance".
+- Edit `.env.example` only; never edit `.env` or key files (a hook blocks it). Never commit or push secrets or anything
+  security related. If one leaks, tell the team at once and rotate it.
+- Never edit a Flyway migration that is already merged; add a new one. Migrations exist only in `services/core`.
+- `services/ai` never connects to PostgreSQL and never calls back into `core`.
+- Never force-push `dev`, `main` or a shared work branch. Never bypass hooks (`--no-verify`).
+- Commit, push, open a PR and change Jira only when the person asks.
+- Branch `<name>/<type>-<topic>`; PR title uses the commit format; files under `docs/` are lowercase kebab-case and
+  team docs are Vietnamese.
+
+## Repo map and checks
+
+| Path | What | Check before saying done |
+|---|---|---|
+| `services/core` | Spring Boot, the only service that writes PostgreSQL | `./mvnw verify` (format fix: `./mvnw spotless:apply`) |
+| `services/ai` | FastAPI: parsing, retrieval, chat, wiki agent, generation | `ruff format . && ruff check . && mypy app && pytest` |
+| `apps/web` | React app, talks to `core` only | `npm run format && npm run lint && npm test && npm run build` |
+| `docs`, `prompts`, `evals`, `infra` | Docs, versioned prompts, eval data, Compose and CI | Follow the matching rule in `docs/rules/` |
+
+Code rules: `docs/rules/coding-rules.md`. Task, review and merge rules: `docs/rules/working-rules.md`.
+Skills in `.agents/skills/` (mirrored in `.claude/skills/`): `spec-interview`, `encode-invariant`.
