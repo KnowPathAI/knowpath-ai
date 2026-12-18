@@ -29,12 +29,15 @@ Không dùng path filter cấp workflow, tránh required check bị treo vì wor
 |---|---|---|
 | `changes` | Node có sẵn trên runner | 22 test logic CI; tính service cần chạy từ Git diff |
 | `web` | Node 22 | `npm ci`, `npm run format:check`, `npm run lint`, `npm test`, `npm run build` |
-| `core` | Temurin Java 21 | `./mvnw --batch-mode --no-transfer-progress verify`; Failsafe ở các sự kiện bên trên |
+| `core` | Temurin Java 21 | `./mvnw --batch-mode --no-transfer-progress verify -DskipITs`; Failsafe chạy riêng ở các sự kiện bên trên |
 | `ai` | Python 3.12 | Cài `.[dev]` và `build`; Ruff format/check, `mypy app`, `pytest`, `python -m build` |
 | `gitleaks` | Gitleaks 8.30.1 | Kiểm tra checksum binary, tự kiểm tra secret giả, quét lịch sử Git tới `HEAD` |
 | `up-to-date` | Node có sẵn trên runner | Chỉ thành công khi mọi kiểm tra áp dụng đã qua |
 
 Ba job ứng dụng chạy song song, cache npm/Maven/pip để giảm thời gian cài dependency.
+Lượt build core luôn bỏ qua Failsafe bằng `-DskipITs`, kể cả khi POM sau này gắn
+plugin vào lifecycle `verify`; vẫn chạy Spotless, Surefire unit test và đóng gói JAR.
+Bước tích hợp riêng không truyền `skipITs`, chỉ chạy cho main, nightly dev và manual.
 Timeout: `changes` 1 phút, mỗi ứng dụng 8 phút, gitleaks 3 phút, gate 1 phút.
 Mục tiêu dưới 10 phút thực thi một lượt, không tính thời gian chờ runner.
 Push mới vào cùng PR hủy lượt cũ; lượt push trên nhánh được bảo vệ không tự hủy nhau.
