@@ -22,7 +22,7 @@ env:
 jobs:
   changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 1
+    timeout-minutes: 5
     outputs:
       web: ${{ steps.paths.outputs.web }}
       core: ${{ steps.paths.outputs.core }}
