@@ -79,13 +79,13 @@ Gõ `/spec-interview` ở đầu task. Skill luôn hỏi trước bạn có mu�
 
 | Kiểu | Hỏi về |
 |---|---|
-| Không cần hỏi | Bạn đã có spec, agent chỉ đọc lại và bắt đầu |
-| Ngữ cảnh chung | Mục tiêu, ai dùng, nằm ở đâu trong hệ thống, phụ thuộc gì. Agent tự đọc repo trước để khỏi hỏi điều tra được |
-| Business | Tình huống người dùng, luật nghiệp vụ, trường hợp biên, quyền hạn |
-| Kỹ thuật | Lựa chọn thiết kế, giao diện, dữ liệu, lỗi, test |
-| Chuyên sâu | Lần lượt cả ba kiểu trên |
+| 🙅 Không cần hỏi | Bạn đã có spec, agent chỉ đọc lại và bắt đầu |
+| 🧭 Ngữ cảnh chung | Mục tiêu, ai dùng, nằm ở đâu trong hệ thống, phụ thuộc gì. Agent tự đọc repo trước để khỏi hỏi điều tra được |
+| 💼 Business | Tình huống người dùng, luật nghiệp vụ, trường hợp biên, quyền hạn |
+| 🛠️ Kỹ thuật | Lựa chọn thiết kế, giao diện, dữ liệu, lỗi, test |
+| 🔬 Chuyên sâu | Lần lượt cả ba kiểu trên |
 
-Mỗi vòng có 3 đến 6 câu đánh số, mỗi câu kèm ví dụ và đề xuất trả lời để bạn chỉ cần gật hoặc sửa. Skill luôn hỏi thêm một
+Mỗi vòng có 3 đến 6 câu đánh số (❓ câu hỏi, ➡️ đề xuất trả lời), mỗi câu kèm ví dụ để bạn chỉ cần gật hoặc sửa. Skill luôn hỏi thêm một
 câu: còn chỗ nào ngoài repo đã bàn về việc này chưa (dán link hoặc nội dung). Task nhỏ hỏi tối đa 3 vòng, phần còn lơ lửng ghi vào
 "Câu hỏi còn mở" của spec. Agent ghi kết quả vào spec ngay trong lúc hỏi, đọc lại cho bạn xác nhận, và chưa code khi bạn chưa đồng ý.
 

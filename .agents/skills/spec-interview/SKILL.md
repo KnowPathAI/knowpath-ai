@@ -13,11 +13,11 @@ Talk to the person in Vietnamese, in plain words, with a concrete example for ea
 Use what the person already said in this session (Jira key, module, goal). If the Jira key or module is missing, ask one line.
 Do not read Jira or guess from the branch name. Then ask whether they want to be interviewed and how:
 
-1. Không cần hỏi: they already have a spec; read it back and stop.
-2. Ngữ cảnh chung: goal, who uses it, where it fits, dependencies.
-3. Business: user scenarios, business rules, edge cases, roles and permissions.
-4. Kỹ thuật: design choices, interfaces, data, errors, tests.
-5. Chuyên sâu: 2, 3 and 4 in turn.
+1. 🙅 Không cần hỏi: they already have a spec; read it back and stop.
+2. 🧭 Ngữ cảnh chung: goal, who uses it, where it fits, dependencies.
+3. 💼 Business: user scenarios, business rules, edge cases, roles and permissions.
+4. 🛠️ Kỹ thuật: design choices, interfaces, data, errors, tests.
+5. 🔬 Chuyên sâu: 2, 3 and 4 in turn.
 
 ## 2. Read before you ask
 
@@ -36,6 +36,16 @@ answer replaces an older one, rewrite the text; do not keep a history inside the
 Each round has 3 to 6 numbered questions. Every question has a concrete example and your recommended answer, so the person can
 just agree or correct. Questions that depend on an unanswered one wait for the next round. Small tasks get at most 3 rounds;
 what is still unclear goes under "Câu hỏi còn mở" in the spec.
+
+Show each question like this, with `---` between questions:
+
+```
+❓ **Q1** - **<short title>**: <the question, with a concrete example>
+
+➡️ <your recommended answer>
+```
+
+Use 📌 for a decision that is now settled when you recap it, and ⚠️ for a point that must stop the work until the person decides.
 
 Stop and ask, and record under "Câu hỏi còn mở", when roles or permissions are unclear, a new library would be needed,
 business behavior is unclear, or important docs would be deleted. A configurable default is not a decision.
