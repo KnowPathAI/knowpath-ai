@@ -29,14 +29,6 @@ wsl -d docker-desktop -u root -- sysctl -w vm.max_map_count=262144
 Recheck after restarting Docker/WSL. Other Desktop backends: follow the
 [OpenSearch Docker host setup](https://docs.opensearch.org/latest/install-and-configure/install-opensearch/docker/).
 
-OpenSearch also requests unlimited `memlock` through `bootstrap.memory_lock` and
-`ulimits.memlock`. Rootless Linux engines may reject this limit: allow memory
-locking on the host, or for local development set `bootstrap.memory_lock` to
-`"false"` and remove the `ulimits.memlock` block together before retrying.
-
-Services use `restart: "no"` so they stay stopped after Docker or the host restarts;
-run `docker compose up -d --wait` when you need the stack again.
-
 From the repository root:
 
 ```bash
