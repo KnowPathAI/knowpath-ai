@@ -3,14 +3,14 @@
 | Thông tin | Nội dung |
 |---|---|
 | Task | [KPA S09: AI agent] Quy trình làm việc với AI cho cả nhóm (hướng dẫn, spec, skill) — https://bro73.atlassian.net/browse/SCRUM-303 |
-| PR | https://github.com/KnowPathAI/knowpath-ai/pull/34 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Phạm Đăng Khoa, Nguyễn Hữu Minh Tuấn |
-| Version hiện tại | 1.0 |
+| Version hiện tại | 1.1 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1.0 | 2026-12-18 | Từ Phúc Nguyên | Bản đầu |
+| 1.1 | 2026-12-18 | Từ Phúc Nguyên | `modules/` đổi thành `specs/` ; work doc gọn, bỏ link PR; task nhiều PR tách subtask; thêm skill `review-task` |
 
 ## 1. Mục tiêu
 
@@ -25,9 +25,9 @@ người kiểm tra và lặp, rồi review).
 |---|---|
 | `AGENTS.md`, `CLAUDE.md` | `AGENTS.md` ở gốc: nguyên tắc làm việc, bước sau khi người xác nhận xong, luật cứng, bản đồ repo và lệnh kiểm tra. `CLAUDE.md` chỉ nạp `AGENTS.md`. `.gitignore` bỏ `/CLAUDE.md`, thêm `/CLAUDE.local.md` và `/.claude/settings.local.json` |
 | `docs/rules/ai-workflow.md` | Hướng dẫn chi tiết cho mọi thành viên (tiếng Việt) |
-| `docs/modules/` | README, hai mẫu (`template-module.md`, `template-task-spec.md`); mỗi module một thư mục chứa module doc và spec từng task |
+| `docs/specs/` | README, hai mẫu (`template-module.md`, `template-task-spec.md`); mỗi module một thư mục chứa module doc và spec từng task |
 | `docs/rules/module-owners.md` | Thêm bảng 15 module và chủ module |
-| `.agents/skills/`, `.claude/skills/` | Skill `spec-interview` (hỏi trước khi code) và `encode-invariant` (biến luật đã chốt thành kiểm tra tự động); `.claude/skills/` chỉ trỏ về bản gốc |
+| `.agents/skills/`, `.claude/skills/` | Skill `spec-interview` (hỏi trước khi code), `review-task` (hỗ trợ reviewer) và `encode-invariant` (biến luật đã chốt thành kiểm tra tự động); `.claude/skills/` chỉ trỏ về bản gốc |
 | `scripts/claude-hooks.mjs`, `.claude/settings.json` | Hook chặn agent sửa `.env` và file khóa, cho phép `.env.example`; kèm test |
 | `.github/PULL_REQUEST_TEMPLATE.md` | Khai báo AI dùng chung cho mọi công cụ, ô "đã đọc lại phần AI sinh", mục Verification, link spec |
 | `README.md`, `docs/README.md` | Phần "Working with AI" và mục lục |
@@ -37,7 +37,7 @@ người kiểm tra và lặp, rồi review).
 | Quyết định | Phương án khác | Lý do chọn | Đánh đổi |
 |---|---|---|---|
 | Một nguồn `AGENTS.md`, `CLAUDE.md` chỉ nạp nó | Hai file riêng cho Claude Code và Codex | Nhóm dùng cả hai công cụ; sửa một chỗ | Root `CLAUDE.md` giờ được commit, ghi chú cá nhân chuyển sang `CLAUDE.local.md` |
-| Spec task nằm cạnh module doc trong `docs/modules/<module>/` | Thư mục `docs/specs/` riêng; hoặc chỉ module doc | Agent đọc một thư mục là thấy quyết định lâu dài lẫn spec cũ; spec giữ lại sau khi xong để biết vì sao task ra như vậy | Thêm một loại file; phải tóm tắt phần lâu dài vào module doc cuối task |
+| Spec task nằm cạnh module doc trong `docs/specs/<module>/` | Thư mục spec tách khỏi module doc; hoặc chỉ module doc | Agent đọc một thư mục là thấy quyết định lâu dài lẫn spec cũ; spec giữ lại sau khi xong để biết vì sao task ra như vậy | Thêm một loại file; phải tóm tắt phần lâu dài vào module doc cuối task |
 | Sửa thẳng spec, không ghi lịch sử trong spec | Ghi thay đổi trong spec | Người đọc không gặp nội dung đã sai; lịch sử đã có trong Git | Muốn xem bản cũ phải xem Git |
 | Agent tự báo xong theo ba nhóm (đúng spec, lệch, chưa kiểm chứng) | Lệnh `/pre-pr` người phải gõ | Đơn giản, không thêm thao tác; chỗ lệch bắt các yêu cầu đổi bằng prompt nhanh mà chưa ghi vào spec | Phụ thuộc agent làm đúng luật trong `AGENTS.md` |
 | Agent được commit, push, mở PR, ghi Evidence và chuyển In Review khi người nói xong | Người tự làm từng bước | Giảm việc lặp; các điều kiện của Jira (Evidence, Reviewer) vẫn chặn nếu thiếu | Agent không chuyển Done và không merge |
@@ -64,11 +64,7 @@ Chưa kiểm chứng:
 AI hỗ trợ: Claude Code soạn nội dung tài liệu, skill và hook từ các quyết định người làm đã chốt trong buổi hỏi đáp; người làm đọc lại và
 kiểm bằng test của hook.
 
-## 5. PR
-
-https://github.com/KnowPathAI/knowpath-ai/pull/34
-
-## 6. Còn mở
+## 5. Còn mở
 
 | Việc | Ghi chú |
 |---|---|
