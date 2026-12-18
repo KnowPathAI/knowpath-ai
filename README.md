@@ -18,7 +18,7 @@ Jira: project `SCRUM` (team "Bro73"), epic `SCRUM-294` for Sprint 0.
 | `prompts` | Versioned LLM prompts | — |
 | `docs` | HLD, LLD, design, team rules (`docs/rules`) | Markdown |
 
-Each top-level folder has its own `README.md` with specifics.
+Each of these folders has its own `README.md` with specifics. `scripts/` (commit-message check, agent hook), `spikes/` (throwaway experiments) and `.agents/` (agent skills) are small support folders.
 
 ## Getting started
 
@@ -59,5 +59,5 @@ Team docs are in Vietnamese; READMEs and code are in English. Agents start from 
 In short:
 
 - Branch off `dev` and open a PR into `dev` using `.github/PULL_REQUEST_TEMPLATE.md`. `main` only takes merges from `dev`.
-- `dev` and `main` are protected: no direct pushes, at least 1 approval; PRs into `dev` must be up to date with `dev`.
-- A task moves to In Review only with one Reviewer and its Evidence filled in on Jira.
+- `dev` and `main` are protected: no direct pushes, every assigned Reviewer approves (GitHub enforces at least 1); PRs into `dev` must be up to date with `dev`.
+- A task moves to In Review only with at least one Reviewer and its Evidence filled in on Jira.

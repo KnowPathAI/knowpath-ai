@@ -23,9 +23,10 @@ com.kpa.core/
     learning/        quiz/flashcard/FSRS records
     notification/
     admin/
+    (planned: source, job, chat, generation, see docs/specs/README.md)
 ```
 
-Rule (binding, see `docs/rules/coding-rules.md` once S07 lands): a new domain gets its own package
+Rule (binding, see `docs/rules/coding-rules.md` section 3.1): a new domain gets its own package
 under `modules/`, never folded into another domain's package or into `common/`.
 
 ## Run locally
@@ -40,7 +41,7 @@ Requires Java 21 (the Maven wrapper downloads Maven itself).
 
 Starting the app needs PostgreSQL. Defaults (override with env vars, see `application.yml`):
 `DB_URL=jdbc:postgresql://localhost:5432/knowpath`, `DB_USERNAME=knowpath`, `DB_PASSWORD=knowpath`.
-Until `infra/docker-compose.yml` exists (task S04), use any local PostgreSQL with that database.
+Until `infra/docker-compose.yml` is merged (task S04), use any local PostgreSQL with that database.
 Leave `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` empty in dev: a key pair is generated at startup.
 
 Flyway applies [versioned migrations](src/main/resources/db/migration/) at startup.
