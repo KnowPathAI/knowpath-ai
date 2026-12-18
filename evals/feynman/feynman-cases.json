@@ -1,0 +1,30 @@
+{
+  "topic": "Tìm kiếm nhị phân trên mảng tăng dần",
+  "passages": [
+    {"id": "p1", "heading": "Điều kiện đầu vào", "text": "Tìm kiếm nhị phân trên mảng tăng dần yêu cầu mảng đã được sắp xếp theo thứ tự tăng dần trước khi tìm."},
+    {"id": "p2", "heading": "So sánh với phần tử giữa", "text": "Ở mỗi bước, so sánh giá trị cần tìm với phần tử giữa của khoảng đang xét. Nếu hai giá trị bằng nhau, trả về vị trí phần tử giữa."},
+    {"id": "p3", "heading": "Thu hẹp khoảng tìm", "text": "Nếu giá trị cần tìm nhỏ hơn phần tử giữa, chỉ giữ nửa bên trái. Nếu lớn hơn, chỉ giữ nửa bên phải."}
+  ],
+  "criteria": [
+    {"id": "sorted_input", "description": "Nêu mảng phải được sắp xếp tăng dần trước khi tìm.", "citation_id": "p1"},
+    {"id": "compare_middle", "description": "So sánh với phần tử giữa và trả vị trí đó khi bằng nhau.", "citation_id": "p2"},
+    {"id": "choose_half", "description": "Mục tiêu nhỏ hơn thì giữ nửa trái, lớn hơn thì giữ nửa phải.", "citation_id": "p3"}
+  ],
+  "cases": [
+    {
+      "id": "F01",
+      "explanation": "Trước hết mảng phải được xếp từ nhỏ đến lớn. So giá trị cần tìm với phần tử chính giữa khoảng hiện tại. Nếu bằng nhau, trả về vị trí ở giữa. Nếu giá trị cần tìm nhỏ hơn thì tìm tiếp bên trái, còn lớn hơn thì tìm bên phải.",
+      "expected": ["correct", "correct", "correct"]
+    },
+    {
+      "id": "F02",
+      "explanation": "Mỗi bước mình so số cần tìm với số giữa khoảng. Nếu bằng nhau thì trả về vị trí số giữa. Số cần tìm nhỏ hơn thì giữ nửa trái, lớn hơn thì giữ nửa phải.",
+      "expected": ["missing", "correct", "correct"]
+    },
+    {
+      "id": "F03",
+      "explanation": "Mảng được sắp xếp tăng dần. Mình so giá trị cần tìm với phần tử giữa, bằng nhau thì trả về vị trí đó. Nếu giá trị cần tìm nhỏ hơn phần tử giữa thì giữ nửa phải, còn lớn hơn thì giữ nửa trái.",
+      "expected": ["correct", "correct", "incorrect"]
+    }
+  ]
+}
