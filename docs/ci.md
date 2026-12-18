@@ -38,7 +38,7 @@ Ba job ứng dụng chạy song song, cache npm/Maven/pip để giảm thời gi
 Lượt build core luôn bỏ qua Failsafe bằng `-DskipITs`, kể cả khi POM sau này gắn
 plugin vào lifecycle `verify`; vẫn chạy Spotless, Surefire unit test và đóng gói JAR.
 Bước tích hợp riêng không truyền `skipITs`, chỉ chạy cho main, nightly dev và manual.
-Timeout: `changes` 1 phút, mỗi ứng dụng 8 phút, gitleaks 3 phút, gate 1 phút.
+Timeout: `changes` 5 phút, mỗi ứng dụng 8 phút, gitleaks 3 phút, gate 1 phút.
 Mục tiêu dưới 10 phút thực thi một lượt, không tính thời gian chờ runner.
 Push mới vào cùng PR hủy lượt cũ; lượt push trên nhánh được bảo vệ không tự hủy nhau.
 Actions được pin bằng commit SHA, checkout không giữ credential và workflow chỉ có quyền đọc source.
