@@ -48,34 +48,16 @@ CI checks formatting, lint, tests, builds and committed secrets. The required
 `up-to-date` check passes only when all applicable CI jobs succeed. See the
 [CI guide](docs/ci.md) for checks, triggers and local verification commands.
 
-Read [`docs/rules/working-rules.md`](docs/rules/working-rules.md) before your first task. Team docs are in Vietnamese;
-READMEs and code are in English.
+**Read these two before your first task:**
 
-| Need | Read |
-|---|---|
-| Code rules, lint, commits, branches | [`docs/rules/coding-rules.md`](docs/rules/coding-rules.md) |
-| How a Jira task runs: reviewer, evidence, merge | [`docs/rules/working-rules.md`](docs/rules/working-rules.md) |
-| Who owns which module | [`docs/rules/module-owners.md`](docs/rules/module-owners.md) |
-| Writing the work doc for a task | [`docs/rules/work-doc-guide.md`](docs/rules/work-doc-guide.md) |
-| What the Discord bots post and who they ping | [`docs/rules/discord-notifications.md`](docs/rules/discord-notifications.md) |
-| Working with AI agents: the flow of a task, specs, hard rules | [`docs/rules/ai-workflow.md`](docs/rules/ai-workflow.md) (Vietnamese), short version for agents in [`AGENTS.md`](AGENTS.md) |
-| What each module decided and the spec of each task | [`docs/modules/`](docs/modules/README.md) |
+1. [`docs/rules/ai-workflow.md`](docs/rules/ai-workflow.md): how we work with AI agents (specs, asking before coding, reporting when done).
+2. [`docs/rules/working-rules.md`](docs/rules/working-rules.md): how a Jira task runs (reviewer, evidence, merge).
+
+Every other rule (code, module owners, work docs, Discord bots) is indexed in [`docs/README.md`](docs/README.md).
+Team docs are in Vietnamese; READMEs and code are in English. Agents start from [`AGENTS.md`](AGENTS.md).
 
 In short:
 
 - Branch off `dev` and open a PR into `dev` using `.github/PULL_REQUEST_TEMPLATE.md`. `main` only takes merges from `dev`.
 - `dev` and `main` are protected: no direct pushes, at least 1 approval; PRs into `dev` must be up to date with `dev`.
 - A task moves to In Review only with one Reviewer and its Evidence filled in on Jira.
-
-## Working with AI
-
-The team uses AI coding agents (mostly Claude Code). Agents read `AGENTS.md` (Claude Code reaches it through `CLAUDE.md`).
-The person owns the spec and decides when a task is done; the agent asks, builds, checks and reports honestly.
-
-| Where | What |
-|---|---|
-| [`AGENTS.md`](AGENTS.md) | Rules and flow for agents, short |
-| [`docs/rules/ai-workflow.md`](docs/rules/ai-workflow.md) | Full guide for people: first-time setup, the steps of a task, when an agent must stop and ask |
-| `docs/modules/<module>/` | Module doc (lasting decisions) and one spec file per task |
-| `.agents/skills/`, `.claude/skills/` | Team skills: `spec-interview` (ask before coding), `encode-invariant` (turn a written rule into an automatic check) |
-| `CLAUDE.local.md`, `.claude/settings.local.json` | Your own notes and settings; git-ignored |
