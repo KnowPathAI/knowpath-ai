@@ -3,7 +3,7 @@
 | Thông tin | Nội dung |
 |---|---|
 | Task | [KPA S09: AI agent] Quy trình làm việc với AI cho cả nhóm (hướng dẫn, spec, skill) — https://bro73.atlassian.net/browse/SCRUM-303 |
-| PR | Sẽ cập nhật sau khi mở PR |
+| PR | https://github.com/KnowPathAI/knowpath-ai/pull/34 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Phạm Đăng Khoa, Nguyễn Hữu Minh Tuấn |
 | Version hiện tại | 1.0 |
@@ -66,7 +66,7 @@ kiểm bằng test của hook.
 
 ## 5. PR
 
-Chưa mở.
+https://github.com/KnowPathAI/knowpath-ai/pull/34
 
 ## 6. Còn mở
 
