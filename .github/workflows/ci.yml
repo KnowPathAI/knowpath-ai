@@ -87,7 +87,7 @@ jobs:
           cache: maven
           cache-dependency-path: services/core/pom.xml
       - name: Format, unit tests and package
-        run: ./mvnw --batch-mode --no-transfer-progress verify
+        run: ./mvnw --batch-mode --no-transfer-progress verify -DskipITs
       - name: Integration tests on main and nightly dev
         if: github.base_ref == 'main' || github.ref == 'refs/heads/main' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: ./mvnw --batch-mode --no-transfer-progress failsafe:integration-test failsafe:verify
