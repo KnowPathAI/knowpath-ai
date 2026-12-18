@@ -9,10 +9,16 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 go build -trimpath -o /out/minio .
 
 FROM alpine:3.22.2
+LABEL org.opencontainers.image.source="https://github.com/KnowPathAI/knowpath-ai" \
+      org.opencontainers.image.licenses="AGPL-3.0-only" \
+      org.opencontainers.image.version="RELEASE.2025-10-15T17-29-55Z" \
+      org.opencontainers.image.url="https://github.com/minio/minio/tree/RELEASE.2025-10-15T17-29-55Z"
 RUN apk add --no-cache ca-certificates curl \
     && addgroup -S minio && adduser -S -G minio minio \
     && mkdir /data && chown minio:minio /data
 COPY --from=build /out/minio /usr/local/bin/minio
+COPY --from=build /src/LICENSE /usr/share/licenses/minio/LICENSE
+COPY --from=build /tmp/minio.tar.gz /usr/share/minio/minio-source.tar.gz
 USER minio
 EXPOSE 9000 9001
 ENTRYPOINT ["minio"]
