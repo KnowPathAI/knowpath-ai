@@ -61,13 +61,7 @@ service có healthcheck, restart `no`, cổng loopback; MinIO không có `build`
 đúng tag GHCR: qua. `docker build --check infra/minio`: qua, không có cảnh báo.
 Check GitHub `PR check / up-to-date` tại commit `5567c1c`: success.
 
-Workflow [Publish MinIO](https://github.com/KnowPathAI/knowpath-ai/actions/runs/50220324594)
-đã success, dựng và push cả amd64/arm64 từ commit `ee8e918`. Kiểm tra ẩn danh sau
-phát hành: GHCR token endpoint cho scope `repository:knowpathai/minio:pull` trả
-HTTP 401. Package còn private; cần owner đổi Public. Check `up-to-date` tại commit
-`ffd9335` cũng success.
-
-Nghiệm thu GHCR còn chờ package Public: kéo image với Docker
+Nghiệm thu GHCR còn chờ workflow phát hành và package Public: kéo image với Docker
 config trống, chạy project riêng bằng `up -d --wait`, xác nhận MinIO healthy và đo
 thời gian. Chưa có số đo mới; không dùng số đo compile cũ làm bằng chứng cho GHCR.
 
@@ -120,7 +114,7 @@ Các phần cấu hình, hướng dẫn và work-doc được commit riêng, bod
 
 ## Còn mở
 
-- Owner đổi package `ghcr.io/knowpathai/minio` thành Public (workflow phát hành đã success), ghim digest, rồi kiểm tra anonymous pull và ghi thời gian mới ở README/work doc.
+- Chờ workflow Publish MinIO thành công, owner đổi package `ghcr.io/knowpathai/minio` thành Public, ghim digest, rồi kiểm tra anonymous pull và ghi thời gian mới ở README/work doc.
 - Cập nhật mô tả PR: thay mô tả tự build bằng image GHCR, dùng link tuyệt đối `https://github.com/KnowPathAI/knowpath-ai/blob/dangnh/feat-scrum-298-local-compose/docs/work/scrum-298-local-compose.md`; cần kết nối GitHub để sửa body.
 - Cập nhật Evidence của SCRUM-298 và trạng thái Jira theo quy trình nhóm; không có thay đổi Jira trong lần kiểm thử này.
 - Thời gian thành viên mới tự cài Docker/WSL chưa được đo; số đo hiện tại bắt đầu khi Docker Engine đã sẵn sàng.
