@@ -3,14 +3,15 @@
 | Thông tin | Nội dung |
 |---|---|
 | Task | [SCRUM-307](https://bro73.atlassian.net/browse/SCRUM-307) |
-| PR | Chưa mở, nhánh `mingsensei/feat-source-library` |
+| PR | [#36](https://github.com/KnowPathAI/knowpath-ai/pull/36) |
 | Người làm docs | Dương Hồng Minh |
 | Người review | Hải Đăng |
-| Version hiện tại | 1 |
+| Version hiện tại | 2 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-17 | Dương Hồng Minh | Ghép ba màn hình với UI kit, mô phỏng xử lý file và kiểm thử trình duyệt |
+| 2 | 2026-12-18 | Dương Hồng Minh | Đồng bộ dev, kiểm tra lại 63 unit test và 100 lượt Playwright, thêm liên kết PR |
 
 ## Kết quả
 
@@ -34,7 +35,7 @@ Codex hỗ trợ triển khai, viết test và tài liệu. Dùng Node 26.5.1 sa
 
 ## PR
 
-Nhánh `mingsensei/feat-source-library` dựa trên `dev` sau khi nhận S05.
+[PR #36](https://github.com/KnowPathAI/knowpath-ai/pull/36) từ `mingsensei/feat-source-library` vào `dev`.
 
 ## Còn mở
 
