@@ -16,6 +16,10 @@ Quy tắc code: [coding-rules.md](rules/coding-rules.md).
 Workflow phải có trên default branch `main` thì GitHub mới nhận lịch và nút chạy
 thủ công. Lịch đêm có hiệu lực sau khi thay đổi được đưa từ `dev` lên `main`.
 Hiện core chưa có test `*IT`; Failsafe báo không có test cho tới khi module thêm chúng.
+`pom.xml` hiện chưa khai báo plugin Failsafe; bước gọi trực tiếp hai goal mới được
+kiểm chứng local, chưa chạy trên GitHub trong PR vào `dev`. Cần chạy thử
+`workflow_dispatch` khi workflow có trên `main`, rồi xác nhận log Failsafe trước
+khi coi đường chạy tích hợp trên GitHub đã được nghiệm thu.
 AI chạy toàn bộ pytest hiện có; các test chạm dịch vụ ngoài phải dùng fake/container theo coding rules.
 
 PR chỉ sửa docs vẫn chạy test logic CI, gitleaks và check tổng hợp. Thay đổi trong
