@@ -78,10 +78,7 @@ services:
       test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_port_connectivity"]
 
   minio:
-    build:
-      context: ./minio
-    image: knowpath-local/minio:RELEASE.2025-10-15T17-29-55Z
-    pull_policy: build
+    image: ghcr.io/knowpathai/minio:RELEASE.2025-10-15T17-29-55Z
     restart: "no"
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
