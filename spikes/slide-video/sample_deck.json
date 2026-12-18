@@ -1,0 +1,59 @@
+{
+  "title": "Học để nhớ lâu: từ đường cong lãng quên đến FSRS",
+  "slides": [
+    {
+      "title": "Đường cong lãng quên của Ebbinghaus",
+      "lang": "vi",
+      "bullets": [
+        "Năm 1885, Hermann Ebbinghaus đo lượng thông tin bị quên theo thời gian",
+        "Mức nhớ giảm nhanh nhất trong những giờ đầu sau khi học",
+        "Ôn tập đúng lúc làm đường cong thoải hơn, nhớ được lâu hơn"
+      ],
+      "notes": "Xin chào các bạn. Bài học hôm nay bắt đầu từ một thí nghiệm rất cũ. Năm 1885, Hermann Ebbinghaus tự học các chuỗi âm tiết vô nghĩa rồi đo xem mình quên bao nhiêu sau mỗi khoảng thời gian. Kết quả cho thấy chúng ta quên nhanh nhất ngay sau khi học, và việc ôn tập đúng lúc giúp đường cong này thoải hơn.",
+      "citations": [
+        {
+          "page_id": "wiki-sample-001",
+          "revision_id": 3,
+          "title": "Đường cong lãng quên",
+          "passage": "Ebbinghaus (1885) ghi nhận mức nhớ giảm mạnh trong những giờ đầu sau khi học."
+        }
+      ]
+    },
+    {
+      "title": "Lặp lại ngắt quãng và thuật toán FSRS",
+      "lang": "vi",
+      "bullets": [
+        "Lặp lại ngắt quãng: ôn lại ngay trước khi sắp quên",
+        "FSRS ước lượng độ khó, độ ổn định và khả năng nhớ của từng thẻ",
+        "Lịch ôn của mỗi thẻ được tính lại sau mỗi lần trả lời"
+      ],
+      "notes": "Từ đó, người ta đề xuất phương pháp lặp lại ngắt quãng: ôn lại kiến thức ngay trước khi sắp quên. FSRS là thuật toán lập lịch hiện đại, theo dõi độ khó, độ ổn định và khả năng nhớ của từng thẻ. Sau mỗi lần bạn trả lời, lịch ôn tiếp theo của thẻ đó được tính lại.",
+      "citations": [
+        {
+          "page_id": "wiki-sample-002",
+          "revision_id": 5,
+          "title": "Lặp lại ngắt quãng và FSRS",
+          "passage": "FSRS mô hình hóa độ khó, độ ổn định và khả năng nhớ của mỗi thẻ ôn tập."
+        }
+      ]
+    },
+    {
+      "title": "Retrieval practice beats rereading",
+      "lang": "en",
+      "bullets": [
+        "Recalling an answer strengthens memory more than rereading it",
+        "Quizzes and flashcards are forms of retrieval practice",
+        "KnowPath AI turns wiki pages into quizzes and flashcards"
+      ],
+      "notes": "Finally, a note on how to review. Trying to recall an answer from memory strengthens it more than simply rereading the material. Quizzes and flashcards are both forms of retrieval practice, and that is why KnowPath AI generates them from your wiki pages.",
+      "citations": [
+        {
+          "page_id": "wiki-sample-003",
+          "revision_id": 2,
+          "title": "Retrieval practice",
+          "passage": "Retrieval practice strengthens long-term memory more than restudying the same material."
+        }
+      ]
+    }
+  ]
+}
