@@ -56,10 +56,6 @@ chứng minh anonymous pull của image GHCR. Lần xử lý review ngày 18/12 
 đều qua. Các commit chạy hook thật, không bỏ qua hook. File check `up-to-date`
 không thay đổi. Giấy phép đối chiếu từ `LICENSE` và header `main.go` của đúng tag:
 AGPL-3.0-or-later; image chứa source archive, LICENSE và OCI metadata.
-Assertions Node.js trên config đã render: 5 service mặc định, 6 với Ollama; mọi
-service có healthcheck, restart `no`, cổng loopback; MinIO không có `build` và dùng
-đúng tag GHCR: qua. `docker build --check infra/minio`: qua, không có cảnh báo.
-Check GitHub `PR check / up-to-date` tại commit `5567c1c`: success.
 
 Nghiệm thu GHCR còn chờ workflow phát hành và package Public: kéo image với Docker
 config trống, chạy project riêng bằng `up -d --wait`, xác nhận MinIO healthy và đo
