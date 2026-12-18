@@ -20,7 +20,7 @@ tự gán reviewer nữa (đã bỏ `CODEOWNERS`), người mở PR tự chọn.
 ## Module và chủ module
 
 Bảng trên chia theo **phạm vi của từng người**. Bảng dưới chia theo **module thật** (mỗi module có thư mục riêng trong
-[`docs/modules/`](../modules/README.md) chứa module doc và spec của từng task). Một người có thể là chủ nhiều module. Chủ module
+[`docs/specs/`](../specs/README.md) chứa module doc và spec của từng task). Một người có thể là chủ nhiều module. Chủ module
 giữ module doc đúng và là người đầu tiên được hỏi khi cần đổi quyết định của module.
 
 | Module | Gồm | Chủ module |
