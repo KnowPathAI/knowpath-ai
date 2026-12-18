@@ -6,11 +6,12 @@
 | PR | [#28](https://github.com/KnowPathAI/knowpath-ai/pull/28); [#29](https://github.com/KnowPathAI/knowpath-ai/pull/29) là PR thử lỗi, đã đóng không merge |
 | Người làm docs | dangnh |
 | Người review | Từ Phúc Nguyên (@donan2k5) |
-| Version hiện tại | 1 |
+| Version hiện tại | 2 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-16 | dangnh | CI cho ba service, gitleaks, gate bắt buộc, kiểm thử thành công và secret giả bị chặn |
+| 2 | 2026-12-18 | dangnh | Sửa review #28: bỏ IT ở unit build, timeout changes 5 phút; kiểm chứng lớp IT cố ý lỗi trong bản sao tạm, làm rõ giới hạn nghiệm thu Failsafe |
 
 ## Mục tiêu
 
@@ -28,6 +29,7 @@ không thêm bước deploy. Giữ thời gian CI dưới 10 phút và kiểm ch
 | `.github/scripts/check-ci.mjs` | Bắt buộc change detection/gitleaks thành công; kiểm tra kết quả success/skipped đúng service được chọn |
 | `.github/scripts/ci.test.mjs` | 22 test cho chọn service, trigger, rename, delete, fail/cancel/skip và thiếu output |
 | `.github/scripts/test-gitleaks.mjs` | Repo tạm sạch phải qua; commit rồi xóa token giả vẫn phải bị phát hiện; dọn repo tạm |
+| `.gitleaksignore` | Ngoại lệ đúng fingerprint lịch sử của API key minh họa trong trang design từ PR #25; không bỏ quét file, rule hay lịch sử khác |
 | `docs/ci.md`, `docs/rules/coding-rules.md`, các README | Hướng dẫn lâu dài, cập nhật trạng thái S06 và cách chạy local |
 
 Đã đọc ruleset thực tế của `dev` và `main`: cả hai yêu cầu `up-to-date` từ GitHub
@@ -51,6 +53,32 @@ kiểm tra ứng dụng local và các lượt GitHub Actions có kết quả th
 | Failsafe cho main/nightly, pytest hiện có cho AI | Chưa chuẩn bị đường chạy tích hợp | Khớp hai tầng CI của S07 | Chưa có `*IT` trong core; chưa thể báo cáo test tích hợp nghiệp vụ đã qua |
 
 ## Rủi ro và cách kiểm tra
+
+Xử lý review ngày 18/12:
+
+- Unit build dùng `./mvnw --batch-mode --no-transfer-progress verify -DskipITs`:
+  giữ Spotless, unit test và đóng gói JAR, không chạy IT. Bước Failsafe riêng giữ
+  nguyên điều kiện PR main, push main, schedule dev hoặc manual. Push dev không chạy IT.
+- Bản sao core tạm trong Docker Temurin Java 21, dùng source từ branch PR: thêm
+  Failsafe 3.5.4 gắn cả hai goal vào lifecycle và lớp `ReviewSentinelIT` ném
+  `AssertionError`. Sau `spotless:apply` cho fixture, chạy lệnh unit build ở trên:
+  exit 0, 1 unit test qua, JAR tạo thành công, cả hai goal Failsafe báo `Tests are skipped`.
+  Chạy `./mvnw --batch-mode --no-transfer-progress failsafe:integration-test failsafe:verify`
+  trong cùng fixture: exit 1, đúng 1 IT thất bại với thông báo sentinel.
+  Không commit fixture/POM thử, không sửa source ứng dụng thật.
+- `node --test .github/scripts/ci.test.mjs`: 22/22 qua; actionlint 1.7.12: qua.
+- [Lượt GitHub đầu sau sửa](https://github.com/KnowPathAI/knowpath-ai/actions/runs/50221450764):
+  changes/web/ai qua, core và scan history lỗi nên gate đỏ. Scan local bản merge
+  xác định đúng một finding mock ở commit `5fa1d3f`, trang design từ PR #25.
+  Ngoại lệ chỉ khớp fingerprint commit/file/rule/line đó. Quét lại bản merge: sạch;
+  test secret giả commit rồi xóa vẫn bị phát hiện. Core trên bản merge chạy cùng
+  lệnh Maven trong Java 21 local: 1 unit test, Spotless và JAR build đều qua.
+
+Bước Failsafe của workflow **mới kiểm chứng local, chưa chạy trên GitHub** vì PR
+này vào `dev`; POM hiện cũng chưa khai báo plugin. Không coi run PR xanh là bằng
+chứng Failsafe hosted. Schedule chỉ checkout `dev`, không có nightly `main`.
+Khi workflow lên default branch `main`, chạy thử `workflow_dispatch` và kiểm tra
+log Failsafe; nếu có IT thì xác nhận chúng thực sự chạy.
 
 | Kiểm tra đã chạy | Kết quả |
 |---|---|
@@ -80,4 +108,5 @@ Không thử gọi API merge để kiểm tra PR đỏ; dùng required rule, k�
 
 - Reviewer duyệt và merge #28 theo quy trình nhóm; cập nhật Evidence/trạng thái Jira bằng các link trên.
 - Schedule và manual trigger chỉ có hiệu lực khi workflow được đưa lên default branch `main` theo luồng chốt đợt.
+- Chạy thử Failsafe trên GitHub sau khi workflow có ở `main`; hiện chỉ có bằng chứng local.
 - Core chưa có `*IT`; bổ sung test tích hợp cùng các task nghiệp vụ, không coi Failsafe không có test là đã kiểm chứng migration/database.
