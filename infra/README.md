@@ -10,7 +10,7 @@ The target is at most 15 minutes after prerequisites are ready; actual time
 depends on CPU and network. The previous source-build setup took about 7 minutes
 on Windows/WSL 2 (12 CPUs, 7.6 GiB Docker RAM, some shared layers cached).
 That historical measurement does not measure the prebuilt GHCR setup;
-a fresh anonymous-pull timing is pending public package visibility.
+a fresh anonymous-pull timing is pending package publication and visibility.
 Install Docker Engine/Desktop with Linux
 containers and Docker Compose v2.20+. Allocate 4 CPUs, 6 GB RAM and 15 GB free disk
 to Docker, plus extra resources for optional Ollama models.
@@ -48,10 +48,7 @@ docker compose ps
 
 MinIO uses the prebuilt `ghcr.io/knowpathai/minio:RELEASE.2025-10-15T17-29-55Z`
 image; normal startup does not compile Go. The package must be public for startup
-without a GHCR account. The first publication succeeded in
-[this workflow run](https://github.com/KnowPathAI/knowpath-ai/actions/runs/50220324594),
-but anonymous access returned HTTP 401 on 2026-12-18; an owner must set Public
-visibility before startup can succeed. Publication and the acceptance check are
+without a GHCR account. Publication and the anonymous-pull acceptance check are
 tracked in the [work doc](../docs/work/scrum-298-local-compose.md).
 The [upstream source](https://github.com/minio/minio/tree/RELEASE.2025-10-15T17-29-55Z)
 uses [AGPL-3.0-or-later](https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/main.go).
