@@ -1,6 +1,6 @@
 ## What
 
-<!-- What does this change, in one or two sentences. Link the Jira task, e.g. SCRUM-XXX, and its spec: docs/modules/<module>/<jira-key>-<slug>.md -->
+<!-- What does this change, in one or two sentences. Link the Jira task, e.g. SCRUM-XXX, and its spec: docs/specs/<module>/<jira-key>-<slug>.md -->
 
 ## Why
 
@@ -29,7 +29,7 @@
 - [ ] No secrets committed (`.env`, keys, tokens)
 - [ ] Docs updated if behavior or API changed
 - [ ] Work doc added or updated for this task (`docs/rules/work-doc-guide.md`)
-- [ ] Durable decisions moved to the module doc (`docs/modules/<module>/README.md`) or the matching knowledge doc, not left only in the spec or work doc
+- [ ] Durable decisions moved to the module doc (`docs/specs/<module>/README.md`) or the matching knowledge doc, not left only in the spec or work doc
 
 ## How to test
 

@@ -6,7 +6,7 @@
 | Phạm vi code | Đường dẫn trong `services/core`, `services/ai`, `apps/web` |
 | Trạng thái | Đang thiết kế / Đang làm / Ổn định |
 
-Chép file này thành `docs/modules/<module>/README.md`. Mục nào chưa có nội dung thì để "Chưa có", không xóa mục.
+Chép file này thành `docs/specs/<module>/README.md`. Mục nào chưa có nội dung thì để "Chưa có", không xóa mục.
 
 ## 1. Mục đích và ranh giới
 

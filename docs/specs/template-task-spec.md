@@ -7,7 +7,7 @@
 | Người làm | |
 | Trạng thái | Đang làm / Chờ review / Xong |
 
-Chép file này thành `docs/modules/<module>/<jira-key>-<slug>.md`. Khi yêu cầu đổi, sửa thẳng nội dung ở đây thay vì ghi thêm
+Chép file này thành `docs/specs/<module>/<jira-key>-<slug>.md`. Khi yêu cầu đổi, sửa thẳng nội dung ở đây thay vì ghi thêm
 lịch sử. Phần lâu dài sẽ được tóm tắt vào `README.md` của module khi task xong.
 
 ## 1. Mục tiêu
@@ -42,7 +42,7 @@ Dòng "Lâu dài: Có" sẽ được tóm tắt vào module doc khi task xong.
 
 ## 6. Câu hỏi còn mở
 
-Phải trống trước khi commit. Ghi người cần trả lời nếu không phải người làm.
+Câu liên quan vai trò, quyền, thư viện mới hoặc nghiệp vụ chưa rõ phải trả lời xong mới được code. Câu nhẹ hơn (ví dụ mặc định cấu hình được) có thể còn lại: ghi **người cần trả lời** và nhắc ở mục Verification của PR (nhóm "Chưa kiểm chứng").
 
 ## 7. Tiêu chí hoàn thành
 

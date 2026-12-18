@@ -1,6 +1,6 @@
 ---
 name: spec-interview
-description: Use at the start of a task, before writing code, or when the person says "grilling", "hỏi tôi", or asks to settle a spec. Interviews the person and writes the task spec to docs/modules/<module>/<jira-key>-<slug>.md. Always asks first whether they want the interview and at which depth.
+description: Use at the start of a task, before writing code, or when the person says "hỏi tôi", or asks to settle a spec. Interviews the person and writes the task spec to docs/specs/<module>/<jira-key>-<slug>.md. Always asks first whether they want the interview and at which depth.
 ---
 
 # Spec interview
@@ -13,7 +13,7 @@ Talk to the person in Vietnamese, in plain words, with a concrete example for ea
 Use what the person already said in this session (Jira key, module, goal). If the Jira key or module is missing, ask one line.
 Do not read Jira or guess from the branch name. Then ask whether they want to be interviewed and how:
 
-1. 🙅 Không cần hỏi: they already have a spec; read it back and stop.
+1. 🙅 Không cần hỏi: they already have a spec; read it back, get their confirmation, then stop interviewing.
 2. 🧭 Ngữ cảnh chung: goal, who uses it, where it fits, dependencies.
 3. 💼 Business: user scenarios, business rules, edge cases, roles and permissions.
 4. 🛠️ Kỹ thuật: design choices, interfaces, data, errors, tests.
@@ -21,14 +21,14 @@ Do not read Jira or guess from the branch name. Then ask whether they want to be
 
 ## 2. Read before you ask
 
-Read `docs/modules/<module>/` (the module `README.md` and the other specs), then the related docs (`docs/hld.md`,
-`docs/db/`, `docs/lld/`, `docs/rules/`) and the code the task touches. Never ask the person something you can look up.
+Read `docs/specs/<module>/` (the module `README.md` and the other specs), then the related docs (`docs/hld.md`,
+`docs/rules/`, and `docs/db/`, `docs/lld/` once they exist) and the code the task touches. Never ask the person something you can look up.
 Always ask one question: "Còn chỗ nào ngoài repo (Discord, comment PR, Jira, Drive) đã bàn về việc này chưa? Dán link hoặc nội dung giúp mình."
 
 ## 3. Write the spec as you go
 
-Create `docs/modules/<module>/<jira-key>-<slug>.md` from `docs/modules/template-task-spec.md` right away, and the module folder
-with a `README.md` from `docs/modules/template-module.md` if it does not exist. Fill the sections as answers arrive. When an
+Create `docs/specs/<module>/<jira-key>-<slug>.md` from `docs/specs/template-task-spec.md` right away, and the module folder
+with a `README.md` from `docs/specs/template-module.md` if it does not exist. Fill the sections as answers arrive. When an
 answer replaces an older one, rewrite the text; do not keep a history inside the spec.
 
 ## 4. Ask in rounds
@@ -48,7 +48,8 @@ Show each question like this, with `---` between questions:
 Use 📌 for a decision that is now settled when you recap it, and ⚠️ for a point that must stop the work until the person decides.
 
 Stop and ask, and record under "Câu hỏi còn mở", when roles or permissions are unclear, a new library would be needed,
-business behavior is unclear, or important docs would be deleted. A configurable default is not a decision.
+business behavior is unclear, or important docs would be deleted. Those four must be answered before coding. A minor question
+may stay open if the spec names who must answer it. A configurable default is not a decision.
 
 ## 5. Finish
 
