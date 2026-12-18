@@ -6,11 +6,11 @@ run migrations or provision application queues, indexes or S3 buckets.
 
 ## Run locally
 
-The base stack was verified healthy within about 7 minutes on Windows/WSL 2 with
-12 CPUs and 7.6 GiB available to Docker, including first service image downloads
-and the MinIO build. Docker itself was already installed; some shared image layers
-were cached. The target is at most 15 minutes after prerequisites are ready;
-actual time depends on CPU and network.
+The target is at most 15 minutes after prerequisites are ready; actual time
+depends on CPU and network. The previous source-build setup took about 7 minutes
+on Windows/WSL 2 (12 CPUs, 7.6 GiB Docker RAM, some shared layers cached).
+That historical measurement does not measure the prebuilt GHCR setup;
+a fresh anonymous-pull timing is pending package publication and visibility.
 Install Docker Engine/Desktop with Linux
 containers and Docker Compose v2.20+. Allocate 4 CPUs, 6 GB RAM and 15 GB free disk
 to Docker, plus extra resources for optional Ollama models.
@@ -46,12 +46,15 @@ docker compose up -d --wait --wait-timeout 180
 docker compose ps
 ```
 
-MinIO is built automatically from the official `RELEASE.2025-10-15T17-29-55Z`
-source archive with a pinned SHA-256 checksum, using a multi-stage Dockerfile.
-Its upstream Docker Hub/Quay images no longer allow anonymous pulls. The local
-build avoids requiring registry credentials or trusting a third-party mirror.
-Docker's build cache keeps subsequent starts fast; no host Go installation is needed.
-See the [upstream release](https://github.com/minio/minio/releases/tag/RELEASE.2025-10-15T17-29-55Z).
+MinIO uses the prebuilt `ghcr.io/knowpathai/minio:RELEASE.2025-10-15T17-29-55Z`
+image; normal startup does not compile Go. The package must be public for startup
+without a GHCR account. Publication and the anonymous-pull acceptance check are
+tracked in the [work doc](../docs/work/scrum-298-local-compose.md).
+The [upstream source](https://github.com/minio/minio/tree/RELEASE.2025-10-15T17-29-55Z)
+uses [AGPL-3.0-or-later](https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/main.go).
+`minio/Dockerfile` pins the source archive checksum. The image includes that archive
+at `/usr/share/minio/minio-source.tar.gz` and its license at
+`/usr/share/licenses/minio/LICENSE`, with OCI source, version and license labels.
 
 In PowerShell, copy with
 `Copy-Item .env.example .env`. Copy only on first setup to keep your overrides.
@@ -129,10 +132,38 @@ If startup times out, inspect the failing service's logs. OpenSearch bootstrap
 errors may require the host setting above; exit code 137 usually means Docker
 needs more memory. Missing Docker named pipes or an unreachable daemon require
 fixing/starting Docker Desktop. For image pull failures, check registry access
-and retry `docker compose pull --ignore-buildable`. For MinIO build failures,
-check access to GitHub/codeload, `proxy.golang.org` and Alpine package repositories,
-then retry `docker compose build minio`. Release tags are pinned; upgrade deliberately
-and repeat health and persistence checks.
+and retry `docker compose pull`. A GHCR `denied` or `unauthorized` error for MinIO
+requires checking that the org package visibility is Public. Release tags are
+pinned; upgrade deliberately and repeat health and persistence checks.
+
+## Rebuild and publish MinIO
+
+The dedicated `publish-minio.yml` workflow builds Linux amd64/arm64 images and
+pushes to GHCR using `GITHUB_TOKEN` with job-scoped `packages: write` and
+`contents: read`; it needs no additional registry secret. It runs on pushes to
+`main`, `dev` and the initial PR branch when `infra/minio/**` or the workflow
+changes, allowing first publication before the workflow reaches `main`.
+Manual `workflow_dispatch` becomes available on the default branch.
+The required PR `up-to-date` check remains in its own unchanged workflow.
+
+For an upgrade, change the source URL/checksum, Go builder as needed, OCI version,
+workflow release tag and Compose image together. Push and inspect the
+[Publish MinIO runs](https://github.com/KnowPathAI/knowpath-ai/actions/workflows/publish-minio.yml).
+The job summary records the image digest; pin it in Compose after publication.
+Do not overwrite an accepted release tag with unrelated source changes.
+
+On first publication an org/package owner must open the
+[MinIO package settings](https://github.com/orgs/KnowPathAI/packages/container/minio/settings)
+and change visibility to **Public**. Repository visibility does not make a new
+GHCR package public automatically. Verify an anonymous pull before calling the
+setup complete. To rebuild locally for diagnosis only:
+
+```bash
+docker build -t knowpath-local/minio:RELEASE.2025-10-15T17-29-55Z minio
+```
+
+This manual build requires GitHub/codeload, Go module and Alpine package access;
+it is separate from normal Compose startup.
 
 ## Stop and reset data
 
