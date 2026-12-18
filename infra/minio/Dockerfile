@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 FROM alpine:3.22.2
 LABEL org.opencontainers.image.source="https://github.com/KnowPathAI/knowpath-ai" \
-      org.opencontainers.image.licenses="AGPL-3.0-or-later" \
+      org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.version="RELEASE.2025-10-15T17-29-55Z" \
       org.opencontainers.image.url="https://github.com/minio/minio/tree/RELEASE.2025-10-15T17-29-55Z"
 RUN apk add --no-cache ca-certificates curl \
