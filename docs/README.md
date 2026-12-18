@@ -1,6 +1,6 @@
 # docs
 
-The team's docs space, in three groups. The enforced rule is in `../CLAUDE.md`.
+The team's docs space, in three groups. The file-name rule is in `../AGENTS.md`.
 
 | Group | Location | Purpose |
 |---|---|---|
@@ -14,6 +14,7 @@ The team's docs space, in three groups. The enforced rule is in `../CLAUDE.md`.
 |---|---|
 | [`coding-rules.md`](rules/coding-rules.md) | Code conventions, linting, per-layer structure, logging, tests |
 | [`working-rules.md`](rules/working-rules.md) | Running a task: Jira statuses, Evidence, Reviewer, merge, Done, due dates |
+| [`ai-workflow.md`](rules/ai-workflow.md) | Working with AI agents: steps of a task, specs, when to stop and ask, hard rules |
 | [`work-doc-guide.md`](rules/work-doc-guide.md) | How to write a work doc, templates per task type |
 | [`module-owners.md`](rules/module-owners.md) | Who owns which module, used to pick reviewers |
 | [`discord-notifications.md`](rules/discord-notifications.md) | What the Discord bots post, who they ping, how they are configured |
@@ -29,6 +30,7 @@ Named by topic: no Jira code, lowercase kebab-case. People find them by what the
 - `ui/`: mock UI flow write-ups (S13a-e)
 - `research/`: slide/video (S11) and memory/Feynman (S12) research reports
 - `api/`: API contract reference (S04, Sprint 1)
+- `modules/`: one folder per module with its module doc and the spec of each task (see [`modules/README.md`](modules/README.md))
 
 ## Work docs (`work/`)
 
