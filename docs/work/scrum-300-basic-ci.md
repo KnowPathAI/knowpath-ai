@@ -73,6 +73,11 @@ Xử lý review ngày 18/12:
   Ngoại lệ chỉ khớp fingerprint commit/file/rule/line đó. Quét lại bản merge: sạch;
   test secret giả commit rồi xóa vẫn bị phát hiện. Core trên bản merge chạy cùng
   lệnh Maven trong Java 21 local: 1 unit test, Spotless và JAR build đều qua.
+- [CI sau xử lý review tại `e9ba40b`](https://github.com/KnowPathAI/knowpath-ai/actions/runs/50221950196):
+  cả 6 job changes/gitleaks/web/core/ai/up-to-date success. Bước core
+  `Format, unit tests and package` success; `Integration tests on main and nightly dev`
+  skipped đúng với PR vào dev. Kết hợp với sentinel local ở trên, đây là bằng
+  chứng unit build không chạy IT kể cả khi Failsafe được gắn vào lifecycle.
 
 Bước Failsafe của workflow **mới kiểm chứng local, chưa chạy trên GitHub** vì PR
 này vào `dev`; POM hiện cũng chưa khai báo plugin. Không coi run PR xanh là bằng
