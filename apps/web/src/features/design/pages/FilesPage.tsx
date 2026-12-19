@@ -6,9 +6,9 @@ import { FilePreview } from '@/components/shared/file-preview'
 import { UploadQueueItem } from '@/components/shared/upload-queue-item'
 import { JobProgress } from '@/components/shared/job-progress'
 import type { ProcessStatus } from '@/components/shared/process-status-badge'
-import { SlidePreview } from '@/components/shared/slide-preview'
-import { SlideThumbnail } from '@/components/shared/slide-thumbnail'
 import { VideoPlayer } from '@/components/shared/video-player'
+import { SlideCanvas } from '@/features/generation/SlideCanvas'
+import { deckSlides } from '@/mocks/account-generation'
 import { sampleNote } from '@/mocks/ui-kit'
 import { Block, DocPage } from './Block'
 
@@ -139,20 +139,12 @@ export function FilesPage() {
       </Block>
       <Block title="Slides and video">
         <div className="grid gap-4 lg:grid-cols-[176px_minmax(0,1fr)]">
-          <div className="grid grid-cols-2 gap-1 lg:flex lg:flex-col">
-            <SlideThumbnail index={1} title="Overfitting" selected onSelect={() => undefined} />
-            <SlideThumbnail index={2} title="Regularization" onSelect={() => undefined} />
+          <div className="grid grid-cols-2 content-start gap-2 lg:grid-cols-1">
+            {deckSlides.slice(0, 2).map((slide, i) => (
+              <SlideCanvas key={slide.id} slide={slide} index={i + 1} total={deckSlides.length} hideFooter />
+            ))}
           </div>
-          <SlidePreview
-            index={1}
-            total={8}
-            title="Overfitting and generalization"
-            bullets={[
-              'A model that memorizes training data fails on new data',
-              'The goal is low error on unseen examples',
-            ]}
-            citations={[1, 2]}
-          />
+          <SlideCanvas slide={deckSlides[0]} index={1} total={deckSlides.length} />
         </div>
         <VideoPlayer
           title="Sample lecture"
