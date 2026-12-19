@@ -5,7 +5,7 @@
 | Task | [KPA S07: rules] https://bro73.atlassian.net/browse/SCRUM-301 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh, Hải Đăng |
-| Version hiện tại | 5 |
+| Version hiện tại | 6 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
@@ -14,6 +14,7 @@
 | 3 | Từ Phúc Nguyên | Khớp HLD 0.2: `ai` không đụng PostgreSQL nên không có migration; `ai` không gọi ngược core; ghi rõ khóa BYOK chỉ giữ trong bộ nhớ của request |
 | 4 | Từ Phúc Nguyên | Tách cách merge: PR vào `dev` chỉ squash, PR `dev` → `main` chỉ merge commit; GitHub chặn cách khác |
 | 5 | Từ Phúc Nguyên | Bỏ giới hạn kích thước PR |
+| 6 | dangnh | SCRUM-300: triển khai CI, quét secret trên mọi lượt và gate tương thích branch protection |
 
 Phần nào có công cụ tự kiểm tra thì ghi lệnh. Phần còn lại là quy ước để reviewer đối chiếu khi
 review code (không chặn bằng máy, để giao hàng nhanh).
@@ -43,13 +44,17 @@ npm install     # tự chạy lefthook install
 
 Không bỏ qua hook bằng `--no-verify`.
 
-### 1.2. CI hai tầng (triển khai ở S06)
+### 1.2. CI hai tầng
 
 | Khi nào | Chạy gì | Mục tiêu |
 |---|---|---|
-| PR vào `dev` | Format, lint, build, **test đơn vị** (theo thư mục thay đổi) | Vài phút, không làm chậm việc merge |
+| PR vào `dev` | Format, lint, build, **test đơn vị** (theo thư mục thay đổi) + quét secret | Vài phút, không làm chậm việc merge |
 | PR vào `main` (chốt đợt cho tester) | Tất cả ở trên + **test tích hợp** + quét secret | Dưới 10 phút |
 | Hằng đêm trên `dev` | Test tích hợp | Lỗi tích hợp lộ sớm, không dồn đến lúc chốt |
+
+Đã triển khai ở [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), SCRUM-300.
+Gitleaks luôn quét lịch sử tới `HEAD`; `up-to-date` là gate tổng hợp mà branch protection
+đang yêu cầu. Chi tiết trigger, cache, Failsafe và cách tự kiểm tra: [CI](../ci.md).
 
 ## 2. Quy ước chung
 
@@ -226,5 +231,4 @@ Cả hai backend trả `application/problem+json`:
 |---|---|
 | Filter `X-Request-Id` ở core và ai | Mới là rule, chưa có code |
 | Fail-fast `KPA_ENV=prod` ở core và ai | Mới là rule, chưa có code |
-| CI hai tầng (mục 1.2) | Chờ S06 |
 | Bảng mã lỗi dùng chung `docs/api/` | Tạo cùng S04 |
