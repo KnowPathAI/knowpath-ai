@@ -5,13 +5,14 @@
 | Task             | [KPA S13c: mock UI](https://bro73.atlassian.net/browse/SCRUM-309) |
 | PR               | https://github.com/KnowPathAI/knowpath-ai/pull/32                 |
 | Người làm docs   | Hải Đăng                                                          |
-| Người review     | Từ Phúc Nguyên                                                    |
-| Version hiện tại | 2                                                                 |
+| Người review     | Từ Phúc Nguyên, Dương Hồng Minh                                    |
+| Version hiện tại | 3                                                                 |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                     |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------- |
 | 1       | 2026-12-17 | Hải Đăng       | Mock Wiki editor, revision, graph, lint; ghi quyết định và kiểm tra của task |
 | 2       | 2026-12-17 | Hải Đăng       | Mở rộng vùng đọc Wiki, căn cùng header và kiểm tra lại theo góp ý UI         |
+| 3       | 2026-12-19 | Hải Đăng       | Sửa hai review PR #32: giữ nguyên Markdown, hoàn thành wikilink, toolbar, vùng đọc/cuộn, diff và canvas graph; xác nhận dependency |
 
 ## 1. Task làm gì
 
@@ -24,12 +25,31 @@ Mock bốn màn hình chính của Wiki và Graph để learner thử luồng m�
 | Wiki reader | Giữ WikiTree, MarkdownReader và panel responsive; liên kết sang editor, history, lint và graph bằng ID trang trên URL                                                                  |
 | Editor      | `/wiki/edit?page=overfitting`: Markdown/preview công thức, gợi ý `[[` bằng chuột/bàn phím, backlinks; lưu tạo revision; cảnh báo bản nháp khi rời trang; lỗi lưu giữ nội dung để retry |
 | Revision    | `/wiki/revisions?page=overfitting`: tác giả Learner/AI/External agent, diff theo khối, khôi phục có xác nhận và giữ lịch sử                                                            |
-| Graph       | `/graph`: màu nhóm, kích thước theo liên kết đang hiện, lọc, global/local, chọn focus, panel chi tiết, zoom/pan và click nút mở trang                                                  |
+| Graph       | `/graph`: canvas toàn vùng, toolbar gọn, Graph settings chứa focus/lọc, legend nhỏ, zoom nổi; chọn node mở panel chi tiết và Read wiki page                                                  |
 | Lint        | `/wiki/lint`: bốn loại finding, tìm kiếm/lọc, mức độ, bằng chứng, nguồn đối chiếu và đường dẫn sang editor; mô phỏng Run lint                                                          |
 | Trạng thái  | Mỗi route có `state=loading/empty/error`; shared ContentState ghép component S05, ví dụ tại `/design/feedback`                                                                         |
-| Tài liệu    | [Luồng, trạng thái, giới hạn và ảnh chụp](../ui/wiki-graph.md); API ContentState bổ sung trong [design system](../ui/design-system.md#6-hành-vi-và-truy-cập)                           |
+| Tài liệu    | [Luồng, trạng thái và giới hạn](../ui/wiki-graph.md); API ContentState bổ sung trong [design system](../ui/design-system.md#6-hành-vi-và-truy-cập)                           |
 
 Nhánh `dangnh/feat-wiki-graph-mock` tạo từ `dev`; commit tách theo dependency, mock data, trạng thái chung, reader, editor, revision, lint, graph, sửa lỗi bố cục và kiểm thử. Không thay token, component `ui/`, router gốc hay feature của người khác. AI hỗ trợ: Codex viết UI, test và tài liệu, áp dụng UI/UX Pro Max và Impeccable cho phần riêng; kết quả được kiểm tra bằng convention, test tự động và ảnh chụp trình duyệt.
+
+Đối chiếu hai review yêu cầu sửa tại `c4e90c1`:
+
+| Góp ý | Xử lý |
+| --- | --- |
+| Nguyên — 5 nút reader nặng, chưa nhóm | Graph/Lint và History/Links thành hai nhóm icon có tooltip/aria-label; Edit page giữ nổi bật |
+| Nguyên — phân cấp và lề đọc | Tiêu đề lớn, metadata/tóm tắt riêng, nội dung tối đa 75ch và lề responsive |
+| Nguyên — Links chưa giống hàng bấm | Dùng Link thật, vùng bấm cả hàng, nền hover, con trỏ và focus ring |
+| Nguyên — 4 nút editor | Icon Read page, History, Links và Save changes, tooltip và aria-label; giữ vùng Markdown/preview |
+| Nguyên — nền diff cắt khi cuộn | Pre rộng theo nội dung, tối thiểu bằng vùng chứa; test cuộn đến cuối dòng dài |
+| Nguyên — Graph quá nhiều thông tin và canvas thấp | Bỏ mô tả/thanh lọc nhiều hàng; toolbar gọn, focus/lọc trong popover, legend nhỏ, canvas chiếm phần chiều cao còn lại |
+| Nguyên — bố cục Graph, panel phải | Không thêm cột trái; node mở chi tiết ở panel phải, zoom nổi; Read wiki page để tiếp tục đọc |
+| Nguyên — mục đích lint, mũi tên cuộn dọc | Mô tả luồng kiểm tra → bằng chứng → sửa trang, phân biệt Graph; tablist chỉ cuộn ngang |
+| Nguyên — link cột Page | Vùng bấm có padding, hover và focus ring |
+| Nguyên — cuộn không dính sidebar | Route giới hạn chiều cao; reader/editor/revision/lint có vùng cuộn riêng, canvas và panel nằm trong vùng làm việc |
+| Nguyên — thư viện mới | Xác nhận giữ cả 5 thư viện trong phiên sửa review; lý do, phương án khác và đánh đổi ở mục 3 |
+| Minh — mất thụt dòng khi Save | Schema chỉ kiểm tra, không trim dữ liệu; test giữ nguyên chuỗi qua reader/revision/editor |
+| Minh — completion trùng đuôi tên | Thay cả wikilink đóng cùng dòng; test giữa từ, chưa đóng, link kế tiếp và xuống dòng |
+| Minh — thiếu commit dev | Merge `origin/dev` vào chính nhánh PR, không rebase/force-push |
 
 ## 3. Quyết định và đánh đổi
 
@@ -41,7 +61,14 @@ Nhánh `dangnh/feat-wiki-graph-mock` tạo từ `dev`; commit tách theo depende
 | Đặt nút không có cạnh riêng khỏi bố cục lực đẩy                                              | Cho mọi nút vào cùng phép tính                   | Tránh nút mồ côi làm cụm có liên kết bị co và chồng nhãn                                                   | Vị trí nút thay đổi khi bộ lọc làm thay đổi cạnh                               |
 | Diff theo phần đầu/cuối chung, đánh dấu khối giữa                                            | Thêm thư viện diff theo dòng/từ                  | Đủ so sánh và rollback cho màn mock, xử lý tuyến tính với giới hạn 30.000 ký tự                            | Dòng giống nhau bên trong khối có thể vẫn được đánh dấu thay đổi               |
 | Lint là fixture có bằng chứng và gợi ý, Run lint mô phỏng tải                                | Tự suy diễn kết quả phân tích từ Markdown        | Review được UI cho mâu thuẫn/lỗi thời/mồ côi/thiếu trang mà không tạo cảm giác đã có AI lint thật          | Sửa trang không tự giải quyết finding; giới hạn được ghi trong tài liệu luồng  |
-| Trang đọc Wiki dùng hết chiều rộng vùng làm việc, căn cùng header                            | Giữ cột 720px căn giữa                           | Giảm khoảng trống hai bên trên desktop rộng theo yêu cầu review                                            | Dòng văn bản dài hơn; editor và MarkdownReader dùng chung giữ cách hiển thị cũ |
+| Trang đọc Wiki giới hạn 75ch, lề rộng; tiêu đề, metadata và nội dung phân cấp riêng             | Kéo nội dung hết chiều rộng vùng làm việc        | Giữ dòng dễ đọc ở màn rộng, tăng khoảng thở và phân cấp theo review                                         | Có khoảng trống hai bên ở desktop rộng; không đổi MarkdownReader dùng chung |
+| Graph settings gom focus và bộ lọc; chọn node mở panel phải, zoom nổi và legend nhỏ              | Thanh điều khiển nhiều hàng phía trên, panel luôn mở | Ưu tiên canvas và chiều cao, không thêm cột trái                                                         | Mở popover để đổi focus/lọc; tablet dùng dialog chi tiết của S05 |
+
+Xác nhận dependency ngày 19/12/2026: người dùng giao xử lý PR #32 đã đồng ý trong phiên làm việc với câu trả lời “Đồng ý giữ cả 5 thư viện”. Đây là xác nhận bổ sung khi sửa review, không phải bằng chứng đã xin phép trước PR. `react-markdown` dựng cây Markdown thành React, `remark-gfm` hỗ trợ bảng/danh sách, `remark-math` phân tích công thức, `rehype-katex` nối renderer và `katex` cung cấp công thức/CSS. Phương án thay thế: chỉ hiển thị văn bản (không đáp ứng preview Markdown/công thức), tự viết parser (tăng mã và lỗi cú pháp), hoặc chọn renderer khác (vẫn thêm dependency, cần đánh giá lại). Giữ bộ hiện tại để editor/reader hiển thị đồng nhất, không chạy raw HTML; đánh đổi là bundle renderer riêng và việc bảo trì các dependency này.
+
+Hai lỗi nội dung được sửa tại nguồn: bỏ phép biến đổi `.trim()` trong schema, dùng `refine(value.trim().length > 0)` để chỉ kiểm tra; completion tìm cặp `]]` cùng dòng của liên kết hiện tại, thay cả tên phía sau caret nhưng giữ văn bản sau liên kết, không vượt qua dấu ngoặc của link khác. Test hồi quy đi qua lưu → reader → revision → mở lại editor và kiểm tra completion giữa từ/chưa đóng ngoặc. Các góp ý UI và quy ước tương tác sau sửa được ghi tại [wiki-graph.md](../ui/wiki-graph.md).
+
+Các sửa đổi review được commit riêng theo từng mục để tracking: giữ khoảng trắng Markdown, completion wikilink, reader, toolbar editor, revision, graph, lint, test hồi quy và tài liệu. Thư mục ảnh `docs/ui/wiki-graph/` đã được bỏ khỏi source và thêm gitignore; ảnh kiểm tra chỉ sinh cục bộ tại `apps/web/test-results/`, không commit ảnh mới.
 
 ## 4. Kiểm tra đã chạy
 
@@ -58,10 +85,23 @@ Nhánh `dangnh/feat-wiki-graph-mock` tạo từ `dev`; commit tách theo depende
 
 Sau điều chỉnh vùng đọc: chạy lại lint, TypeScript và 14 UI test desktop/tablet, đều qua. Kiểm tra trình duyệt ở 1920, 1366, 768 và 390px: nội dung thẳng hàng với header, không tràn ngang, Links mở/đóng được; ở 1920px vùng đọc rộng 1544px và lề phải 24px.
 
+Kiểm tra khi sửa review ngày 19/12/2026 (thay cho số liệu bố cục ở phiên bản trước):
+
+| Lệnh/kiểm tra | Kết quả |
+| --- | --- |
+| `npm ci` | Cài sạch thành công từ lockfile hiện có; không thêm/nâng phiên bản dependency |
+| `npm test`, `npm test -- --pool=vmThreads` | 23 file, 70/70 test qua; pool vmThreads dùng để kiểm tra thêm trên Windows |
+| `npm run lint`, `npm run format:check`, `npm run build` | Qua; còn hai cảnh báo Fast Refresh cũ và cảnh báo chunk app hơn 500 kB |
+| Regression wikilink trên code `c4e90c1` | Test completion giữa tên thất bại với đúng chuỗi đuôi bị lặp; cùng test qua với bản sửa |
+| `npm run test:ui -- --workers=4` | 139/140 ca qua; ca chiều cao canvas 320px phát hiện toolbar/status còn chiếm chỗ. Đã rút gọn nhãn Global/Local và status, giữ aria-label đầy đủ |
+| `npm run test:ui -- tests/ui/wiki-graph.spec.ts tests/ui/layout.spec.ts` | Sau sửa cuối: 70/70 ca qua, gồm toàn bộ Wiki/Graph và layout các route ở 320/390/768/1024/1366px, sáng/tối; 70 ca UI ngoài phạm vi này đã qua ở lượt toàn repo |
+| Kiểm tra ảnh và kích thước canvas | Xem desktop/tablet ở sáng/tối, reader 1920px, graph 320/390/768/1920px, Links và panel phải; tại 320×740 canvas cao 461/683px vùng nội dung, nhãn không bị thu nhỏ theo toàn đồ thị |
+| Impeccable layout detector, `git diff --check` | Qua, không có finding tự động |
+
 ## 5. PR
 
 https://github.com/KnowPathAI/knowpath-ai/pull/32 — vào `dev`, reviewer Từ Phúc Nguyên (`donan2k5`).
 
 ## 6. Còn mở
 
-Chờ reviewer duyệt PR; không còn đầu việc triển khai mở trong phạm vi mock của task. Giới hạn của bản mock được ghi tại [wiki-graph.md](../ui/wiki-graph.md#dữ-liệu-và-phạm-vi); không có backend trong task này.
+Chờ reviewer duyệt lại PR. Chưa cập nhật được trạng thái Jira do phiên làm việc chưa kết nối Atlassian: người phụ trách cần chuyển SCRUM-309 về In Progress rồi In Review theo mục 5.4, bảo đảm Evidence và Reviewer trước khi chuyển In Review. Không đánh dấu các review đã được reviewer chấp nhận. Giới hạn của bản mock được ghi tại [wiki-graph.md](../ui/wiki-graph.md#dữ-liệu-và-phạm-vi); không có backend trong task này.

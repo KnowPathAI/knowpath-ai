@@ -13,17 +13,17 @@
 | --------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Editor          | `/wiki/edit?page=overfitting`      | Markdown bên trái, preview bên phải; công thức, danh sách, bảng, code; gõ `[[` để gợi ý trang; Links mở backlinks            |
 | Revision        | `/wiki/revisions?page=overfitting` | Chọn bản của Learner, AI hoặc external agent; so với hiện tại; xác nhận khôi phục thành revision mới                         |
-| Knowledge Graph | `/graph?page=overfitting`          | Màu theo nhóm, kích thước theo số liên kết đang hiện; Global/Local view, Focus page, lọc nhóm, zoom, pan, click nút mở trang |
+| Knowledge Graph | `/graph?page=overfitting`          | Canvas toàn vùng, Global/Local view; Graph settings chứa Focus page và lọc nhóm; chọn node mở panel chi tiết rồi Read wiki page |
 | Báo cáo lint    | `/wiki/lint`                       | Số lượng và lọc theo mâu thuẫn, lỗi thời, mồ côi, thiếu trang; tìm kiếm, Review xem bằng chứng, mở nguồn hoặc editor         |
 
-Trang đọc có sẵn `/wiki` được nối với bốn màn hình trên, giữ WikiTree và panel Links của S05. Vùng đọc dùng hết chiều rộng còn lại và căn cùng header với lề 16px trên mobile, 24px từ tablet; không giữ cột 720px căn giữa trên desktop. [Ảnh trang đọc màn hình rộng](wiki-graph/reader-wide.png).
+Trang đọc `/wiki` giữ WikiTree và panel Links của S05. Toolbar nhóm Graph/Lint riêng với History/Links; thao tác phụ dùng icon, tooltip và tên truy cập, Edit page là nút chính. Nội dung có tiêu đề trang, metadata và phần đọc riêng; cột đọc tối đa 75ch, lề tăng theo viewport. Reader, editor, revision và lint cuộn trong vùng nội dung, không kéo sidebar hoặc shell theo.
 
 1. Mở `/wiki?page=overfitting` → **Edit page** → sửa Markdown. Gõ `[[`, dùng ↑/↓ và Enter hoặc click để chèn trang; Escape đóng gợi ý. Preview cập nhật ngay.
 2. **Save changes** → **Read page** để đọc nội dung vừa lưu → **History** để chọn revision và xem diff. **Restore selected revision** → xác nhận; lịch sử cũ được giữ lại. Rời editor khi còn thay đổi sẽ hỏi giữ lại hoặc bỏ bản nháp.
-3. Mở **Graph** → chọn **Focus page** → **Local view** để xem cả liên kết đi và đến trong một bước. Click nút hoặc focus liên kết nút rồi Enter để mở đúng trang Wiki. **Page details** hiển thị outgoing links và backlinks.
+3. Mở **Graph** → **Graph settings** → chọn **Focus page**, đóng popover → **Local view** để xem cả liên kết đi và đến trong một bước. Click node hoặc focus node rồi Enter/Space để mở panel chi tiết bên phải; **Read wiki page** mở đúng trang Wiki. **Focus this page** đặt lại tâm đồ thị; **Page details** mở chi tiết trang đang focus. Bộ lọc loại nằm trong Graph settings, legend nhỏ dưới canvas, zoom/reset nổi ở góc dưới phải.
 4. Mở **Lint report** → chọn loại vấn đề → **Review** → đọc bằng chứng và gợi ý → **Open supporting source** hoặc **Review page**. **Run lint** minh họa trạng thái chạy và làm mới thời gian báo cáo mẫu; không chạy bộ phân tích thật.
 
-Canvas hỗ trợ kéo để pan, nút zoom/reset và bàn phím: focus canvas rồi dùng phím mũi tên, `+`, `-`. Nút mồ côi được đặt riêng để không ép cụm còn lại thành các nhãn chồng nhau. Trên tablet, Links và Finding details dùng dialog responsive của S05; editor và diff xếp dọc khi thiếu chiều rộng. Theme lấy từ shell.
+Canvas chiếm chiều cao còn lại của vùng nội dung, hỗ trợ kéo để pan, nút zoom/reset và bàn phím: focus canvas rồi dùng phím mũi tên, `+`, `-`. ViewBox theo kích thước canvas, giữ nhãn/node dễ đọc trên mobile thay vì thu toàn đồ thị; trang focus nằm giữa vùng nhìn, dùng pan/zoom để xem phần còn lại. Nút mồ côi được đặt riêng để không ép cụm còn lại thành các nhãn chồng nhau. Trên tablet, Links, chi tiết graph và Finding details dùng dialog responsive của S05; editor và diff xếp dọc khi thiếu chiều rộng. Theme lấy từ shell. Nền dòng diff giãn theo dòng dài nhất khi cuộn ngang. Link trong panel và cột Page của lint có nền hover và focus ring.
 
 ## Trạng thái kiểm tra
 
@@ -31,7 +31,7 @@ Thêm `state=loading`, `state=empty` hoặc `state=error` vào bất kỳ route 
 
 - `/wiki/edit?page=overfitting&save=error`: lần lưu đầu báo lỗi, giữ nguyên bản nháp; bấm **Save changes** lại để thử thành công.
 - `/wiki/lint`: nhập chuỗi không tồn tại để kiểm tra danh sách lọc rỗng; **Clear filters** phục hồi.
-- `/graph?page=bias-variance&view=local`: local view của trang mồ côi; bỏ chọn Concepts để kiểm tra bộ lọc không có kết quả.
+- `/graph?page=bias-variance&view=local`: local view của trang mồ côi; mở Graph settings, bỏ chọn Concepts để kiểm tra bộ lọc không có kết quả.
 - `/wiki?page=unknown`: lỗi không tìm thấy trang; chọn trang khác trong Wiki pages.
 
 ## Dữ liệu và phạm vi
@@ -51,8 +51,8 @@ Thêm `state=loading`, `state=empty` hoặc `state=error` vào bất kỳ route 
 
 Diff đánh dấu toàn khối thay đổi giữa phần đầu/cuối giống nhau, không phải diff theo từng từ. Markdown không thực thi raw HTML. Không thêm API, không thay token và không đổi component `ui/` của S05.
 
-## Ảnh và kiểm thử
+Editor kiểm tra chuỗi trắng nhưng lưu nguyên văn Markdown, gồm thụt dòng code, khoảng trắng cuối dòng và dòng trống. Gợi ý wikilink thay toàn bộ liên kết có cặp đóng trên cùng dòng khi caret ở giữa tên; liên kết chưa đóng giữ nguyên phần văn bản sau caret và không ăn sang liên kết kế tiếp.
 
-Ảnh desktop: [Editor](wiki-graph/editor.png), [Revision](wiki-graph/revisions.png), [Graph](wiki-graph/graph.png), [Lint](wiki-graph/lint.png).
+## Kiểm thử
 
-Chạy `cd apps/web`, `npm run dev` để review; `npm run test:ui -- tests/ui/wiki-graph.spec.ts` kiểm tra hai luồng nghiệm thu, lưu lỗi/bản nháp, lint, trạng thái và viewport sáng/tối. Playwright lưu ảnh desktop/tablet vào `apps/web/test-results/`.
+Chạy `cd apps/web`, `npm run dev` để review; `npm run test:ui -- tests/ui/wiki-graph.spec.ts` kiểm tra hai luồng nghiệm thu, lưu lỗi/bản nháp, lint, trạng thái và viewport sáng/tối. Playwright lưu ảnh desktop/tablet vào `apps/web/test-results/`, đã được gitignore; không lưu thư mục ảnh `docs/ui/wiki-graph/` trong source.
