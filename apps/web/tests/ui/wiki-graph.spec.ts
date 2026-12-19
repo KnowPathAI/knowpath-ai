@@ -45,14 +45,25 @@ test('graph filters, local view, keyboard zoom and node navigation', async ({ pa
   await page.goto('/graph?page=bias-variance')
   await page.getByRole('button', { name: 'Local view', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Local view:' })).toContainText('1 visible pages')
+  await page.getByRole('button', { name: 'Graph settings', exact: true }).click()
   await page.getByRole('checkbox', { name: /Concepts/ }).click()
+  await page.keyboard.press('Escape')
   await expect(page.getByText('No pages match these filters')).toBeVisible()
   await page.getByRole('button', { name: 'Reset filters', exact: true }).click()
   await page.getByRole('button', { name: 'Global view', exact: true }).click()
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click()
   await page.getByRole('button', { name: 'Reset view', exact: true }).click()
-  await page.getByRole('link', { name: 'Open Overfitting', exact: true }).focus()
-  await page.getByRole('link', { name: 'Open Overfitting', exact: true }).press('Enter')
+  const canvas = page.getByRole('group', { name: /^Knowledge graph\./ })
+  const initialTransform = await canvas.locator(':scope > g').getAttribute('transform')
+  await canvas.focus()
+  await canvas.press('ArrowRight')
+  await expect(canvas.locator(':scope > g')).not.toHaveAttribute('transform', initialTransform!)
+  await canvas.press('+')
+  await page.getByRole('button', { name: 'Reset view', exact: true }).click()
+  await page.getByRole('button', { name: 'Show details for Overfitting', exact: true }).focus()
+  await page.getByRole('button', { name: 'Show details for Overfitting', exact: true }).press('Enter')
+  await expect(page).toHaveURL(/\/graph/)
+  await page.getByRole('link', { name: 'Read wiki page', exact: true }).click()
   await expect(page).toHaveURL(/\/wiki\?page=overfitting/)
   await expect(page.getByRole('heading', { name: 'Overfitting', exact: true })).toBeVisible()
 })
@@ -102,3 +113,138 @@ for (const theme of ['light', 'dark']) {
     }
   })
 }
+
+test('saving preserves Markdown whitespace through reader, editor and revision history', async ({ page }) => {
+  await page.goto('/wiki/edit?page=overfitting')
+  const editor = page.getByRole('textbox', { name: 'Markdown', exact: true })
+  const markdown = '    print(42)\n\nTrailing spaces  \nNext line\n\n'
+  await editor.fill(markdown)
+  await expect(page.locator('article pre code')).toHaveText('print(42)\n')
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await expect(editor).toHaveValue(markdown)
+  await expect(page.getByRole('button', { name: 'Save changes', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: 'Read page', exact: true }).click()
+  await expect(page.locator('article pre code')).toHaveText('print(42)\n')
+  await page.getByRole('link', { name: 'History', exact: true }).click()
+  const current = page.getByRole('heading', { name: 'Current page', exact: true }).locator('..').locator('pre')
+  await expect(current).toContainText('    print(42)')
+  await page.getByRole('link', { name: 'Read page', exact: true }).click()
+  await page.getByRole('link', { name: 'Edit page', exact: true }).click()
+  await expect(editor).toHaveValue(markdown)
+  await editor.fill(' \n\t  ')
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await expect(page.getByText('Write some content before saving.', { exact: true })).toBeVisible()
+})
+
+test('wikilink completion replaces a closed title at the caret and preserves an unclosed suffix', async ({ page }) => {
+  await page.goto('/wiki/edit?page=overfitting')
+  const editor = page.getByRole('textbox', { name: 'Markdown', exact: true })
+  for (const [source, expected] of [
+    ['[[Regularization]] and more', '[[Regularization]] and more'],
+    ['[[Reg and more', '[[Regularization]] and more'],
+  ]) {
+    await editor.fill(source)
+    await editor.press('Control+Home')
+    for (let i = 0; i < 5; i++) await editor.press('ArrowRight')
+    await expect(page.getByRole('option', { name: 'Regularization', exact: true })).toBeVisible()
+    await editor.press('Enter')
+    await expect(editor).toHaveValue(expected)
+  }
+})
+
+test('long diff backgrounds cover the entire line after horizontal scrolling', async ({ page }) => {
+  await page.goto('/wiki/edit?page=overfitting')
+  await page.getByRole('textbox', { name: 'Markdown', exact: true }).fill(`Long line ${'content '.repeat(150)}`)
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await page.getByRole('button', { name: 'History', exact: true }).click()
+  const scroller = page
+    .getByRole('heading', { name: 'Current page', exact: true })
+    .locator('..')
+    .locator('pre')
+    .locator('..')
+  const dimensions = await scroller.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth
+    const line = element.querySelector('.bg-success-soft')!
+    const bounds = line.getBoundingClientRect()
+    const viewport = element.getBoundingClientRect()
+    return {
+      scrollable: element.scrollWidth > element.clientWidth,
+      scrolled: element.scrollLeft > 0,
+      covers: bounds.left <= viewport.left && bounds.right >= viewport.right - 16,
+    }
+  })
+  expect(dimensions).toEqual({ scrollable: true, scrolled: true, covers: true })
+})
+
+test('task scroll containers stay within the content area and graph uses available height', async ({ page }) => {
+  for (const route of ['/wiki', '/wiki/edit', '/wiki/revisions', '/wiki/lint', '/graph']) {
+    await page.goto(route)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const bounds = await page.locator('main').evaluate((main) => {
+      const region = main.getBoundingClientRect()
+      return {
+        ownScroll: main.scrollHeight > main.clientHeight + 1,
+        outside: [...main.querySelectorAll('*')].filter((element) => {
+          const style = getComputedStyle(element)
+          if (!['auto', 'scroll'].includes(style.overflowY)) return false
+          // Nested scrollers are clipped by their owning content region.
+          let parent = element.parentElement
+          while (parent && parent !== main) {
+            if (['auto', 'scroll', 'hidden'].includes(getComputedStyle(parent).overflowY)) return false
+            parent = parent.parentElement
+          }
+          const box = element.getBoundingClientRect()
+          return (
+            box.width > 0 &&
+            box.height > 0 &&
+            (box.left < region.left - 1 ||
+              box.right > region.right + 1 ||
+              box.top < region.top - 1 ||
+              box.bottom > region.bottom + 1)
+          )
+        }).length,
+      }
+    })
+    expect(bounds).toEqual({ ownScroll: false, outside: 0 })
+    if (route === '/graph') {
+      const canvas = await page.getByRole('group', { name: /^Knowledge graph\./ }).boundingBox()
+      const main = await page.locator('main').boundingBox()
+      expect(canvas!.height).toBeGreaterThan(main!.height * 0.6)
+      const label = page.locator('svg[aria-label^="Knowledge graph."] text').first()
+      expect((await label.boundingBox())!.height).toBeGreaterThanOrEqual(14)
+    }
+  }
+})
+
+test('wiki tools have tooltips and quality links expose hover and keyboard focus states', async ({ page }) => {
+  await page.goto('/wiki')
+  await page.getByRole('button', { name: 'Links', exact: true }).hover()
+  await expect(page.getByRole('tooltip', { name: 'Links', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Links', exact: true }).click()
+  const linkedPage = page.getByRole('link', { name: 'Regularization', exact: true }).first()
+  const idle = await linkedPage.evaluate((element) => getComputedStyle(element).backgroundColor)
+  await linkedPage.hover()
+  await expect.poll(() => linkedPage.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(idle)
+  await linkedPage.focus()
+  await expect(linkedPage).toBeFocused()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.getByRole('link', { name: 'Lint report', exact: true }).click()
+  await expect(
+    page.getByText(
+      'Check wiki quality, review each finding against its sources, then edit the affected page. Use Graph to explore connections.',
+    ),
+  ).toBeVisible()
+  const tabs = page.getByRole('tablist', { name: 'Issue category' })
+  expect(
+    await tabs.evaluate((element) => ({
+      vertical: element.scrollHeight > element.clientHeight + 1,
+      overflow: getComputedStyle(element).overflowY,
+    })),
+  ).toEqual({ vertical: false, overflow: 'hidden' })
+  const pageLink = page.getByRole('link', { name: 'Train-test Split', exact: true })
+  const before = await pageLink.evaluate((element) => getComputedStyle(element).backgroundColor)
+  await pageLink.hover()
+  await expect.poll(() => pageLink.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(before)
+  await pageLink.focus()
+  await expect(pageLink).toBeFocused()
+})
