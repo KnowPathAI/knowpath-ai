@@ -15,3 +15,20 @@ it('finds an unfinished wikilink at the caret and preserves text after it', () =
 it('replaces existing closing brackets instead of duplicating them', () => {
   expect(insertWikilink('[[Reg]]', { start: 0, end: 5 }, 'Regularization').content).toBe('[[Regularization]]')
 })
+
+it('replaces the whole closed link when completing in the middle of its title', () => {
+  const content = 'See [[Regularization]] and [[Overfitting]].'
+  expect(insertWikilink(content, wikilinkAt(content, 9)!, 'Regularization')).toEqual({
+    content,
+    cursor: 22,
+  })
+})
+
+it('keeps suffix text for an unclosed link and never consumes another link or line', () => {
+  for (const suffix of [' and more', ' then [[Other]]', '\n[[Other]]', '\r\nOther]]']) {
+    const content = `[[Reg${suffix}`
+    expect(insertWikilink(content, wikilinkAt(content, 5)!, 'Regularization').content).toBe(
+      `[[Regularization]]${suffix}`,
+    )
+  }
+})
