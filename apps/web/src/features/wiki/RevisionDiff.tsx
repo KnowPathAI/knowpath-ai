@@ -11,7 +11,7 @@ export function RevisionDiff({ before, after }: { before: string; after: string 
             {side === 'before' ? 'Selected revision' : 'Current page'}
           </h3>
           <div className="overflow-x-auto p-3">
-            <pre className="text-xs leading-6">
+            <pre className="min-w-full w-max text-xs leading-6">
               {lines.map((line, index) => (
                 <div
                   key={index}

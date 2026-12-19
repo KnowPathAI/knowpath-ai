@@ -20,7 +20,7 @@ export function WikiRevisionsPage() {
   const revision = page?.revisions.find((item) => item.id === selected) ?? page?.revisions[1] ?? page?.revisions[0]
   const current = page?.revisions[0]
   return (
-    <div className="grid gap-8 p-4 sm:p-8">
+    <div className="grid h-full min-w-0 content-start gap-8 overflow-auto p-4 sm:p-8">
       <PageHeader
         title="Revision history"
         description={page ? `${page.title} · every restore creates a new revision` : 'Page not found'}
