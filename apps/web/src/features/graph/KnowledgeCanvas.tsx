@@ -1,10 +1,10 @@
-import { useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Maximize, Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { layoutGraph } from '@/lib/graph-layout'
 import type { GraphEdge, GraphNode } from '@/components/shared/graph-canvas'
 import type { PageKind } from '@/types/kb'
-import { wikiHref } from '@/mocks/wiki'
+import { Tooltip } from '@/components/ui/tooltip'
 
 const colors: Record<PageKind, string> = {
   concept: 'var(--type-concept)',
@@ -13,8 +13,28 @@ const colors: Record<PageKind, string> = {
   entity: 'var(--type-entity)',
   query: 'var(--type-query)',
 }
-export function KnowledgeCanvas({ nodes, edges, center }: { nodes: GraphNode[]; edges: GraphEdge[]; center: string }) {
-  const navigate = useNavigate()
+export function KnowledgeCanvas({
+  nodes,
+  edges,
+  center,
+  onSelect,
+}: {
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  center: string
+  onSelect: (id: string) => void
+}) {
+  const canvas = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({ width: 1000, height: 360 })
+  useEffect(() => {
+    const element = canvas.current
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => {
+      setSize({ width: Math.max(1, entry.contentRect.width), height: Math.max(1, entry.contentRect.height) })
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   const positions = useMemo(() => {
     const linkedIds = new Set(edges.flatMap((edge) => [edge.source, edge.target]))
     const connected = nodes.filter((node) => linkedIds.has(node.id))
@@ -33,45 +53,51 @@ export function KnowledgeCanvas({ nodes, edges, center }: { nodes: GraphNode[]; 
     return result
   }, [nodes, edges])
   const [view, setView] = useState({ x: 0, y: 0, zoom: 1 })
+  const focus = positions.get(center) ?? { x: 500, y: 180 }
   const drag = useRef<{ x: number; y: number } | null>(null)
   const zoom = (delta: number) =>
     setView((value) => ({ ...value, zoom: Math.max(0.6, Math.min(2.5, value.zoom + delta)) }))
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-graph-bg">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background p-3">
-        <p className="text-xs text-muted-foreground">
-          {nodes.length} nodes · {edges.length} links · larger nodes have more connections
-        </p>
-        <div className="flex gap-2">
+    <div ref={canvas} className="relative h-full min-h-80 overflow-hidden bg-graph-bg">
+      <div
+        role="group"
+        aria-label="Canvas controls"
+        className="absolute right-4 bottom-4 z-10 flex gap-1 rounded-xl border border-border bg-background p-1"
+      >
+        <Tooltip label="Zoom out">
           <Button
-            variant="outline"
-            size="sm"
+            variant="ghost"
+            size="icon"
             onClick={() => zoom(-0.2)}
             disabled={view.zoom <= 0.6}
             aria-label="Zoom out"
           >
-            −
+            <Minus aria-hidden="true" />
           </Button>
+        </Tooltip>
+        <Tooltip label="Zoom in">
           <Button
-            variant="outline"
-            size="sm"
+            variant="ghost"
+            size="icon"
             onClick={() => zoom(0.2)}
             disabled={view.zoom >= 2.5}
             aria-label="Zoom in"
           >
-            +
+            <Plus aria-hidden="true" />
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setView({ x: 0, y: 0, zoom: 1 })}>
-            Reset view
+        </Tooltip>
+        <Tooltip label="Reset view">
+          <Button variant="ghost" size="icon" aria-label="Reset view" onClick={() => setView({ x: 0, y: 0, zoom: 1 })}>
+            <Maximize aria-hidden="true" />
           </Button>
-        </div>
+        </Tooltip>
       </div>
       <svg
-        viewBox="0 0 1000 360"
+        viewBox={`0 0 ${size.width} ${size.height}`}
         role="group"
-        aria-label="Knowledge graph. Arrow keys pan; plus and minus zoom. Select a node to open its page."
+        aria-label="Knowledge graph. Arrow keys pan; plus and minus zoom. Select a node to show page details."
         tabIndex={0}
-        className="h-72 w-full cursor-grab touch-none focus-visible:ring-2 focus-visible:ring-ring sm:h-80 xl:h-72"
+        className="h-full min-h-80 w-full cursor-grab touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         onKeyDown={(event) => {
           const offsets: Record<string, [number, number]> = {
             ArrowLeft: [40, 0],
@@ -95,14 +121,14 @@ export function KnowledgeCanvas({ nodes, edges, center }: { nodes: GraphNode[]; 
           }
         }}
         onPointerDown={(event) => {
-          if ((event.target as Element).closest('a')) return
+          if ((event.target as Element).closest('[role=button]')) return
           drag.current = { x: event.clientX, y: event.clientY }
           event.currentTarget.setPointerCapture(event.pointerId)
         }}
         onPointerMove={(event) => {
           if (!drag.current) return
           const box = event.currentTarget.getBoundingClientRect()
-          const scale = Math.min(box.width / 1000, box.height / 360)
+          const scale = Math.min(box.width / size.width, box.height / size.height)
           const x = (event.clientX - drag.current.x) / scale
           const y = (event.clientY - drag.current.y) / scale
           setView((value) => ({ ...value, x: value.x + x, y: value.y + y }))
@@ -115,7 +141,9 @@ export function KnowledgeCanvas({ nodes, edges, center }: { nodes: GraphNode[]; 
           drag.current = null
         }}
       >
-        <g transform={`translate(${view.x + 500} ${view.y + 180}) scale(${view.zoom}) translate(-500 -180)`}>
+        <g
+          transform={`translate(${view.x + size.width / 2} ${view.y + size.height / 2}) scale(${view.zoom}) translate(${-focus.x} ${-focus.y})`}
+        >
           {edges.map((edge) => {
             const from = positions.get(edge.source)!
             const to = positions.get(edge.target)!
@@ -136,14 +164,18 @@ export function KnowledgeCanvas({ nodes, edges, center }: { nodes: GraphNode[]; 
             const degree = edges.filter((edge) => edge.source === node.id || edge.target === node.id).length
             const radius = 15 + Math.min(6, degree) * 3
             return (
-              <a
+              <g
                 key={node.id}
-                href={wikiHref('/wiki', node.id)}
-                aria-label={`Open ${node.title}`}
-                className="group outline-none"
-                onClick={(event) => {
-                  event.preventDefault()
-                  navigate(wikiHref('/wiki', node.id))
+                role="button"
+                tabIndex={0}
+                aria-label={`Show details for ${node.title}`}
+                className="group cursor-pointer outline-none"
+                onClick={() => onSelect(node.id)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    onSelect(node.id)
+                  }
                 }}
               >
                 <circle
@@ -173,16 +205,13 @@ export function KnowledgeCanvas({ nodes, edges, center }: { nodes: GraphNode[]; 
                   {node.title}
                 </text>
                 <title>
-                  {node.title}: {degree} connections. Open wiki page.
+                  {node.title}: {degree} connections. Show page details.
                 </title>
-              </a>
+              </g>
             )
           })}
         </g>
       </svg>
-      <p className="px-4 pb-4 text-xs text-muted-foreground">
-        Click a node to read its page. Drag to pan, or focus the canvas and use arrow keys.
-      </p>
     </div>
   )
 }
