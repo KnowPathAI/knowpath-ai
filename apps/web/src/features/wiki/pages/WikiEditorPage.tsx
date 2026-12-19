@@ -4,6 +4,8 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
+import { BookOpen, History, Link2, Save } from 'lucide-react'
+import { Tooltip } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { EditorHeader } from '@/components/shared/editor-header'
@@ -73,25 +75,53 @@ function Editor({ page, pages }: { page: WikiDocument; pages: WikiDocument[] }) 
     toast.success('Page saved. A new revision is available.')
   })
   return (
-    <div className="flex h-full min-h-0 flex-col xl:flex-row">
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden xl:flex-row">
       <form className="flex min-h-0 min-w-0 flex-1 flex-col" onSubmit={save}>
         <EditorHeader
           title={`Edit ${page.title}`}
           status={isDirty ? 'Unsaved changes' : 'All changes saved in this preview'}
           actions={
             <>
-              <Button variant="outline" type="button" onClick={() => navigate(wikiHref('/wiki', page.id))}>
-                Read page
-              </Button>
-              <Button variant="outline" type="button" onClick={() => navigate(wikiHref('/wiki/revisions', page.id))}>
-                History
-              </Button>
-              <Button variant="outline" type="button" onClick={() => setLinksOpen(true)}>
-                Links
-              </Button>
-              <Button type="submit" disabled={!isDirty}>
-                Save changes
-              </Button>
+              <div role="group" aria-label="Page tools" className="flex items-center gap-1">
+                <Tooltip label="Read page">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    type="button"
+                    aria-label="Read page"
+                    onClick={() => navigate(wikiHref('/wiki', page.id))}
+                  >
+                    <BookOpen aria-hidden="true" />
+                  </Button>
+                </Tooltip>
+                <Tooltip label="History">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    type="button"
+                    aria-label="History"
+                    onClick={() => navigate(wikiHref('/wiki/revisions', page.id))}
+                  >
+                    <History aria-hidden="true" />
+                  </Button>
+                </Tooltip>
+                <Tooltip label="Links">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    type="button"
+                    aria-label="Links"
+                    onClick={() => setLinksOpen(true)}
+                  >
+                    <Link2 aria-hidden="true" />
+                  </Button>
+                </Tooltip>
+              </div>
+              <Tooltip label="Save changes">
+                <Button size="icon" type="submit" aria-label="Save changes" disabled={!isDirty}>
+                  <Save aria-hidden="true" />
+                </Button>
+              </Tooltip>
             </>
           }
         />
