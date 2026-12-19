@@ -1,6 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { SidePanel } from '@/components/shared/side-panel'
-import { WikiLink } from '@/components/shared/wiki-link'
 import { backlinksTo, linkedDocuments, wikiHref, type WikiDocument } from '@/mocks/wiki'
 
 export function WikiLinksPanel({
@@ -12,7 +11,6 @@ export function WikiLinksPanel({
   pages: WikiDocument[]
   onClose: () => void
 }) {
-  const navigate = useNavigate()
   const groups = [
     { title: 'Linked pages', pages: linkedDocuments(page, pages) },
     { title: 'Backlinks', pages: backlinksTo(page, pages) },
@@ -25,17 +23,16 @@ export function WikiLinksPanel({
             {group.title} ({group.pages.length})
           </h3>
           {group.pages.length ? (
-            <ul className="grid gap-3">
+            <ul className="grid gap-1">
               {group.pages.map((linked) => (
                 <li key={linked.id}>
-                  <WikiLink
-                    onClick={() => {
-                      onClose()
-                      navigate(wikiHref('/wiki', linked.id))
-                    }}
+                  <Link
+                    className="block cursor-pointer rounded-lg px-3 py-2 text-sm text-primary outline-none hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring"
+                    to={wikiHref('/wiki', linked.id)}
+                    onClick={onClose}
                   >
                     {linked.title}
-                  </WikiLink>
+                  </Link>
                 </li>
               ))}
             </ul>

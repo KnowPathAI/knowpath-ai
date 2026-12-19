@@ -1,4 +1,6 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
+import { History, Link2, Network, ScanSearch, Pencil } from 'lucide-react'
+import { Tooltip } from '@/components/ui/tooltip'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -17,47 +19,79 @@ export function WikiPage() {
   const [linksOpen, setLinksOpen] = useState(false)
   const page = pages.find((item) => item.id === (params.get('page') ?? 'overfitting'))
   return (
-    <div className="flex h-full flex-col xl:flex-row">
+    <div className="flex h-full min-w-0 flex-col overflow-hidden xl:flex-row">
       <ResponsiveSidebar title="Wiki pages">
         <WikiTree pages={pages} activeId={page?.id} onSelect={(id) => setParams({ page: id })} />
       </ResponsiveSidebar>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <EditorHeader
-          title={page?.title ?? 'Wiki page'}
+          title="Wiki"
           status="Sample workspace · changes last until reload"
           actions={
             <>
-              <Button variant="outline" asChild>
-                <Link to="/wiki/lint">Lint report</Link>
-              </Button>
-              <Button variant="outline" asChild>
-                <Link to={wikiHref('/graph', page?.id ?? 'overfitting')}>Graph</Link>
-              </Button>
+              <div role="group" aria-label="Workspace tools" className="flex items-center gap-1">
+                <Tooltip label="Graph">
+                  <Button variant="ghost" size="icon" asChild>
+                    <Link aria-label="Graph" to={wikiHref('/graph', page?.id ?? 'overfitting')}>
+                      <Network aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </Tooltip>
+                <Tooltip label="Lint report">
+                  <Button variant="ghost" size="icon" asChild>
+                    <Link aria-label="Lint report" to="/wiki/lint">
+                      <ScanSearch aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </Tooltip>
+              </div>
               {page && (
                 <>
-                  <Button variant="outline" asChild>
-                    <Link to={wikiHref('/wiki/revisions', page.id)}>History</Link>
-                  </Button>
-                  <Button variant="outline" onClick={() => setLinksOpen(true)}>
-                    Links
-                  </Button>
+                  <div
+                    role="group"
+                    aria-label="Page tools"
+                    className="flex items-center gap-1 border-l border-border pl-2"
+                  >
+                    <Tooltip label="History">
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link aria-label="History" to={wikiHref('/wiki/revisions', page.id)}>
+                          <History aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    </Tooltip>
+                    <Tooltip label="Links">
+                      <Button variant="ghost" size="icon" aria-label="Links" onClick={() => setLinksOpen(true)}>
+                        <Link2 aria-hidden="true" />
+                      </Button>
+                    </Tooltip>
+                  </div>
                   <Button asChild>
-                    <Link to={wikiHref('/wiki/edit', page.id)}>Edit page</Link>
+                    <Link to={wikiHref('/wiki/edit', page.id)}>
+                      <Pencil aria-hidden="true" />
+                      Edit page
+                    </Link>
                   </Button>
                 </>
               )}
             </>
           }
         />
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <div className="min-h-0 flex-1 overflow-auto px-5 py-8 sm:px-10 sm:py-10 lg:px-12">
           <WikiState>
             {page ? (
-              <div className="grid w-full min-w-0 gap-4 [&_article]:mx-0 [&_article]:max-w-none [&_article>:first-child]:mt-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="info">{page.kind}</Badge>
-                  <Badge>{page.revisions.length} revisions</Badge>
-                  <span className="text-xs text-muted-foreground">Latest: {page.revisions[0].summary}</span>
-                </div>
+              <div className="mx-auto grid w-full min-w-0 max-w-[75ch] gap-8 [&_article]:mx-0 [&_article]:max-w-none [&_article>:first-child]:mt-0">
+                <header className="grid gap-4 border-b border-border pb-6">
+                  <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h2>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <Badge tone="info">{page.kind}</Badge>
+                    <span>{page.revisions.length} revisions</span>
+                    <span>· Updated by {page.revisions[0].author}</span>
+                    <time dateTime={page.revisions[0].date}>
+                      {new Date(page.revisions[0].date).toLocaleDateString('en-GB')}
+                    </time>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{page.revisions[0].summary}</p>
+                </header>
                 <WikiContent content={page.content} pages={pages} />
               </div>
             ) : (
