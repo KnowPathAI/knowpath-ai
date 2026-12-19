@@ -18,8 +18,7 @@ import { WikiState } from '../WikiState'
 const schema = z.object({
   content: z
     .string()
-    .trim()
-    .min(1, 'Write some content before saving.')
+    .refine((value) => value.trim().length > 0, 'Write some content before saving.')
     .max(30000, 'Keep this mock page under 30,000 characters.'),
 })
 type EditorValues = z.infer<typeof schema>
