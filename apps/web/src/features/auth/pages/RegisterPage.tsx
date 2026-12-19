@@ -4,14 +4,15 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
+import { Lock, Mail, MailCheck, User, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { FormField } from '@/components/shared/form-field'
 import { AuthLayout } from '../auth-layout'
 import { OtpVerifyStep } from '../OtpVerifyStep'
+import { IconInput, PasswordInput, SocialRow } from '../auth-fields'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter your name.'),
@@ -69,7 +70,7 @@ export function RegisterPage() {
 
   if (step === 'verify') {
     return (
-      <AuthLayout title="Check your email" subtitle="Enter the code to finish creating your account." footer={footer}>
+      <AuthLayout title="Enter the code we emailed you" icon={MailCheck} footer={footer}>
         <OtpVerifyStep email={email} onBack={() => setStep('details')} onVerified={() => navigate('/workspace/new')} />
       </AuthLayout>
     )
@@ -77,6 +78,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
+      icon={UserPlus}
       title="Create your account"
       subtitle="Start building a knowledge base from your documents."
       footer={footer}
@@ -86,22 +88,22 @@ export function RegisterPage() {
           control={form.control}
           name="name"
           label="Full name"
-          render={(field) => <Input autoComplete="name" {...field} />}
+          render={(field) => <IconInput icon={User} autoComplete="name" {...field} />}
         />
         <FormField
           control={form.control}
           name="email"
           label="Email"
-          render={(field) => <Input type="email" autoComplete="email" {...field} />}
+          render={(field) => <IconInput icon={Mail} type="email" autoComplete="email" {...field} />}
         />
         <FormField
           control={form.control}
           name="password"
           label="Password"
-          hint="At least 8 characters, with a capital letter or a number."
+          hint="8+ characters with a capital letter or a number."
           render={(field) => (
             <>
-              <Input type="password" autoComplete="new-password" {...field} />
+              <PasswordInput icon={Lock} autoComplete="new-password" {...field} />
               <Progress value={strength(field.value)} className="mt-1 h-1.5" aria-label="Password strength" />
             </>
           )}
@@ -129,12 +131,7 @@ export function RegisterPage() {
         <Button type="submit" size="lg" disabled={isSubmitting}>
           {isSubmitting ? 'Sending code…' : 'Create account'}
         </Button>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-        </div>
-        <Button type="button" variant="outline" size="lg" onClick={google}>
-          Continue with Google
-        </Button>
+        <SocialRow onGoogle={google} />
       </form>
     </AuthLayout>
   )
