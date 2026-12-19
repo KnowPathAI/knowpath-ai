@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, MailCheck } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { toast } from 'sonner'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -74,14 +74,9 @@ export function OtpVerifyStep({
 
   return (
     <form onSubmit={verify} className="grid gap-5" noValidate>
-      <div className="flex items-start gap-3 rounded-xl bg-surface p-4 text-sm">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-          <Icon icon={MailCheck} size="md" />
-        </span>
-        <p className="min-w-0 text-muted-foreground">
-          We sent a 6-digit code to <span className="font-medium break-words text-foreground">{email}</span>.
-        </p>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        Code sent to <span className="font-medium break-words text-foreground">{email}</span>
+      </p>
 
       <div className="grid gap-2">
         <OtpInput
@@ -91,9 +86,11 @@ export function OtpVerifyStep({
           invalid={!!error}
           disabled={verifying || locked}
         />
-        <p className="text-xs text-muted-foreground" role="timer">
-          {expired ? 'The code has expired.' : `The code expires in ${formatClock(expiresIn)}.`}
-        </p>
+        {!expired && (
+          <p className="text-xs text-muted-foreground" role="timer">
+            The code expires in {formatClock(expiresIn)}.
+          </p>
+        )}
       </div>
 
       {error && <Alert tone="danger">{error}</Alert>}
@@ -115,7 +112,6 @@ export function OtpVerifyStep({
           {resendIn > 0 && !expired && !locked ? `Resend code in ${resendIn}s` : 'Resend code'}
         </Button>
       </div>
-      <p className="text-center text-xs text-muted-foreground">Mock: any 6 digits work, except 000000.</p>
     </form>
   )
 }
