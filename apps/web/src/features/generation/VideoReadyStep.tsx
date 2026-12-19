@@ -1,14 +1,14 @@
-import { Download, FileText, Plus } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Check, Download, FileText, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Icon } from '@/components/ui/icon'
-import { KeyValue } from '@/components/ui/key-value'
-import { PageHeader } from '@/components/shared/page-header'
-import { VideoPlayer } from '@/components/shared/video-player'
-import { voices, videoCues } from '@/mocks/account-generation'
+import { VideoPlayer, type VideoPlayerHandle } from '@/components/shared/video-player'
+import { videoCues, voices } from '@/mocks/account-generation'
+import { StudioBar } from './StudioBar'
 import type { VideoOptions } from './VideoCreateStep'
+import { VideoTranscript } from './VideoTranscript'
 
 const DURATION = 45
 
@@ -22,46 +22,47 @@ export function VideoReadyStep({
   onRestart: () => void
 }) {
   const voice = voices.find((item) => item.id === options.voice)
+  const player = useRef<VideoPlayerHandle>(null)
+  const [time, setTime] = useState(0)
+  const cues = options.subtitles ? videoCues : []
+
   return (
-    <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-6 p-4 sm:p-8">
-      <PageHeader
-        title={title}
-        description="Your video is ready to play and download."
-        actions={
-          <>
-            <Button variant="ghost" onClick={onRestart}>
-              <Icon icon={Plus} /> New video
-            </Button>
-            <Button onClick={() => toast.success('Mock download: lecture.mp4')}>
-              <Icon icon={Download} /> Download MP4
-            </Button>
-          </>
-        }
-      />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <VideoPlayer title={title} durationSec={DURATION} cues={options.subtitles ? videoCues : []} />
-        <Card className="content-start hover:shadow-none">
-          <h2 className="text-sm font-semibold">Details</h2>
-          <dl className="mt-2 divide-y divide-border">
-            <KeyValue label="Length">0:45 (sample)</KeyValue>
-            <KeyValue label="Format">MP4, H.264</KeyValue>
-            <KeyValue label="Voice">{voice?.label}</KeyValue>
-            <KeyValue label="Subtitles">
-              {options.subtitles ? <Badge tone="success">On</Badge> : <Badge tone="neutral">Off</Badge>}
-            </KeyValue>
-          </dl>
+    <div className="mx-auto grid max-w-[1600px] gap-3 p-3 sm:px-4">
+      <StudioBar>
+        <div className="flex min-w-0 items-center gap-3 border-l border-border pl-4">
+          <h1 className="truncate text-base font-semibold">{title}</h1>
+          <Badge tone="success" icon={Check}>
+            Ready
+          </Badge>
+          <span className="hidden truncate text-xs text-muted-foreground md:inline">
+            0:45 sample · MP4 · {voice?.label}
+          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Button variant="ghost" size="sm" aria-label="New video" onClick={onRestart}>
+            <Icon icon={RefreshCw} /> <span className="max-sm:sr-only">New video</span>
+          </Button>
           {options.subtitles && (
             <Button
               variant="outline"
               size="sm"
-              className="mt-3 w-full"
               aria-label="Download subtitles (.vtt)"
               onClick={() => toast.success('Mock download: lecture.vtt')}
             >
-              <Icon icon={FileText} /> Subtitles (.vtt)
+              <Icon icon={FileText} /> <span className="max-sm:sr-only">Subtitles</span>
             </Button>
           )}
-        </Card>
+          <Button size="sm" aria-label="Download MP4" onClick={() => toast.success('Mock download: lecture.mp4')}>
+            <Icon icon={Download} /> <span className="max-sm:sr-only">Download MP4</span>
+          </Button>
+        </div>
+      </StudioBar>
+
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="rounded-xl bg-surface p-3 sm:p-6">
+          <VideoPlayer ref={player} title={title} durationSec={DURATION} cues={cues} onTimeUpdate={setTime} />
+        </div>
+        <VideoTranscript cues={videoCues} time={time} onSeek={(start) => player.current?.seekTo(start, true)} />
       </div>
     </div>
   )

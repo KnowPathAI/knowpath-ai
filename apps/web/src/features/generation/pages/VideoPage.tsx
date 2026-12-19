@@ -20,13 +20,7 @@ export function VideoPage() {
 
   if (stage.name === 'generate') {
     const { options } = stage
-    return (
-      <VideoGenerateStep
-        deckTitle={titleOf(options)}
-        onBack={back}
-        onDone={() => setStage({ name: 'ready', options })}
-      />
-    )
+    return <VideoGenerateStep options={options} onBack={back} onDone={() => setStage({ name: 'ready', options })} />
   }
   if (stage.name === 'ready') {
     return <VideoReadyStep title={titleOf(stage.options)} options={stage.options} onRestart={back} />
