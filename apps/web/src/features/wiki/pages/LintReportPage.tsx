@@ -46,11 +46,11 @@ export function LintReportPage() {
     }, 600)
   }
   return (
-    <div className="flex min-h-full flex-col xl:flex-row">
-      <div className="grid min-w-0 flex-1 grid-cols-1 content-start gap-8 p-4 sm:p-8">
+    <div className="flex h-full min-w-0 flex-col overflow-hidden xl:flex-row">
+      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 content-start gap-8 overflow-auto p-4 sm:p-8">
         <PageHeader
           title="Lint report"
-          description={`Sample findings · last run ${lastRun}`}
+          description="Check wiki quality, review each finding against its sources, then edit the affected page. Use Graph to explore connections."
           actions={
             <>
               <Button variant="outline" asChild>
@@ -62,6 +62,7 @@ export function LintReportPage() {
             </>
           }
         />
+        <p className="text-xs text-muted-foreground">Sample findings · last run {lastRun}</p>
         <WikiState
           emptyTitle="No issues found"
           emptyDescription="The last check found no contradictions, outdated content, orphan pages or missing pages."
@@ -83,8 +84,11 @@ export function LintReportPage() {
             onRetry={run}
           >
             <Tabs value={category} onValueChange={setCategory} className="grid min-w-0 grid-cols-1 gap-4">
-              <div className="overflow-x-auto">
-                <TabsList className="overflow-x-auto whitespace-nowrap" aria-label="Issue category">
+              <div className="min-w-0">
+                <TabsList
+                  className="overflow-x-auto overflow-y-hidden pt-1 whitespace-nowrap"
+                  aria-label="Issue category"
+                >
                   {['All', ...categories.map((item) => item.kind)].map((kind) => (
                     <TabsTrigger key={kind} value={kind} className="shrink-0">
                       {kind} (
@@ -135,7 +139,10 @@ export function LintReportPage() {
                             <p className="mt-1 text-xs text-muted-foreground">{issue.kind}</p>
                           </TD>
                           <TD>
-                            <Link to={wikiHref('/wiki', issue.pageId)} className="text-primary hover:underline">
+                            <Link
+                              to={wikiHref('/wiki', issue.pageId)}
+                              className="inline-flex cursor-pointer rounded-lg px-3 py-2 text-primary outline-none hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring"
+                            >
                               {title(issue.pageId)}
                             </Link>
                           </TD>
