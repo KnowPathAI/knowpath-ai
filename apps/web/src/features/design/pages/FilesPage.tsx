@@ -6,6 +6,9 @@ import { FilePreview } from '@/components/shared/file-preview'
 import { UploadQueueItem } from '@/components/shared/upload-queue-item'
 import { JobProgress } from '@/components/shared/job-progress'
 import type { ProcessStatus } from '@/components/shared/process-status-badge'
+import { VideoPlayer } from '@/components/shared/video-player'
+import { SlideCanvas } from '@/features/generation/SlideCanvas'
+import { deckSlides } from '@/mocks/account-generation'
 import { sampleNote } from '@/mocks/ui-kit'
 import { Block, DocPage } from './Block'
 
@@ -133,6 +136,21 @@ export function FilesPage() {
           }
         />
         <JobProgress title="Indexing sources" status="running" />
+      </Block>
+      <Block title="Slides and video">
+        <div className="grid gap-4 lg:grid-cols-[176px_minmax(0,1fr)]">
+          <div className="grid grid-cols-2 content-start gap-2 lg:grid-cols-1">
+            {deckSlides.slice(0, 2).map((slide, i) => (
+              <SlideCanvas key={slide.id} slide={slide} index={i + 1} total={deckSlides.length} hideFooter />
+            ))}
+          </div>
+          <SlideCanvas slide={deckSlides[0]} index={1} total={deckSlides.length} />
+        </div>
+        <VideoPlayer
+          title="Sample lecture"
+          durationSec={12}
+          cues={[{ start: 0, end: 12, text: 'A sample subtitle line.' }]}
+        />
       </Block>
     </DocPage>
   )

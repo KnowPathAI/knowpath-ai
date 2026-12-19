@@ -5,13 +5,15 @@
 | Task             | [KPA S05: UI chung] https://bro73.atlassian.net/browse/SCRUM-299 |
 | Người làm docs   | Từ Phúc Nguyên                                                   |
 | Người review     | Hải Đăng                                                         |
-| Version hiện tại | 3                                                                |
+| Version hiện tại | 5                                                                |
 
-| Version | Ngày       | Người làm docs | Thay đổi                                                                                             |
-| ------- | ---------- | -------------- | ---------------------------------------------------------------------------------------------------- |
-| 1       | 2026-12-16 | Từ Phúc Nguyên | Viết lại thành bộ luật khớp với code: token, API từng component, mẫu bố cục, quy tắc cho người và AI |
-| 2 | 2026-12-17 | dangnh | Bổ sung shell workspace, navigation responsive, trang lỗi và token tương phản AA sau review PR #25 |
-| 3 | 2026-12-17 | dangnh | Bổ sung component dùng chung cho collection, file/job, action/form và quy tắc tích hợp |
+| Version | Ngày       | Người làm docs       | Thay đổi                                                                                             |
+| ------- | ---------- | -------------------- | ---------------------------------------------------------------------------------------------------- |
+| 1       | 2026-12-16 | Từ Phúc Nguyên       | Viết lại thành bộ luật khớp với code: token, API từng component, mẫu bố cục, quy tắc cho người và AI |
+| 2       | 2026-12-17 | dangnh               | Bổ sung shell workspace, navigation responsive, trang lỗi và token tương phản AA sau review PR #25   |
+| 3       | 2026-12-17 | dangnh               | Bổ sung component dùng chung cho collection, file/job, action/form và quy tắc tích hợp               |
+| 4       | 2026-12-17 | Nguyễn Hữu Minh Tuấn | Bổ sung `OtpInput`, `MemberRow`, `SlidePreview`, `SlideThumbnail`, `VideoPlayer` (SCRUM-311)         |
+| 5       | 2026-12-19 | Nguyễn Hữu Minh Tuấn | Thay `SlidePreview`, `SlideThumbnail` bằng `SlideCanvas` (theo review PR #33)                        |
 
 Tài liệu này là luật cho mọi người và mọi AI agent viết giao diện trong `apps/web`. Đọc hết mục 0 và mục 8 trước khi viết dòng UI đầu tiên. Chỗ nào tài liệu và code khác nhau thì sửa cả hai trong cùng một PR. Bản xem được của mọi component nằm ở route `/design`.
 
@@ -140,12 +142,12 @@ Dùng cho `Tile`, nút graph, nhãn loại. Giống nhau ở hai chế độ.
 
 ### 3.6 Chế độ sáng và tối
 
-| Mục        | Quy tắc                                                                                                                                   |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Mục        | Quy tắc                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cơ chế     | Class `dark` trên `<html>`. Lưu khóa `theme` nếu truy cập được `localStorage`; khi bị chặn hoặc ghi lỗi, giữ lựa chọn trong bộ nhớ của phiên trang |
-| Cách đổi   | Chỉ qua hook `useTheme()` (`hooks/use-theme.ts`): `{ theme, setTheme, toggle }`. Mọi nơi dùng chung một store nên không bao giờ lệch nhau |
-| Viết style | Chỉ dùng class token. Không viết `dark:` trong component, vì token đã đổi giá trị theo chế độ                                             |
-| Mặc định   | Sáng. Graph và wiki nên kiểm tra cả hai chế độ                                                                                            |
+| Cách đổi   | Chỉ qua hook `useTheme()` (`hooks/use-theme.ts`): `{ theme, setTheme, toggle }`. Mọi nơi dùng chung một store nên không bao giờ lệch nhau          |
+| Viết style | Chỉ dùng class token. Không viết `dark:` trong component, vì token đã đổi giá trị theo chế độ                                                      |
+| Mặc định   | Sáng. Graph và wiki nên kiểm tra cả hai chế độ                                                                                                     |
 
 ### 3.7 Thêm hoặc đổi token
 
@@ -242,26 +244,30 @@ Mọi biểu đồ nằm trong `ChartCard` (có tiêu đề), không đặt tr�
 
 Component dùng chung nhận dữ liệu và callback qua props; feature giữ việc gọi API, SSE, upload và kiểm tra quyền. Không đưa logic nghiệp vụ vào UI kit.
 
-| Component | API chính | Ví dụ |
-| --- | --- | --- |
-| `Combobox` (`ui/`) | `label`, `options`, `value`, `onChange`; tìm kiếm, bàn phím, option disabled, `loading`, `error` | `/design/collections` |
-| `MultiSelect` (`ui/`) | Cùng mẫu chọn; `value: string[]`, `onChange`; chọn nhiều và giữ lựa chọn khi lọc | `/design/collections` |
-| `FilterBar` | `query`, `onQueryChange`, `filters`, `onRemoveFilter`, `onClear`, `children` | `/design/collections` |
-| `Pagination` | `page` bắt đầu từ 1, `pageSize`, `total`, `onPageChange`, `onPageSizeChange?` | `/design/collections` |
-| `DataTable<T>` | `rows`, `columns`, `getRowId`, `getRowLabel?`; sort, selection và pagination đều controlled; `loading`, `error`, `onRetry`, `actions?` | `/design/collections` |
-| `ResourcePicker` | `resources`, `selectedIds`, `onSelectionChange`, `maxSelected?`, `loading`, `error`; tìm kiếm và chọn các mục đang hiển thị | `/design/collections` |
-| `SearchResultItem` | `title`, `snippet?`, `meta?`, `leading?`, `selected`, `disabled`, `onSelect` | `/design/collections` |
-| `FileDropzone` | `onFiles`, `onReject?`, `accept`, `maxBytes`, `maxFiles`, `disabled`; kiểm tra giống nhau cho chọn file và kéo thả | `/design/files` |
-| `UploadQueueItem` | `name`, `size`, `status`, `progress?`, `error?`; callback retry/cancel/remove/preview tùy trạng thái | `/design/files` |
-| `FilePreview` | `name`, `src?`, `kind`, `text?`, `loading`, `error`, `onRetry`, `toolbar?`; image/PDF/video/audio/text và fallback | `/design/files` |
-| `ProcessStatusBadge` | `status`: `queued`, `running`, `completed`, `failed`, `cancelled`; `label?` | `/design/files` |
-| `JobProgress` | `title`, `status`, `progress?`, `steps?`, `error?`, `actions?`; bỏ progress khi chưa biết tỷ lệ | `/design/files` |
-| `ConfirmDialog` | Controlled `open`, `onOpenChange`; `title`, `description`, `onConfirm`, `destructive`, `pending`, `error`; đợi callback async, giữ mở nếu thất bại | `/design/workflows` |
-| `UnsavedChangesDialog` | Controlled `open`, `onOpenChange`, `onDiscard`, `onSave?`, `pending`, `error` | `/design/workflows` |
-| `CopyButton` | `value`, `label`, `disabled`; thông báo khi clipboard thành công hoặc bị chặn | `/design/workflows` |
-| `SecretReveal` | `value`, `label`, `revealOnce`, `secretId`; bật `revealOnce` bắt buộc có ID ổn định; đổi value/ID sẽ che lại, không phục hồi Reveal khi quay về giá trị cũ; token đã Hide không mở lại trong cùng view | `/design/workflows` |
-| `FormField<T>` | `control`, `name`, `label`, `hint`, `render`; ghép `react-hook-form` và `Field`; schema `zod`/resolver do form cung cấp | `/design/workflows` |
-| `UsageMeter` | `label`, `used`, `limit?`, `unit?`, `warningAt?`; bỏ/null limit là không giới hạn, 0 là không có quota | `/design/workflows` |
+| Component              | API chính                                                                                                                                                                                              | Ví dụ                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
+| `Combobox` (`ui/`)     | `label`, `options`, `value`, `onChange`; tìm kiếm, bàn phím, option disabled, `loading`, `error`                                                                                                       | `/design/collections` |
+| `MultiSelect` (`ui/`)  | Cùng mẫu chọn; `value: string[]`, `onChange`; chọn nhiều và giữ lựa chọn khi lọc                                                                                                                       | `/design/collections` |
+| `FilterBar`            | `query`, `onQueryChange`, `filters`, `onRemoveFilter`, `onClear`, `children`                                                                                                                           | `/design/collections` |
+| `Pagination`           | `page` bắt đầu từ 1, `pageSize`, `total`, `onPageChange`, `onPageSizeChange?`                                                                                                                          | `/design/collections` |
+| `DataTable<T>`         | `rows`, `columns`, `getRowId`, `getRowLabel?`; sort, selection và pagination đều controlled; `loading`, `error`, `onRetry`, `actions?`                                                                 | `/design/collections` |
+| `ResourcePicker`       | `resources`, `selectedIds`, `onSelectionChange`, `maxSelected?`, `loading`, `error`; tìm kiếm và chọn các mục đang hiển thị                                                                            | `/design/collections` |
+| `SearchResultItem`     | `title`, `snippet?`, `meta?`, `leading?`, `selected`, `disabled`, `onSelect`                                                                                                                           | `/design/collections` |
+| `FileDropzone`         | `onFiles`, `onReject?`, `accept`, `maxBytes`, `maxFiles`, `disabled`; kiểm tra giống nhau cho chọn file và kéo thả                                                                                     | `/design/files`       |
+| `UploadQueueItem`      | `name`, `size`, `status`, `progress?`, `error?`; callback retry/cancel/remove/preview tùy trạng thái                                                                                                   | `/design/files`       |
+| `FilePreview`          | `name`, `src?`, `kind`, `text?`, `loading`, `error`, `onRetry`, `toolbar?`; image/PDF/video/audio/text và fallback                                                                                     | `/design/files`       |
+| `ProcessStatusBadge`   | `status`: `queued`, `running`, `completed`, `failed`, `cancelled`; `label?`                                                                                                                            | `/design/files`       |
+| `JobProgress`          | `title`, `status`, `progress?`, `steps?`, `error?`, `actions?`; bỏ progress khi chưa biết tỷ lệ                                                                                                        | `/design/files`       |
+| `ConfirmDialog`        | Controlled `open`, `onOpenChange`; `title`, `description`, `onConfirm`, `destructive`, `pending`, `error`; đợi callback async, giữ mở nếu thất bại                                                     | `/design/workflows`   |
+| `UnsavedChangesDialog` | Controlled `open`, `onOpenChange`, `onDiscard`, `onSave?`, `pending`, `error`                                                                                                                          | `/design/workflows`   |
+| `CopyButton`           | `value`, `label`, `disabled`; thông báo khi clipboard thành công hoặc bị chặn                                                                                                                          | `/design/workflows`   |
+| `SecretReveal`         | `value`, `label`, `revealOnce`, `secretId`; bật `revealOnce` bắt buộc có ID ổn định; đổi value/ID sẽ che lại, không phục hồi Reveal khi quay về giá trị cũ; token đã Hide không mở lại trong cùng view | `/design/workflows`   |
+| `FormField<T>`         | `control`, `name`, `label`, `hint`, `render`; ghép `react-hook-form` và `Field`; schema `zod`/resolver do form cung cấp                                                                                | `/design/workflows`   |
+| `UsageMeter`           | `label`, `used`, `limit?`, `unit?`, `warningAt?`; bỏ/null limit là không giới hạn, 0 là không có quota                                                                                                 | `/design/workflows`   |
+| `OtpInput`             | `value`, `onChange`, `length?` (mặc định 6), `invalid?`, `disabled?`, `label?`; gõ tự nhảy ô, dán cả mã, Backspace lùi; không đặt trong `Field`                                                        | `/design/workflows`   |
+| `MemberRow`            | `name`, `email`, `role`: `owner`, `editor`, `viewer`; `pending?`, `isYou?`, `onRoleChange?`, `onRemove?`; đặt trong `<ul>`; Owner không đổi được vai trò                                               | `/design/workflows`   |
+| `SlideCanvas`          | `slide`, `index`, `total`, `className?`, `onCitationClick?`, `hideFooter?`; khung 16:9 vẽ theo đơn vị của khung chứa nên dùng được cho ảnh thu nhỏ và toàn màn hình; nằm ở `features/generation/`      | `/design/files`       |
+| `VideoPlayer`          | `title`, `durationSec`, `cues`, `src?`; không có `src` thì mô phỏng phát từ props, có `src` thì dùng `<video controls>`                                                                                | `/design/files`       |
 
 Các phần mở rộng của kit:
 
@@ -287,9 +293,9 @@ Quy tắc tích hợp:
 
 `RootLayout` dùng chiều cao `h-dvh`: `AppRail` rộng 72px bên trái; cột còn lại có `WorkspaceTopbar` và `<Outlet />`. Topbar có hai workspace mẫu (Personal, Team), giữ lựa chọn khi điều hướng client trong shell; tải lại trang sẽ về Personal. Mục rail: Chat, Wiki, Graph, Sources, Study, Studio, Admin. Chân rail: `ThemeToggle`, liên kết `/design`, Settings, Account. Trang tự cuộn bên trong (`overflow-y-auto`).
 
-| Component shell | Props | Ví dụ |
-| --- | --- | --- |
-| `WorkspaceTopbar` | `value`, `onChange` | `/design/patterns` |
+| Component shell     | Props               | Ví dụ                |
+| ------------------- | ------------------- | -------------------- |
+| `WorkspaceTopbar`   | `value`, `onChange` | `/design/patterns`   |
 | `ResponsiveSidebar` | `title`, `children` | `/design/navigation` |
 
 Dưới 1280px, `ResponsiveSidebar` thay sidebar bằng nút mở dialog, giữ focus và đóng bằng Escape; điều hướng sang route khác sẽ đóng dialog. `SidePanel` có `onClose` mở dưới dạng dialog ở cùng breakpoint; panel mẫu không có `onClose` vẫn nằm trong bố cục. Ở desktop, sidebar và panel nằm cạnh nội dung. Chat mở citation khi bấm chip; Wiki mở Links khi bấm nút. Nội dung nút giữ nguyên một dòng, nhóm hành động được xuống hàng để không đè vùng đọc. Các trang `/design`, Sources, Study, Studio, Admin, Store dùng chung mẫu thu gọn.
@@ -331,19 +337,19 @@ Trang lỗi toàn màn hình dùng `ErrorState` (không `compact`). `/403` hiể
 
 Layout riêng (`DesignLayout`): sidebar 256px + vùng nội dung, tách hoàn toàn khỏi rail của app. Hai nhóm:
 
-| Nhóm     | Trang           | Chứa                                                                                   |
-| -------- | --------------- | -------------------------------------------------------------------------------------- |
-| Basics   | Colors          | Ô màu token                                                                            |
-|          | Buttons & forms | Button, ô nhập, lựa chọn                                                               |
-|          | Navigation      | Tabs, SidebarNav, DropdownMenu, Accordion, CollapsibleSection                          |
-|          | Data display    | Badge, Avatar, Tile, ListRow, Card, KeyValue, Table, CodeBlock                         |
-|          | Feedback        | Alert, Progress, Skeleton, Toast, Dialog, Tooltip, EmptyState, ErrorState              |
-| Composed | Dashboard       | StatCard, KpiCard, biểu đồ, Leaderboard, ActivityFeed                                  |
-|          | Graph           | GraphCanvas (đồ thị, bộ lọc, chú giải) và bảng props                                   |
-|          | KPA components  | Logo, CitationChip, StatusBadge, Markdown, WikiTree, SidePanel, CatalogCard, ApiKeyRow |
-|          | Form patterns   | SettingRow, LoginForm, bố cục soạn thảo                                                |
-|          | Collections | Combobox, MultiSelect, FilterBar, DataTable, Pagination, ResourcePicker, SearchResultItem |
-|          | Files & jobs | FileDropzone, UploadQueueItem, FilePreview, ProcessStatusBadge, JobProgress |
+| Nhóm     | Trang           | Chứa                                                                                            |
+| -------- | --------------- | ----------------------------------------------------------------------------------------------- |
+| Basics   | Colors          | Ô màu token                                                                                     |
+|          | Buttons & forms | Button, ô nhập, lựa chọn                                                                        |
+|          | Navigation      | Tabs, SidebarNav, DropdownMenu, Accordion, CollapsibleSection                                   |
+|          | Data display    | Badge, Avatar, Tile, ListRow, Card, KeyValue, Table, CodeBlock                                  |
+|          | Feedback        | Alert, Progress, Skeleton, Toast, Dialog, Tooltip, EmptyState, ErrorState                       |
+| Composed | Dashboard       | StatCard, KpiCard, biểu đồ, Leaderboard, ActivityFeed                                           |
+|          | Graph           | GraphCanvas (đồ thị, bộ lọc, chú giải) và bảng props                                            |
+|          | KPA components  | Logo, CitationChip, StatusBadge, Markdown, WikiTree, SidePanel, CatalogCard, ApiKeyRow          |
+|          | Form patterns   | SettingRow, LoginForm, bố cục soạn thảo                                                         |
+|          | Collections     | Combobox, MultiSelect, FilterBar, DataTable, Pagination, ResourcePicker, SearchResultItem       |
+|          | Files & jobs    | FileDropzone, UploadQueueItem, FilePreview, ProcessStatusBadge, JobProgress                     |
 |          | Actions & forms | ConfirmDialog, UnsavedChangesDialog, FormField, CopyButton, SecretReveal, ApiKeyRow, UsageMeter |
 
 Trang trong `/design` dùng `DocPage` và `Block` (`features/design/pages/Block.tsx`). Demo không được dùng router thật.
