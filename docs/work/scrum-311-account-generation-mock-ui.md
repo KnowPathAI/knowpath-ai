@@ -1,31 +1,31 @@
-# SCRUM-311: Mock UI Đăng nhập, Workspace, Wiki công khai, Slide và Video
+# SCRUM-311: Mock UI Đăng nhập, Workspace, Slide và Video
 
 | Thông tin        | Nội dung                                                         |
 | ---------------- | ---------------------------------------------------------------- |
 | Task             | [KPA S13e: mock UI] https://bro73.atlassian.net/browse/SCRUM-311 |
 | PR               | https://github.com/KnowPathAI/knowpath-ai/pull/33                |
 | Người làm docs   | Nguyễn Hữu Minh Tuấn                                             |
-| Người review     | Hải Đăng                                                         |
-| Version hiện tại | 1                                                                |
+| Người review     | Hải Đăng, Từ Phúc Nguyên                                         |
+| Version hiện tại | 2                                                                |
 
-| Version | Ngày       | Người làm docs       | Thay đổi |
-| ------- | ---------- | -------------------- | -------- |
-| 1       | 2026-12-17 | Nguyễn Hữu Minh Tuấn | Bản đầu  |
+| Version | Ngày       | Người làm docs       | Thay đổi                                                                                                    |
+| ------- | ---------- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1       | 2026-12-17 | Nguyễn Hữu Minh Tuấn | Bản đầu                                                                                                     |
+| 2       | 2026-12-19 | Nguyễn Hữu Minh Tuấn | Theo review PR #33: bỏ Wiki công khai, Settings hai tab, Studio dựng lại, merge `dev`, số liệu kiểm tra mới |
 
 ## 1. Task làm gì
 
-Dựng mock UI bấm được cho phần Tài khoản, Workspace, Wiki công khai (guest), tạo Slide và tạo Video, bằng bộ UI kit của SCRUM-299, để nhóm xem luồng trước khi nối API.
+Dựng mock UI bấm được cho phần Tài khoản, Workspace, tạo Slide và tạo Video, bằng bộ UI kit của SCRUM-299, để nhóm xem luồng trước khi nối API.
 
 ## 2. Kết quả
 
-| Route                 | Nội dung                                                                          |
-| --------------------- | --------------------------------------------------------------------------------- |
-| `/login`, `/register` | Đăng nhập có thông báo trạng thái; đăng ký có OTP 6 số (hết hạn 5 phút) và Google |
-| `/workspace`          | Cài đặt workspace, thành viên (Editor, Viewer), mời, gỡ                           |
-| `/workspace/new`      | Tạo workspace                                                                     |
-| `/studio`             | Chọn trang wiki, tạo deck, xem từng slide kèm ghi chú và nguồn, xuất PPTX và PDF  |
-| `/studio/video`       | Chọn deck và giọng đọc, tiến độ render, phát lại, tải MP4 và phụ đề               |
-| `/public/:slug`       | Guest đọc wiki; 403 (chưa kiểm duyệt), 410 (đã tắt chia sẻ), 404                  |
+| Route                   | Nội dung                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| `/login`, `/register`   | Đăng nhập có thông báo trạng thái; đăng ký có OTP 6 số (hết hạn 5 phút) và Google      |
+| `/workspace/settings/*` | Settings hai tab: General (logo, tên, mô tả, xóa) và Members (Editor, Viewer, mời, gỡ) |
+| `/workspace/new`        | Tạo workspace                                                                          |
+| `/studio`               | Chọn trang wiki, tạo deck, xem từng slide kèm ghi chú và nguồn, xuất PPTX và PDF       |
+| `/studio/video`         | Chọn deck và giọng đọc, tiến độ render, phát lại, tải MP4 và phụ đề                    |
 
 Luồng đăng ký → tạo workspace → tạo slide chạy liền mạch. Mỗi màn hình có loading, empty, error. Mô tả luồng và cách xem từng trạng thái: [docs/ui/account-generation.md](../ui/account-generation.md).
 
@@ -47,16 +47,15 @@ AI hỗ trợ: Claude Code viết code, test và bản nháp tài liệu; ngư�
 
 ## 4. Kiểm tra đã chạy
 
-| Lệnh                                                                 | Kết quả                                                                                                                                                              |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx tsc -b`                                                         | Không lỗi                                                                                                                                                            |
-| `npm run lint`                                                       | 0 lỗi; 2 cảnh báo `only-export-components` có sẵn                                                                                                                    |
-| `npx vitest run`                                                     | 19 file, 64 test qua (thêm 4 test cho `OtpInput`)                                                                                                                    |
-| `npm run build`                                                      | Qua                                                                                                                                                                  |
-| Trình duyệt headless, 1366px                                         | Chạy hết luồng đăng ký → OTP sai và đúng → tạo workspace → tạo deck → xem → xuất; workspace, video, wiki công khai (4 trạng thái); không lỗi console                 |
-| Trình duyệt headless, chế độ tối, 768px                              | Xem deck và wiki công khai hiển thị đúng                                                                                                                             |
-| `npm run test:ui` (Playwright của repo, 5 kích thước, light và dark) | Lần đầu 4 test fail ở 320px và 390px (`layout.spec.ts`): thumbnail cuộn ngang, thanh kéo video, tên file `truncate`. Đã sửa code, không sửa test; chạy lại 80/80 qua |
-| `prettier --check` trên file của task                                | Qua. 11 file có sẵn trong `apps/web` lệch format, không thuộc task này                                                                                               |
+| Lệnh                                                                 | Kết quả                                                                                                                                                                                                                                                |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npx tsc -b`                                                         | Không lỗi                                                                                                                                                                                                                                              |
+| `npm run lint`                                                       | 0 lỗi; 2 cảnh báo `only-export-components` có sẵn                                                                                                                                                                                                      |
+| `npx vitest run`                                                     | 19 file, 64 test qua (thêm 4 test cho `OtpInput`)                                                                                                                                                                                                      |
+| `npm run build`                                                      | Qua                                                                                                                                                                                                                                                    |
+| Trình duyệt headless (Playwright, agent chạy riêng)                  | Studio: tạo deck → xem → cuộn tới slide → Present (mũi tên, Esc); video: bấm dòng transcript thì tua; `?state=job-failed`; không lỗi console. Các màn đăng nhập, đăng ký, tạo workspace, Settings: **chưa xem bằng mắt, người làm cần kiểm tra**       |
+| `npm run test:ui` (Playwright của repo, 5 kích thước, light và dark) | 80/80 qua sau khi merge `dev`. Lần đầu sau khi làm Settings có 4 test fail ở 320px và 390px (`/workspace/settings/*`): lưới `grid` cột `auto` làm trang rộng hơn màn hình. Đã sửa code bằng `grid-cols-[minmax(0,1fr)]` và `flex-wrap`, không sửa test |
+| `prettier --check` trên file của task                                | Qua. 11 file có sẵn trong `apps/web` lệch format, không thuộc task này                                                                                                                                                                                 |
 
 ## 5. PR
 
