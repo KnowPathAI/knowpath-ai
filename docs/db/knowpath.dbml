@@ -1,0 +1,1198 @@
+Project KnowPathAI {
+  database_type: 'PostgreSQL'
+  Note: 'Core owns PostgreSQL. See docs/db/design.md for module ownership and services/core for Flyway migrations.'
+}
+
+// Partial unique indexes, lookup data and wiki_pages_current are defined in Flyway only.
+
+Table system_roles [headercolor: #285F94] {
+  code text [pk]
+}
+
+Table users [headercolor: #285F94] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  email text [not null]
+  display_name text [not null]
+  role text [not null, default: 'LEARNER']
+  status text [not null, default: 'PENDING']
+  password_hash text
+  google_subject text
+  verified_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    email [unique]
+    google_subject [unique]
+  }
+
+  checks {
+    `email = lower(btrim(email)) AND email <> ''`
+    `status <> 'ACTIVE' OR password_hash IS NOT NULL OR google_subject IS NOT NULL`
+    `status IN ('PENDING', 'ACTIVE', 'SUSPENDED', 'DELETED')`
+  }
+}
+
+Table email_challenges [headercolor: #285F94] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  purpose text [not null]
+  code_digest text [not null]
+  expires_at timestamptz [not null]
+  used_at timestamptz
+  attempts integer [not null, default: 0]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, purpose, created_at)
+  }
+
+  checks {
+    `attempts >= 0`
+    `expires_at > created_at`
+    `purpose <> 'RESET' OR expires_at <= created_at + interval '15 minutes'`
+    `purpose IN ('VERIFY', 'RESET')`
+  }
+}
+
+Table user_sessions [headercolor: #285F94] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  refresh_digest text [not null]
+  expires_at timestamptz [not null]
+  revoked_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    refresh_digest [unique]
+    (user_id, expires_at)
+  }
+
+  checks {
+    `expires_at > created_at`
+  }
+}
+
+Table learner_preferences [headercolor: #285F94] {
+  user_id uuid [pk]
+  goal text
+  target_date date
+  review_time time
+  time_zone text [not null, default: 'UTC']
+}
+
+Table workspace_roles [headercolor: #285F94] {
+  code text [pk]
+}
+
+Table workspaces [headercolor: #285F94] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  owner_id uuid [not null]
+  name text [not null]
+  created_at timestamptz [not null, default: `now()`]
+  archived_at timestamptz
+
+  indexes {
+    owner_id
+  }
+
+  checks {
+    `btrim(name) <> ''`
+  }
+
+  Note: 'Keep owner_id and OWNER membership in sync in one transaction. Flyway enforces at most one OWNER per workspace.'
+}
+
+Table workspace_members [headercolor: #285F94] {
+  workspace_id uuid [not null]
+  user_id uuid [not null]
+  role text [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, user_id) [pk]
+    (user_id, workspace_id)
+  }
+}
+
+Table workspace_invitations [headercolor: #285F94] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  invited_by uuid [not null]
+  email text [not null]
+  role text [not null]
+  token_digest text [not null]
+  expires_at timestamptz [not null]
+  accepted_at timestamptz
+  revoked_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    token_digest [unique]
+  }
+
+  checks {
+    `expires_at > created_at`
+    `accepted_at IS NULL OR revoked_at IS NULL`
+    `email = lower(btrim(email))`
+    `role <> 'OWNER'`
+  }
+}
+
+Table mcp_tokens [headercolor: #285F94] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  token_digest text [not null]
+  name text [not null]
+  token_prefix text [not null]
+  last_used_at timestamptz
+  scope text [not null]
+  expires_at timestamptz
+  revoked_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    token_digest [unique]
+  }
+
+  checks {
+    `btrim(name) <> ''`
+    `char_length(token_prefix) BETWEEN 8 AND 12`
+    `expires_at IS NULL OR expires_at > created_at`
+    `scope IN ('READ', 'READ_WRITE')`
+  }
+}
+
+TableGroup identity_and_workspaces [color: #285F94] {
+  system_roles
+  users
+  email_challenges
+  user_sessions
+  learner_preferences
+  workspace_roles
+  workspaces
+  workspace_members
+  workspace_invitations
+  mcp_tokens
+}
+
+Table folders [headercolor: #0B806B] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  parent_id uuid
+  name text [not null]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, parent_id)
+    (workspace_id, name, `(coalesce(parent_id::text, ''))`) [unique]
+  }
+
+  checks {
+    `btrim(name) <> ''`
+    `parent_id <> id`
+  }
+}
+
+Table tags [headercolor: #0B806B] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  name text [not null]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, name) [unique]
+  }
+
+  checks {
+    `btrim(name) <> ''`
+  }
+}
+
+Table sources [headercolor: #0B806B] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  added_by uuid [not null]
+  folder_id uuid
+  title text [not null]
+  kind text [not null]
+  url text
+  original_key text
+  parsed_key text
+  media_type text
+  size_bytes bigint
+  content_sha256 bytea [not null]
+  status text [not null, default: 'PENDING']
+  archived_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, content_sha256)
+    (workspace_id, folder_id, created_at)
+  }
+
+  checks {
+    `(kind = 'WEB' AND url IS NOT NULL AND original_key IS NULL) OR (kind <> 'WEB' AND original_key IS NOT NULL AND url IS NULL)`
+    `size_bytes >= 1`
+    `octet_length(content_sha256) = 32`
+    `btrim(title) <> ''`
+    `kind IN ('DOCUMENT', 'WEB', 'AUDIO', 'VIDEO')`
+    `status IN ('PENDING', 'PARSING', 'INDEXED', 'FAILED')`
+  }
+
+  Note: 'Object keys only. Chunks and embeddings live in OpenSearch.'
+}
+
+Table source_tags [headercolor: #0B806B] {
+  workspace_id uuid [not null]
+  source_id uuid [not null]
+  tag_id uuid [not null]
+
+  indexes {
+    (workspace_id, source_id, tag_id) [pk]
+    (workspace_id, tag_id)
+  }
+}
+
+Table suggested_questions [headercolor: #0B806B] {
+  workspace_id uuid [not null]
+  source_id uuid [not null]
+  position integer [not null]
+  question text [not null]
+
+  indexes {
+    (workspace_id, source_id, position) [pk]
+  }
+
+  checks {
+    `position > 0`
+  }
+}
+
+Table jobs [headercolor: #0B806B] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  requested_by uuid [not null]
+  source_id uuid
+  kind text [not null]
+  attempt integer [not null, default: 1]
+  status text [not null, default: 'PENDING']
+  params jsonb [not null, default: '{}']
+  run_after timestamptz [not null, default: `now()`]
+  started_at timestamptz
+  failure_code text
+  failure_detail text
+  finished_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, status, created_at)
+    (workspace_id, source_id)
+    (status, run_after)
+  }
+
+  checks {
+    `jsonb_typeof(params) = 'object'`
+    `failure_detail IS NULL OR status = 'FAILED'`
+    `attempt >= 1`
+    `(kind <> 'INGEST' OR source_id IS NOT NULL)`
+    `(status = 'FAILED') = (failure_code IS NOT NULL)`
+    `(status IN ('SUCCEEDED', 'FAILED')) = (finished_at IS NOT NULL)`
+    `kind IN ('INGEST', 'WIKI_UPDATE', 'WIKI_INDEX', 'LINT', 'QUIZ', 'SLIDES', 'VIDEO', 'MODERATION')`
+    `status IN ('PENDING', 'RUNNING', 'SUCCEEDED', 'FAILED')`
+  }
+
+  Note: 'One logical job. Increment attempt only on manual retry. Filter terminal events by attempt and active status.'
+}
+
+Table job_sources [headercolor: #0B806B] {
+  workspace_id uuid [not null]
+  job_id uuid [not null]
+  source_id uuid [not null]
+
+  indexes {
+    (workspace_id, job_id, source_id) [pk]
+    (workspace_id, source_id)
+  }
+}
+
+TableGroup sources_and_jobs [color: #0B806B] {
+  folders
+  tags
+  sources
+  source_tags
+  suggested_questions
+  jobs
+  job_sources
+}
+
+Table chat_threads [headercolor: #6955A4] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  title text [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, user_id, created_at)
+  }
+}
+
+Table chat_messages [headercolor: #6955A4] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  thread_id uuid [not null]
+  role text [not null]
+  body text [not null]
+  mode text [not null, default: 'QA']
+  folder_id uuid
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, thread_id, created_at)
+  }
+
+  checks {
+    `btrim(body) <> ''`
+    `role IN ('USER', 'ASSISTANT')`
+    `mode IN ('QA', 'AGENT')`
+  }
+}
+
+Table message_sources [headercolor: #6955A4] {
+  workspace_id uuid [not null]
+  message_id uuid [not null]
+  source_id uuid [not null]
+
+  indexes {
+    (workspace_id, message_id, source_id) [pk]
+  }
+}
+
+Table citations [headercolor: #6955A4] {
+  workspace_id uuid [not null]
+  message_id uuid [not null]
+  position integer [not null]
+  source_id uuid [not null]
+  chunk_key text [not null]
+  excerpt text [not null]
+  page_number integer
+  start_ms bigint
+  end_ms bigint
+
+  indexes {
+    (workspace_id, message_id, position) [pk]
+  }
+
+  checks {
+    `position > 0`
+    `page_number > 0`
+    `(start_ms IS NULL AND end_ms IS NULL) OR (start_ms IS NOT NULL AND end_ms IS NOT NULL AND start_ms >= 0 AND end_ms > start_ms)`
+  }
+}
+
+Table answer_reports [headercolor: #6955A4] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  message_id uuid [not null]
+  citation_position integer
+  reported_by uuid [not null]
+  status text [not null, default: 'OPEN']
+  resolved_by uuid
+  resolved_at timestamptz
+  reason text [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+  }
+
+  checks {
+    `(status = 'OPEN' AND resolved_by IS NULL AND resolved_at IS NULL) OR (status = 'RESOLVED' AND resolved_by IS NOT NULL AND resolved_at IS NOT NULL)`
+  }
+}
+
+Table page_kinds [headercolor: #6955A4] {
+  code text [pk]
+}
+
+Table wiki_pages [headercolor: #6955A4] {
+  slug text [not null]
+  kind text [not null]
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  folder_id uuid
+  archived_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, folder_id)
+  }
+
+  checks {
+    `slug = lower(btrim(slug)) AND slug <> ''`
+  }
+}
+
+Table wiki_revisions [headercolor: #6955A4] {
+  workspace_id uuid [not null]
+  page_id uuid [not null]
+  version integer [not null]
+  title text [not null]
+  markdown text [not null]
+  origin text [not null]
+  author_id uuid [not null]
+  mcp_token_id uuid
+  source_message_id uuid
+  restored_version integer
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, page_id, version) [pk]
+  }
+
+  checks {
+    `version >= 1`
+    `btrim(title) <> ''`
+    `(origin = 'MCP') = (mcp_token_id IS NOT NULL)`
+    `(origin = 'ROLLBACK') = (restored_version IS NOT NULL)`
+    `restored_version < version`
+    `origin IN ('USER', 'AI', 'MCP', 'ROLLBACK')`
+  }
+
+  Note: 'Append revisions. Read the highest version. A rollback copies an older version to a new row.'
+}
+
+Table wiki_links [headercolor: #6955A4] {
+  workspace_id uuid [not null]
+  page_id uuid [not null]
+  version integer [not null]
+  target_page_id uuid [not null]
+
+  indexes {
+    (workspace_id, page_id, version, target_page_id) [pk]
+    (workspace_id, target_page_id)
+  }
+
+  checks {
+    `page_id <> target_page_id`
+  }
+}
+
+Table wiki_citations [headercolor: #6955A4] {
+  workspace_id uuid [not null]
+  page_id uuid [not null]
+  version integer [not null]
+  source_id uuid [not null]
+  chunk_key text [not null]
+
+  indexes {
+    (workspace_id, page_id, version, source_id, chunk_key) [pk]
+    (workspace_id, source_id)
+  }
+}
+
+Table wiki_tags [headercolor: #6955A4] {
+  workspace_id uuid [not null]
+  page_id uuid [not null]
+  tag_id uuid [not null]
+
+  indexes {
+    (workspace_id, page_id, tag_id) [pk]
+    (workspace_id, tag_id)
+  }
+}
+
+Table wiki_lint_findings [headercolor: #6955A4] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  page_id uuid [not null]
+  version integer [not null]
+  kind text [not null]
+  detail text [not null]
+  resolved_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, page_id, version)
+  }
+
+  checks {
+    `kind IN ('CONTRADICTION', 'OUTDATED', 'ORPHAN', 'MISSING_PAGE')`
+  }
+}
+
+TableGroup chat_and_wiki [color: #6955A4] {
+  chat_threads
+  chat_messages
+  message_sources
+  citations
+  answer_reports
+  page_kinds
+  wiki_pages
+  wiki_revisions
+  wiki_links
+  wiki_citations
+  wiki_tags
+  wiki_lint_findings
+}
+
+Table quizzes [headercolor: #A75720] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  created_by uuid [not null]
+  title text [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+  }
+}
+
+Table quiz_questions [headercolor: #A75720] {
+  workspace_id uuid [not null]
+  quiz_id uuid [not null]
+  position integer [not null]
+  page_id uuid [not null]
+  version integer [not null]
+  source_id uuid [not null]
+  chunk_key text [not null]
+  kind text [not null]
+  prompt text [not null]
+  choices jsonb
+  expected_answer text [not null]
+  explanation text
+
+  indexes {
+    (workspace_id, quiz_id, position) [pk]
+  }
+
+  checks {
+    `position > 0`
+    `(kind = 'CHOICE' AND choices IS NOT NULL AND jsonb_typeof(choices) = 'array') OR (kind = 'SHORT_ANSWER' AND choices IS NULL)`
+    `kind IN ('CHOICE', 'SHORT_ANSWER')`
+  }
+}
+
+Table quiz_attempts [headercolor: #A75720] {
+  workspace_id uuid [not null]
+  quiz_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  score numeric(5,2)
+  submitted_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, quiz_id, id) [pk]
+    (workspace_id, user_id, created_at)
+  }
+
+  checks {
+    `score BETWEEN 0 AND 100`
+    `score IS NULL OR submitted_at IS NOT NULL`
+  }
+}
+
+Table quiz_answers [headercolor: #A75720] {
+  workspace_id uuid [not null]
+  quiz_id uuid [not null]
+  attempt_id uuid [not null]
+  position integer [not null]
+  answer text [not null]
+  score numeric(5,2)
+  feedback text
+
+  indexes {
+    (workspace_id, quiz_id, attempt_id, position) [pk]
+  }
+
+  checks {
+    `score BETWEEN 0 AND 100`
+  }
+}
+
+Table flashcard_decks [headercolor: #A75720] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  created_by uuid [not null]
+  title text [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+  }
+}
+
+Table flashcards [headercolor: #A75720] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  deck_id uuid [not null]
+  page_id uuid [not null]
+  version integer [not null]
+  front text [not null]
+  back text [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, deck_id)
+  }
+}
+
+Table card_schedules [headercolor: #A75720] {
+  workspace_id uuid [not null]
+  user_id uuid [not null]
+  card_id uuid [not null]
+  state text [not null, default: 'NEW']
+  stability real
+  difficulty real
+  repetitions integer [not null, default: 0]
+  lapses integer [not null, default: 0]
+  last_review_at timestamptz
+  due_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, user_id, card_id) [pk]
+    (user_id, due_at)
+  }
+
+  checks {
+    `stability > 0`
+    `difficulty BETWEEN 1 AND 10`
+    `repetitions >= 0 AND lapses BETWEEN 0 AND repetitions`
+    `state IN ('NEW', 'LEARNING', 'REVIEW', 'RELEARNING')`
+  }
+}
+
+Table card_reviews [headercolor: #A75720] {
+  workspace_id uuid [not null]
+  user_id uuid [not null]
+  card_id uuid [not null]
+  reviewed_at timestamptz [not null, default: `now()`]
+  rating integer [not null]
+  next_due_at timestamptz [not null]
+
+  indexes {
+    (workspace_id, user_id, card_id, reviewed_at) [pk]
+  }
+
+  checks {
+    `rating BETWEEN 1 AND 4`
+    `next_due_at >= reviewed_at`
+  }
+}
+
+TableGroup quizzes_and_flashcards [color: #A75720] {
+  quizzes
+  quiz_questions
+  quiz_attempts
+  quiz_answers
+  flashcard_decks
+  flashcards
+  card_schedules
+  card_reviews
+}
+
+Table feynman_sessions [headercolor: #167495] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  page_id uuid [not null]
+  version integer [not null]
+  explanation text [not null]
+  feedback jsonb
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, user_id, created_at)
+  }
+}
+
+Table page_mastery [headercolor: #167495] {
+  workspace_id uuid [not null]
+  user_id uuid [not null]
+  page_id uuid [not null]
+  mastery numeric(5,2) [not null]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, user_id, page_id) [pk]
+  }
+
+  checks {
+    `mastery BETWEEN 0 AND 100`
+  }
+}
+
+Table study_paths [headercolor: #167495] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  goal text [not null]
+  target_date date
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, user_id)
+  }
+}
+
+Table study_steps [headercolor: #167495] {
+  workspace_id uuid [not null]
+  path_id uuid [not null]
+  position integer [not null]
+  page_id uuid [not null]
+  kind text [not null]
+  mastery_threshold numeric(5,2) [not null]
+  status text [not null, default: 'LOCKED']
+
+  indexes {
+    (workspace_id, path_id, position) [pk]
+  }
+
+  checks {
+    `position > 0`
+    `mastery_threshold BETWEEN 0 AND 100`
+    `kind IN ('STUDY', 'REVIEW')`
+    `status IN ('LOCKED', 'AVAILABLE', 'COMPLETED')`
+  }
+}
+
+Table learning_events [headercolor: #167495] {
+  workspace_id uuid [not null]
+  user_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  page_id uuid
+  kind text [not null]
+  details jsonb [not null]
+  occurred_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, user_id, id) [pk]
+    (workspace_id, user_id, occurred_at)
+  }
+
+  checks {
+    `kind IN ('QUIZ', 'CARD', 'FEYNMAN', 'STUDY')`
+  }
+
+  Note: 'Evidence belongs to one learner in one workspace.'
+}
+
+Table learner_facts [headercolor: #167495] {
+  workspace_id uuid [not null]
+  user_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  evidence_id uuid [not null]
+  statement text [not null]
+  confidence numeric(4,3) [not null]
+  corrected_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, user_id, id) [pk]
+    (workspace_id, user_id, evidence_id)
+  }
+
+  checks {
+    `confidence BETWEEN 0 AND 1`
+  }
+}
+
+Table learner_profiles [headercolor: #167495] {
+  workspace_id uuid [not null]
+  user_id uuid [not null]
+  summary text [not null]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, user_id) [pk]
+  }
+}
+
+TableGroup learning_and_memory [color: #167495] {
+  feynman_sessions
+  page_mastery
+  study_paths
+  study_steps
+  learning_events
+  learner_facts
+  learner_profiles
+}
+
+Table wiki_publications [headercolor: #845169] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  requested_by uuid [not null]
+  link_digest text [not null]
+  state text [not null, default: 'PENDING']
+  include_sources boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    link_digest [unique]
+  }
+
+  checks {
+    `state IN ('PENDING', 'FLAGGED', 'PUBLIC', 'HIDDEN', 'REVOKED')`
+  }
+
+  Note: 'Only serve PUBLIC pages after scanning the latest revision. Reset to PENDING before exposing an update.'
+}
+
+Table publication_pages [headercolor: #845169] {
+  workspace_id uuid [not null]
+  publication_id uuid [not null]
+  page_id uuid [not null]
+
+  indexes {
+    (workspace_id, publication_id, page_id) [pk]
+  }
+}
+
+Table wiki_guidelines [headercolor: #845169] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  name text [not null]
+  content text [not null]
+  enabled boolean [not null, default: true]
+  updated_by uuid [not null]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, name) [unique]
+  }
+
+  checks {
+    `btrim(name) <> '' AND btrim(content) <> ''`
+  }
+}
+
+Table moderation_events [headercolor: #845169] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  publication_id uuid [not null]
+  actor_id uuid
+  action text [not null]
+  reason text
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, publication_id, created_at)
+  }
+
+  checks {
+    `action <> 'HIDE' OR actor_id IS NOT NULL`
+    `action IN ('SCAN_PASS', 'FLAG', 'REPORT', 'HIDE')`
+  }
+}
+
+Table slide_decks [headercolor: #845169] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  requested_by uuid [not null]
+  title text [not null]
+  slides jsonb [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+  }
+
+  checks {
+    `jsonb_typeof(slides) = 'array'`
+  }
+}
+
+Table slide_references [headercolor: #845169] {
+  workspace_id uuid [not null]
+  deck_id uuid [not null]
+  page_id uuid [not null]
+  version integer [not null]
+
+  indexes {
+    (workspace_id, deck_id, page_id) [pk]
+  }
+}
+
+Table generated_files [headercolor: #845169] {
+  workspace_id uuid [not null]
+  id uuid [not null, default: `gen_random_uuid()`]
+  deck_id uuid [not null]
+  job_id uuid [not null]
+  format text [not null]
+  object_key text [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workspace_id, id) [pk]
+    (workspace_id, job_id, format) [unique]
+    (workspace_id, deck_id)
+  }
+
+  checks {
+    `format IN ('PDF', 'PPTX', 'MP4', 'VTT')`
+  }
+}
+
+TableGroup publication_and_generation [color: #845169] {
+  wiki_publications
+  publication_pages
+  wiki_guidelines
+  moderation_events
+  slide_decks
+  slide_references
+  generated_files
+}
+
+Table notification_channels [headercolor: #425882] {
+  user_id uuid [not null]
+  channel text [not null]
+  destination text [not null]
+  enabled boolean [not null, default: true]
+
+  indexes {
+    (user_id, channel) [pk]
+  }
+
+  checks {
+    `channel IN ('EMAIL', 'TELEGRAM', 'DISCORD')`
+  }
+}
+
+Table notifications [headercolor: #425882] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  workspace_id uuid
+  kind text [not null]
+  body text [not null]
+  read_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, read_at, created_at)
+  }
+
+  checks {
+    `kind IN ('INVITATION', 'JOB_SUCCEEDED', 'JOB_FAILED', 'REVIEW_DUE', 'MODERATION', 'QUOTA')`
+  }
+}
+
+Table providers [headercolor: #425882] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name text [not null]
+  endpoint text
+  enabled boolean [not null, default: true]
+
+  indexes {
+    name [unique]
+  }
+}
+
+Table provider_models [headercolor: #425882] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  provider_id uuid [not null]
+  model_key text [not null]
+  purpose text [not null]
+  priority integer [not null]
+  enabled boolean [not null, default: true]
+
+  indexes {
+    (provider_id, model_key, purpose) [unique]
+    (purpose, priority) [unique]
+  }
+
+  checks {
+    `priority >= 0`
+  }
+}
+
+Table provider_credentials [headercolor: #425882] {
+  user_id uuid [not null]
+  provider_id uuid [not null]
+  encrypted_key bytea [not null]
+  key_version text [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, provider_id) [pk]
+  }
+
+  checks {
+    `octet_length(encrypted_key) > 0`
+  }
+
+  Note: 'Encrypted BYOK envelope. Master key is external. Synchronous requests only.'
+}
+
+Table usage_quotas [headercolor: #425882] {
+  user_id uuid [not null]
+  period_start date [not null]
+  period_end date [not null]
+  token_limit bigint [not null]
+  used_tokens bigint [not null, default: 0]
+
+  indexes {
+    (user_id, period_start) [pk]
+  }
+
+  checks {
+    `period_end > period_start`
+    `token_limit >= 0 AND used_tokens >= 0`
+  }
+}
+
+Table audit_events [headercolor: #425882] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  actor_id uuid
+  workspace_id uuid
+  action text [not null]
+  target_type text [not null]
+  target_id uuid [not null]
+  request_id text [not null]
+  details jsonb [not null, default: '{}']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (actor_id, created_at)
+    (workspace_id, created_at)
+    request_id
+  }
+
+  checks {
+    `jsonb_typeof(details) = 'object'`
+  }
+}
+
+TableGroup notifications_and_admin [color: #425882] {
+  notification_channels
+  notifications
+  providers
+  provider_models
+  provider_credentials
+  usage_quotas
+  audit_events
+}
+
+// Relationships
+Ref: users.role > system_roles.code
+Ref: email_challenges.user_id > users.id
+Ref: user_sessions.user_id > users.id
+Ref: users.id - learner_preferences.user_id
+Ref: workspaces.owner_id > users.id
+Ref: workspace_members.role > workspace_roles.code
+Ref: workspace_members.workspace_id > workspaces.id
+Ref: workspace_members.user_id > users.id
+Ref: workspace_invitations.role > workspace_roles.code
+Ref: workspace_invitations.workspace_id > workspaces.id
+Ref: workspace_invitations.invited_by > users.id
+Ref: mcp_tokens.workspace_id > workspaces.id
+Ref: mcp_tokens.user_id > users.id
+Ref: folders.workspace_id > workspaces.id
+Ref: folders.(workspace_id, parent_id) > folders.(workspace_id, id)
+Ref: tags.workspace_id > workspaces.id
+Ref: sources.workspace_id > workspaces.id
+Ref: sources.added_by > users.id
+Ref: sources.(workspace_id, folder_id) > folders.(workspace_id, id)
+Ref: source_tags.(workspace_id, source_id) > sources.(workspace_id, id)
+Ref: source_tags.(workspace_id, tag_id) > tags.(workspace_id, id)
+Ref: suggested_questions.(workspace_id, source_id) > sources.(workspace_id, id)
+Ref: jobs.workspace_id > workspaces.id
+Ref: jobs.requested_by > users.id
+Ref: jobs.(workspace_id, source_id) > sources.(workspace_id, id)
+Ref: job_sources.(workspace_id, job_id) > jobs.(workspace_id, id)
+Ref: job_sources.(workspace_id, source_id) > sources.(workspace_id, id)
+Ref: chat_threads.workspace_id > workspaces.id
+Ref: chat_threads.user_id > users.id
+Ref: chat_messages.(workspace_id, thread_id) > chat_threads.(workspace_id, id)
+Ref: chat_messages.(workspace_id, folder_id) > folders.(workspace_id, id)
+Ref: message_sources.(workspace_id, message_id) > chat_messages.(workspace_id, id)
+Ref: message_sources.(workspace_id, source_id) > sources.(workspace_id, id)
+Ref: citations.(workspace_id, message_id) > chat_messages.(workspace_id, id)
+Ref: citations.(workspace_id, source_id) > sources.(workspace_id, id)
+Ref: answer_reports.resolved_by > users.id
+Ref: answer_reports.(workspace_id, message_id) > chat_messages.(workspace_id, id)
+Ref: answer_reports.reported_by > users.id
+Ref: answer_reports.(workspace_id, message_id, citation_position) > citations.(workspace_id, message_id, position)
+Ref: wiki_pages.kind > page_kinds.code
+Ref: wiki_pages.workspace_id > workspaces.id
+Ref: wiki_pages.(workspace_id, folder_id) > folders.(workspace_id, id)
+Ref: wiki_revisions.(workspace_id, page_id) > wiki_pages.(workspace_id, id)
+Ref: wiki_revisions.author_id > users.id
+Ref: wiki_revisions.(workspace_id, mcp_token_id) > mcp_tokens.(workspace_id, id)
+Ref: wiki_revisions.(workspace_id, source_message_id) > chat_messages.(workspace_id, id)
+Ref: wiki_revisions.(workspace_id, page_id, restored_version) > wiki_revisions.(workspace_id, page_id, version)
+Ref: wiki_links.(workspace_id, target_page_id) > wiki_pages.(workspace_id, id)
+Ref: wiki_links.(workspace_id, page_id, version) > wiki_revisions.(workspace_id, page_id, version)
+Ref: wiki_citations.(workspace_id, source_id) > sources.(workspace_id, id)
+Ref: wiki_citations.(workspace_id, page_id, version) > wiki_revisions.(workspace_id, page_id, version)
+Ref: wiki_tags.(workspace_id, page_id) > wiki_pages.(workspace_id, id)
+Ref: wiki_tags.(workspace_id, tag_id) > tags.(workspace_id, id)
+Ref: wiki_lint_findings.(workspace_id, page_id, version) > wiki_revisions.(workspace_id, page_id, version)
+Ref: quizzes.workspace_id > workspaces.id
+Ref: quizzes.created_by > users.id
+Ref: quiz_questions.(workspace_id, quiz_id) > quizzes.(workspace_id, id)
+Ref: quiz_questions.(workspace_id, source_id) > sources.(workspace_id, id)
+Ref: quiz_questions.(workspace_id, page_id, version) > wiki_revisions.(workspace_id, page_id, version)
+Ref: quiz_attempts.(workspace_id, quiz_id) > quizzes.(workspace_id, id)
+Ref: quiz_attempts.user_id > users.id
+Ref: quiz_answers.(workspace_id, quiz_id, attempt_id) > quiz_attempts.(workspace_id, quiz_id, id)
+Ref: quiz_answers.(workspace_id, quiz_id, position) > quiz_questions.(workspace_id, quiz_id, position)
+Ref: flashcard_decks.workspace_id > workspaces.id
+Ref: flashcard_decks.created_by > users.id
+Ref: flashcards.(workspace_id, deck_id) > flashcard_decks.(workspace_id, id)
+Ref: flashcards.(workspace_id, page_id, version) > wiki_revisions.(workspace_id, page_id, version)
+Ref: card_schedules.user_id > users.id
+Ref: card_schedules.(workspace_id, card_id) > flashcards.(workspace_id, id)
+Ref: card_reviews.(workspace_id, user_id, card_id) > card_schedules.(workspace_id, user_id, card_id)
+Ref: feynman_sessions.user_id > users.id
+Ref: feynman_sessions.(workspace_id, page_id, version) > wiki_revisions.(workspace_id, page_id, version)
+Ref: page_mastery.user_id > users.id
+Ref: page_mastery.(workspace_id, page_id) > wiki_pages.(workspace_id, id)
+Ref: study_paths.workspace_id > workspaces.id
+Ref: study_paths.user_id > users.id
+Ref: study_steps.(workspace_id, path_id) > study_paths.(workspace_id, id)
+Ref: study_steps.(workspace_id, page_id) > wiki_pages.(workspace_id, id)
+Ref: learning_events.workspace_id > workspaces.id
+Ref: learning_events.user_id > users.id
+Ref: learning_events.(workspace_id, page_id) > wiki_pages.(workspace_id, id)
+Ref: learner_facts.(workspace_id, user_id, evidence_id) > learning_events.(workspace_id, user_id, id)
+Ref: learner_profiles.workspace_id > workspaces.id
+Ref: learner_profiles.user_id > users.id
+Ref: wiki_publications.workspace_id > workspaces.id
+Ref: wiki_publications.requested_by > users.id
+Ref: publication_pages.(workspace_id, publication_id) > wiki_publications.(workspace_id, id)
+Ref: publication_pages.(workspace_id, page_id) > wiki_pages.(workspace_id, id)
+Ref: wiki_guidelines.workspace_id > workspaces.id
+Ref: wiki_guidelines.updated_by > users.id
+Ref: moderation_events.(workspace_id, publication_id) > wiki_publications.(workspace_id, id)
+Ref: moderation_events.actor_id > users.id
+Ref: slide_decks.workspace_id > workspaces.id
+Ref: slide_decks.requested_by > users.id
+Ref: slide_references.(workspace_id, deck_id) > slide_decks.(workspace_id, id)
+Ref: slide_references.(workspace_id, page_id, version) > wiki_revisions.(workspace_id, page_id, version)
+Ref: generated_files.(workspace_id, deck_id) > slide_decks.(workspace_id, id)
+Ref: generated_files.(workspace_id, job_id) > jobs.(workspace_id, id)
+Ref: notification_channels.user_id > users.id
+Ref: notifications.user_id > users.id
+Ref: notifications.workspace_id > workspaces.id
+Ref: provider_models.provider_id > providers.id
+Ref: provider_credentials.user_id > users.id
+Ref: provider_credentials.provider_id > providers.id
+Ref: usage_quotas.user_id > users.id
+Ref: audit_events.actor_id > users.id
+Ref: audit_events.workspace_id > workspaces.id
