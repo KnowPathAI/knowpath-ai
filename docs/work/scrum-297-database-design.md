@@ -6,13 +6,14 @@
 | PR | [#24](https://github.com/KnowPathAI/knowpath-ai/pull/24) |
 | Người làm docs | Dương Hồng Minh |
 | Người review | Từ Phúc Nguyên theo mô tả Jira |
-| Version hiện tại | 3 |
+| Version hiện tại | 4 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-16 | Dương Hồng Minh | Thiết kế PostgreSQL, ERD, DBML, Flyway, seed và test tích hợp |
 | 2 | 2026-12-16 | Dương Hồng Minh | Thêm sơ đồ tổng thể và sửa ràng buộc tên thư mục gốc sau khi tái hiện lỗi trên PostgreSQL |
 | 3 | 2026-12-17 | Dương Hồng Minh | Theo review #24, cập nhật V1–V3, V6–V7, phân quyền, DBML, ERD và test |
+| 4 | 2026-12-19 | Dương Hồng Minh | Bổ sung quy ước request_id cho audit ngoài HTTP theo góp ý sau duyệt. Giữ nguyên schema và test |
 
 ## Kết quả
 
