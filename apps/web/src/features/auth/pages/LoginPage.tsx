@@ -1,8 +1,9 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Alert } from '@/components/ui/alert'
-import { LoginForm } from '@/components/shared/login-form'
+import { LogIn } from 'lucide-react'
 import { AuthLayout } from '../auth-layout'
+import { LoginFields } from '../LoginFields'
 
 // Mock only: `?reason=expired|invalid|locked` shows the notice a real sign-in would return.
 const NOTICES = {
@@ -22,6 +23,7 @@ export function LoginPage() {
   const notice = reason && reason in NOTICES ? NOTICES[reason as keyof typeof NOTICES] : undefined
   return (
     <AuthLayout
+      icon={LogIn}
       title="Welcome back"
       subtitle="Sign in to continue to your workspace."
       footer={
@@ -38,7 +40,7 @@ export function LoginPage() {
           {notice.text}
         </Alert>
       )}
-      <LoginForm
+      <LoginFields
         onSuccess={() => {
           toast.success('Signed in')
           navigate('/qa')
