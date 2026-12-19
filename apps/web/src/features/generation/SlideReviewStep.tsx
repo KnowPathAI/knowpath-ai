@@ -1,137 +1,134 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, ChevronLeft, ChevronRight, Download, RefreshCw, Video } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { Download, Play, RefreshCw, Video } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Icon } from '@/components/ui/icon'
 import { CitationChip } from '@/components/shared/citation-chip'
-import { PageHeader } from '@/components/shared/page-header'
-import { SlidePreview } from '@/components/shared/slide-preview'
-import { SlideThumbnail } from '@/components/shared/slide-thumbnail'
 import { deckCitations, deckSlides } from '@/mocks/account-generation'
 import { cn } from 'cn'
 import { ExportDialog } from './ExportDialog'
+import { glideTo } from './glide-to'
+import { SlideCanvas } from './SlideCanvas'
+import { SlidePresenter } from './SlidePresenter'
+import { SlideRail } from './SlideRail'
+import { StudioBar } from './StudioBar'
 
+// All slides stacked in one scroll, each with its notes and sources right under it.
 export function SlideReviewStep({ title, onRestart }: { title: string; onRestart: () => void }) {
-  const [index, setIndex] = useState(0)
-  const [activeCitation, setActiveCitation] = useState<number>()
+  const [active, setActive] = useState(0)
+  const [activeCitation, setActiveCitation] = useState<string>()
   const [exporting, setExporting] = useState(false)
-  const slide = deckSlides[index]!
-  const sources = deckCitations.filter((citation) => slide.citations.includes(citation.n))
+  const [presenting, setPresenting] = useState(false)
+  const [railOpen, setRailOpen] = useState(true)
+  const sections = useRef<(HTMLElement | null)[]>([])
+  const citeHandlers = useMemo(() => deckSlides.map((slide) => (n: number) => setActiveCitation(slide.id + n)), [])
 
-  const go = (next: number) => {
-    setIndex(Math.max(0, Math.min(deckSlides.length - 1, next)))
-    setActiveCitation(undefined)
+  // The thumbnail of the slide nearest the middle of the view is the active one.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (hit) setActive(Number((hit.target as HTMLElement).dataset.index))
+      },
+      { rootMargin: '-30% 0px -50% 0px', threshold: [0, 0.5, 1] },
+    )
+    sections.current.forEach((el) => el && observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+
+  const jump = (position: number) => {
+    const el = sections.current[position]
+    if (el) glideTo(el)
   }
 
   return (
-    <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-6 p-4 sm:p-8">
-      <PageHeader
-        title={title}
-        description="Review each slide, check its sources, then export."
-        actions={
-          <>
-            <Button variant="ghost" onClick={onRestart}>
-              <Icon icon={RefreshCw} /> Start over
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to="/studio/video?deck=deck-overfitting">
-                <Icon icon={Video} /> Make a video
-              </Link>
-            </Button>
-            <Button onClick={() => setExporting(true)}>
-              <Icon icon={Download} /> Export
-            </Button>
-          </>
-        }
-      />
+    <div className="mx-auto grid max-w-[1600px] gap-3 p-3 sm:px-4">
+      <StudioBar>
+        <div className="flex min-w-0 items-center gap-3 border-l border-border pl-4">
+          <h1 className="truncate text-base font-semibold">{title}</h1>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Button variant="ghost" size="sm" aria-label="Start over" onClick={onRestart}>
+            <Icon icon={RefreshCw} /> <span className="max-sm:sr-only">Start over</span>
+          </Button>
+          <Button variant="outline" size="sm" aria-label="Make a video" asChild>
+            <Link to="/studio/video?deck=deck-overfitting">
+              <Icon icon={Video} /> <span className="max-sm:sr-only">Make a video</span>
+            </Link>
+          </Button>
+          <Button variant="outline" size="sm" aria-label="Export" onClick={() => setExporting(true)}>
+            <Icon icon={Download} /> <span className="max-sm:sr-only">Export</span>
+          </Button>
+          <Button size="sm" aria-label="Present" onClick={() => setPresenting(true)}>
+            <Icon icon={Play} /> <span className="max-sm:sr-only">Present</span>
+          </Button>
+        </div>
+      </StudioBar>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="info">{deckSlides.length} slides</Badge>
-        <Badge tone="success" icon={CheckCircle2}>
-          Every slide has a verified source
-        </Badge>
-      </div>
+      <div
+        className={cn(
+          'grid items-start gap-3 xl:transition-[grid-template-columns] xl:duration-300 xl:ease-out',
+          railOpen ? 'xl:grid-cols-[168px_minmax(0,1fr)]' : 'xl:grid-cols-[40px_minmax(0,1fr)]',
+        )}
+      >
+        <SlideRail active={active} open={railOpen} onOpenChange={setRailOpen} onJump={jump} />
 
-      <div className="grid min-w-0 gap-4 xl:grid-cols-[176px_minmax(0,1fr)]">
-        <nav
-          aria-label="Slides"
-          className="grid grid-cols-2 gap-1 sm:grid-cols-4 xl:flex xl:max-h-[620px] xl:flex-col xl:overflow-y-auto"
-        >
-          {deckSlides.map((item, position) => (
-            <SlideThumbnail
-              key={item.id}
-              index={position + 1}
-              title={item.title}
-              selected={position === index}
-              onSelect={() => go(position)}
-            />
-          ))}
-        </nav>
-
-        <div className="grid min-w-0 content-start gap-4">
-          <SlidePreview
-            index={index + 1}
-            total={deckSlides.length}
-            title={slide.title}
-            bullets={slide.bullets}
-            citations={slide.citations}
-            onCitationClick={setActiveCitation}
-          />
-          <div className="flex items-center justify-between gap-2">
-            <Button variant="outline" size="sm" disabled={index === 0} onClick={() => go(index - 1)}>
-              <Icon icon={ChevronLeft} /> Previous
-            </Button>
-            <span className="hidden text-sm text-muted-foreground sm:block">
-              Slide {index + 1} of {deckSlides.length}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={index === deckSlides.length - 1}
-              onClick={() => go(index + 1)}
-            >
-              Next <Icon icon={ChevronRight} />
-            </Button>
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card className="hover:shadow-none">
-              <h2 className="text-sm font-semibold">Speaker notes</h2>
-              <p className="mt-2 text-sm text-muted-foreground">{slide.notes}</p>
-            </Card>
-            <Card className="hover:shadow-none">
-              <h2 className="text-sm font-semibold">Sources on this slide</h2>
-              <ul className="mt-2 grid gap-3">
-                {sources.map((source) => (
-                  <li
-                    key={source.n}
-                    className={cn(
-                      'flex gap-3 rounded-lg p-2 text-sm transition-colors',
-                      activeCitation === source.n && 'bg-primary-soft',
-                    )}
-                  >
-                    <CitationChip
-                      n={source.n}
-                      active={activeCitation === source.n}
-                      onClick={() => setActiveCitation(source.n)}
-                    />
-                    <span className="min-w-0">
-                      <span className="block font-medium break-words">
-                        {source.source}, p. {source.page}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">“{source.quote}”</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </div>
+        <div className="grid gap-8 rounded-xl bg-surface p-3 sm:p-6">
+          {deckSlides.map((slide, position) => {
+            const sources = deckCitations.filter((citation) => slide.citations.includes(citation.n))
+            return (
+              <section
+                key={slide.id}
+                ref={(el) => {
+                  sections.current[position] = el
+                }}
+                data-index={position}
+                aria-label={`Slide ${position + 1}`}
+                className="mx-auto grid w-full max-w-[1180px] gap-3"
+              >
+                <SlideCanvas
+                  slide={slide}
+                  index={position + 1}
+                  total={deckSlides.length}
+                  onCitationClick={citeHandlers[position]}
+                  className="rounded-2xl shadow-card"
+                />
+                <div className="grid gap-2 px-1 text-sm">
+                  <p className="text-muted-foreground">
+                    <span className="font-medium text-foreground">Notes. </span>
+                    {slide.notes}
+                  </p>
+                  {sources.length > 0 && (
+                    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      {sources.map((source) => {
+                        const on = activeCitation === slide.id + source.n
+                        return (
+                          <li
+                            key={source.n}
+                            className={cn('flex items-center gap-1.5 rounded-md px-1', on && 'bg-primary-soft')}
+                          >
+                            <CitationChip
+                              n={source.n}
+                              active={on}
+                              onClick={() => setActiveCitation(slide.id + source.n)}
+                            />
+                            {source.source}, p. {source.page}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </section>
+            )
+          })}
         </div>
       </div>
 
       <ExportDialog open={exporting} onOpenChange={setExporting} deckTitle={title} />
+      {presenting && <SlidePresenter start={active} onClose={() => setPresenting(false)} />}
     </div>
   )
 }
