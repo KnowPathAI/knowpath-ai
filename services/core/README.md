@@ -39,7 +39,9 @@ Requires Java 21 (the Maven wrapper downloads Maven itself).
 
 Starting the app needs PostgreSQL. Defaults (override with env vars, see `application.yml`):
 `DB_URL=jdbc:postgresql://localhost:5432/knowpath`, `DB_USERNAME=knowpath`, `DB_PASSWORD=knowpath`.
-Until `infra/docker-compose.yml` exists (task S04), use any local PostgreSQL with that database.
+Start PostgreSQL with [infra/README.md](../../infra/README.md). If database, port or
+credentials change, export matching `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` in
+the shell running core; `infra/.env` is loaded only by Compose.
 Leave `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` empty in dev: a key pair is generated at startup.
 
 Once running: `/actuator/health`, `/swagger-ui/index.html`, `/.well-known/jwks.json`.
