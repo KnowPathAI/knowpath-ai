@@ -1,37 +1,42 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 // The screens that are shown while a deck or a video is being built, and after the job failed.
 // They are not reachable with ?step=, so the other Studio tests never opened them (review of 20/12).
 
-type Box = { x: number; y: number; width: number; height: number }
-
-async function boxOf(locator: Locator): Promise<Box> {
-  const box = await locator.boundingBox()
-  if (!box) throw new Error('element has no box')
-  return box
+// Every measurement is taken inside ONE page.evaluate: the subtitle row is replaced for each spoken line (it has a key) and
+// the "Retrying narration" alert shifts the layout, so boxes read one by one could belong to different moments or to a
+// node that no longer exists (review of 20/12). The caller polls until the layout is steady, and keeps every check.
+async function frameProblems(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const frame = document.querySelector<HTMLElement>('[data-testid="video-render-frame"]')
+    const caption = frame?.querySelector<HTMLElement>('[data-testid="video-caption"]')
+    const title = frame?.querySelector<HTMLElement>('p')
+    const wave = frame?.querySelector<HTMLElement>('[aria-hidden="true"]')
+    if (!frame || !caption || !title || !wave) return ['the render frame, title, waveform or subtitle row is missing']
+    const f = frame.getBoundingClientRect()
+    const parts = [
+      ['title', title.getBoundingClientRect()],
+      ['waveform', wave.getBoundingClientRect()],
+      ['subtitle', caption.getBoundingClientRect()],
+    ] as const
+    const problems: string[] = []
+    const cutOff = frame.scrollHeight - frame.clientHeight
+    if (cutOff > 1) problems.push(`the frame is ${cutOff}px too short for its content (something is cut off)`)
+    for (const [name, r] of parts)
+      if (r.left < f.left - 1 || r.right > f.right + 1 || r.top < f.top - 1 || r.bottom > f.bottom + 1)
+        problems.push(`the ${name} is not inside the frame`)
+    for (let i = 0; i < parts.length; i++)
+      for (let j = i + 1; j < parts.length; j++) {
+        const [nameA, a] = parts[i]!
+        const [nameB, b] = parts[j]!
+        if (!(a.bottom <= b.top + 1 || b.bottom <= a.top + 1)) problems.push(`the ${nameA} and the ${nameB} overlap`)
+      }
+    return problems
+  })
 }
 
-const inside = (inner: Box, outer: Box) =>
-  inner.x >= outer.x - 1 &&
-  inner.y >= outer.y - 1 &&
-  inner.x + inner.width <= outer.x + outer.width + 1 &&
-  inner.y + inner.height <= outer.y + outer.height + 1
-const apart = (a: Box, b: Box) => a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1
-
 async function checkVideoFrame(page: Page, when: string) {
-  const caption = page.getByTestId('video-caption')
-  const frame = caption.locator('xpath=ancestor::div[contains(@class,"bg-ink")][1]')
-  const title = frame.locator('p').first()
-  const wave = frame.locator('[aria-hidden="true"]').first()
-  const [f, t, w, c] = await Promise.all([boxOf(frame), boxOf(title), boxOf(wave), boxOf(caption)])
-  const clipped = await frame.evaluate((el) => el.scrollHeight - el.clientHeight)
-  expect(clipped, `${when}: the frame is tall enough for its content (nothing is cut off)`).toBeLessThanOrEqual(1)
-  expect(inside(t, f), `${when}: the title stays inside the frame`).toBe(true)
-  expect(inside(w, f), `${when}: the waveform stays inside the frame`).toBe(true)
-  expect(inside(c, f), `${when}: the subtitle stays inside the frame`).toBe(true)
-  expect(apart(t, w), `${when}: title and waveform do not overlap`).toBe(true)
-  expect(apart(w, c), `${when}: waveform and subtitle do not overlap`).toBe(true)
-  expect(apart(t, c), `${when}: title and subtitle do not overlap`).toBe(true)
+  await expect.poll(() => frameProblems(page), { message: when, timeout: 5000 }).toEqual([])
 }
 
 async function nothingLeavesTheScreen(page: Page, when: string) {
@@ -137,15 +142,23 @@ for (const [width, height] of [
       const generate = page.getByRole('button', { name: button })
       await generate.scrollIntoViewIfNeeded()
       await generate.click()
-      const title = page.getByRole('heading', { name: heading })
-      await expect(title).toBeVisible()
-      const metrics = await page.evaluate(() => {
-        const box = document.querySelector<HTMLElement>('[data-studio-scroll]')!
-        return { scrollTop: box.scrollTop, boxTop: box.getBoundingClientRect().top }
-      })
-      const titleBox = await boxOf(title)
-      expect(metrics.scrollTop, 'the scroll area is back at the top').toBe(0)
-      expect(titleBox.y, 'the title is not under the fixed bar').toBeGreaterThanOrEqual(metrics.boxTop - 1)
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+      await expect
+        .poll(
+          () =>
+            page.evaluate((text) => {
+              const box = document.querySelector<HTMLElement>('[data-studio-scroll]')
+              const title = [...document.querySelectorAll('h1')].find((h) => h.textContent?.trim() === text)
+              if (!box || !title) return ['the scroll area or the title is missing']
+              const problems: string[] = []
+              if (box.scrollTop !== 0) problems.push(`the scroll area is ${box.scrollTop}px down`)
+              if (title.getBoundingClientRect().top < box.getBoundingClientRect().top - 1)
+                problems.push('the title is under the fixed bar')
+              return problems
+            }, heading),
+          { timeout: 5000 },
+        )
+        .toEqual([])
     })
   }
 }

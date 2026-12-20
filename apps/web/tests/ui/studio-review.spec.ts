@@ -86,12 +86,12 @@ test('slide rail: scrolls inside its own box below xl and collapses without keep
     expect(left).toBeGreaterThan(0)
   }
   const firstSlide = page.getByRole('region', { name: 'Slide 1' })
-  const before = await firstSlide.boundingBox()
+  const topOfFirstSlide = () => firstSlide.evaluate((el) => el.getBoundingClientRect().y)
+  const before = await topOfFirstSlide()
   await page.getByRole('button', { name: 'Collapse slide list' }).click()
   await expect(nav).toBeHidden()
   if (width < 1280) {
-    const after = await firstSlide.boundingBox()
-    expect(after!.y, 'collapsing the rail below xl frees its row').toBeLessThan(before!.y)
+    await expect.poll(topOfFirstSlide, { message: 'collapsing the rail below xl frees its row' }).toBeLessThan(before)
   }
 })
 
