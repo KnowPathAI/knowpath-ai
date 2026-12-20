@@ -46,11 +46,16 @@ export function InviteMemberDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        if (sending) return
         if (!next) form.reset()
         onOpenChange(next)
       }}
     >
-      <DialogContent title="Invite a member" description="They get an email with a link to join this workspace.">
+      <DialogContent
+        closeDisabled={sending}
+        title="Invite a member"
+        description="They get an email with a link to join this workspace."
+      >
         <form onSubmit={form.handleSubmit(submit)} className="grid gap-4" noValidate>
           <FormField
             control={form.control}

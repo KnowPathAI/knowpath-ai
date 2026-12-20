@@ -11,7 +11,7 @@ import { Icon } from '@/components/ui/icon'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, THead, TR, TH, TD } from '@/components/ui/table'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { EmptyState } from '@/components/shared/empty-state'
 import { MemberRow } from '@/components/shared/member-row'
@@ -23,10 +23,33 @@ import { InviteMemberDialog } from '../InviteMemberDialog'
 
 export type SettingsTab = 'general' | 'members'
 
-function GeneralTab({ state, retry }: { state: MockState; retry: () => void }) {
+type Profile = { name: string; description: string }
+
+// In the "empty" demo state only the owner is shown; people invited in this session still appear.
+const hiddenIds = new Set(initialMembers.filter((member) => member.role !== 'owner').map((member) => member.id))
+function visibleMembers(members: Member[], state: MockState) {
+  return state === 'empty' ? members.filter((member) => !hiddenIds.has(member.id)) : members
+}
+
+function GeneralTab({
+  state,
+  retry,
+  saved,
+  setSaved,
+  draft,
+  setDraft,
+}: {
+  state: MockState
+  retry: () => void
+  saved: Profile
+  setSaved: (profile: Profile) => void
+  draft: Profile
+  setDraft: (profile: Profile) => void
+}) {
   const navigate = useNavigate()
-  const [name, setName] = useState(workspaceInfo.name)
-  const [description, setDescription] = useState(workspaceInfo.description)
+  const { name, description } = draft
+  const setName = (value: string) => setDraft({ ...draft, name: value })
+  const setDescription = (value: string) => setDraft({ ...draft, description: value })
   const [deleteOpen, setDeleteOpen] = useState(false)
   const loading = state === 'loading'
   // A failed load must not show fixture data as if it were real, nor allow saving it.
@@ -62,7 +85,7 @@ function GeneralTab({ state, retry }: { state: MockState; retry: () => void }) {
             <>
               <SettingRow title="Logo" description="PNG or JPG, under 2 MB">
                 <div className="flex items-center gap-3">
-                  <Avatar name={name || workspaceInfo.name} size="lg" className="rounded-lg" />
+                  <Avatar name={name || saved.name} size="lg" className="rounded-lg" />
                   <Button
                     variant="outline"
                     size="sm"
@@ -73,12 +96,21 @@ function GeneralTab({ state, retry }: { state: MockState; retry: () => void }) {
                 </div>
               </SettingRow>
               <SettingRow title="Name">
-                <Input
-                  aria-label="Name"
-                  className="w-full sm:w-80"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
+                <div className="grid gap-1.5">
+                  <Input
+                    aria-label="Name"
+                    aria-invalid={!name.trim() || undefined}
+                    aria-describedby={!name.trim() ? 'workspace-name-error' : undefined}
+                    className="w-full sm:w-80"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                  {!name.trim() && (
+                    <p id="workspace-name-error" className="text-xs text-danger">
+                      Enter a workspace name.
+                    </p>
+                  )}
+                </div>
               </SettingRow>
               <SettingRow title="Description" description="Optional">
                 <Input
@@ -96,13 +128,20 @@ function GeneralTab({ state, retry }: { state: MockState; retry: () => void }) {
             variant="outline"
             disabled={locked}
             onClick={() => {
-              setName(workspaceInfo.name)
-              setDescription(workspaceInfo.description)
+              setDraft(saved)
             }}
           >
             Cancel
           </Button>
-          <Button disabled={locked || !name.trim()} onClick={() => toast.success('Workspace saved')}>
+          <Button
+            disabled={locked || !name.trim()}
+            onClick={() => {
+              const next = { name: name.trim(), description: description.trim() }
+              setSaved(next)
+              setDraft(next)
+              toast.success('Workspace saved')
+            }}
+          >
             Save changes
           </Button>
         </div>
@@ -124,7 +163,7 @@ function GeneralTab({ state, retry }: { state: MockState; retry: () => void }) {
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         title="Delete this workspace?"
-        description={`"${workspaceInfo.name}" and everything in it will be removed. This cannot be undone.`}
+        description={`"${saved.name}" and everything in it will be removed. This cannot be undone.`}
         confirmLabel="Delete workspace"
         destructive
         onConfirm={() => {
@@ -137,12 +176,16 @@ function GeneralTab({ state, retry }: { state: MockState; retry: () => void }) {
 }
 
 function Perm({ label, editor, viewer }: { label: string; editor: boolean; viewer: boolean }) {
-  const mark = (on: boolean, who: string) =>
-    on ? (
-      <Icon icon={Check} className="mx-auto text-success" aria-label={`${who} can`} />
-    ) : (
-      <Icon icon={Minus} className="mx-auto text-muted-foreground" aria-label={`${who} cannot`} />
-    )
+  const mark = (on: boolean, who: string) => (
+    <>
+      {on ? (
+        <Icon icon={Check} className="mx-auto text-success" />
+      ) : (
+        <Icon icon={Minus} className="mx-auto text-muted-foreground" />
+      )}
+      <span className="sr-only">{`${who} ${on ? 'can' : 'cannot'}`}</span>
+    </>
+  )
   return (
     <TR>
       <TD>{label}</TD>
@@ -166,7 +209,7 @@ function MembersTab({
   const [inviteOpen, setInviteOpen] = useState(false)
   const [removing, setRemoving] = useState<Member>()
 
-  const visible = state === 'empty' ? members.filter((member) => member.role === 'owner') : members
+  const visible = visibleMembers(members, state)
   const alone = visible.length <= 1
   const pendingCount = visible.filter((member) => member.status === 'pending').length
 
@@ -275,7 +318,7 @@ function MembersTab({
       <InviteMemberDialog
         open={inviteOpen}
         onOpenChange={setInviteOpen}
-        existingEmails={members.map((member) => member.email.toLowerCase())}
+        existingEmails={visible.map((member) => member.email.toLowerCase())}
         onInvite={({ email, role }) => {
           setMembers((items) => [
             ...items,
@@ -314,6 +357,9 @@ export function WorkspaceSettingsPage({ tab }: { tab: SettingsTab }) {
   const { search } = useLocation()
   // Members live here so the count in the tab and the list stay in sync when switching tabs.
   const [members, setMembers] = useState<Member[]>(initialMembers)
+  // Saved baseline and the unsaved draft live here so switching tabs keeps both.
+  const [saved, setSaved] = useState<Profile>({ name: workspaceInfo.name, description: workspaceInfo.description })
+  const [draft, setDraft] = useState<Profile>(saved)
 
   return (
     <div className="mx-auto grid max-w-[900px] grid-cols-[minmax(0,1fr)] gap-6 p-4 sm:p-8">
@@ -334,16 +380,17 @@ export function WorkspaceSettingsPage({ tab }: { tab: SettingsTab }) {
           <TabsTrigger value="members">
             Members{' '}
             <Badge tone="info" className="ml-1 h-5">
-              {members.length}
+              {visibleMembers(members, state).length}
             </Badge>
           </TabsTrigger>
         </TabsList>
+        <TabsContent value="general" className="mt-6">
+          <GeneralTab state={state} retry={retry} saved={saved} setSaved={setSaved} draft={draft} setDraft={setDraft} />
+        </TabsContent>
+        <TabsContent value="members" className="mt-6">
+          <MembersTab state={state} retry={retry} members={members} setMembers={setMembers} />
+        </TabsContent>
       </Tabs>
-      {tab === 'general' ? (
-        <GeneralTab state={state} retry={retry} />
-      ) : (
-        <MembersTab state={state} retry={retry} members={members} setMembers={setMembers} />
-      )}
     </div>
   )
 }
