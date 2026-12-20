@@ -23,12 +23,15 @@ import { InviteMemberDialog } from '../InviteMemberDialog'
 
 export type SettingsTab = 'general' | 'members'
 
-function GeneralTab({ state }: { state: MockState }) {
+function GeneralTab({ state, retry }: { state: MockState; retry: () => void }) {
   const navigate = useNavigate()
   const [name, setName] = useState(workspaceInfo.name)
   const [description, setDescription] = useState(workspaceInfo.description)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const loading = state === 'loading'
+  // A failed load must not show fixture data as if it were real, nor allow saving it.
+  const failed = state === 'error'
+  const locked = loading || failed
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -43,6 +46,17 @@ function GeneralTab({ state }: { state: MockState }) {
               <Skeleton className="h-10" />
               <Skeleton className="h-10" />
               <Skeleton className="h-10" />
+            </div>
+          ) : failed ? (
+            <div className="grid gap-3 py-4">
+              <Alert tone="danger" title="Could not load workspace settings">
+                Check your connection and try again.
+              </Alert>
+              <div>
+                <Button variant="outline" size="sm" onClick={retry}>
+                  Try again
+                </Button>
+              </div>
             </div>
           ) : (
             <>
@@ -80,7 +94,7 @@ function GeneralTab({ state }: { state: MockState }) {
         <div className="flex flex-wrap justify-end gap-2 rounded-b-xl border-t border-border bg-surface px-5 py-3">
           <Button
             variant="outline"
-            disabled={loading}
+            disabled={locked}
             onClick={() => {
               setName(workspaceInfo.name)
               setDescription(workspaceInfo.description)
@@ -88,7 +102,7 @@ function GeneralTab({ state }: { state: MockState }) {
           >
             Cancel
           </Button>
-          <Button disabled={loading || !name.trim()} onClick={() => toast.success('Workspace saved')}>
+          <Button disabled={locked || !name.trim()} onClick={() => toast.success('Workspace saved')}>
             Save changes
           </Button>
         </div>
@@ -101,7 +115,7 @@ function GeneralTab({ state }: { state: MockState }) {
             Removes all sources, wiki and generated content. This cannot be undone.
           </p>
         </div>
-        <Button variant="outline" className="text-danger" disabled={loading} onClick={() => setDeleteOpen(true)}>
+        <Button variant="outline" className="text-danger" disabled={locked} onClick={() => setDeleteOpen(true)}>
           <Icon icon={Trash2} /> Delete workspace
         </Button>
       </Card>
@@ -326,7 +340,7 @@ export function WorkspaceSettingsPage({ tab }: { tab: SettingsTab }) {
         </TabsList>
       </Tabs>
       {tab === 'general' ? (
-        <GeneralTab state={state} />
+        <GeneralTab state={state} retry={retry} />
       ) : (
         <MembersTab state={state} retry={retry} members={members} setMembers={setMembers} />
       )}
