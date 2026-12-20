@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { jobSteps, useMockJob } from '@/hooks/use-mock-job'
+import { withoutState } from '@/hooks/without-state'
 import { decks, videoCues, voices } from '@/mocks/account-generation'
 import { cn } from 'cn'
 import { BuildHeader } from './BuildHeader'
@@ -86,7 +87,7 @@ export function VideoGenerateStep({
               variant="outline"
               size="sm"
               onClick={() => {
-                if (failing) setParams({}, { replace: true })
+                if (failing) setParams(withoutState, { replace: true })
                 else start()
               }}
             >
@@ -101,27 +102,37 @@ export function VideoGenerateStep({
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="grid w-full gap-3" style={{ maxWidth: 'max(320px, calc((100vh - 26rem) * 16 / 9))' }}>
-          <div className="relative flex aspect-video flex-col items-center justify-center gap-6 overflow-hidden rounded-2xl bg-ink px-8 text-ink-foreground">
-            <p className="text-center text-xl font-semibold sm:text-3xl">{deck.title}</p>
-            <div aria-hidden className="flex h-14 items-center gap-1">
-              {WAVE.map((height, index) => (
-                <span
-                  key={index}
-                  className={cn('w-1.5 rounded-full bg-primary', narrating ? 'animate-pulse' : 'opacity-30')}
-                  style={{
-                    height: `${narrating ? height : 20}%`,
-                    animationDelay: `${(index % 7) * 90}ms`,
-                    animationDuration: '700ms',
-                  }}
-                />
-              ))}
+          {/* Rows in normal flow, never overlays: on a narrow screen the frame grows (min-h) instead of stacking the subtitle on the title or the waveform. */}
+          <div className="relative flex min-h-60 flex-col overflow-hidden rounded-2xl bg-ink px-6 py-4 text-ink-foreground sm:aspect-video sm:min-h-0 sm:px-8">
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 sm:gap-6">
+              <p className="text-center text-lg font-semibold sm:text-3xl">{deck.title}</p>
+              <div aria-hidden className="flex h-14 w-full max-w-[17rem] items-center justify-center gap-0.5 sm:gap-1">
+                {WAVE.map((height, index) => (
+                  <span
+                    key={index}
+                    className={cn(
+                      'max-w-1.5 min-w-0 flex-1 rounded-full bg-primary',
+                      narrating ? 'animate-pulse' : 'opacity-30',
+                    )}
+                    style={{
+                      height: `${narrating ? height : 20}%`,
+                      animationDelay: `${(index % 7) * 90}ms`,
+                      animationDuration: '700ms',
+                    }}
+                  />
+                ))}
+              </div>
             </div>
-            {options.subtitles && spoken > 0 && (
+            {options.subtitles && (
               <p
-                key={current.start}
-                className="absolute inset-x-6 bottom-5 mx-auto w-fit max-w-[90%] animate-in rounded-lg bg-ink/80 px-3 py-1.5 text-center text-sm duration-300 fade-in"
+                key={spoken > 0 ? current.start : 'idle'}
+                data-testid="video-caption"
+                className={cn(
+                  'mx-auto min-h-9 w-fit max-w-full rounded-lg px-3 py-1.5 text-center text-sm',
+                  spoken > 0 && 'animate-in bg-ink-foreground/10 duration-300 fade-in',
+                )}
               >
-                {current.text}
+                {spoken > 0 ? current.text : ''}
               </p>
             )}
           </div>
