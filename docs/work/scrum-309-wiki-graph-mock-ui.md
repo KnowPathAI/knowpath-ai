@@ -6,7 +6,7 @@
 | PR               | https://github.com/KnowPathAI/knowpath-ai/pull/32                 |
 | Người làm docs   | Hải Đăng                                                          |
 | Người review     | Từ Phúc Nguyên, Dương Hồng Minh                                    |
-| Version hiện tại | 5                                                                 |
+| Version hiện tại | 6                                                                 |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                     |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------- |
@@ -15,6 +15,7 @@
 | 3       | 2026-12-19 | Hải Đăng       | Sửa hai review PR #32: giữ nguyên Markdown, hoàn thành wikilink, toolbar, vùng đọc/cuộn, diff và canvas graph; xác nhận dependency |
 | 4       | 2026-12-20 | Hải Đăng       | Sửa test caret theo review lại, đồng bộ dev sau #24 và ghi kết quả kiểm tra |
 | 5       | 2026-12-20 | Hải Đăng       | Xử lý cảnh báo Fast Refresh, chunk build, môi trường màu Playwright và pool unit test Windows |
+| 6       | 2026-12-20 | Hải Đăng       | Khôi phục spec Wiki/Graph theo review tại f2b1ca4, bỏ ignore mã nguồn test và kiểm chứng checkout sạch |
 
 ## 1. Task làm gì
 
@@ -116,6 +117,14 @@ Kiểm tra khi sửa review ngày 19/12/2026 (thay cho số liệu bố cục �
 - Playwright luôn đặt `FORCE_COLOR=1` cho worker và web server. Bỏ biến `NO_COLOR` thừa kế trong tiến trình cấu hình test để tránh hai chỉ dẫn màu xung đột; không sửa môi trường máy hay tắt cảnh báo Node.
 - `npm run format:check`, `npm run lint`, `npm run build` qua và không còn cảnh báo. Kiểm tra console và `pageerror` khi mở 51 route trên Chromium không có thông báo warning/error.
 - `npm run test:ui -- --workers=4 --max-failures=1` qua 140/140 ca trên năm viewport, không có cảnh báo màu hay lỗi runtime. Kết quả này thay cho những cảnh báo và lỗi công cụ ghi ở các lượt trước.
+
+### Review lại tại `f2b1ca4` — khôi phục test hồi quy
+
+- Review ngày 20/12 xác nhận caret chạy trên macOS và yêu cầu đưa bộ test tái hiện trở lại PR theo coding-rules mục 2. Theo yêu cầu mới, bỏ dòng `/tests/` đã thêm khi loại test khỏi PR; tiếp tục ignore `test-results/` và `playwright-report/` vì đây là đầu ra sinh tự động.
+- `98d655a`: bỏ ignore mã nguồn test. `77645df`: khôi phục nguyên văn `tests/ui/wiki-graph.spec.ts` từ `a1e9afa`, gồm `setSelectionRange(0, 0)` và năm lần ArrowRight; không sửa logic editor.
+- Kiểm chứng trong worktree mới `knowpath-ai-pr32-verify` tại `77645df`, không dùng file spec hay `node_modules` cục bộ của nhánh làm việc. `npm ci` cài lại từ lockfile; npm audit báo bốn advisory mức low, không đổi dependency trong lần sửa review này.
+- `npx playwright test tests/ui/wiki-graph.spec.ts --list` liệt kê 60 ca trên năm viewport. Format và lint qua không cảnh báo; `npm test` qua 24 file, 73/73 ca. Phiên này chạy Chromium Windows, không xác nhận bằng một lượt chạy macOS mới.
+- `npm run test:ui -- --workers=2` trên checkout sạch qua 140/140 ca, gồm toàn bộ 60 ca Wiki/Graph; bước web server chạy `npm run build` thành công, không có cảnh báo build/runtime. `git diff --check` qua. Cập nhật mô tả PR theo kết quả này, bỏ số liệu cũ 70 unit test/139–140 UI test và cảnh báo đã được xử lý.
 
 ## 5. PR
 
