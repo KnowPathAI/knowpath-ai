@@ -3,6 +3,7 @@
 | Thông tin | Nội dung |
 |---|---|
 | Task | [SCRUM-310](https://bro73.atlassian.net/browse/SCRUM-310) |
+| PR | [#37](https://github.com/KnowPathAI/knowpath-ai/pull/37) |
 | Người làm docs | Phạm Đăng Khoa |
 | Người review | Hải Đăng, Từ Phúc Nguyên |
 | Version hiện tại | 2 |
@@ -41,7 +42,11 @@ Codex hỗ trợ viết code và tài liệu. Kết quả được đối chiế
 - Người phụ trách xác nhận đã kiểm tra thủ công sáu màn hình trước khi yêu cầu push và mở PR.
 - Gitleaks 8.30.1 quét các file thay đổi của task và lịch sử HEAD: không phát hiện secret. Quét toàn bộ working directory có báo chuỗi API key demo trong KpaPage.tsx của UI kit hiện có, ngoài phạm vi task.
 
+## PR
+
+[PR #37](https://github.com/KnowPathAI/knowpath-ai/pull/37) vào `dev` chứa frontend, kiểm thử và hai tài liệu của SCRUM-310. Đã request Hải Đăng và Từ Phúc Nguyên review.
+
 ## Còn mở
 
 - Nối API, chấm tự luận, AI Feynman và lịch FSRS khi triển khai tính năng sau LLD.
-- Bàn giao PR và Evidence sau khi người phụ trách xem bản mock.
+- Chờ reviewer duyệt PR và merge theo quy trình dự án.
