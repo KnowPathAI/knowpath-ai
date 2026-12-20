@@ -8,6 +8,9 @@ import { Chart, Net } from './SlideDiagrams'
 import { Lines, Split, Stack, Title } from './SlideLayout'
 import { cq } from './slide-units'
 
+// "High bias: too simple (underfits)" -> "too simple"; falls back to the whole text if the format changes.
+const detail = (text = '') => (text.split(': ')[1] ?? text).replace(/ \(.*\)/, '')
+
 // One slide drawn with plain components, sized with container units so it scales from thumbnail to full screen.
 function SlideCanvasImpl({
   slide,
@@ -62,8 +65,8 @@ function SlideCanvasImpl({
           <Title>{slide.title}</Title>
           <div className="grid grid-cols-2" style={{ gap: cq(5) }}>
             {[
-              { k: 'High bias', t: a!.split(': ')[1]!.replace(/ \(.*\)/, ''), s: 'underfitting' },
-              { k: 'High variance', t: b!.split(': ')[1]!.replace(/ \(.*\)/, ''), s: 'overfitting' },
+              { k: 'High bias', t: detail(a), s: 'underfitting' },
+              { k: 'High variance', t: detail(b), s: 'overfitting' },
             ].map((x) => (
               <div key={x.k} className="border-t border-foreground/15" style={{ paddingTop: cq(1.6) }}>
                 <p className="text-muted-foreground" style={{ fontSize: cq(1.6) }}>
@@ -79,7 +82,7 @@ function SlideCanvasImpl({
             ))}
           </div>
           <p className="flex items-center text-primary" style={{ fontSize: cq(2.1), gap: cq(1) }}>
-            <Icon icon={Check} />
+            <Icon icon={Check} className="size-[2.1cqw]" />
             {c}
           </p>
         </Stack>
@@ -161,7 +164,7 @@ function SlideCanvasImpl({
                 style={{ gap: cq(1.6), padding: `${cq(1.1)} 0`, fontSize: cq(2.1) }}
               >
                 <span className="text-primary">
-                  <Icon icon={Check} />
+                  <Icon icon={Check} className="size-[2.1cqw]" />
                 </span>
                 {t}
               </li>
