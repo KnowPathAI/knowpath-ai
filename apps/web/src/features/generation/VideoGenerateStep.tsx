@@ -101,11 +101,11 @@ export function VideoGenerateStep({
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="grid w-full gap-3" style={{ maxWidth: 'max(320px, calc((100vh - 26rem) * 16 / 9))' }}>
-          {/* Rows in normal flow, never overlays: on a narrow screen the frame grows (min-h) instead of stacking the subtitle on the title or the waveform. */}
-          <div className="relative flex min-h-60 flex-col overflow-hidden rounded-2xl bg-ink px-6 py-4 text-ink-foreground sm:aspect-video sm:min-h-0 sm:px-8">
+        <div className="grid w-full gap-3" style={{ maxWidth: 'max(26rem, calc((100vh - 26rem) * 16 / 9))' }}>
+          {/* Rows in normal flow, never overlays. The frame is 16:9 but never shorter than its content (min-h-60): the width is capped by the window height, so a low window would otherwise cut the subtitle off. min-w-0 stops aspect-ratio + min-height from widening the frame past its column. */}
+          <div className="relative flex min-h-60 min-w-0 flex-col overflow-hidden rounded-2xl bg-ink px-6 py-4 text-ink-foreground sm:aspect-video sm:px-8">
             <div className="flex flex-1 flex-col items-center justify-center gap-4 sm:gap-6">
-              <p className="text-center text-lg font-semibold sm:text-3xl">{deck.title}</p>
+              <p className="text-center text-lg font-semibold sm:text-2xl lg:text-3xl">{deck.title}</p>
               <div aria-hidden className="flex h-14 w-full max-w-[17rem] items-center justify-center gap-0.5 sm:gap-1">
                 {WAVE.map((height, index) => (
                   <span
