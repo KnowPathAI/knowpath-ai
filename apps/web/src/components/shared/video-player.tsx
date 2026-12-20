@@ -95,32 +95,35 @@ export function VideoPlayer({
       <div
         role="group"
         aria-label={`${title} player`}
-        className="relative flex aspect-video flex-col items-center justify-center gap-5 overflow-hidden rounded-2xl bg-ink px-6 text-ink-foreground"
+        className="relative flex min-h-56 flex-col overflow-hidden rounded-2xl bg-ink px-6 py-4 text-ink-foreground sm:aspect-video sm:min-h-0"
       >
-        <p
-          className={cn(
-            'max-w-md text-center text-lg font-semibold transition-opacity sm:text-2xl',
-            playing && 'opacity-60',
-          )}
-        >
-          {title}
-        </p>
-        <Button
-          type="button"
-          variant="soft"
-          size="icon"
-          className={cn('size-14 rounded-full', playing && 'invisible')}
-          aria-label={ended ? 'Replay video' : 'Play video'}
-          onClick={toggle}
-        >
-          <Icon icon={ended ? RotateCcw : Play} size="lg" />
-        </Button>
-        {captions && cue && (
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 sm:gap-5">
           <p
-            key={cue.start}
-            className="absolute inset-x-4 bottom-4 mx-auto w-fit max-w-[90%] animate-in rounded-lg bg-ink/80 px-3 py-1.5 text-center text-sm text-ink-foreground duration-200 fade-in"
+            className={cn(
+              'max-w-md text-center text-lg font-semibold transition-opacity sm:text-2xl',
+              playing && 'opacity-60',
+            )}
           >
-            {cue.text}
+            {title}
+          </p>
+          <Button
+            type="button"
+            variant="soft"
+            size="icon"
+            className={cn('size-14 rounded-full', playing && 'invisible')}
+            aria-label={ended ? 'Replay video' : 'Play video'}
+            onClick={toggle}
+          >
+            <Icon icon={ended ? RotateCcw : Play} size="lg" />
+          </Button>
+        </div>
+        {/* A normal row under the controls (not absolute), so a subtitle can never sit on top of the Play button. */}
+        {captions && (
+          <p
+            key={cue?.start}
+            className="mx-auto min-h-9 w-fit max-w-full animate-in rounded-lg bg-ink-foreground/10 px-3 py-1.5 text-center text-sm duration-200 fade-in"
+          >
+            {cue?.text}
           </p>
         )}
       </div>
