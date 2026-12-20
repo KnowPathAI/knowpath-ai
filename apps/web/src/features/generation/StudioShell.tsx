@@ -25,10 +25,10 @@ export function StudioShell() {
               Video
             </NavLink>
           </nav>
-          {/* Own row below sm so the page actions never leave the screen; beside the tabs from sm up. */}
+          {/* Own row below md so the page actions never leave the screen; beside the tabs from md up, where the labels fit. */}
           <div
             ref={setSlot}
-            className="flex min-w-0 basis-full items-center justify-between gap-3 sm:flex-1 sm:basis-0"
+            className="flex min-w-0 basis-full items-center justify-between gap-3 md:flex-1 md:basis-0"
           />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">

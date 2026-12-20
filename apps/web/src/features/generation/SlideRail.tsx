@@ -50,7 +50,7 @@ export function SlideRail({
               onClick={() => onJump(position)}
               aria-label={`Slide ${position + 1}: ${slide.title}`}
               aria-current={position === active || undefined}
-              className="flex w-40 shrink-0 gap-1.5 text-left outline-none xl:w-full"
+              className="flex w-40 shrink-0 gap-1.5 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40 xl:w-full"
             >
               <span
                 className={cn(

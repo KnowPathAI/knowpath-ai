@@ -23,22 +23,49 @@ export function SlideReviewStep({ title, onRestart }: { title: string; onRestart
   const sections = useRef<(HTMLElement | null)[]>([])
   const citeHandlers = useMemo(() => deckSlides.map((slide) => (n: number) => setActiveCitation(slide.id + n)), [])
 
-  // The thumbnail of the slide nearest the middle of the view is the active one.
+  // The slide the person picked in the rail. It wins over the scroll position until they scroll themselves, because
+  // the last slides can never reach the reading line when the scroll area ends (a phone), so scrolling alone would
+  // leave the neighbour active and Present would open the wrong slide.
+  const picked = useRef<number | null>(null)
+
+  // Otherwise the active slide is the last one whose top has passed the reading line (the middle of the view, where glideTo centres a slide); at the very
+  // end of the scroll area it is the last slide.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const hit = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (hit) setActive(Number((hit.target as HTMLElement).dataset.index))
-      },
-      { rootMargin: '-30% 0px -50% 0px', threshold: [0, 0.5, 1] },
-    )
-    sections.current.forEach((el) => el && observer.observe(el))
-    return () => observer.disconnect()
+    let scroller: HTMLElement | null = sections.current[0]?.parentElement ?? null
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
+    if (!scroller) return
+    const box = scroller
+    const update = () => {
+      if (picked.current !== null) return
+      const line = box.getBoundingClientRect().top + box.clientHeight * 0.5
+      let current = 0
+      sections.current.forEach((el, position) => {
+        if (el && el.getBoundingClientRect().top <= line) current = position
+      })
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) current = deckSlides.length - 1
+      setActive(current)
+    }
+    const release = () => {
+      picked.current = null
+    }
+    box.addEventListener('scroll', update, { passive: true })
+    box.addEventListener('wheel', release, { passive: true })
+    box.addEventListener('touchstart', release, { passive: true })
+    box.addEventListener('pointerdown', release)
+    window.addEventListener('keydown', release)
+    update()
+    return () => {
+      box.removeEventListener('scroll', update)
+      box.removeEventListener('wheel', release)
+      box.removeEventListener('touchstart', release)
+      box.removeEventListener('pointerdown', release)
+      window.removeEventListener('keydown', release)
+    }
   }, [])
 
   const jump = (position: number) => {
+    picked.current = position
+    setActive(position)
     const el = sections.current[position]
     if (el) glideTo(el)
   }
@@ -51,18 +78,18 @@ export function SlideReviewStep({ title, onRestart }: { title: string; onRestart
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button variant="ghost" size="sm" aria-label="Start over" onClick={onRestart}>
-            <Icon icon={RefreshCw} /> <span className="max-sm:sr-only">Start over</span>
+            <Icon icon={RefreshCw} /> <span className="max-md:sr-only">Start over</span>
           </Button>
           <Button variant="outline" size="sm" aria-label="Make a video" asChild>
             <Link to="/studio/video?deck=deck-overfitting">
-              <Icon icon={Video} /> <span className="max-sm:sr-only">Make a video</span>
+              <Icon icon={Video} /> <span className="max-md:sr-only">Make a video</span>
             </Link>
           </Button>
           <Button variant="outline" size="sm" aria-label="Export" onClick={() => setExporting(true)}>
-            <Icon icon={Download} /> <span className="max-sm:sr-only">Export</span>
+            <Icon icon={Download} /> <span className="max-md:sr-only">Export</span>
           </Button>
           <Button size="sm" aria-label="Present" onClick={() => setPresenting(true)}>
-            <Icon icon={Play} /> <span className="max-sm:sr-only">Present</span>
+            <Icon icon={Play} /> <span className="max-md:sr-only">Present</span>
           </Button>
         </div>
       </StudioBar>
