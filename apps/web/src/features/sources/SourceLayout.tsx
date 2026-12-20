@@ -126,14 +126,18 @@ export function SourceLayout({ children }: { children: ReactNode }) {
           if (!open) setRemove(undefined)
         }}
         title="Delete source?"
-        description={`Remove “${remove?.name ?? ''}” from this library and search results?`}
+        description="Remove this source from the library and search results?"
         destructive
         confirmLabel="Delete"
         onConfirm={() => {
           setItems((prev) => prev.filter((item) => item.id !== remove?.id))
           toast.success('Source removed')
         }}
-      />
+      >
+        <p className="text-sm font-medium wrap-anywhere">
+          <bdi>{remove?.name}</bdi>
+        </p>
+      </ConfirmDialog>
     </LibraryContext.Provider>
   )
 }

@@ -84,3 +84,31 @@ test('retry a failed batch item and release the preview URL on close', async ({ 
     )
     .toBe(false)
 })
+
+test('long filenames fit the delete dialog from both queue and library', async ({ page }) => {
+  const name = 'a'.repeat(180) + '.md'
+  await page.goto('/sources/upload')
+  await expect(page.getByText('No uploads yet')).toBeVisible()
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name, mimeType: 'text/markdown', buffer: Buffer.from('notes') })
+  await expect(page.getByText('INDEXED', { exact: true })).toBeVisible()
+  const dialog = page.getByRole('alertdialog')
+  const checkDialog = async () => {
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText(name)
+    const { clientWidth, scrollWidth } = await dialog.evaluate((el) => ({
+      clientWidth: el.clientWidth,
+      scrollWidth: el.scrollWidth,
+    }))
+    expect.soft(scrollWidth).toBeLessThanOrEqual(clientWidth)
+  }
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  await checkDialog()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('link', { name: 'View library' }).click()
+  await page.getByRole('button', { name: 'Delete ' + name, exact: true }).click()
+  await checkDialog()
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0)
+})

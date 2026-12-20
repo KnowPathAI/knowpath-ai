@@ -5,13 +5,14 @@
 | Task | [SCRUM-307](https://bro73.atlassian.net/browse/SCRUM-307) |
 | PR | [#36](https://github.com/KnowPathAI/knowpath-ai/pull/36) |
 | Người làm docs | Dương Hồng Minh |
-| Người review | Hải Đăng |
-| Version hiện tại | 2 |
+| Người review | Hải Đăng, Từ Phúc Nguyên |
+| Version hiện tại | 3 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-17 | Dương Hồng Minh | Ghép ba màn hình với UI kit, mô phỏng xử lý file và kiểm thử trình duyệt |
 | 2 | 2026-12-18 | Dương Hồng Minh | Đồng bộ dev, kiểm tra lại 63 unit test và 100 lượt Playwright, thêm liên kết PR |
+| 3 | 2026-12-20 | Dương Hồng Minh | Sửa lỗi tràn tên file khi xác nhận xóa và thêm kiểm thử hồi quy |
 
 ## Kết quả
 
@@ -31,7 +32,13 @@ Codex hỗ trợ triển khai, viết test và tài liệu. Dùng Node 26.5.1 sa
 
 - `npm run format:check`, `npm run lint` và build đạt. Hai cảnh báo Fast Refresh cũ ở button và auth-context. Vite cảnh báo về kích thước bundle.
 - `npm test` đạt 63 test, gồm ba test tìm kiếm. Kiểm tra lọc không phân biệt hoa thường, khớp trích đoạn và chuỗi trống.
-- Kiểm tra bằng mắt ba màn hình ở 1366×768. `npm run test:ui` đạt 100/100 bài, gồm 20 lượt cho Sources. Playwright chạy trên Chromium từ 320×740 đến 1366×768, gồm tablet dọc và ngang.
+- Kiểm tra bằng mắt ba màn hình ở 1366×768. `npm run test:ui` đạt 105/105 bài, gồm 25 lượt cho Sources. Playwright chạy trên Chromium từ 320×740 đến 1366×768, gồm tablet dọc và ngang.
+
+## Xác nhận xóa file có tên dài
+
+Theo [góp ý trên #36](https://github.com/KnowPathAI/knowpath-ai/pull/36#discussion_r4991095964), thử tên gồm 180 chữ a và đuôi .md ở 320×740. Tên liền mạch khiến nội dung rộng 1.476 px trong hộp thoại rộng 288 px. Tách tên file khỏi mô tả và dùng `wrap-anywhere` để hiển thị đủ tên trên nhiều dòng.
+
+Playwright kiểm tra tên đầy đủ và hộp thoại không tràn ngang ở cả năm kích thước. Hủy xóa từ hàng đợi rồi xác nhận xóa từ thư viện.
 
 ## PR
 
