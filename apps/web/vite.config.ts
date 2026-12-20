@@ -21,6 +21,7 @@ export default defineConfig({
     },
   },
   test: {
+    pool: process.platform === 'win32' ? 'vmThreads' : 'forks',
     maxWorkers: 2,
     environment: 'jsdom',
     globals: true,
