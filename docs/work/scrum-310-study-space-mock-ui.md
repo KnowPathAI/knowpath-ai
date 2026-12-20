@@ -6,12 +6,13 @@
 | PR | [#37](https://github.com/KnowPathAI/knowpath-ai/pull/37) |
 | Người làm docs | Phạm Đăng Khoa |
 | Người review | Hải Đăng, Từ Phúc Nguyên |
-| Version hiện tại | 2 |
+| Version hiện tại | 3 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-20 | Phạm Đăng Khoa | Sáu màn hình mock và luồng mở khóa quiz |
 | 2 | 2026-12-20 | Phạm Đăng Khoa | Bổ sung mastery và lịch sử trong phiên, kiểm tra form, nguồn và responsive 320 px |
+| 3 | 2026-12-20 | Phạm Đăng Khoa | Ghi lệnh và kết quả kiểm tra lại, đồng bộ phạm vi nghiệm thu và reviewer trong description Jira |
 
 ## Task làm gì
 
@@ -31,7 +32,20 @@ Codex hỗ trợ viết code và tài liệu. Kết quả được đối chiế
 | React provider giữ trạng thái trong Study Space | Lưu localStorage | Theo cách mock cùng sprint, giữ phiên qua điều hướng | Reload hoặc rời Study Space sẽ reset |
 | Phản hồi Feynman cố định có nhãn mẫu | Gọi model | Mock giao diện theo Sprint 0 | Chỉ bài mẫu có phản hồi |
 
+Description Jira đã đồng bộ phạm vi sáu màn hình, ngưỡng mở khóa 80%, giới hạn bản mock và hai reviewer Hải Đăng, Từ Phúc Nguyên. Phạm vi được mở rộng để review đủ sáu nhóm output trong cùng luồng học.
+
 ## Kiểm tra đã chạy
+
+Kiểm tra lại ngày 2026-12-20, chạy từ `apps/web` trừ các lệnh Git chạy ở gốc repo:
+
+| Lệnh | Kết quả |
+|---|---|
+| `npm test` | 18 file, 60/60 unit test đạt |
+| `npm run lint` | Đạt; 3 cảnh báo Fast Refresh ở auth context, button và StudySession |
+| `npm run format:check` | Tất cả file khớp Prettier |
+| `npm run test:ui -- tests/ui/study.spec.ts tests/ui/layout.spec.ts` | 35/35 đạt trên 5 viewport; web server tự chạy `npm run build` thành công, còn cảnh báo bundle vượt 500 kB |
+| `git diff --check` | Đạt |
+| `git fetch origin` và `git merge-base --is-ancestor origin/dev HEAD` | Nhánh chứa phiên bản `dev` mới nhất tại thời điểm bàn giao |
 
 - Build TypeScript/Vite thành công. Vite cảnh báo bundle vượt 500 kB.
 - 60 unit test hiện có đạt.
