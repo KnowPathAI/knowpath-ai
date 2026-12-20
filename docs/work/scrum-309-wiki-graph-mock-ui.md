@@ -6,13 +6,14 @@
 | PR               | https://github.com/KnowPathAI/knowpath-ai/pull/32                 |
 | Người làm docs   | Hải Đăng                                                          |
 | Người review     | Từ Phúc Nguyên, Dương Hồng Minh                                    |
-| Version hiện tại | 3                                                                 |
+| Version hiện tại | 4                                                                 |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                     |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------- |
 | 1       | 2026-12-17 | Hải Đăng       | Mock Wiki editor, revision, graph, lint; ghi quyết định và kiểm tra của task |
 | 2       | 2026-12-17 | Hải Đăng       | Mở rộng vùng đọc Wiki, căn cùng header và kiểm tra lại theo góp ý UI         |
 | 3       | 2026-12-19 | Hải Đăng       | Sửa hai review PR #32: giữ nguyên Markdown, hoàn thành wikilink, toolbar, vùng đọc/cuộn, diff và canvas graph; xác nhận dependency |
+| 4       | 2026-12-20 | Hải Đăng       | Sửa test caret theo review lại, đồng bộ dev sau #24 và ghi kết quả kiểm tra |
 
 ## 1. Task làm gì
 
@@ -97,6 +98,14 @@ Kiểm tra khi sửa review ngày 19/12/2026 (thay cho số liệu bố cục �
 | `npm run test:ui -- tests/ui/wiki-graph.spec.ts tests/ui/layout.spec.ts` | Sau sửa cuối: 70/70 ca qua, gồm toàn bộ Wiki/Graph và layout các route ở 320/390/768/1024/1366px, sáng/tối; 70 ca UI ngoài phạm vi này đã qua ở lượt toàn repo |
 | Kiểm tra ảnh và kích thước canvas | Xem desktop/tablet ở sáng/tối, reader 1920px, graph 320/390/768/1920px, Links và panel phải; tại 320×740 canvas cao 461/683px vùng nội dung, nhãn không bị thu nhỏ theo toàn đồ thị |
 | Impeccable layout detector, `git diff --check` | Qua, không có finding tự động |
+
+### Review lại tại `7b884f8` — xử lý ngày 20/12/2026
+
+- Đã đọc lại toàn bộ ba review và ba inline comment của PR #32. Review mới xác nhận hai lỗi nội dung Markdown đã được sửa; yêu cầu còn lại là test đặt caret và đồng bộ `dev` sau #24.
+- `cf4d7ad`: áp dụng đúng suggestion, dùng `setSelectionRange(0, 0)` thay `Control+Home`, giữ năm lần `ArrowRight` và các assertion completion. Không thay logic editor. Ca hồi quy qua cả năm viewport trên Chromium Windows; phiên này không có máy macOS để chạy lại.
+- `b6a72cf`: merge `origin/dev` tại `540f3c4` sau PR #24, không conflict; không rebase hay force-push. Không còn commit `origin/dev` nào thiếu trên nhánh.
+- Format, lint và build qua; còn hai cảnh báo Fast Refresh cũ và cảnh báo chunk lớn. Unit test qua 23 file, 70/70 test với `npm test -- --pool=vmThreads`; tiến trình pool mặc định bị treo trên Windows và đã được dừng.
+- Sau merge, `npx playwright test --workers=2` qua toàn bộ 140/140 ca ở năm viewport, gồm sáng/tối và ca caret đã sửa. Lượt gọi `npm run test:ui -- --workers=4` trước đó thoát mã 1 mà không có chẩn đoán; kết quả toàn bộ ở đây là lượt chạy hai worker. `git diff --check` qua.
 
 ## 5. PR
 
