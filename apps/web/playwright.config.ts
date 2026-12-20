@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test'
 
+// Playwright forces color in its workers and web server; avoid conflicting inherited settings.
+delete process.env.NO_COLOR
+
 export default defineConfig({
   testDir: './tests/ui',
   fullyParallel: true,
