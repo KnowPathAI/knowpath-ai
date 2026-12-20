@@ -19,7 +19,7 @@ export function SlideRail({
 }) {
   const label = open ? 'Collapse slide list' : 'Show slide list'
   return (
-    <div className="grid gap-2 overflow-hidden xl:sticky xl:top-3">
+    <div className="grid min-w-0 gap-2 overflow-hidden xl:sticky xl:top-3">
       <Button
         variant="ghost"
         size="sm"
@@ -33,13 +33,14 @@ export function SlideRail({
       </Button>
       <div
         className={cn(
-          'transition-opacity duration-200 xl:w-[168px]',
-          open ? 'opacity-100 delay-100' : 'invisible opacity-0',
+          'min-w-0 transition-opacity duration-200 xl:w-[168px]',
+          open ? 'opacity-100 delay-100' : 'invisible max-h-0 overflow-hidden opacity-0',
         )}
         aria-hidden={!open}
       >
         <nav
           aria-label="Slides"
+          data-scroll-x
           className="flex gap-2 overflow-x-auto p-1 xl:max-h-[calc(100vh-9rem)] xl:flex-col xl:overflow-x-hidden xl:overflow-y-auto"
         >
           {deckSlides.map((slide, position) => (

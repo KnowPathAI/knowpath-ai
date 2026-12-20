@@ -69,7 +69,7 @@ export function SlideReviewStep({ title, onRestart }: { title: string; onRestart
 
       <div
         className={cn(
-          'grid items-start gap-3 xl:transition-[grid-template-columns] xl:duration-300 xl:ease-out',
+          'grid grid-cols-[minmax(0,1fr)] items-start gap-3 xl:transition-[grid-template-columns] xl:duration-300 xl:ease-out',
           railOpen ? 'xl:grid-cols-[168px_minmax(0,1fr)]' : 'xl:grid-cols-[40px_minmax(0,1fr)]',
         )}
       >
