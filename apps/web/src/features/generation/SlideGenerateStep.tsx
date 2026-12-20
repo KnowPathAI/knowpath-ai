@@ -44,7 +44,15 @@ export function SlideGenerateStep({
   }, [status, onDone])
 
   const retry = () => {
-    if (failing) setParams({}, { replace: true })
+    if (failing)
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete('state')
+          return next
+        },
+        { replace: true },
+      )
     else start()
   }
 
