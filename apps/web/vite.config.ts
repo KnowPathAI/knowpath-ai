@@ -14,6 +14,7 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
+        strictExecutionOrder: true,
         codeSplitting: {
           groups: [{ name: 'vendor', test: /[\\/]node_modules[\\/]/, maxSize: 400_000 }],
         },
