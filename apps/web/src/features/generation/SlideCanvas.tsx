@@ -187,7 +187,7 @@ function SlideCanvasImpl({
       <div
         className={cn(
           'relative aspect-video overflow-hidden rounded-2xl border',
-          dark ? 'border-transparent bg-ink text-white' : 'border-border bg-background',
+          dark ? 'border-transparent bg-ink text-ink-foreground' : 'border-border bg-background',
         )}
       >
         <div className="absolute inset-0">{body}</div>
@@ -195,7 +195,7 @@ function SlideCanvasImpl({
           <figcaption
             className={cn(
               'absolute inset-x-0 bottom-0 flex items-center justify-between',
-              dark ? 'text-white/70' : 'text-muted-foreground',
+              dark ? 'text-ink-foreground/70' : 'text-muted-foreground',
             )}
             style={{ fontSize: cq(1.2), padding: `${cq(1.2)} ${cq(4)}` }}
           >

@@ -7,7 +7,10 @@ import { cq } from './slide-units'
 
 export function Title({ children, light }: { children: ReactNode; light?: boolean }) {
   return (
-    <h3 className={cn('leading-[1.1] font-light tracking-tight', light && 'text-white')} style={{ fontSize: cq(5) }}>
+    <h3
+      className={cn('leading-[1.1] font-light tracking-tight', light && 'text-ink-foreground')}
+      style={{ fontSize: cq(5) }}
+    >
       {children}
     </h3>
   )
@@ -20,7 +23,7 @@ export function Lines({ items, light }: { items: string[]; light?: boolean }) {
           key={t}
           className={cn(
             'border-t leading-snug',
-            light ? 'border-white/20 text-white/90' : 'border-foreground/15 text-foreground',
+            light ? 'border-ink-foreground/20 text-ink-foreground/90' : 'border-foreground/15 text-foreground',
           )}
           style={{ fontSize: cq(2.1), padding: `${cq(1.3)} 0` }}
         >
