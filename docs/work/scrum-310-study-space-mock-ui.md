@@ -1,0 +1,47 @@
+# SCRUM-310 · Mock Study Space
+
+| Thông tin | Nội dung |
+|---|---|
+| Task | [SCRUM-310](https://bro73.atlassian.net/browse/SCRUM-310) |
+| Người làm docs | Phạm Đăng Khoa |
+| Người review | Hải Đăng, Từ Phúc Nguyên |
+| Version hiện tại | 2 |
+
+| Version | Ngày | Người làm docs | Thay đổi |
+|---|---|---|---|
+| 1 | 2026-12-20 | Phạm Đăng Khoa | Sáu màn hình mock và luồng mở khóa quiz |
+| 2 | 2026-12-20 | Phạm Đăng Khoa | Bổ sung mastery và lịch sử trong phiên, kiểm tra form, nguồn và responsive 320 px |
+
+## Task làm gì
+
+Dựng sáu màn hình Study Space cho người học, theo UI kit S05. Chủ đề mẫu Machine Learning, quiz trắc nghiệm.
+
+## Kết quả
+
+[Luồng người dùng và phạm vi](../ui/study-space.md). Roadmap và Quiz dùng chung tiến độ. Flashcard có hàng đợi, Feynman có phản hồi mẫu dẫn nguồn, Learner Memory cho xem bằng chứng và chỉnh/xóa, Progress tổng hợp số liệu trong phiên.
+
+Codex hỗ trợ viết code và tài liệu. Kết quả được đối chiếu design system, build, unit test và kiểm tra Playwright.
+
+## Quyết định và đánh đổi
+
+| Quyết định | Phương án khác | Lý do chọn | Đánh đổi |
+|---|---|---|---|
+| Sáu màn hình | Chọn 2–4 màn hình | Người phụ trách chốt đủ sáu nhóm output Jira | Phạm vi UI lớn hơn mức tối thiểu nghiệm thu |
+| React provider giữ trạng thái trong Study Space | Lưu localStorage | Theo cách mock cùng sprint, giữ phiên qua điều hướng | Reload hoặc rời Study Space sẽ reset |
+| Phản hồi Feynman cố định có nhãn mẫu | Gọi model | Mock giao diện theo Sprint 0 | Chỉ bài mẫu có phản hồi |
+
+## Kiểm tra đã chạy
+
+- Build TypeScript/Vite thành công. Vite cảnh báo bundle vượt 500 kB.
+- 60 unit test hiện có đạt.
+- Lint thành công, có cảnh báo Fast Refresh khi file export cả hook và component, tương tự auth context hiện có.
+- 35/35 kiểm thử Playwright đạt trên năm kích thước 320, 390, 768, 1024 và 1366 px. Bao gồm bố cục các route toàn ứng dụng ở theme sáng/tối, sáu màn hình và trạng thái, quiz chưa đạt/đạt 80%, cập nhật mastery và lịch sử, flashcard, phản hồi mẫu, nguồn và sửa/xóa memory.
+- Prettier và `git diff --check` đạt. Nhánh xuất phát từ `origin/dev`, đã fetch và đối chiếu trước bàn giao.
+- Form sửa memory dùng React Hook Form và Zod, từ chối nội dung chỉ có khoảng trắng.
+- Người phụ trách xác nhận đã kiểm tra thủ công sáu màn hình trước khi yêu cầu push và mở PR.
+- Gitleaks 8.30.1 quét các file thay đổi của task và lịch sử HEAD: không phát hiện secret. Quét toàn bộ working directory có báo chuỗi API key demo trong KpaPage.tsx của UI kit hiện có, ngoài phạm vi task.
+
+## Còn mở
+
+- Nối API, chấm tự luận, AI Feynman và lịch FSRS khi triển khai tính năng sau LLD.
+- Bàn giao PR và Evidence sau khi người phụ trách xem bản mock.
