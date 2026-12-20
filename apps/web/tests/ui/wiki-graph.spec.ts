@@ -144,7 +144,7 @@ test('wikilink completion replaces a closed title at the caret and preserves an 
     ['[[Reg and more', '[[Regularization]] and more'],
   ]) {
     await editor.fill(source)
-    await editor.press('Control+Home')
+    await editor.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(0, 0))
     for (let i = 0; i < 5; i++) await editor.press('ArrowRight')
     await expect(page.getByRole('option', { name: 'Regularization', exact: true })).toBeVisible()
     await editor.press('Enter')
