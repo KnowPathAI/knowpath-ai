@@ -15,6 +15,9 @@ const routes = [
   '/study/memory',
   '/studio',
   '/studio/video',
+  '/studio?step=review',
+  '/studio/video?step=ready',
+  '/workspace/settings/general?state=error',
   '/admin',
   '/admin/monitoring',
   '/mcp',
@@ -81,6 +84,14 @@ for (const theme of ['light', 'dark']) {
             getComputedStyle(tableViewport).overflowX === 'auto'
           )
             continue
+          // A container marked data-scroll-x scrolls sideways on purpose (slide thumbnails). Its controls may sit past
+          // the edge, but only while the container itself fits the screen and really scrolls.
+          const scroller = control.closest<HTMLElement>('[data-scroll-x]')
+          if (scroller) {
+            const frame = scroller.getBoundingClientRect()
+            if (frame.left >= -1 && frame.right <= innerWidth + 1 && scroller.scrollWidth > scroller.clientWidth)
+              continue
+          }
           if (box.left < -1 || box.right > innerWidth + 1)
             problems.push(`Outside viewport: ${control.outerHTML.slice(0, 180)}`)
           if (control.matches('button') && control.scrollWidth > control.clientWidth + 2)
