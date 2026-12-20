@@ -63,11 +63,11 @@ Mock UI chạy hoàn toàn bằng dữ liệu giả trong `apps/web/src/mocks/ac
 
 ### 2.4 Video (`/studio/video`)
 
-| Bước     | Quy tắc                                                                                                                                                                                         |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tạo      | Chọn deck, giọng đọc (HoaiMy, NamMinh, Jenny, Guy), tốc độ, chất lượng, bật/tắt phụ đề. Hiện ước lượng thời gian render                                                                         |
-| Đang tạo | Cùng kiểu màn slide; khung tối xếp tiêu đề, sóng âm và phụ đề theo từng hàng (không chồng lên nhau, khung cao thêm trên màn hẹp), thanh 6 đoạn. TTS chậm thì hiện cảnh báo "Retrying narration" |
-| Phát lại | `VideoPlayer` (nút Play dưới tiêu đề, phụ đề ở hàng riêng bên dưới, báo thời gian ra ngoài). `VideoTranscript` sáng đúng dòng đang phát, bấm để tua. Tải MP4 và `.vtt`                          |
+| Bước     | Quy tắc                                                                                                                                                                                                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tạo      | Chọn deck, giọng đọc (HoaiMy, NamMinh, Jenny, Guy), tốc độ, chất lượng, bật/tắt phụ đề. Hiện ước lượng thời gian render                                                                                                                                                          |
+| Đang tạo | Cùng kiểu màn slide; khung tối xếp tiêu đề, sóng âm và phụ đề theo từng hàng (không chồng lên nhau; khung giữ tỷ lệ 16:9 nhưng không bao giờ thấp hơn nội dung, kể cả khi cửa sổ thấp hoặc điện thoại xoay ngang), thanh 6 đoạn. TTS chậm thì hiện cảnh báo "Retrying narration" |
+| Phát lại | `VideoPlayer` (nút Play dưới tiêu đề, phụ đề ở hàng riêng bên dưới, báo thời gian ra ngoài). `VideoTranscript` sáng đúng dòng đang phát, bấm để tua. Tải MP4 và `.vtt`                                                                                                           |
 
 Studio có hai tab Slides và Video trên thanh trên cùng cố định, chỉ phần dưới cuộn.
 
