@@ -7,11 +7,11 @@
 | Người review     | Hải Đăng, Từ Phúc Nguyên                                         |
 | Version hiện tại | 3                                                                |
 
-| Version | Ngày       | Người làm docs       | Thay đổi                                                                                                                                      |
-| ------- | ---------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1       | 2026-12-17 | Nguyễn Hữu Minh Tuấn | Bản đầu: sáu nhóm màn hình, trạng thái, cách xem từng trạng thái                                                                              |
-| 2       | 2026-12-19 | Nguyễn Hữu Minh Tuấn | Theo review PR #33: bỏ Wiki công khai, Workspace thành Settings hai tab, Studio dựng lại                                                      |
-| 3       | 2026-12-20 | Nguyễn Hữu Minh Tuấn | Theo review lần hai: trạng thái lỗi của General, thanh Studio chỉ còn icon dưới 768px, Present mở đúng slide đã chọn, ảnh nền trang đăng nhập |
+| Version | Ngày       | Người làm docs       | Thay đổi                                                                                                                                                              |
+| ------- | ---------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | 2026-12-17 | Nguyễn Hữu Minh Tuấn | Bản đầu: sáu nhóm màn hình, trạng thái, cách xem từng trạng thái                                                                                                      |
+| 2       | 2026-12-19 | Nguyễn Hữu Minh Tuấn | Theo review PR #33: bỏ Wiki công khai, Workspace thành Settings hai tab, Studio dựng lại                                                                              |
+| 3       | 2026-12-20 | Nguyễn Hữu Minh Tuấn | Theo review lần hai (cả màn đang tạo video): trạng thái lỗi của General, thanh Studio chỉ còn icon dưới 768px, Present mở đúng slide đã chọn, ảnh nền trang đăng nhập |
 
 Mock UI chạy hoàn toàn bằng dữ liệu giả trong `apps/web/src/mocks/account-generation.ts`, chưa gọi API. Mọi màn hình dùng component của bộ UI kit ([design-system.md](design-system.md)); component mới nằm ở `components/shared/` và có ví dụ ở `/design`.
 
@@ -63,11 +63,11 @@ Mock UI chạy hoàn toàn bằng dữ liệu giả trong `apps/web/src/mocks/ac
 
 ### 2.4 Video (`/studio/video`)
 
-| Bước     | Quy tắc                                                                                                                                                                |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tạo      | Chọn deck, giọng đọc (HoaiMy, NamMinh, Jenny, Guy), tốc độ, chất lượng, bật/tắt phụ đề. Hiện ước lượng thời gian render                                                |
-| Đang tạo | Cùng kiểu màn slide; khung tối có sóng âm, phụ đề từng câu, thanh 6 đoạn. TTS chậm thì hiện cảnh báo "Retrying narration"                                              |
-| Phát lại | `VideoPlayer` (nút Play dưới tiêu đề, phụ đề ở hàng riêng bên dưới, báo thời gian ra ngoài). `VideoTranscript` sáng đúng dòng đang phát, bấm để tua. Tải MP4 và `.vtt` |
+| Bước     | Quy tắc                                                                                                                                                                                         |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tạo      | Chọn deck, giọng đọc (HoaiMy, NamMinh, Jenny, Guy), tốc độ, chất lượng, bật/tắt phụ đề. Hiện ước lượng thời gian render                                                                         |
+| Đang tạo | Cùng kiểu màn slide; khung tối xếp tiêu đề, sóng âm và phụ đề theo từng hàng (không chồng lên nhau, khung cao thêm trên màn hẹp), thanh 6 đoạn. TTS chậm thì hiện cảnh báo "Retrying narration" |
+| Phát lại | `VideoPlayer` (nút Play dưới tiêu đề, phụ đề ở hàng riêng bên dưới, báo thời gian ra ngoài). `VideoTranscript` sáng đúng dòng đang phát, bấm để tua. Tải MP4 và `.vtt`                          |
 
 Studio có hai tab Slides và Video trên thanh trên cùng cố định, chỉ phần dưới cuộn.
 
@@ -82,6 +82,8 @@ Thêm `?state=` vào URL để xem từng trạng thái (chỉ dùng cho mock):
 | `/studio` (chọn trang)        | Skeleton         | "No wiki pages to build from" | Lỗi trong `ResourcePicker`                                                              | `?state=job-failed` làm bước tạo deck lỗi                          |
 | `/studio` (xuất)              |                  |                               |                                                                                         | `?state=export-failed` làm bước xuất lỗi                           |
 | `/studio/video`               | Skeleton         | "No decks to narrate yet"     | Alert và nút Try again                                                                  | `?state=job-failed` làm TTS lỗi                                    |
+
+Nút "Try again" của các bước tạo deck, tạo video và xuất file chỉ xóa `?state=`, giữ `deck` và mọi tham số khác.
 
 Các tham số hỗ trợ xem nhanh: `?step=review` (`/studio`), `?step=ready` (`/studio/video`), `?otp=expired` (`/register`), `?reason=expired|invalid|locked` (`/login`).
 
