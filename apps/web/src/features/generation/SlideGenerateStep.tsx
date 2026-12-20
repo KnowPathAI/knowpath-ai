@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { jobSteps, useMockJob } from '@/hooks/use-mock-job'
+import { withoutState } from '@/hooks/without-state'
 import { deckSlides } from '@/mocks/account-generation'
 import { cn } from 'cn'
 import { BuildHeader } from './BuildHeader'
@@ -44,15 +45,7 @@ export function SlideGenerateStep({
   }, [status, onDone])
 
   const retry = () => {
-    if (failing)
-      setParams(
-        (current) => {
-          const next = new URLSearchParams(current)
-          next.delete('state')
-          return next
-        },
-        { replace: true },
-      )
+    if (failing) setParams(withoutState, { replace: true })
     else start()
   }
 

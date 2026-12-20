@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { withoutState } from './without-state'
 
 export type MockState = 'loading' | 'ready' | 'empty' | 'error'
 
@@ -20,14 +21,7 @@ export function useMockState(delay = 700) {
 
   const retry = useCallback(() => {
     setLoaded(false)
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        next.delete('state')
-        return next
-      },
-      { replace: true },
-    )
+    setParams(withoutState, { replace: true })
     clearTimeout(retryTimer.current)
     retryTimer.current = setTimeout(() => setLoaded(true), delay)
   }, [delay, setParams])

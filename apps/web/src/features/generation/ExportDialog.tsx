@@ -8,6 +8,7 @@ import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Icon } from '@/components/ui/icon'
 import { JobProgress } from '@/components/shared/job-progress'
 import { jobSteps, useMockJob } from '@/hooks/use-mock-job'
+import { withoutState } from '@/hooks/without-state'
 
 type Format = 'pptx' | 'pdf'
 const FORMATS: Array<{ id: Format; label: string; hint: string; file: string; icon: typeof FileText }> = [
@@ -127,15 +128,7 @@ export function ExportDialog({
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    if (failing)
-                      setParams(
-                        (current) => {
-                          const next = new URLSearchParams(current)
-                          next.delete('state')
-                          return next
-                        },
-                        { replace: true },
-                      )
+                    if (failing) setParams(withoutState, { replace: true })
                     job.start()
                   }}
                 >
