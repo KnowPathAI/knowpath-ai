@@ -16,7 +16,7 @@ export function StudioShell() {
   return (
     <StudioBarSlot.Provider value={slot}>
       <div className="flex h-full min-h-0 flex-col">
-        <div className="flex h-12 shrink-0 items-center gap-4 border-b border-border bg-background px-4">
+        <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border bg-background px-4 py-1.5">
           <nav aria-label="Studio" className="flex items-center gap-1">
             <NavLink to="/studio" end className={tab}>
               Slides
@@ -25,7 +25,11 @@ export function StudioShell() {
               Video
             </NavLink>
           </nav>
-          <div ref={setSlot} className="flex min-w-0 flex-1 items-center justify-between gap-3" />
+          {/* Own row below sm so the page actions never leave the screen; beside the tabs from sm up. */}
+          <div
+            ref={setSlot}
+            className="flex min-w-0 basis-full items-center justify-between gap-3 sm:flex-1 sm:basis-0"
+          />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
