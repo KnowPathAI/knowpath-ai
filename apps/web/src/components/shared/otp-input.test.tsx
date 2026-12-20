@@ -45,4 +45,15 @@ describe('OtpInput', () => {
     box(5).focus()
     expect(box(2)).toHaveFocus()
   })
+
+  it('clears a digit when the box is emptied without a key event (cut, Delete, IME)', () => {
+    render(<Harness initial="123" />)
+    fireEvent.change(box(2), { target: { value: '' } })
+    expect(screen.getByLabelText('current')).toHaveTextContent('13')
+  })
+
+  it('focuses the first box on mount when autoFocus is set', () => {
+    render(<OtpInput value="" onChange={() => {}} autoFocus />)
+    expect(box(1)).toHaveFocus()
+  })
 })

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { toast } from 'sonner'
@@ -30,6 +30,16 @@ export function OtpVerifyStep({
   const [expiresIn, setExpiresIn] = useState(params.get('otp') === 'expired' ? 0 : EXPIRES_IN)
   const [resendIn, setResendIn] = useState(RESEND_AFTER)
   const [verifying, setVerifying] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  const alive = useRef(true)
+
+  // Nothing from the pending verify() may run once the step is gone.
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -42,12 +52,18 @@ export function OtpVerifyStep({
   const expired = expiresIn === 0
   const locked = attemptsLeft === 0
 
+  // The boxes are disabled while verifying, which drops focus; hand it back to the first box.
+  useEffect(() => {
+    if (!verifying && !locked) formRef.current?.querySelector('input')?.focus()
+  }, [verifying, locked])
+
   const verify = async (event: React.FormEvent) => {
     event.preventDefault()
     setError(undefined)
     if (expired) return setError('This code has expired. Request a new one.')
     setVerifying(true)
     await new Promise((resolve) => setTimeout(resolve, 700))
+    if (!alive.current) return
     setVerifying(false)
     if (code === '000000') {
       const left = attemptsLeft - 1
@@ -73,7 +89,7 @@ export function OtpVerifyStep({
   }
 
   return (
-    <form onSubmit={verify} className="grid gap-5" noValidate>
+    <form ref={formRef} onSubmit={verify} className="grid gap-5" noValidate>
       <p className="text-sm text-muted-foreground">
         Code sent to <span className="font-medium break-words text-foreground">{email}</span>
       </p>
@@ -84,6 +100,7 @@ export function OtpVerifyStep({
           onChange={setCode}
           length={CODE_LENGTH}
           invalid={!!error}
+          autoFocus
           disabled={verifying || locked}
         />
         {!expired && (
@@ -105,10 +122,16 @@ export function OtpVerifyStep({
       </Button>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+        <Button type="button" variant="ghost" size="sm" disabled={verifying} onClick={onBack}>
           <Icon icon={ArrowLeft} /> Use a different email
         </Button>
-        <Button type="button" variant="link" size="sm" disabled={resendIn > 0 && !expired && !locked} onClick={resend}>
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          disabled={verifying || (resendIn > 0 && !expired && !locked)}
+          onClick={resend}
+        >
           {resendIn > 0 && !expired && !locked ? `Resend code in ${resendIn}s` : 'Resend code'}
         </Button>
       </div>

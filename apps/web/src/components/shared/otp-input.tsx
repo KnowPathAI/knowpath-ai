@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { cn } from 'cn'
 
 // One box per digit. Fills left to right; paste, backspace and arrow keys work like a single field.
@@ -8,6 +8,7 @@ export function OtpInput({
   length = 6,
   invalid = false,
   disabled = false,
+  autoFocus = false,
   label = 'Verification code',
 }: {
   value: string
@@ -15,6 +16,7 @@ export function OtpInput({
   length?: number
   invalid?: boolean
   disabled?: boolean
+  autoFocus?: boolean
   label?: string
 }) {
   const refs = useRef<Array<HTMLInputElement | null>>([])
@@ -30,9 +32,18 @@ export function OtpInput({
     pending.current = null
   })
 
+  // Focus the first box once when the field appears (e.g. when a step swaps the form out).
+  useEffect(() => {
+    if (autoFocus) refs.current[0]?.focus()
+  }, [autoFocus])
+
   const change = (index: number, raw: string) => {
     const digit = raw.replace(/\D/g, '').slice(-1)
-    if (!digit) return
+    if (!digit) {
+      // Cut, Delete or an IME can empty the box without a Backspace key event.
+      if (raw === '' && value[index]) onChange(value.slice(0, index) + value.slice(index + 1))
+      return
+    }
     onChange(value.slice(0, index) + digit + value.slice(index + 1))
     focusLater(index + 1)
   }

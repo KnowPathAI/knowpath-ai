@@ -17,7 +17,7 @@ export function AuthIllustration() {
   return (
     <aside className="hidden p-4 lg:flex">
       <div
-        className="relative flex w-full flex-col items-center justify-center gap-8 overflow-hidden rounded-3xl bg-cover bg-center p-10"
+        className="relative flex w-full flex-col items-center justify-center gap-8 overflow-hidden rounded-3xl bg-slate-900 bg-cover bg-center p-10"
         style={{ backgroundImage: `url(${loginBackground})` }}
       >
         {/* Darkens the photo a little so the white caption stays readable. */}
