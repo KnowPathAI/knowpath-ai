@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { BarChart3, Brain, FileQuestion, Layers, Map, MessageSquareQuote } from 'lucide-react'
+import { StudySession } from './StudySession'
 import { SectionLayout } from '@/components/shared/section-layout'
 import { FeynmanPage } from './pages/FeynmanPage'
 import { FlashcardsPage } from './pages/FlashcardsPage'
@@ -24,7 +25,11 @@ const GROUPS = [
 export const studyRoutes: RouteObject[] = [
   {
     path: 'study',
-    element: <SectionLayout title="Study space" groups={GROUPS} />,
+    element: (
+      <StudySession>
+        <SectionLayout title="Study space" groups={GROUPS} />
+      </StudySession>
+    ),
     children: [
       { index: true, element: <ProgressPage /> },
       { path: 'roadmap', element: <RoadmapPage /> },
