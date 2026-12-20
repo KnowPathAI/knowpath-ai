@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { VideoPlayer, type VideoPlayerHandle } from '@/components/shared/video-player'
 import { videoCues, voices } from '@/mocks/account-generation'
+import { formatClock } from '@/lib/format-clock'
 import { StudioBar } from './StudioBar'
 import type { VideoOptions } from './VideoCreateStep'
 import { VideoTranscript } from './VideoTranscript'
@@ -35,12 +36,12 @@ export function VideoReadyStep({
             Ready
           </Badge>
           <span className="hidden truncate text-xs text-muted-foreground md:inline">
-            0:45 sample · MP4 · {voice?.label}
+            {[formatClock(DURATION), 'MP4', voice?.label].filter(Boolean).join(' · ')}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button variant="ghost" size="sm" aria-label="New video" onClick={onRestart}>
-            <Icon icon={RefreshCw} /> <span className="max-sm:sr-only">New video</span>
+            <Icon icon={RefreshCw} /> <span className="max-md:sr-only">New video</span>
           </Button>
           {options.subtitles && (
             <Button
@@ -49,11 +50,11 @@ export function VideoReadyStep({
               aria-label="Download subtitles (.vtt)"
               onClick={() => toast.success('Mock download: lecture.vtt')}
             >
-              <Icon icon={FileText} /> <span className="max-sm:sr-only">Subtitles</span>
+              <Icon icon={FileText} /> <span className="max-md:sr-only">Subtitles</span>
             </Button>
           )}
           <Button size="sm" aria-label="Download MP4" onClick={() => toast.success('Mock download: lecture.mp4')}>
-            <Icon icon={Download} /> <span className="max-sm:sr-only">Download MP4</span>
+            <Icon icon={Download} /> <span className="max-md:sr-only">Download MP4</span>
           </Button>
         </div>
       </StudioBar>

@@ -75,12 +75,12 @@ export function VideoGenerateStep({
 
       {status === 'running' && progress > 15 && progress < 35 && (
         <Alert tone="warning" title="Retrying narration">
-          The voice service was slow on slide 3. Retrying once.
+          The voice service was slow on slide 3. Trying again (up to 3 tries).
         </Alert>
       )}
       {status === 'failed' && (
         <Alert tone="danger" title="Narration failed">
-          Text-to-speech failed for slide 4 after 3 tries. Nothing was charged, try again.
+          Text-to-speech failed for slide 4 after 3 tries. Nothing was charged. You can try again.
           <span className="mt-3 flex flex-wrap gap-2">
             <Button
               variant="outline"
@@ -160,7 +160,6 @@ export function VideoGenerateStep({
             <dt className="text-muted-foreground">Subtitles</dt>
             <dd>{options.subtitles ? <Badge tone="success">On</Badge> : <Badge tone="neutral">Off</Badge>}</dd>
           </div>
-          <p className="text-xs text-muted-foreground">You can leave this page. We will notify you when it is ready.</p>
         </dl>
       </div>
     </div>
