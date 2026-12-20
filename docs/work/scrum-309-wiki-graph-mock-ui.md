@@ -6,7 +6,7 @@
 | PR               | https://github.com/KnowPathAI/knowpath-ai/pull/32                 |
 | Người làm docs   | Hải Đăng                                                          |
 | Người review     | Từ Phúc Nguyên, Dương Hồng Minh                                    |
-| Version hiện tại | 4                                                                 |
+| Version hiện tại | 5                                                                 |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                     |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------- |
@@ -14,6 +14,7 @@
 | 2       | 2026-12-17 | Hải Đăng       | Mở rộng vùng đọc Wiki, căn cùng header và kiểm tra lại theo góp ý UI         |
 | 3       | 2026-12-19 | Hải Đăng       | Sửa hai review PR #32: giữ nguyên Markdown, hoàn thành wikilink, toolbar, vùng đọc/cuộn, diff và canvas graph; xác nhận dependency |
 | 4       | 2026-12-20 | Hải Đăng       | Sửa test caret theo review lại, đồng bộ dev sau #24 và ghi kết quả kiểm tra |
+| 5       | 2026-12-20 | Hải Đăng       | Xử lý cảnh báo Fast Refresh, chunk build, môi trường màu Playwright và pool unit test Windows |
 
 ## 1. Task làm gì
 
@@ -106,6 +107,15 @@ Kiểm tra khi sửa review ngày 19/12/2026 (thay cho số liệu bố cục �
 - `b6a72cf`: merge `origin/dev` tại `540f3c4` sau PR #24, không conflict; không rebase hay force-push. Không còn commit `origin/dev` nào thiếu trên nhánh.
 - Format, lint và build qua; còn hai cảnh báo Fast Refresh cũ và cảnh báo chunk lớn. Unit test qua 23 file, 70/70 test với `npm test -- --pool=vmThreads`; tiến trình pool mặc định bị treo trên Windows và đã được dừng.
 - Sau merge, `npx playwright test --workers=2` qua toàn bộ 140/140 ca ở năm viewport, gồm sáng/tối và ca caret đã sửa. Lượt gọi `npm run test:ui -- --workers=4` trước đó thoát mã 1 mà không có chẩn đoán; kết quả toàn bộ ở đây là lượt chạy hai worker. `git diff --check` qua.
+
+### Dọn cảnh báo và lỗi công cụ ngày 20/12/2026
+
+- Button không còn export `buttonVariants` không được sử dụng. AuthProvider chỉ export component; context và `useAuth` chuyển sang `context/use-auth.ts`. Ba test kiểm tra khởi tạo từ token, login/logout và lỗi thiếu provider đều qua.
+- Cấu hình Rolldown chia vendor theo `maxSize: 400_000`, giữ `strictExecutionOrder: true` để bảo toàn thứ tự khởi tạo khi tách module. Kiểm tra trình duyệt phát hiện lỗi khởi tạo ở bản chia chunk ban đầu; đã sửa trước khi gửi. Chunk JavaScript lớn nhất ở bản cuối khoảng 259,43 kB, không tăng ngưỡng hay tắt cảnh báo.
+- Vitest dùng `vmThreads` trên Windows, giữ `forks` trên nền tảng khác; `npm test` trực tiếp qua 24 file, 73/73 ca mà không cần cờ bổ sung.
+- Playwright luôn đặt `FORCE_COLOR=1` cho worker và web server. Bỏ biến `NO_COLOR` thừa kế trong tiến trình cấu hình test để tránh hai chỉ dẫn màu xung đột; không sửa môi trường máy hay tắt cảnh báo Node.
+- `npm run format:check`, `npm run lint`, `npm run build` qua và không còn cảnh báo. Kiểm tra console và `pageerror` khi mở 51 route trên Chromium không có thông báo warning/error.
+- `npm run test:ui -- --workers=4 --max-failures=1` qua 140/140 ca trên năm viewport, không có cảnh báo màu hay lỗi runtime. Kết quả này thay cho những cảnh báo và lỗi công cụ ghi ở các lượt trước.
 
 ## 5. PR
 
