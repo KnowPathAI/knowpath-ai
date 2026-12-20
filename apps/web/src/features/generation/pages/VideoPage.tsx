@@ -4,6 +4,7 @@ import { decks } from '@/mocks/account-generation'
 import { VideoCreateStep, type VideoOptions } from '../VideoCreateStep'
 import { VideoGenerateStep } from '../VideoGenerateStep'
 import { VideoReadyStep } from '../VideoReadyStep'
+import { useScrollTopOnStepChange } from '../use-scroll-top'
 
 type Stage = { name: 'create' } | { name: 'generate'; options: VideoOptions } | { name: 'ready'; options: VideoOptions }
 
@@ -16,6 +17,7 @@ export function VideoPage() {
     params.get('step') === 'ready' ? { name: 'ready', options: DEFAULT_OPTIONS } : { name: 'create' },
   )
   const back = useCallback(() => setStage({ name: 'create' }), [])
+  useScrollTopOnStepChange(stage.name)
   const titleOf = (options: VideoOptions) => decks.find((deck) => deck.id === options.deckId)?.title ?? 'Video lecture'
 
   if (stage.name === 'generate') {

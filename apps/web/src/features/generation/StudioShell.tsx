@@ -31,7 +31,7 @@ export function StudioShell() {
             className="flex min-w-0 basis-full items-center justify-between gap-3 md:flex-1 md:basis-0"
           />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div data-studio-scroll className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
         </div>
       </div>

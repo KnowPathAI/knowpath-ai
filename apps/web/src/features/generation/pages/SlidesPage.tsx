@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { SlideGenerateStep } from '../SlideGenerateStep'
 import { SlideReviewStep } from '../SlideReviewStep'
 import { SlideSourceStep, type DeckOptions } from '../SlideSourceStep'
+import { useScrollTopOnStepChange } from '../use-scroll-top'
 
 type Stage = { name: 'select' } | { name: 'generate'; options: DeckOptions } | { name: 'review' }
 
@@ -12,6 +13,7 @@ export function SlidesPage() {
   const [stage, setStage] = useState<Stage>(params.get('step') === 'review' ? { name: 'review' } : { name: 'select' })
   const back = useCallback(() => setStage({ name: 'select' }), [])
   const done = useCallback(() => setStage({ name: 'review' }), [])
+  useScrollTopOnStepChange(stage.name)
 
   if (stage.name === 'generate') {
     return (
