@@ -11,6 +11,15 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'vendor', test: /[\\/]node_modules[\\/]/, maxSize: 400_000 }],
+        },
+      },
+    },
+  },
   test: {
     maxWorkers: 2,
     environment: 'jsdom',
