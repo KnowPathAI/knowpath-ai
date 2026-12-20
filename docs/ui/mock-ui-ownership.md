@@ -5,11 +5,12 @@
 | Task             | [KPA S13a-e: mock UI] SCRUM-307, SCRUM-308, SCRUM-309, SCRUM-310, SCRUM-311 |
 | Người làm docs   | Từ Phúc Nguyên                                                              |
 | Người review     | Hải Đăng                                                                    |
-| Version hiện tại | 1                                                                           |
+| Version hiện tại | 2                                                                           |
 
-| Version | Ngày       | Người làm docs | Thay đổi                                                                     |
-| ------- | ---------- | -------------- | ---------------------------------------------------------------------------- |
-| 1       | 2026-12-16 | Từ Phúc Nguyên | Bản đầu: mỗi người một thư mục, một file route, các trang trống ghi sẵn việc |
+| Version | Ngày       | Người làm docs       | Thay đổi                                                                                       |
+| ------- | ---------- | -------------------- | ---------------------------------------------------------------------------------------------- |
+| 1       | 2026-12-16 | Từ Phúc Nguyên       | Bản đầu: mỗi người một thư mục, một file route, các trang trống ghi sẵn việc                   |
+| 2       | 2026-12-20 | Nguyễn Hữu Minh Tuấn | Theo review PR #33: bỏ Wiki công khai khỏi phạm vi SCRUM-311, Workspace thành Settings hai tab |
 
 Khung `apps/web` đã chia sẵn để năm người làm song song mà không sửa chung file. Luật giao diện chung nằm ở [design-system.md](design-system.md). Hạn cả năm task: 2026-12-18; cả năm bị chặn bởi SCRUM-299 (khung UI chung).
 
