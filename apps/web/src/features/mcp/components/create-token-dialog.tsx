@@ -12,7 +12,7 @@ import { expiryOptions, mcpTools, type McpScope } from '@/mocks/qa-admin'
 
 export type NewToken = { name: string; scope: McpScope; expiry: string; secret: string }
 
-export function toolsForScope(scope: McpScope) {
+function toolsForScope(scope: McpScope) {
   return mcpTools.filter((tool) => scope === 'read-write' || !tool.write)
 }
 
