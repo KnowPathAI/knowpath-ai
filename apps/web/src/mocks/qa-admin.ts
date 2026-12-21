@@ -143,7 +143,7 @@ export const chatModels: ChatModel[] = [
     id: 'claude-sonnet-5-5',
     name: 'Claude Sonnet 5.5',
     provider: 'Anthropic',
-    logo: { initials: 'A', color: 'var(--type-source)', src: '/logos/anthropic.svg' },
+    logo: { initials: 'A', color: 'var(--type-source)', src: '/logos/claude.svg' },
   },
   {
     id: 'gpt-6-1-sol',
