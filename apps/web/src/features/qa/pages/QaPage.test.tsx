@@ -65,6 +65,18 @@ describe('QaPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('scrolls to the newest message when a question is sent and when the answer arrives', async () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    renderAt()
+    scroll.mockClear()
+    ask('So sánh L1 và L2')
+    expect(scroll).toHaveBeenCalled()
+    scroll.mockClear()
+    await screen.findByText(/L1 đẩy nhiều trọng số/, undefined, { timeout: 3000 })
+    expect(scroll).toHaveBeenCalled()
+  })
+
   it('hides and shows the steps with the arrow', () => {
     renderAt()
     fireEvent.click(screen.getByRole('button', { name: 'Hide steps' }))

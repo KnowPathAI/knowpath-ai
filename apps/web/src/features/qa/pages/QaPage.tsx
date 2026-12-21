@@ -55,9 +55,14 @@ export function QaPage() {
   const [notes, setNotes] = useState<Record<string, string>>({})
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
+  const bottom = useRef<HTMLDivElement>(null)
 
   const turns = turnsByChat[activeId] ?? []
   const asking = pendingChat === activeId
+  // Keep the newest message in view: when a question is sent, while the answer is being written, and when it arrives.
+  useEffect(() => {
+    bottom.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
+  }, [turns.length, asking, activeId])
   const append = (chatId: string, turn: QaTurn) =>
     setTurnsByChat((all) => ({ ...all, [chatId]: [...(all[chatId] ?? []), turn] }))
 
@@ -251,6 +256,7 @@ export function QaPage() {
                 )}
               </>
             )}
+            <div ref={bottom} aria-hidden />
           </div>
         </div>
         <div className="mx-auto w-full max-w-[720px] px-3 pb-4 sm:px-8">
