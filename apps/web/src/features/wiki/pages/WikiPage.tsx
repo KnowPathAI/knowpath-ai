@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react'
-import { History, Link2, Network, ScanSearch, Pencil, MoreVertical } from 'lucide-react'
+import { History, Link2, Network, ScanSearch, Pencil, MoreVertical, BookOpen } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -79,12 +79,20 @@ export function WikiPage() {
               </DropdownMenu>
               {page && (
                 <>
-                  <Button asChild>
-                    <Link to={wikiHref('/wiki/edit', page.id)}>
-                      <Pencil aria-hidden="true" />
-                      Edit page
-                    </Link>
-                  </Button>
+                  <div role="group" aria-label="Page mode" className="flex items-center gap-1">
+                    <Tooltip label="Reading mode">
+                      <Button variant="soft" size="icon" aria-label="Reading mode" aria-pressed="true">
+                        <BookOpen aria-hidden="true" />
+                      </Button>
+                    </Tooltip>
+                    <Tooltip label="Edit page">
+                      <Button size="icon" asChild>
+                        <Link aria-label="Edit page" to={wikiHref('/wiki/edit', page.id)}>
+                          <Pencil aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    </Tooltip>
+                  </div>
                 </>
               )}
             </>

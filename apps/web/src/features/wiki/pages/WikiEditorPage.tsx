@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { BookOpen, History, Link2, Save } from 'lucide-react'
+import { BookOpen, Pencil, History, Link2, Save } from 'lucide-react'
 import { Tooltip } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
@@ -92,6 +92,11 @@ function Editor({ page, pages }: { page: WikiDocument; pages: WikiDocument[] }) 
                     onClick={() => navigate(wikiHref('/wiki', page.id))}
                   >
                     <BookOpen aria-hidden="true" />
+                  </Button>
+                </Tooltip>
+                <Tooltip label="Editing mode">
+                  <Button variant="soft" size="icon" type="button" aria-label="Editing mode" aria-pressed="true">
+                    <Pencil aria-hidden="true" />
                   </Button>
                 </Tooltip>
                 <Tooltip label="History">

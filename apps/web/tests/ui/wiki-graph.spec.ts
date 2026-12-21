@@ -271,3 +271,16 @@ test('wiki breadcrumb opens its folder and history arrows navigate back and forw
   await page.getByRole('button', { name: 'Go forward', exact: true }).click()
   await expect(page).toHaveURL(/page=regularization/)
 })
+
+test('reading and editing modes show adjacent accessible book and pencil controls', async ({ page }) => {
+  await page.goto('/wiki?page=overfitting')
+  await expect(page.getByRole('button', { name: 'Reading mode', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  const edit = page.getByRole('link', { name: 'Edit page', exact: true })
+  await expect(edit).toHaveText('')
+  await edit.hover()
+  await expect(page.getByRole('tooltip', { name: 'Edit page', exact: true })).toBeVisible()
+  await edit.click()
+  await expect(page.getByRole('button', { name: 'Editing mode', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Read page', exact: true }).click()
+  await expect(page).toHaveURL(/wiki\?page=overfitting/)
+})
