@@ -5,13 +5,14 @@
 | Task | [KPA S09: AI agent] Quy trình làm việc với AI cho cả nhóm (hướng dẫn, spec, skill) — https://bro73.atlassian.net/browse/SCRUM-303 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Phạm Đăng Khoa, Nguyễn Hữu Minh Tuấn |
-| Version hiện tại | 1.2 |
+| Version hiện tại | 1.3 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1.0 | 2026-12-18 | Từ Phúc Nguyên | Bản đầu |
 | 1.1 | 2026-12-18 | Từ Phúc Nguyên | `modules/` đổi thành `specs/` ; work doc gọn, bỏ link PR; task nhiều PR tách subtask; thêm skill `review-task` |
 | 1.2 | 2026-12-21 | Từ Phúc Nguyên | Sửa theo review PR #34 |
+| 1.3 | 2026-12-21 | Từ Phúc Nguyên | Sửa theo review của Khoa: hook chuẩn hóa đường dẫn, số test và phần đã kiểm chứng ghi lại theo lần chạy thật, thêm hướng dẫn tiêu chí nghiệm thu, báo lệch spec và quy trình gọn |
 
 ## 1. Mục tiêu
 
@@ -42,19 +43,22 @@ người kiểm tra và lặp, rồi review).
 | Sửa thẳng spec, không ghi lịch sử trong spec | Ghi thay đổi trong spec | Người đọc không gặp nội dung đã sai; lịch sử đã có trong Git | Muốn xem bản cũ phải xem Git |
 | Agent tự báo xong theo ba nhóm (đúng spec, lệch, chưa kiểm chứng) | Lệnh `/pre-pr` người phải gõ | Đơn giản, không thêm thao tác; chỗ lệch bắt các yêu cầu đổi bằng prompt nhanh mà chưa ghi vào spec | Phụ thuộc agent làm đúng luật trong `AGENTS.md` |
 | Agent được commit, push, mở PR, ghi Evidence và chuyển In Review khi người nói xong | Người tự làm từng bước | Giảm việc lặp; các điều kiện của Jira (Evidence, Reviewer) vẫn chặn nếu thiếu | Agent không chuyển Done và không merge |
-| Hook chỉ chặn sửa `.env` và file khóa, cho phép đọc | Chặn cả đọc, chặn nội dung giống token, tự format sau mỗi lần sửa | Môi trường dev, nhóm muốn linh hoạt; lefthook và CI đã format và quét secret | Hook không bắt được lệnh shell ghi đè file; giá trị trong `.env` mà agent đọc đi vào cuộc chat |
+| Hook chỉ chặn sửa `.env`, file khóa và cấu hình của chính hook, cho phép đọc | Chặn cả đọc, chặn nội dung giống token, tự format sau mỗi lần sửa | Môi trường dev, nhóm muốn linh hoạt; lefthook và CI đã format và quét secret | Hook không bắt được lệnh shell ghi đè file; giá trị trong `.env` mà agent đọc đi vào cuộc chat |
 | Skill gốc ở `.agents/skills/`, `.claude/skills/` chỉ trỏ về | Symlink; chép hai bản | Symlink hay lỗi trên Windows; hai bản dễ lệch | Mỗi skill có thêm một file mỏng |
 | Quyền hạn chi tiết (danh sách lệnh cho phép, cấm) chưa làm | Làm ngay trong `.claude/settings.json` | Ưu tiên quy trình trước, bảo mật để sau | Mỗi lệnh vẫn hỏi theo mặc định của Claude Code |
 | Chưa biến luật nào thành kiểm tra tự động | Làm luôn một hai luật | Giữ PR gọn; skill `encode-invariant` chỉ là hướng dẫn | Luật như "`ai` không nối PostgreSQL" vẫn chỉ nằm trong docs |
 
 ## 4. Rủi ro và cách kiểm tra
 
+Đây là nơi duy nhất ghi lệnh và kết quả kiểm tra của task; mục Verification của PR và Evidence trên Jira link về đây, không chép lại số liệu.
+
 | Kiểm tra | Kết quả |
 |---|---|
-| `node --test scripts/claude-hooks.test.mjs` | 3 test qua |
-| Chạy hook với JSON sửa `.env` | Thoát mã 2, in thông báo cho agent; `.env.example` và file thường thoát mã 0 |
-| `.claude/settings.json` hợp lệ JSON | Đã kiểm |
-| Mọi liên kết tương đối trong file mới trỏ đúng file | Đã đối chiếu bằng tay |
+| `node --test scripts/claude-hooks.test.mjs` | 7 test qua, 0 lỗi (chạy lại sau khi merge `dev`, xem cuối mục) |
+| Chạy tay `node scripts/claude-hooks.mjs guard` với JSON sửa `.env`, `.ENV`, `.claude/./settings.json`, `scripts/./claude-hooks.mjs` | Thoát mã 2 |
+| Cùng lệnh với `infra/.env.example` và `docs/README.md`; với JSON hỏng | `.env.example` và file thường thoát mã 0; JSON hỏng thoát mã 2 |
+| `.claude/settings.json` parse được bằng `JSON.parse` | Đã chạy |
+| Kiểm mọi liên kết tương đối trong các file `.md` của task (script nhỏ, không đưa vào repo) | 46 liên kết, 0 hỏng |
 
 Chưa kiểm chứng:
 
