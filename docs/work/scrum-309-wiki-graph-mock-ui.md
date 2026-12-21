@@ -6,7 +6,7 @@
 | PR               | https://github.com/KnowPathAI/knowpath-ai/pull/32                 |
 | Người làm docs   | Hải Đăng                                                          |
 | Người review     | Từ Phúc Nguyên, Dương Hồng Minh                                    |
-| Version hiện tại | 6                                                                 |
+| Version hiện tại | 7                                                                 |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                     |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------- |
@@ -16,6 +16,7 @@
 | 4       | 2026-12-20 | Hải Đăng       | Sửa test caret theo review lại, đồng bộ dev sau #24 và ghi kết quả kiểm tra |
 | 5       | 2026-12-20 | Hải Đăng       | Xử lý cảnh báo Fast Refresh, chunk build, môi trường màu Playwright và pool unit test Windows |
 | 6       | 2026-12-20 | Hải Đăng       | Khôi phục spec Wiki/Graph theo review tại f2b1ca4, bỏ ignore mã nguồn test và kiểm chứng checkout sạch |
+| 7       | 2026-12-21 | Hải Đăng       | Xử lý sáu mục review mới: breadcrumb, menu ⋮, chế độ đọc/sửa, tạo trang/thư mục, wheel zoom và mở Wiki từ node; thêm hồi quy tên dài |
 
 ## 1. Task làm gì
 
@@ -28,7 +29,7 @@ Mock bốn màn hình chính của Wiki và Graph để learner thử luồng m�
 | Wiki reader | Giữ WikiTree, MarkdownReader và panel responsive; liên kết sang editor, history, lint và graph bằng ID trang trên URL                                                                  |
 | Editor      | `/wiki/edit?page=overfitting`: Markdown/preview công thức, gợi ý `[[` bằng chuột/bàn phím, backlinks; lưu tạo revision; cảnh báo bản nháp khi rời trang; lỗi lưu giữ nội dung để retry |
 | Revision    | `/wiki/revisions?page=overfitting`: tác giả Learner/AI/External agent, diff theo khối, khôi phục có xác nhận và giữ lịch sử                                                            |
-| Graph       | `/graph`: canvas toàn vùng, toolbar gọn, Graph settings chứa focus/lọc, legend nhỏ, zoom nổi; chọn node mở panel chi tiết và Read wiki page                                                  |
+| Graph       | `/graph`: canvas toàn vùng, toolbar gọn, Graph settings chứa focus/lọc, legend nhỏ, zoom quanh con trỏ; chọn node mở Wiki trực tiếp, Page details mở panel riêng                              |
 | Lint        | `/wiki/lint`: bốn loại finding, tìm kiếm/lọc, mức độ, bằng chứng, nguồn đối chiếu và đường dẫn sang editor; mô phỏng Run lint                                                          |
 | Trạng thái  | Mỗi route có `state=loading/empty/error`; shared ContentState ghép component S05, ví dụ tại `/design/feedback`                                                                         |
 | Tài liệu    | [Luồng, trạng thái và giới hạn](../ui/wiki-graph.md); API ContentState bổ sung trong [design system](../ui/design-system.md#6-hành-vi-và-truy-cập)                           |
@@ -125,6 +126,39 @@ Kiểm tra khi sửa review ngày 19/12/2026 (thay cho số liệu bố cục �
 - Kiểm chứng trong worktree mới `knowpath-ai-pr32-verify` tại `77645df`, không dùng file spec hay `node_modules` cục bộ của nhánh làm việc. `npm ci` cài lại từ lockfile; npm audit báo bốn advisory mức low, không đổi dependency trong lần sửa review này.
 - `npx playwright test tests/ui/wiki-graph.spec.ts --list` liệt kê 60 ca trên năm viewport. Format và lint qua không cảnh báo; `npm test` qua 24 file, 73/73 ca. Phiên này chạy Chromium Windows, không xác nhận bằng một lượt chạy macOS mới.
 - `npm run test:ui -- --workers=2` trên checkout sạch qua 140/140 ca, gồm toàn bộ 60 ca Wiki/Graph; bước web server chạy `npm run build` thành công, không có cảnh báo build/runtime. `git diff --check` qua. Cập nhật mô tả PR theo kết quả này, bỏ số liệu cũ 70 unit test/139–140 UI test và cảnh báo đã được xử lý.
+
+### Review tại `979bbfa` — xử lý ngày 21/12/2026
+
+Đối chiếu [review mới nhất của Nguyên](https://github.com/KnowPathAI/knowpath-ai/pull/32#pullrequestreview-6434435014) và ảnh đính kèm: các góp ý ngày 18/12 đã được xác nhận sửa đủ; vòng này xử lý sáu mục UX mới. Không thêm hoặc nâng dependency.
+
+| Commit | Thay đổi |
+| --- | --- |
+| `ef3d8f6` | Breadcrumb thư mục/trang có link, nút quay lại/đi tiếp; bỏ dòng Sample workspace. Thư mục mở danh sách trang qua URL. |
+| `ed93e8c` | Gom đúng bốn thao tác Graph, Lint report, History, Links vào menu ⋮ có đường phân cách theo nhóm. |
+| `9cb3dfd` | Edit page chỉ còn bút màu chính; sách cạnh bút đánh dấu chế độ đọc, editor đánh dấu chế độ sửa; tooltip và tên truy cập đầy đủ. |
+| `4b53ce3` | Tạo trang/thư mục trong store dùng chung, hiển thị ngay trên cây; form chọn thư mục, kiểm tra tên trống/dài/trùng; tạo revision đầu tiên để trang mới dùng được với reader/editor/history. |
+| `417a8d7` | Wheel zoom quanh con trỏ, giới hạn 0.6–2.5; listener không passive để chặn cuộn trang; giữ zoom/reset và bàn phím. |
+| `a08d009` | Click hoặc Enter/Space trên node mở Wiki trực tiếp; Page details vẫn mở panel riêng cho trang đang focus. |
+| `6492be9` | Cập nhật test Links dùng chung để mở qua menu thay vì tìm nút đã bỏ. |
+| `a0a7d18` | Sửa breadcrumb chồng chữ và nội dung bị cắt với tên dài ở 320px; thêm test hồi quy. |
+| `fee21f9` | Sửa lần bấm đầu chưa thu gọn thư mục tự tạo; thêm kiểm tra đóng/mở ngay trong luồng tạo trang trên năm viewport. |
+
+Quyết định hiện tại thay cho thao tác mở panel bằng node ở vòng trước: node luôn mở Wiki; panel chỉ mở bằng Page details. Thư mục mặc định theo loại trang, thư mục mới có ID riêng và chứa trang concept; tên trang duy nhất trong workspace vì wikilink phân giải theo tên. Tất cả chỉ lưu trong bộ nhớ, reload khôi phục mẫu. Các quy ước lâu dài của UI và hướng dẫn nghiệm thu được cập nhật tại [wiki-graph.md](../ui/wiki-graph.md).
+
+Kiểm tra đã phát hiện và sửa hai lỗi phát sinh: tên dài bị cắt/chồng breadcrumb và toggle thư mục mới. Lượt UI đầu cũng phát hiện test Links cũ cần đổi selector theo menu. Một lượt khác nhận 404 ở hai ca tablet do chạy build riêng đồng thời với preview, đã xác định qua trace và dừng; kết quả nghiệm thu sử dụng lượt toàn bộ sau cùng với đầu ra build cố định.
+
+Kết quả trên mã cuối tại `fee21f9`, Windows/Chromium:
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| `npm run format:check`, `npm run lint` | Qua, không cảnh báo |
+| `npm test` | 24 file, 75/75 test qua; gồm tạo trang/thư mục, validation và revision ban đầu |
+| Build production | `npm run build` qua; web server Playwright cũng build lại thành công sau sửa cuối |
+| `npm run test:ui -- --workers=2 --max-failures=1` | 175/175 ca qua trong 2,9 phút trên 320/390/768/1024/1366px; gồm 95 ca Wiki/Graph, các màn dùng chung, sáng/tối và các hồi quy Markdown/caret |
+| Kiểm tra ảnh | Reader/menu và graph ở sáng/tối; tên trang/thư mục dài ở 320px; không thấy breadcrumb chồng chữ hoặc nội dung bị cắt sau sửa |
+| `git diff --check` | Qua; không đổi dependency hay lockfile |
+
+Lượt này không chạy macOS và không tái cài `npm ci`; kiểm chứng checkout sạch của vòng trước vẫn được ghi riêng ở trên. Jira chưa kết nối Atlassian, nên chưa chuyển được trạng thái SCRUM-309; người phụ trách cần thực hiện In Progress → In Review theo mục 5.4. Không đánh dấu yêu cầu review đã được reviewer chấp nhận.
 
 ## 5. PR
 
