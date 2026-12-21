@@ -8,7 +8,7 @@ export function StudySource({ topic }: { topic: StudyTopic }) {
   const source = studySources[topic]
   return (
     <>
-      <Button variant="link" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="link" size="sm" className="w-fit justify-self-start px-0" onClick={() => setOpen(true)}>
         Source · {source.title}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>

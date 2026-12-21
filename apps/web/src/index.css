@@ -31,3 +31,10 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The flashcard flip is the one exception to the rule above: the rotation is the whole point of the card. */
+@media (prefers-reduced-motion: reduce) {
+  [data-flip-card='on'] {
+    transition-duration: 500ms !important;
+  }
+}
