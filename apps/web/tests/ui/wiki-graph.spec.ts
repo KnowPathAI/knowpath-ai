@@ -4,7 +4,7 @@ test('wiki read, edit, wikilink, save, compare and restore', async ({ page }) =>
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/wiki?page=overfitting')
-  await expect(page.getByRole('heading', { name: 'Overfitting', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Overfitting', exact: true, level: 2 })).toBeVisible()
   await page.getByRole('link', { name: 'Edit page', exact: true }).click()
   const editor = page.getByRole('textbox', { name: 'Markdown', exact: true })
   await editor.fill('## New explanation\n\nA useful connection is [[')
@@ -16,7 +16,8 @@ test('wiki read, edit, wikilink, save, compare and restore', async ({ page }) =>
   await expect(page.getByText('Page saved. A new revision is available.')).toBeVisible()
   await page.getByRole('button', { name: 'Read page', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'New explanation', exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'History', exact: true }).click()
+  await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'History', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Compare with current' })).toBeVisible()
   await page.getByRole('button', { name: 'Restore selected revision' }).click()
   await page.getByRole('button', { name: 'Restore revision', exact: true }).click()
@@ -65,7 +66,7 @@ test('graph filters, local view, keyboard zoom and node navigation', async ({ pa
   await expect(page).toHaveURL(/\/graph/)
   await page.getByRole('link', { name: 'Read wiki page', exact: true }).click()
   await expect(page).toHaveURL(/\/wiki\?page=overfitting/)
-  await expect(page.getByRole('heading', { name: 'Overfitting', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Overfitting', exact: true, level: 2 })).toBeVisible()
 })
 
 test('lint filtering, evidence review and opening the affected editor', async ({ page }) => {
@@ -125,7 +126,8 @@ test('saving preserves Markdown whitespace through reader, editor and revision h
   await expect(page.getByRole('button', { name: 'Save changes', exact: true })).toBeDisabled()
   await page.getByRole('button', { name: 'Read page', exact: true }).click()
   await expect(page.locator('article pre code')).toHaveText('print(42)\n')
-  await page.getByRole('link', { name: 'History', exact: true }).click()
+  await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'History', exact: true }).click()
   const current = page.getByRole('heading', { name: 'Current page', exact: true }).locator('..').locator('pre')
   await expect(current).toContainText('    print(42)')
   await page.getByRole('link', { name: 'Read page', exact: true }).click()
@@ -218,9 +220,11 @@ test('task scroll containers stay within the content area and graph uses availab
 
 test('wiki tools have tooltips and quality links expose hover and keyboard focus states', async ({ page }) => {
   await page.goto('/wiki')
-  await page.getByRole('button', { name: 'Links', exact: true }).hover()
-  await expect(page.getByRole('tooltip', { name: 'Links', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Links', exact: true }).click()
+  await page.getByRole('button', { name: 'More page actions', exact: true }).hover()
+  await expect(page.getByRole('tooltip', { name: 'More page actions', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+  await expect(page.getByRole('menuitem')).toHaveText(['Graph', 'Lint report', 'History', 'Links'])
+  await page.getByRole('menuitem', { name: 'Links', exact: true }).click()
   const linkedPage = page.getByRole('link', { name: 'Regularization', exact: true }).first()
   const idle = await linkedPage.evaluate((element) => getComputedStyle(element).backgroundColor)
   await linkedPage.hover()
@@ -228,7 +232,8 @@ test('wiki tools have tooltips and quality links expose hover and keyboard focus
   await linkedPage.focus()
   await expect(linkedPage).toBeFocused()
   await page.getByRole('button', { name: 'Close', exact: true }).click()
-  await page.getByRole('link', { name: 'Lint report', exact: true }).click()
+  await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Lint report', exact: true }).click()
   await expect(
     page.getByText(
       'Check wiki quality, review each finding against its sources, then edit the affected page. Use Graph to explore connections.',

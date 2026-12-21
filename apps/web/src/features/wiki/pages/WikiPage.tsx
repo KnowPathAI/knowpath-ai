@@ -1,5 +1,12 @@
 ﻿import { useState } from 'react'
-import { History, Link2, Network, ScanSearch, Pencil } from 'lucide-react'
+import { History, Link2, Network, ScanSearch, Pencil, MoreVertical } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu'
 import { Tooltip } from '@/components/ui/tooltip'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
@@ -32,42 +39,46 @@ export function WikiPage() {
           navigation={<WikiBreadcrumb page={page} folder={folder} />}
           actions={
             <>
-              <div role="group" aria-label="Workspace tools" className="flex items-center gap-1">
-                <Tooltip label="Graph">
-                  <Button variant="ghost" size="icon" asChild>
-                    <Link aria-label="Graph" to={wikiHref('/graph', page?.id ?? 'overfitting')}>
+              <DropdownMenu>
+                <Tooltip label="More page actions">
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label="More page actions">
+                      <MoreVertical aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                </Tooltip>
+                <DropdownMenuContent aria-label="Page actions">
+                  <DropdownMenuItem asChild>
+                    <Link to={wikiHref('/graph', page?.id ?? 'overfitting')}>
                       <Network aria-hidden="true" />
+                      Graph
                     </Link>
-                  </Button>
-                </Tooltip>
-                <Tooltip label="Lint report">
-                  <Button variant="ghost" size="icon" asChild>
-                    <Link aria-label="Lint report" to="/wiki/lint">
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/wiki/lint">
                       <ScanSearch aria-hidden="true" />
+                      Lint report
                     </Link>
-                  </Button>
-                </Tooltip>
-              </div>
+                  </DropdownMenuItem>
+                  {page && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                        <Link to={wikiHref('/wiki/revisions', page.id)}>
+                          <History aria-hidden="true" />
+                          History
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => setLinksOpen(true)}>
+                        <Link2 aria-hidden="true" />
+                        Links
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
               {page && (
                 <>
-                  <div
-                    role="group"
-                    aria-label="Page tools"
-                    className="flex items-center gap-1 border-l border-border pl-2"
-                  >
-                    <Tooltip label="History">
-                      <Button variant="ghost" size="icon" asChild>
-                        <Link aria-label="History" to={wikiHref('/wiki/revisions', page.id)}>
-                          <History aria-hidden="true" />
-                        </Link>
-                      </Button>
-                    </Tooltip>
-                    <Tooltip label="Links">
-                      <Button variant="ghost" size="icon" aria-label="Links" onClick={() => setLinksOpen(true)}>
-                        <Link2 aria-hidden="true" />
-                      </Button>
-                    </Tooltip>
-                  </div>
                   <Button asChild>
                     <Link to={wikiHref('/wiki/edit', page.id)}>
                       <Pencil aria-hidden="true" />
