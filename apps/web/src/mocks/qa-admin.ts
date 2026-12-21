@@ -18,22 +18,22 @@ export const qaDocuments: QaDocument[] = [
       {
         id: 'd1-c1',
         page: 11,
-        text: 'Regularization adds a penalty or a constraint so that a flexible model cannot memorize the training set. Weight decay, early stopping and dropout are the three techniques used most often.',
+        text: 'Regularization adds a penalty or a constraint so that a flexible model cannot memorize the training set. Weight decay, early stopping and dropout are the three techniques used most often. Each one trades a little accuracy on the training data for a smaller gap between training error and validation error, which is what we actually care about when the model meets new data.',
       },
       {
         id: 'd1-c2',
         page: 12,
-        text: 'Dropout randomly sets a fraction of hidden units to zero at each update, which prevents co-adaptation of feature detectors.',
+        text: 'Dropout randomly sets a fraction of hidden units to zero at each update, which prevents co-adaptation of feature detectors. Because any unit may disappear on the next step, a unit cannot rely on one particular partner being present and is pushed to learn features that are useful on their own. The mask is drawn again for every mini-batch, so each update trains a slightly different, thinner network.',
       },
       {
         id: 'd1-c3',
         page: 13,
-        text: 'At test time, all units are retained and their outgoing weights are scaled by the keep probability.',
+        text: 'At test time, all units are retained and their outgoing weights are scaled by the keep probability. This keeps the expected input of every unit the same as during training, so no mask has to be sampled at inference. Many libraries instead scale the activations up during training (inverted dropout), which leaves the test-time network untouched and is the version most people use in practice.',
       },
       {
         id: 'd1-c4',
         page: 14,
-        text: 'A typical keep probability is 0.5 for hidden layers and 0.8 to 0.9 for the input layer. Very small networks rarely benefit from dropout.',
+        text: 'A typical keep probability is 0.5 for hidden layers and 0.8 to 0.9 for the input layer. Very small networks rarely benefit from dropout because they have little capacity to memorize in the first place. Dropout also slows convergence, so expect to train for more epochs than without it, and tune the rate together with the learning rate and weight decay.',
       },
     ],
   },
@@ -44,17 +44,17 @@ export const qaDocuments: QaDocument[] = [
       {
         id: 'd2-c1',
         page: 26,
-        text: 'The gap between training error and validation error is the visible symptom of overfitting.',
+        text: 'The gap between training error and validation error is the visible symptom of overfitting. A model that keeps improving on the training set while the validation curve flattens or turns upward has started to memorize noise. Plot both curves for every run; the epoch where they separate is a good place to stop, or to start adding regularization.',
       },
       {
         id: 'd2-c2',
         page: 27,
-        text: 'Dropout can be seen as training an ensemble of exponentially many thinned networks that share weights.',
+        text: 'Dropout can be seen as training an ensemble of exponentially many thinned networks that share weights. With n hidden units there are 2^n possible masks, and every update trains one of them for a single step. At test time, using the full network with scaled weights approximates averaging the predictions of all those thinned networks, which is why dropout often behaves like a cheap ensemble.',
       },
       {
         id: 'd2-c3',
         page: 28,
-        text: 'L1 regularization drives many weights exactly to zero and so performs feature selection; L2 shrinks all weights smoothly.',
+        text: 'L1 regularization drives many weights exactly to zero and so performs feature selection; L2 shrinks all weights smoothly. The L1 penalty has a constant gradient away from zero, so small weights are pushed all the way to zero, while the L2 gradient shrinks with the weight and only makes it small. Elastic net mixes both penalties when features are correlated.',
       },
     ],
   },
@@ -65,12 +65,12 @@ export const qaDocuments: QaDocument[] = [
       {
         id: 'd3-c1',
         page: 1,
-        text: 'Checklist when a model overfits: get more data, simplify the model, add regularization, stop earlier, augment the data.',
+        text: 'Checklist when a model overfits: get more data, simplify the model, add regularization, stop earlier, augment the data. Try them in that order of cost: more data and augmentation change nothing about the model, while simplifying or regularizing it needs another round of tuning. Change one thing at a time and keep the validation set untouched, so the comparison stays honest.',
       },
       {
         id: 'd3-c2',
         page: 2,
-        text: 'L2 is the default choice. Use L1 when you expect only a few features to matter and want a sparse model.',
+        text: 'L2 is the default choice. Use L1 when you expect only a few features to matter and want a sparse model. If the features are highly correlated, L1 tends to pick one of them at random and ignore the rest, so check the stability of the selected features across several random splits before you trust the result.',
       },
     ],
   },
