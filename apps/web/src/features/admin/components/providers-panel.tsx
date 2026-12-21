@@ -55,10 +55,7 @@ export function ProvidersPanel({
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-xl text-sm text-muted-foreground">
-          The first enabled provider answers. If it fails, the next one takes over. Change the order with the arrows.
-        </p>
+      <div className="flex flex-wrap items-start justify-end gap-3">
         <Button onClick={() => setEditing('new')}>
           <Icon icon={Plus} /> Add provider
         </Button>
