@@ -28,17 +28,17 @@ export function CitationPopover({ n, doc, chunkId }: { n: number; doc: QaDocumen
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-[26rem] gap-3 rounded-2xl p-4"
+        className="w-[34rem] max-w-[calc(100vw-2rem)] gap-4 rounded-2xl p-6"
         aria-label={`Source ${n}`}
         onMouseEnter={() => show(true, 0)}
         onMouseLeave={() => show(false, 200)}
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
-        <p className="truncate text-sm font-semibold">{doc.name}</p>
+        <p className="truncate text-base font-semibold">{doc.name}</p>
         <p
           data-testid="cited-chunk"
           aria-current="true"
-          className="rounded-lg bg-primary-soft/50 px-3 py-2 text-sm leading-relaxed"
+          className="rounded-lg bg-primary-soft/50 px-4 py-3 text-base leading-relaxed"
         >
           {cited.text}
         </p>
