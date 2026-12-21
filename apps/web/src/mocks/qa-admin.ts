@@ -777,3 +777,177 @@ export const evalResults: EvalResult[] = [
   { name: 'Citation correctness', value: 83, target: 85, unit: '%' },
   { name: 'Wiki inconsistency detection', value: 74, target: 70, unit: '%' },
 ]
+
+// ---- Activity log (F38) ----
+
+// The mock clock: every "x ago" and date range is measured from here so the screen looks the same on any day.
+export const AUDIT_NOW = '2026-12-21T09:00:00+07:00'
+
+export type AuditAction =
+  | 'login'
+  | 'login_failed'
+  | 'create'
+  | 'update'
+  | 'delete'
+  | 'suspend'
+  | 'restore'
+  | 'quota_change'
+  | 'provider_change'
+  | 'token_revoke'
+export type AuditLog = {
+  id: string
+  at: string
+  actor: string
+  role: 'Admin' | 'Learner'
+  action: AuditAction
+  resource: string
+  target: string
+  context?: string
+  statusCode: number
+  durationMs: number
+  ip: string
+  browser: string
+  os: string
+  request: string
+  requestId: string
+  error?: string
+  changes?: Record<string, string>
+}
+
+const log = (
+  n: number,
+  hoursAgo: number,
+  actor: string,
+  role: AuditLog['role'],
+  action: AuditAction,
+  resource: string,
+  target: string,
+  extra: Partial<AuditLog> = {},
+): AuditLog => ({
+  id: `l${n}`,
+  at: new Date(new Date(AUDIT_NOW).getTime() - hoursAgo * 3_600_000).toISOString(),
+  actor,
+  role,
+  action,
+  resource,
+  target,
+  statusCode: 200,
+  durationMs: 40 + ((n * 37) % 180),
+  ip: `10.0.${n % 4}.${20 + n}`,
+  browser: n % 3 === 0 ? 'Firefox 133' : n % 3 === 1 ? 'Chrome 131' : 'Edge 131',
+  os: n % 3 === 2 ? 'macOS' : 'Windows',
+  request: 'POST /api/v1/…',
+  requestId: `req-${1000 + n * 7}`,
+  ...extra,
+})
+
+export const auditLogs: AuditLog[] = [
+  log(1, 0.2, 'admin@demo.example', 'Admin', 'provider_change', 'Provider', 'Ollama', {
+    context: 'Models',
+    request: 'PATCH /api/v1/admin/providers/ollama',
+    changes: { Enabled: 'on → off', Reason: 'Connection test failed' },
+  }),
+  log(2, 0.5, 'learner.a@student.example', 'Learner', 'login', 'Account', 'learner.a@student.example', {
+    request: 'POST /api/v1/auth/login',
+  }),
+  log(3, 0.6, 'learner.x@student.example', 'Learner', 'login_failed', 'Account', 'learner.x@student.example', {
+    statusCode: 401,
+    request: 'POST /api/v1/auth/login',
+    error: 'Wrong password (3rd attempt in 10 minutes)',
+  }),
+  log(4, 1.4, 'admin@demo.example', 'Admin', 'quota_change', 'Quota', 'Personal: demo', {
+    context: 'Workspace',
+    request: 'PUT /api/v1/admin/quotas/w3',
+    changes: { 'Token limit': '1,000,000 → 2,000,000' },
+  }),
+  log(5, 2.1, 'learner.b@student.example', 'Learner', 'create', 'MCP token', 'Study group bot', {
+    context: 'Client: Cursor',
+    request: 'POST /api/v1/mcp/tokens',
+    changes: { Scope: 'Read only', Expires: '30 days' },
+  }),
+  log(6, 3, 'admin@demo.example', 'Admin', 'suspend', 'Account', 'learner.c@student.example', {
+    request: 'POST /api/v1/admin/users/a3/suspend',
+    changes: { Status: 'active → suspended' },
+  }),
+  log(7, 4.5, 'learner.a@student.example', 'Learner', 'create', 'Document', 'lecture-04-optimization.pdf', {
+    context: 'Workspace: ML course',
+    request: 'POST /api/v1/sources',
+    changes: { Size: '2.4 MB', Pages: '38' },
+  }),
+  log(8, 6, 'learner.b@student.example', 'Learner', 'update', 'Wiki page', 'Regularization', {
+    context: 'Workspace: ML course',
+    request: 'PUT /api/v1/wiki/pages/regularization',
+    changes: { Revision: '#12 → #13' },
+  }),
+  log(9, 9, 'learner.a@student.example', 'Learner', 'delete', 'Document', 'old-notes.md', {
+    context: 'Workspace: ML course',
+    request: 'DELETE /api/v1/sources/d9',
+  }),
+  log(10, 14, 'admin@demo.example', 'Admin', 'restore', 'Account', 'learner.c@student.example', {
+    request: 'POST /api/v1/admin/users/a3/restore',
+    changes: { Status: 'suspended → active' },
+  }),
+  log(11, 20, 'learner.c@student.example', 'Learner', 'login', 'Account', 'learner.c@student.example', {
+    request: 'POST /api/v1/auth/login',
+  }),
+  log(12, 26, 'learner.b@student.example', 'Learner', 'token_revoke', 'MCP token', 'Old laptop', {
+    context: 'Client: Claude Desktop',
+    request: 'DELETE /api/v1/mcp/tokens/tk9',
+  }),
+  log(13, 30, 'admin@demo.example', 'Admin', 'provider_change', 'Provider', 'Anthropic', {
+    context: 'Models',
+    request: 'PATCH /api/v1/admin/providers/anthropic',
+    changes: { 'Fallback order': '2 → 1', 'Default model': 'claude-sonnet-5-5' },
+  }),
+  log(14, 41, 'learner.x@student.example', 'Learner', 'login_failed', 'Account', 'learner.x@student.example', {
+    statusCode: 401,
+    request: 'POST /api/v1/auth/login',
+    error: 'Wrong password',
+  }),
+  log(15, 52, 'learner.a@student.example', 'Learner', 'update', 'Account', 'learner.a@student.example', {
+    request: 'PATCH /api/v1/account',
+    changes: { 'Display name': 'changed' },
+  }),
+  log(16, 70, 'admin@demo.example', 'Admin', 'quota_change', 'Quota', 'Learner: learner.b', {
+    context: 'Learner',
+    request: 'PUT /api/v1/admin/quotas/u2',
+    changes: { 'Token limit': '500,000 → unlimited' },
+  }),
+  log(17, 96, 'learner.b@student.example', 'Learner', 'create', 'Workspace', 'Thesis reading group', {
+    request: 'POST /api/v1/workspaces',
+  }),
+  log(18, 120, 'learner.a@student.example', 'Learner', 'login', 'Account', 'learner.a@student.example', {
+    request: 'POST /api/v1/auth/login',
+  }),
+  log(19, 150, 'admin@demo.example', 'Admin', 'delete', 'Account', 'spam.account@mail.example', {
+    request: 'DELETE /api/v1/admin/users/a9',
+  }),
+  log(20, 200, 'learner.c@student.example', 'Learner', 'create', 'Document', 'notes-overfitting.md', {
+    context: 'Workspace: ML course',
+    request: 'POST /api/v1/sources',
+    statusCode: 413,
+    error: 'File is larger than the 25 MB limit',
+  }),
+  log(21, 310, 'admin@demo.example', 'Admin', 'provider_change', 'Provider', 'OpenRouter', {
+    context: 'Models',
+    request: 'PATCH /api/v1/admin/providers/openrouter',
+    changes: { 'API key': 'replaced' },
+  }),
+  log(22, 420, 'learner.b@student.example', 'Learner', 'login', 'Account', 'learner.b@student.example', {
+    request: 'POST /api/v1/auth/login',
+  }),
+  log(23, 600, 'learner.a@student.example', 'Learner', 'update', 'Wiki page', 'Dropout', {
+    context: 'Workspace: ML course',
+    request: 'PUT /api/v1/wiki/pages/dropout',
+    changes: { Revision: '#4 → #5' },
+  }),
+  log(24, 700, 'admin@demo.example', 'Admin', 'suspend', 'Account', 'learner.d@student.example', {
+    request: 'POST /api/v1/admin/users/a5/suspend',
+    changes: { Status: 'active → suspended' },
+  }),
+]
+
+// ---- Learner own key (BYOK, F37) ----
+
+export const byokProviders = ['Anthropic', 'OpenAI', 'Google', 'OpenRouter']
+export const freeQuota = { used: 310_000, limit: 500_000 }
