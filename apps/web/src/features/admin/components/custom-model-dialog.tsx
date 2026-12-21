@@ -22,13 +22,6 @@ const CAPABILITIES: Array<[ModelFeature, string]> = [
   ['caching', 'Prompt caching'],
   ['plugins', 'Plugins and tool calls'],
 ]
-// Stand-ins for what an import from OpenRouter would return.
-const OPENROUTER_MODELS = [
-  { name: 'Kimi K2.5', id: 'moonshotai/kimi-2.5', context: '128000', input: '0.6', output: '2.5' },
-  { name: 'DeepSeek V4', id: 'deepseek/deepseek-v4', context: '128000', input: '0.3', output: '1.1' },
-  { name: 'Llama 3.3 70B (free)', id: 'meta-llama/llama-3.3-70b:free', context: '128000', input: '0', output: '0' },
-]
-
 type Form = {
   name: string
   modelId: string
@@ -152,7 +145,6 @@ export function CustomModelDialog({
           <TabsList aria-label="How to add the model">
             <TabsTrigger value="manual">Create Manually</TabsTrigger>
             <TabsTrigger value="json">Import JSON</TabsTrigger>
-            <TabsTrigger value="openrouter">Import OpenRouter</TabsTrigger>
           </TabsList>
 
           <TabsContent value="json" className="grid gap-3 pt-4">
@@ -168,32 +160,6 @@ export function CustomModelDialog({
             <div className="flex justify-end">
               <Button onClick={importJson}>Import</Button>
             </div>
-          </TabsContent>
-
-          <TabsContent value="openrouter" className="grid gap-2 pt-4">
-            <p className="text-sm text-muted-foreground">Pick a model to fill in the form.</p>
-            {OPENROUTER_MODELS.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => {
-                  setForm((f) => ({
-                    ...f,
-                    name: m.name,
-                    modelId: m.id,
-                    context: m.context,
-                    input: m.input,
-                    output: m.output,
-                    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-                  }))
-                  setMode('manual')
-                }}
-                className="rounded-xl border border-border p-3 text-left outline-none hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring/40"
-              >
-                <span className="block text-sm font-semibold">{m.name}</span>
-                <span className="block text-xs text-muted-foreground">{m.id}</span>
-              </button>
-            ))}
           </TabsContent>
 
           <TabsContent value="manual" className="pt-4">

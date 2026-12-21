@@ -6,6 +6,7 @@ import {
   Globe,
   LayoutGrid,
   Lightbulb,
+  Minus,
   Play,
   Puzzle,
   Settings,
@@ -25,6 +26,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BrandLogo } from '@/components/shared/brand-logo'
+import { CopyButton } from '@/components/shared/copy-button'
 import { EmptyState } from '@/components/shared/empty-state'
 import type { DemoState } from '@/lib/demo-state'
 import type { ModelEntry, ModelFeature, Provider } from '@/mocks/qa-admin'
@@ -42,17 +44,53 @@ const TOOL_ICONS: Record<string, LucideIcon> = { 'Web Browser': Globe, 'Code San
 
 const money = (value: number) => `$${value}`
 
-function Chip({ icon, label, tone }: { icon: LucideIcon; label: string; tone: 'info' | 'success' }) {
+function Stat({ label, value, caption }: { label: string; value: string; caption: string }) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
-        tone === 'info' ? 'bg-primary-soft text-primary' : 'bg-success-soft text-success',
-      )}
-    >
-      <Icon icon={icon} />
-      {label}
-    </span>
+    <div className="rounded-xl border border-border bg-background p-3">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-0.5 text-xl font-semibold tracking-tight">{value}</p>
+      <p className="text-xs text-muted-foreground">{caption}</p>
+    </div>
+  )
+}
+
+function ParametersForm() {
+  const [temperature, setTemperature] = useState('0.2')
+  const [maxTokens, setMaxTokens] = useState('4096')
+  const [topP, setTopP] = useState('1')
+  const [saved, setSaved] = useState(false)
+  const change = (set: (value: string) => void) => (event: React.ChangeEvent<HTMLInputElement>) => {
+    set(event.target.value)
+    setSaved(false)
+  }
+  return (
+    <div>
+      <form
+        className="grid max-w-sm content-start gap-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          setSaved(true)
+        }}
+      >
+        <Field label="Temperature" hint="Lower is more precise, higher is more varied.">
+          <Input inputMode="decimal" value={temperature} onChange={change(setTemperature)} />
+        </Field>
+        <Field label="Max output tokens">
+          <Input inputMode="numeric" value={maxTokens} onChange={change(setMaxTokens)} />
+        </Field>
+        <Field label="Top P">
+          <Input inputMode="decimal" value={topP} onChange={change(setTopP)} />
+        </Field>
+        <div className="flex items-center gap-3">
+          <Button type="submit">Save parameters</Button>
+          {saved && (
+            <span role="status" className="text-sm text-success">
+              Saved
+            </span>
+          )}
+        </div>
+      </form>
+    </div>
   )
 }
 
@@ -67,33 +105,25 @@ function ModelDetail({
   isDefault: boolean
   onSetDefault: () => void
 }) {
-  const [saved, setSaved] = useState(false)
-  const rows: Array<[string, React.ReactNode]> = [
-    ['Model ID', model.id],
-    ['Provider', provider?.name ?? model.providerId],
-    ['Context length', model.context],
-    ['Released', model.releaseDate],
-    ['Knowledge cutoff', model.cutoff],
-    [
-      'Pricing / 1M tokens',
-      <span key="p" className="flex flex-wrap gap-x-5 gap-y-0.5">
-        <span>Input {money(model.price.input)}</span>
-        <span>Output {money(model.price.output)}</span>
-        <span>Cache write {money(model.price.cacheWrite)}</span>
-        <span>Cache read {money(model.price.cacheRead)}</span>
-      </span>,
-    ],
-  ]
+  const free = model.price.input === 0 && model.price.output === 0
   return (
     <section aria-label="Model details" className="min-w-0 rounded-2xl bg-surface p-5">
       <div className="flex flex-wrap items-center gap-3">
         {provider && <BrandLogo name={provider.name} {...provider.logo} />}
-        <h2 className="text-xl font-semibold">{model.name}</h2>
-        {isDefault && (
-          <Badge tone="success" icon={Check}>
-            Default
-          </Badge>
-        )}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-xl font-semibold">{model.name}</h2>
+            {isDefault && (
+              <Badge tone="success" icon={Check}>
+                Default
+              </Badge>
+            )}
+          </div>
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <code className="font-mono">{model.id}</code>
+            <CopyButton value={model.id} label="Copy model ID" />
+          </p>
+        </div>
         {!isDefault && model.enabled && (
           <Button variant="outline" size="sm" className="ml-auto" onClick={onSetDefault}>
             Set as default
@@ -105,55 +135,54 @@ function ModelDetail({
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="parameters">Parameters</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview" className="grid gap-4 pt-4">
+        <TabsContent value="overview" className="grid gap-5 pt-4">
           <p className="text-sm text-muted-foreground">{model.description}</p>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
-            {rows.map(([label, value]) => (
-              <div key={label} className={label.startsWith('Pricing') ? 'col-span-full' : undefined}>
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="font-medium break-words">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="grid gap-2">
-            <p className="text-xs text-muted-foreground">Features</p>
-            <div className="flex flex-wrap gap-1.5">
-              {model.features.length === 0 && <span className="text-sm text-muted-foreground">None</span>}
-              {model.features.map((key) => (
-                <Chip key={key} icon={FEATURES[key].icon} label={FEATURES[key].label} tone="info" />
-              ))}
-              {model.tools.map((tool) => (
-                <Chip key={tool} icon={TOOL_ICONS[tool] ?? Terminal} label={tool} tone="success" />
-              ))}
-            </div>
+          <div className="grid grid-cols-3 gap-3">
+            <Stat label="Context window" value={model.context} caption="tokens" />
+            <Stat label="Input" value={free ? 'Free' : money(model.price.input)} caption="per 1M tokens" />
+            <Stat label="Output" value={free ? 'Free' : money(model.price.output)} caption="per 1M tokens" />
           </div>
+          <section aria-label="Capabilities" className="grid gap-2">
+            <h3 className="text-sm font-semibold">Capabilities</h3>
+            <ul className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+              {(Object.keys(FEATURES) as ModelFeature[]).map((key) => {
+                const on = model.features.includes(key)
+                return (
+                  <li
+                    key={key}
+                    className={cn('flex items-center gap-2', on ? 'text-foreground' : 'text-muted-foreground/60')}
+                  >
+                    <Icon icon={on ? Check : Minus} className={on ? 'text-success' : undefined} />
+                    <span className={on ? undefined : 'line-through'}>{FEATURES[key].label}</span>
+                    <span className="sr-only">{on ? 'supported' : 'not supported'}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+          {model.tools.length > 0 && (
+            <section aria-label="Provider tools" className="grid gap-2">
+              <h3 className="text-sm font-semibold">Provider tools</h3>
+              <ul className="flex flex-wrap gap-2">
+                {model.tools.map((tool) => (
+                  <li
+                    key={tool}
+                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                  >
+                    <Icon icon={TOOL_ICONS[tool] ?? Terminal} />
+                    {tool}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <p className="border-t border-border pt-3 text-xs text-muted-foreground">
+            {provider?.name ?? model.providerId} · Released {model.releaseDate} · Knowledge until {model.cutoff} · Cache
+            write {money(model.price.cacheWrite)}, read {money(model.price.cacheRead)} per 1M
+          </p>
         </TabsContent>
-        <TabsContent value="parameters" className="pt-5">
-          <form
-            className="grid max-w-sm gap-4"
-            onSubmit={(event) => {
-              event.preventDefault()
-              setSaved(true)
-            }}
-          >
-            <Field label="Temperature" hint="Lower is more precise, higher is more varied.">
-              <Input inputMode="decimal" defaultValue="0.2" onChange={() => setSaved(false)} />
-            </Field>
-            <Field label="Max output tokens">
-              <Input inputMode="numeric" defaultValue="4096" onChange={() => setSaved(false)} />
-            </Field>
-            <Field label="Top P">
-              <Input inputMode="decimal" defaultValue="1" onChange={() => setSaved(false)} />
-            </Field>
-            <div className="flex items-center gap-3">
-              <Button type="submit">Save parameters</Button>
-              {saved && (
-                <span role="status" className="text-sm text-success">
-                  Saved
-                </span>
-              )}
-            </div>
-          </form>
+        <TabsContent value="parameters" className="pt-4">
+          <ParametersForm />
         </TabsContent>
       </Tabs>
     </section>

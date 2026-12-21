@@ -74,11 +74,22 @@ describe('ProvidersPage', () => {
       expect(within(screen.getByRole('region', { name: 'Model details' })).getByText('Default')).toBeInTheDocument()
     })
 
+    it('shows capabilities, supported or not, on the Overview tab', () => {
+      renderAt()
+      fireEvent.click(screen.getByRole('button', { name: 'Qwen3 8B' }))
+      const caps = within(screen.getByRole('region', { name: 'Capabilities' }))
+      expect(caps.getByText('Thinking mode').parentElement).toHaveTextContent('supported')
+      expect(caps.getByText('Vision').parentElement).toHaveTextContent('not supported')
+    })
+
     it('saves parameters on the Parameters tab', () => {
       renderAt()
       fireEvent.mouseDown(screen.getByRole('tab', { name: 'Parameters' }), { button: 0 })
+      fireEvent.change(screen.getByRole('textbox', { name: 'Temperature' }), { target: { value: '0.7' } })
       fireEvent.click(screen.getByRole('button', { name: 'Save parameters' }))
       expect(screen.getByText('Saved')).toBeInTheDocument()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Top P' }), { target: { value: '0.9' } })
+      expect(screen.queryByText('Saved')).not.toBeInTheDocument()
     })
 
     it('opens provider settings from the gear', () => {
@@ -106,7 +117,7 @@ describe('ProvidersPage', () => {
       expect(screen.getByRole('button', { name: 'Campus model' })).toBeInTheDocument()
     })
 
-    it('fills the form from pasted JSON or an OpenRouter model', () => {
+    it('fills the form from pasted JSON', () => {
       renderAt()
       fireEvent.click(screen.getByRole('button', { name: /Add custom model/ }))
       const dialog = screen.getByRole('dialog', { name: 'Add Custom Model' })
@@ -120,10 +131,6 @@ describe('ProvidersPage', () => {
       fireEvent.click(within(dialog).getByRole('button', { name: 'Import' }))
       expect(within(dialog).getByRole('textbox', { name: 'Name' })).toHaveValue('Kimi')
       expect(within(dialog).getByRole('textbox', { name: 'Context Length' })).toHaveValue('256000')
-
-      fireEvent.mouseDown(within(dialog).getByRole('tab', { name: 'Import OpenRouter' }), { button: 0 })
-      fireEvent.click(within(dialog).getByRole('button', { name: /DeepSeek V4/ }))
-      expect(within(dialog).getByRole('textbox', { name: 'Model ID' })).toHaveValue('deepseek/deepseek-v4')
     })
 
     it('asks for the key when the authentication type needs one', () => {

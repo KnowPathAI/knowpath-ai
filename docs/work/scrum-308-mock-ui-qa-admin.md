@@ -53,7 +53,7 @@ Trong `apps/web`:
 | ------------------------ | ----------------------------------------------------------------------------------------------- |
 | `npx tsc -b`             | Không lỗi                                                                                       |
 | `npx oxlint`             | 0 lỗi; 2 cảnh báo `only-export-components` có sẵn ở `ui/button.tsx` và `auth-context.tsx`       |
-| `npx vitest run`         | 24 file, 119 test qua (6 file mới: chat, MCP, models và quota, users, monitoring, routes admin) |
+| `npx vitest run`         | 24 file, 120 test qua (6 file mới: chat, MCP, models và quota, users, monitoring, routes admin) |
 | `npx prettier --check .` | Qua                                                                                             |
 | `npm run build`          | Qua                                                                                             |
 
