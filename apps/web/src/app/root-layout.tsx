@@ -6,6 +6,7 @@ import {
   MessageSquare,
   Network,
   Palette,
+  Plug,
   Settings,
   ShieldCheck,
   User,
@@ -24,6 +25,7 @@ const items: RailItem[] = [
   { to: '/sources', label: 'Sources', icon: Files },
   { to: '/study', label: 'Study', icon: GraduationCap },
   { to: '/studio', label: 'Studio', icon: Clapperboard },
+  { to: '/mcp', label: 'MCP', icon: Plug },
   { to: '/admin', label: 'Admin', icon: ShieldCheck },
 ]
 
