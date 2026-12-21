@@ -17,7 +17,18 @@ export function BrandLogo({
   className?: string
 }) {
   const box = size === 'sm' ? 'size-6 text-[10px]' : size === 'lg' ? 'size-12 text-base' : 'size-9 text-xs'
-  if (src) return <img src={src} alt={name} className={cn('shrink-0 rounded-full object-cover', box, className)} />
+  if (src)
+    return (
+      <span
+        className={cn(
+          'inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-white p-[22%]',
+          box,
+          className,
+        )}
+      >
+        <img src={src} alt={`${name} logo`} className="size-full object-contain" />
+      </span>
+    )
   return (
     <span
       role="img"

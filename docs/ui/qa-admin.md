@@ -60,6 +60,6 @@ Menu bên trái có ba mục. Trang đầu có ba tab.
 
 - Agent Mode dạng deep research (chạy lâu, báo tiến độ): hiện mới có khối "Steps" trong câu trả lời. Cần chốt hành vi với PM.
 - Citation tới trang PDF hoặc đoạn video: mock chỉ mở chunk văn bản.
-- Logo provider và client MCP đang là huy hiệu chữ cái; thay bằng ảnh logo thật bằng prop `src` của `BrandLogo` khi có file.
+- Logo lấy từ bộ icon mở (Simple Icons, LobeHub Icons) lưu ở `apps/web/public/logos`; VS Code chưa có logo nên còn huy hiệu chữ cái. Logo thuộc về chủ thương hiệu, chỉ dùng để minh họa trong mock.
 - Học viên tự nhập API key (BYOK) và kiểm duyệt wiki công khai chưa có màn hình.
 - Chọn phạm vi hỏi (thư mục, vài tài liệu) bỏ có chủ ý: hỏi luôn đọc cả kho.

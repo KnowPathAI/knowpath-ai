@@ -2,7 +2,7 @@ import type { ProcessStatus } from '@/components/shared/process-status-badge'
 
 // Mock data for SCRUM-308: cited chat, MCP tokens and the admin portal.
 
-export type Logo = { initials: string; color: string }
+export type Logo = { initials: string; color: string; src?: string }
 
 // ---------------------------------------------------------------- chat
 export type DocChunk = { id: string; page: number; text: string }
@@ -143,14 +143,19 @@ export const chatModels: ChatModel[] = [
     id: 'claude-sonnet-5-5',
     name: 'Claude Sonnet 5.5',
     provider: 'Anthropic',
-    logo: { initials: 'A', color: 'var(--type-source)' },
+    logo: { initials: 'A', color: 'var(--type-source)', src: '/logos/anthropic.svg' },
   },
-  { id: 'gpt-6-1-sol', name: 'GPT-6.1 Sol', provider: 'OpenAI', logo: { initials: 'O', color: 'var(--type-query)' } },
+  {
+    id: 'gpt-6-1-sol',
+    name: 'GPT-6.1 Sol',
+    provider: 'OpenAI',
+    logo: { initials: 'O', color: 'var(--type-query)', src: '/logos/openai.svg' },
+  },
   {
     id: 'gemini-4-argon',
     name: 'Gemini 4 Argon',
     provider: 'Google',
-    logo: { initials: 'G', color: 'var(--type-entity)' },
+    logo: { initials: 'G', color: 'var(--type-entity)', src: '/logos/google.svg' },
   },
 ]
 
@@ -233,7 +238,7 @@ export const mcpConnectors: McpConnector[] = [
     subtitle: 'AI assistant · By Anthropic',
     description:
       'Connect Claude Desktop to read your wiki, ask cited questions and, with a read and write token, add sources and edit pages from a chat.',
-    logo: { initials: 'C', color: 'var(--type-source)' },
+    logo: { initials: 'C', color: 'var(--type-source)', src: '/logos/claude.svg' },
     config: configFor('knowpath'),
     tokens: [
       {
@@ -251,7 +256,7 @@ export const mcpConnectors: McpConnector[] = [
     name: 'Cursor',
     subtitle: 'Code editor · By Anysphere',
     description: 'Give Cursor read access to your course notes so it can answer questions about them while you code.',
-    logo: { initials: 'Cu', color: 'var(--type-other)' },
+    logo: { initials: 'Cu', color: 'var(--type-other)', src: '/logos/cursor.svg' },
     config: configFor('knowpath'),
     tokens: [
       {
@@ -278,7 +283,7 @@ export const mcpConnectors: McpConnector[] = [
     subtitle: 'Terminal agent · By Anthropic',
     description:
       'Let Claude Code search your wiki from the terminal. Add the server with one command and paste a token.',
-    logo: { initials: 'CC', color: 'var(--type-source)' },
+    logo: { initials: 'CC', color: 'var(--type-source)', src: '/logos/claude.svg' },
     config:
       'claude mcp add --transport http knowpath ' + MCP_ENDPOINT + ' --header "Authorization: Bearer <your token>"',
     tokens: [],
@@ -297,7 +302,7 @@ export const mcpConnectors: McpConnector[] = [
     name: 'ChatGPT',
     subtitle: 'AI assistant · By OpenAI',
     description: 'Add KnowPath as a connector in ChatGPT to ask questions about your documents.',
-    logo: { initials: 'G', color: 'var(--type-query)' },
+    logo: { initials: 'G', color: 'var(--type-query)', src: '/logos/openai.svg' },
     config: configFor('knowpath'),
     tokens: [],
   },
@@ -306,7 +311,7 @@ export const mcpConnectors: McpConnector[] = [
     name: 'Custom client',
     subtitle: 'Any MCP client',
     description: 'Use this for a script or a tool that is not listed. It only needs the endpoint and a bearer token.',
-    logo: { initials: '+', color: 'var(--type-concept)' },
+    logo: { initials: '+', color: 'var(--type-concept)', src: '/logos/mcp.svg' },
     config: configFor('knowpath'),
     tokens: [],
   },
@@ -340,7 +345,7 @@ export const providers: Provider[] = [
     model: 'claude-sonnet-5-5',
     keyHint: 'sk-ant-••••••••9c2e',
     enabled: true,
-    logo: { initials: 'A', color: 'var(--type-source)' },
+    logo: { initials: 'A', color: 'var(--type-source)', src: '/logos/anthropic.svg' },
   },
   {
     id: 'openai',
@@ -350,7 +355,7 @@ export const providers: Provider[] = [
     model: 'gpt-6-1-sol',
     keyHint: 'sk-••••••••41ab',
     enabled: true,
-    logo: { initials: 'O', color: 'var(--type-query)' },
+    logo: { initials: 'O', color: 'var(--type-query)', src: '/logos/openai.svg' },
   },
   {
     id: 'google',
@@ -360,7 +365,7 @@ export const providers: Provider[] = [
     model: 'gemini-4-argon',
     keyHint: 'AIza••••••••7Qk2',
     enabled: true,
-    logo: { initials: 'G', color: 'var(--type-entity)' },
+    logo: { initials: 'G', color: 'var(--type-entity)', src: '/logos/google.svg' },
   },
   {
     id: 'bedrock',
@@ -370,7 +375,7 @@ export const providers: Provider[] = [
     model: 'claude-sonnet-5-5',
     keyHint: 'AKIA••••••••Q7TA',
     enabled: false,
-    logo: { initials: 'B', color: 'var(--type-overview)' },
+    logo: { initials: 'B', color: 'var(--type-overview)', src: '/logos/bedrock.svg' },
   },
   {
     id: 'openrouter',
@@ -380,7 +385,7 @@ export const providers: Provider[] = [
     model: 'meta-llama/llama-3.3-70b:free',
     keyHint: 'sk-or-••••••••5e1d',
     enabled: false,
-    logo: { initials: 'R', color: 'var(--type-concept)' },
+    logo: { initials: 'R', color: 'var(--type-concept)', src: '/logos/openrouter.svg' },
   },
   {
     id: 'ollama',
@@ -390,7 +395,7 @@ export const providers: Provider[] = [
     model: 'qwen3:8b',
     keyHint: 'No key needed',
     enabled: true,
-    logo: { initials: 'Ol', color: 'var(--type-other)' },
+    logo: { initials: 'Ol', color: 'var(--type-other)', src: '/logos/ollama.svg' },
   },
   {
     id: 'mock',
