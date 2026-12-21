@@ -1,29 +1,91 @@
-import { PageHeader } from '@/components/shared/page-header'
+import { useState } from 'react'
+import { Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Icon } from '@/components/ui/icon'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PageHeader } from '@/components/shared/page-header'
 import { useDemoState } from '@/lib/demo-state'
+import {
+  defaultModelId,
+  providerModels,
+  providers as seedProviders,
+  type ModelEntry,
+  type Provider,
+} from '@/mocks/qa-admin'
+import { CustomModelDialog } from '../components/custom-model-dialog'
+import { ModelsPanel } from '../components/models-panel'
+import { ProviderDialog } from '../components/provider-dialog'
 import { ProvidersPanel } from '../components/providers-panel'
 import { QuotaPanel } from '../components/quota-panel'
 
 export function ProvidersPage() {
   const { state, clear } = useDemoState()
+  const [providers, setProviders] = useState<Provider[]>(seedProviders)
+  const [models, setModels] = useState<ModelEntry[]>(providerModels)
+  const [defaultId, setDefaultId] = useState(defaultModelId)
+  const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState<Provider>()
+
   return (
-    <div className="mx-auto grid max-w-[900px] grid-cols-1 gap-6 p-4 sm:p-8">
+    <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-6 p-4 sm:p-8">
       <PageHeader
-        title="Providers and quota"
-        description="Choose which AI models answer questions and how much each workspace may use."
+        title="Models"
+        description="Manage your models, API keys and usage limits."
+        actions={
+          <Button onClick={() => setAdding(true)}>
+            <Icon icon={Plus} /> Add custom model
+          </Button>
+        }
       />
-      <Tabs defaultValue="providers">
+      <Tabs defaultValue="models">
         <TabsList>
-          <TabsTrigger value="providers">Providers</TabsTrigger>
+          <TabsTrigger value="models">Models</TabsTrigger>
+          <TabsTrigger value="keys">API keys</TabsTrigger>
           <TabsTrigger value="quota">Quota</TabsTrigger>
         </TabsList>
-        <TabsContent value="providers" className="pt-6">
-          <ProvidersPanel demo={state} onRetry={clear} />
+        <TabsContent value="models" className="pt-6">
+          <ModelsPanel
+            demo={state}
+            onRetry={clear}
+            providers={providers}
+            models={models}
+            setModels={setModels}
+            defaultId={defaultId}
+            setDefaultId={setDefaultId}
+            onEditProvider={setEditing}
+          />
+        </TabsContent>
+        <TabsContent value="keys" className="pt-6">
+          <div className="mx-auto max-w-[900px]">
+            <ProvidersPanel demo={state} onRetry={clear} items={providers} setItems={setProviders} />
+          </div>
         </TabsContent>
         <TabsContent value="quota" className="pt-6">
-          <QuotaPanel demo={state} onRetry={clear} />
+          <div className="mx-auto max-w-[900px]">
+            <QuotaPanel demo={state} onRetry={clear} />
+          </div>
         </TabsContent>
       </Tabs>
+      {adding && (
+        <CustomModelDialog
+          providers={providers}
+          onOpenChange={(open) => !open && setAdding(false)}
+          onAdd={(model) => {
+            setModels((all) => [...all, model])
+            setAdding(false)
+          }}
+        />
+      )}
+      {editing && (
+        <ProviderDialog
+          provider={editing}
+          onOpenChange={(open) => !open && setEditing(undefined)}
+          onSave={(saved) => {
+            setProviders((all) => all.map((p) => (p.id === saved.id ? saved : p)))
+            setEditing(undefined)
+          }}
+        />
+      )}
     </div>
   )
 }

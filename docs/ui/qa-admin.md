@@ -17,36 +17,40 @@ Mọi màn hình là mock: dữ liệu ở `apps/web/src/mocks/qa-admin.ts`, kh�
 
 Hỏi luôn đọc toàn bộ tài liệu trong kho của workspace, không có bước chọn phạm vi; dòng nhỏ dưới ô nhập ghi "Searching all N documents".
 
-| Bước | Người dùng làm                      | Hệ thống phản hồi                                                                                            |
-| ---- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 1    | Mở `/qa`                            | Chat đầu tiên đã có một câu hỏi và câu trả lời mẫu. Chat mới hiện trạng thái trống kèm ba câu hỏi gợi ý      |
-| 2    | Gõ câu hỏi, nhấn Enter hoặc nút gửi | Câu hỏi hiện ngay, vùng trả lời hiện skeleton khoảng 1 giây, rồi ra câu trả lời có số citation `[1] [2]`     |
-| 3    | Mở khối "Steps" của câu trả lời     | Các bước agent đã làm: tìm, đọc tài liệu nào, tìm lại                                                        |
-| 4    | Bấm số citation                     | Tài liệu mở bên cạnh (hộp thoại trên màn hình hẹp), cuộn tới đúng đoạn (chunk) được trích và tô sáng đoạn đó |
-| 5    | Bấm "Save to wiki"                  | Hộp thoại chọn tên trang và thư mục; lưu xong hiện dòng xác nhận dưới câu trả lời (chưa tạo trang thật)      |
-| 6    | Bấm "Report a problem"              | Chọn "câu trả lời sai" hoặc "citation không đúng", ghi chú tùy ý, gửi thì hiện lời cảm ơn                    |
+| Bước | Người dùng làm                             | Hệ thống phản hồi                                                                                                                                                                                                                          |
+| ---- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | Mở `/qa`                                   | Chat đầu tiên đã có một câu hỏi và câu trả lời mẫu. Chat mới hiện trạng thái trống kèm ba câu hỏi gợi ý. Đầu chat có ô chọn model                                                                                                          |
+| 2    | Gõ câu hỏi, nhấn Enter hoặc nút gửi        | Câu hỏi hiện ngay, vùng trả lời hiện skeleton khoảng 1 giây, rồi ra câu trả lời                                                                                                                                                            |
+| 3    | Xem câu trả lời                            | Các dòng "Using Search knowledge base “…”" cho biết agent đã tìm gì, thẻ nguồn (tên tài liệu, "From Uploads"), rồi nội dung có số citation                                                                                                 |
+| 4    | Bấm số citation                            | Popover ngay tại chỗ hiện đoạn (chunk) được trích, tô sáng, mờ dần phần chữ trước và sau; bấm "View source" để xem cả tài liệu                                                                                                             |
+| 5    | Bấm thẻ nguồn                              | Mở cả tài liệu, đoạn được trích được tô sáng                                                                                                                                                                                               |
+| 6    | Gõ `/` hoặc bấm nút `+` ở ô nhập           | Menu: AI Agents, Prompt Library, Output Settings, Upload Files, Send Audio, Open Editor, kèm công tắc Knowledge Base, Thinking Mode, Background Mode. Chọn agent hoặc prompt thì áp dụng; mục chưa có thì báo "not available in this mock" |
+| 7    | Bật Thinking mode rồi hỏi                  | Câu trả lời có thêm bước "Thinking". Tắt Knowledge base thì câu trả lời không có citation                                                                                                                                                  |
+| 8    | Bấm "Save to wiki" hoặc "Report a problem" | Hộp thoại lưu (tên trang, thư mục) hoặc báo sai (đáp án hoặc citation, ghi chú); xong hiện dòng xác nhận                                                                                                                                   |
 
 Trạng thái: loading (skeleton), empty (chat mới), error khi tải chat (`?state=error`), error khi viết câu trả lời (gõ câu hỏi có từ "lỗi" hoặc "error", bấm "Try again" thì ra câu trả lời).
 
-## 2. Token MCP (`/mcp`)
+## 2. MCP (`/mcp`, `/mcp/:id`)
 
-| Bước | Người dùng làm                     | Hệ thống phản hồi                                                                                                                  |
-| ---- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Mở `/mcp`                          | Danh sách token: tên, quyền (Read only hoặc Read and write), lần dùng gần nhất, ngày hết hạn; bên dưới là endpoint và cấu hình mẫu |
-| 2    | Bấm "Create token"                 | Hộp thoại: tên, quyền, thời hạn. Đổi quyền thì danh sách tool token gọi được đổi theo (quyền đọc không có tool ghi)                |
-| 3    | Bấm "Create token" trong hộp thoại | Thiếu tên thì báo lỗi; hợp lệ thì hiện token một lần với nút Reveal và Copy. Ẩn đi là không xem lại được                           |
-| 4    | Bấm "Revoke" ở một token           | Hộp thoại xác nhận; đồng ý thì hàng biến mất và có dòng thông báo                                                                  |
+| Bước | Người dùng làm                     | Hệ thống phản hồi                                                                                                                                               |
+| ---- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Mở `/mcp`                          | Danh sách client có logo, chia "Connected" (đã có token, ghi số token) và "Available". Có ô tìm và bộ lọc All hoặc Connected                                    |
+| 2    | Bấm một client                     | Trang chi tiết: mô tả ngắn, mục Tokens, mục Connect (endpoint, đoạn cấu hình mẫu), cột thông tin bên phải; tab Permissions cho biết tool nào token nào gọi được |
+| 3    | Bấm "Create token"                 | Hộp thoại: tên, quyền, thời hạn. Đổi quyền thì danh sách tool đổi theo. Thiếu tên thì báo lỗi                                                                   |
+| 4    | Bấm "Create token" trong hộp thoại | Hiện token một lần với nút Reveal và Copy; ẩn đi là không xem lại. Bấm Done thì token vào danh sách và số token ở trang danh sách tăng                          |
+| 5    | Bấm "Revoke" ở một token           | Hộp thoại xác nhận; đồng ý thì hàng biến mất và có dòng thông báo                                                                                               |
 
-Trạng thái: loading, empty ("No tokens yet"), error.
+Trạng thái: loading, empty ("No MCP clients yet" ở danh sách, "No tokens yet" ở chi tiết), error.
 
 ## 3. Admin
 
-Menu bên trái có ba mục.
+Menu bên trái có ba mục. Trang đầu có ba tab.
 
-**Providers and quota (`/admin`)**, hai tab:
+**Models and quota (`/admin`)**:
 
-- Providers: danh sách theo thứ tự fallback (provider bật đầu tiên là Primary). Mũi tên đổi thứ tự, công tắc bật tắt, "Test connection" (Ollama cố ý báo lỗi để thấy trạng thái thất bại), "Edit" mở hộp thoại, "Add provider" thêm mới.
-- Quota: mức dùng token theo workspace và theo học viên bằng thanh `UsageMeter`; "Edit limit" đổi hạn mức, để trống là không giới hạn.
+- Models (bố cục ba cột): cột trái là provider có logo và số model đang bật, bánh răng mở cài đặt provider; cột giữa là danh sách model có công tắc, tìm kiếm; cột phải là chi tiết model (Overview: ID, provider, context, giá, tính năng, tool của provider; Parameters: temperature, max tokens, top P). "Set as default" đổi model mặc định. Nút "Add custom model" ở đầu trang.
+- API keys: các provider theo thứ tự fallback (provider bật đầu tiên là Primary). Mũi tên đổi thứ tự, công tắc bật tắt, "Test connection" (Ollama cố ý báo lỗi), "Edit" mở hộp thoại, "Add provider" thêm mới.
+- Quota: mức dùng token theo workspace và theo học viên bằng `UsageMeter`; "Edit limit" đổi hạn mức, để trống là không giới hạn.
 
 **Users (`/admin/users`)**: tìm theo tên hoặc email, lọc theo trạng thái, phân trang 5 người mỗi trang, Suspend hoặc Restore, Delete có hộp thoại xác nhận.
 
@@ -56,5 +60,6 @@ Menu bên trái có ba mục.
 
 - Agent Mode dạng deep research (chạy lâu, báo tiến độ): hiện mới có khối "Steps" trong câu trả lời. Cần chốt hành vi với PM.
 - Citation tới trang PDF hoặc đoạn video: mock chỉ mở chunk văn bản.
+- Logo provider và client MCP đang là huy hiệu chữ cái; thay bằng ảnh logo thật bằng prop `src` của `BrandLogo` khi có file.
 - Học viên tự nhập API key (BYOK) và kiểm duyệt wiki công khai chưa có màn hình.
 - Chọn phạm vi hỏi (thư mục, vài tài liệu) bỏ có chủ ý: hỏi luôn đọc cả kho.

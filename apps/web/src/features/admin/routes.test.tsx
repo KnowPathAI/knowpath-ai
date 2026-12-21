@@ -5,7 +5,7 @@ import { adminRoutes } from './routes'
 
 describe('admin routes', () => {
   it.each([
-    ['/admin', 'Providers and quota'],
+    ['/admin', 'Models'],
     ['/admin/users', 'Users'],
     ['/admin/monitoring', 'Monitoring'],
   ])('opens %s inside the admin layout', (path, heading) => {
@@ -26,6 +26,6 @@ describe('admin routes', () => {
         router={createMemoryRouter([{ path: '/', children: adminRoutes }], { initialEntries: ['/admin/nope'] })}
       />,
     )
-    expect(screen.getByRole('heading', { level: 1, name: 'Providers and quota' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Models' })).toBeInTheDocument()
   })
 })

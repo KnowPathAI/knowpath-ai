@@ -30,6 +30,7 @@ export function ProviderDialog({
       model: model.trim(),
       keyHint: key ? `${key.slice(0, 3)}••••••••${key.slice(-4)}` : (provider?.keyHint ?? 'No key needed'),
       enabled: provider?.enabled ?? false,
+      logo: provider?.logo ?? { initials: name.trim().slice(0, 1).toUpperCase(), color: 'var(--type-other)' },
     })
   }
 

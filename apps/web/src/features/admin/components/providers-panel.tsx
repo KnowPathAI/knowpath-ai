@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -8,14 +8,24 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { EmptyState } from '@/components/shared/empty-state'
 import type { DemoState } from '@/lib/demo-state'
-import { providers as seedProviders, type Provider } from '@/mocks/qa-admin'
+import { BrandLogo } from '@/components/shared/brand-logo'
+import type { Provider } from '@/mocks/qa-admin'
 import { ProviderDialog } from './provider-dialog'
 
 type Check = 'testing' | 'ok' | 'failed'
 const TEST_DELAY_MS = 800
 
-export function ProvidersPanel({ demo, onRetry }: { demo: DemoState; onRetry: () => void }) {
-  const [items, setItems] = useState<Provider[]>(seedProviders)
+export function ProvidersPanel({
+  demo,
+  onRetry,
+  items,
+  setItems,
+}: {
+  demo: DemoState
+  onRetry: () => void
+  items: Provider[]
+  setItems: Dispatch<SetStateAction<Provider[]>>
+}) {
   const [checks, setChecks] = useState<Record<string, Check>>({})
   const [editing, setEditing] = useState<Provider | 'new'>()
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -81,6 +91,7 @@ export function ProvidersPanel({ demo, onRetry }: { demo: DemoState; onRetry: ()
                   <span className="flex size-6 items-center justify-center rounded-full bg-rail text-xs font-medium">
                     {index + 1}
                   </span>
+                  <BrandLogo name={provider.name} {...provider.logo} size="sm" />
                   <h3 className="font-semibold">{provider.name}</h3>
                   <Badge>{provider.kind}</Badge>
                   {index === firstEnabled && <Badge tone="info">Primary</Badge>}

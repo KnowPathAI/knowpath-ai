@@ -10,7 +10,8 @@ const renderAt = (url = '/admin') =>
     </MemoryRouter>,
   )
 
-const names = () =>
+const openTab = (name: string) => fireEvent.mouseDown(screen.getByRole('tab', { name }), { button: 0 })
+const fallbackNames = () =>
   within(screen.getByRole('list', { name: 'Providers in fallback order' }))
     .getAllByRole('heading', { level: 3 })
     .map((h) => h.textContent)
@@ -27,42 +28,121 @@ describe('ProvidersPage', () => {
     )
   })
 
-  it('changes the fallback order and the primary provider', () => {
-    renderAt()
-    expect(names()[0]).toBe('Ollama')
-    fireEvent.click(screen.getByRole('button', { name: 'Move Amazon Bedrock up' }))
-    expect(names().slice(0, 2)).toEqual(['Amazon Bedrock', 'Ollama'])
-    expect(within(screen.getAllByRole('listitem')[0]).getByText('Primary')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('switch', { name: 'Enable Amazon Bedrock' }))
-    expect(within(screen.getAllByRole('listitem')[1]).getByText('Primary')).toBeInTheDocument()
+  describe('Models tab', () => {
+    it('shows providers with logos and how many models are enabled', () => {
+      renderAt()
+      const providers = within(screen.getByRole('navigation', { name: 'Providers' }))
+      expect(providers.getByText('4 / 15 enabled')).toBeInTheDocument()
+      expect(providers.getByRole('img', { name: 'OpenAI logo' })).toBeInTheDocument()
+      expect(providers.getByText('1 / 4 enabled')).toBeInTheDocument()
+    })
+
+    it('filters models by provider and by search', () => {
+      renderAt()
+      expect(screen.getByText('Showing 15 of 15 models')).toBeInTheDocument()
+      fireEvent.click(
+        within(screen.getByRole('navigation', { name: 'Providers' })).getByRole('button', { name: /^Anthropic/ }),
+      )
+      expect(screen.getByText('Showing 3 of 15 models')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'GPT-6.1 Sol' })).not.toBeInTheDocument()
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Search models' }), { target: { value: 'opus' } })
+      expect(screen.getByText('Showing 1 of 15 models')).toBeInTheDocument()
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Search models' }), { target: { value: 'zzz' } })
+      expect(screen.getByText('No model matches your search.')).toBeInTheDocument()
+    })
+
+    it('enables a model and updates the counts', () => {
+      renderAt()
+      fireEvent.click(screen.getByRole('switch', { name: 'Enable GPT-6.3 Astra' }))
+      const providers = within(screen.getByRole('navigation', { name: 'Providers' }))
+      expect(providers.getByText('5 / 15 enabled')).toBeInTheDocument()
+      expect(providers.getByText('2 / 4 enabled')).toBeInTheDocument()
+    })
+
+    it('shows the details of the selected model and changes the default', () => {
+      renderAt()
+      const detail = within(screen.getByRole('region', { name: 'Model details' }))
+      expect(detail.getByRole('heading', { name: 'GPT-6.1 Sol' })).toBeInTheDocument()
+      expect(detail.getByText('Default')).toBeInTheDocument()
+      expect(detail.getByText('1M')).toBeInTheDocument()
+      expect(detail.getByText('Web Browser')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Claude Sonnet 5.5' }))
+      const next = within(screen.getByRole('region', { name: 'Model details' }))
+      expect(next.getByRole('heading', { name: 'Claude Sonnet 5.5' })).toBeInTheDocument()
+      expect(next.queryByText('Default')).not.toBeInTheDocument()
+      fireEvent.click(next.getByRole('button', { name: 'Set as default' }))
+      expect(within(screen.getByRole('region', { name: 'Model details' })).getByText('Default')).toBeInTheDocument()
+    })
+
+    it('saves parameters on the Parameters tab', () => {
+      renderAt()
+      fireEvent.mouseDown(screen.getByRole('tab', { name: 'Parameters' }), { button: 0 })
+      fireEvent.click(screen.getByRole('button', { name: 'Save parameters' }))
+      expect(screen.getByText('Saved')).toBeInTheDocument()
+    })
+
+    it('opens provider settings from the gear and adds a custom model', () => {
+      renderAt()
+      fireEvent.click(screen.getByRole('button', { name: 'Settings for OpenAI' }))
+      expect(screen.getByRole('dialog', { name: 'Edit OpenAI' })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+      fireEvent.click(screen.getByRole('button', { name: /Add custom model/ }))
+      const dialog = screen.getByRole('dialog', { name: 'Add custom model' })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Add model' }))
+      expect(within(dialog).getByText('Name and model ID are required')).toBeInTheDocument()
+      fireEvent.change(within(dialog).getByRole('textbox', { name: 'Name' }), { target: { value: 'Campus model' } })
+      fireEvent.change(within(dialog).getByRole('textbox', { name: 'Model ID' }), { target: { value: 'campus-1' } })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Add model' }))
+      expect(screen.getByText('Showing 16 of 16 models')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Campus model' })).toBeInTheDocument()
+    })
   })
 
-  it('tests a connection and reports the result', async () => {
-    renderAt()
-    const bedrock = screen.getAllByRole('listitem')[1]
-    fireEvent.click(within(bedrock).getByRole('button', { name: 'Test connection' }))
-    expect(within(bedrock).getByRole('button', { name: 'Testing…' })).toBeDisabled()
-    expect(await within(bedrock).findByText('Connected', undefined, { timeout: 2000 })).toBeInTheDocument()
-    const ollama = screen.getAllByRole('listitem')[0]
-    fireEvent.click(within(ollama).getByRole('button', { name: 'Test connection' }))
-    expect(await within(ollama).findByText('Connection failed', undefined, { timeout: 2000 })).toBeInTheDocument()
-  })
+  describe('API keys tab', () => {
+    it('changes the fallback order and the primary provider', () => {
+      renderAt()
+      openTab('API keys')
+      expect(fallbackNames().slice(0, 2)).toEqual(['Anthropic', 'OpenAI'])
+      fireEvent.click(screen.getByRole('button', { name: 'Move OpenAI up' }))
+      expect(fallbackNames().slice(0, 2)).toEqual(['OpenAI', 'Anthropic'])
+      expect(within(screen.getAllByRole('listitem')[0]).getByText('Primary')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('switch', { name: 'Enable OpenAI' }))
+      expect(within(screen.getAllByRole('listitem')[1]).getByText('Primary')).toBeInTheDocument()
+    })
 
-  it('edits a provider and validates required fields', () => {
-    renderAt()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0])
-    const dialog = screen.getByRole('dialog')
-    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Default model' }), { target: { value: '' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Save provider' }))
-    expect(within(dialog).getByText('Name and default model are required')).toBeInTheDocument()
-    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Default model' }), { target: { value: 'qwen3:14b' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Save provider' }))
-    expect(screen.getByText('qwen3:14b')).toBeInTheDocument()
+    it('tests a connection and reports the result', async () => {
+      renderAt()
+      openTab('API keys')
+      const items = screen.getAllByRole('listitem')
+      const anthropic = items[0]
+      fireEvent.click(within(anthropic).getByRole('button', { name: 'Test connection' }))
+      expect(within(anthropic).getByRole('button', { name: 'Testing…' })).toBeDisabled()
+      expect(await within(anthropic).findByText('Connected', undefined, { timeout: 2000 })).toBeInTheDocument()
+      const ollama = items[5]
+      fireEvent.click(within(ollama).getByRole('button', { name: 'Test connection' }))
+      expect(await within(ollama).findByText('Connection failed', undefined, { timeout: 2000 })).toBeInTheDocument()
+    })
+
+    it('edits a provider and validates required fields', () => {
+      renderAt()
+      openTab('API keys')
+      fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0])
+      const dialog = screen.getByRole('dialog')
+      fireEvent.change(within(dialog).getByRole('textbox', { name: 'Default model' }), { target: { value: '' } })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Save provider' }))
+      expect(within(dialog).getByText('Name and default model are required')).toBeInTheDocument()
+      fireEvent.change(within(dialog).getByRole('textbox', { name: 'Default model' }), {
+        target: { value: 'claude-opus-5-5' },
+      })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Save provider' }))
+      expect(screen.getByText('claude-opus-5-5')).toBeInTheDocument()
+    })
   })
 
   it('edits a token limit on the quota tab and allows unlimited', () => {
     renderAt()
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Quota' }), { button: 0 })
+    openTab('Quota')
     expect(screen.getByText('Limit reached')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Edit limit for Personal: minh' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Token limit' }), { target: { value: 'abc' } })
@@ -74,13 +154,19 @@ describe('ProvidersPage', () => {
   })
 
   it.each([
-    ['empty', 'No providers configured'],
-    ['loading', null],
-    ['error', 'Could not load providers'],
-  ])('renders the %s state from the URL', (state, text) => {
+    ['empty', 'No models yet', 'Loading models'],
+    ['loading', null, 'Loading models'],
+    ['error', 'Could not load models', null],
+  ])('renders the %s state of the models tab from the URL', (state, text, loading) => {
     renderAt(`/admin?state=${state}`)
     if (text) expect(screen.getByText(text)).toBeInTheDocument()
-    else expect(screen.getByRole('status', { name: 'Loading providers' })).toBeInTheDocument()
-    expect(screen.queryByText('Amazon Bedrock')).not.toBeInTheDocument()
+    if (state === 'loading') expect(screen.getByRole('status', { name: loading as string })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Model details' })).not.toBeInTheDocument()
+  })
+
+  it('renders the loading state of the API keys tab', () => {
+    renderAt('/admin?state=loading')
+    openTab('API keys')
+    expect(screen.getByRole('status', { name: 'Loading providers' })).toBeInTheDocument()
   })
 })

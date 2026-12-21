@@ -8,7 +8,7 @@ import { UsersPage } from './pages/UsersPage'
 const GROUPS = [
   {
     items: [
-      { to: '/admin', label: 'Providers and quota', icon: Server, end: true },
+      { to: '/admin', label: 'Models and quota', icon: Server, end: true },
       { to: '/admin/users', label: 'Users', icon: Users },
       { to: '/admin/monitoring', label: 'Monitoring', icon: Activity },
     ],

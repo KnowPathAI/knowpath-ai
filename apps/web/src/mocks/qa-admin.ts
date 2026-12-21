@@ -327,18 +327,40 @@ export type Provider = {
   model: string
   keyHint: string
   enabled: boolean
+  logo: Logo
 }
 
 // The array order is the fallback order: the first enabled provider answers, the next one takes over on failure.
 export const providers: Provider[] = [
   {
-    id: 'ollama',
-    name: 'Ollama',
-    kind: 'Local',
-    baseUrl: 'http://ollama:11434',
-    model: 'qwen3:8b',
-    keyHint: 'No key needed',
+    id: 'anthropic',
+    name: 'Anthropic',
+    kind: 'Hosted',
+    baseUrl: 'https://api.anthropic.com',
+    model: 'claude-sonnet-5-5',
+    keyHint: 'sk-ant-••••••••9c2e',
     enabled: true,
+    logo: { initials: 'A', color: 'var(--type-source)' },
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    kind: 'Hosted',
+    baseUrl: 'https://api.openai.com/v1',
+    model: 'gpt-6-1-sol',
+    keyHint: 'sk-••••••••41ab',
+    enabled: true,
+    logo: { initials: 'O', color: 'var(--type-query)' },
+  },
+  {
+    id: 'google',
+    name: 'Google',
+    kind: 'Hosted',
+    baseUrl: 'https://generativelanguage.googleapis.com',
+    model: 'gemini-4-argon',
+    keyHint: 'AIza••••••••7Qk2',
+    enabled: true,
+    logo: { initials: 'G', color: 'var(--type-entity)' },
   },
   {
     id: 'bedrock',
@@ -347,16 +369,28 @@ export const providers: Provider[] = [
     baseUrl: 'https://bedrock-runtime.ap-southeast-1.amazonaws.com',
     model: 'claude-sonnet-5-5',
     keyHint: 'AKIA••••••••Q7TA',
-    enabled: true,
+    enabled: false,
+    logo: { initials: 'B', color: 'var(--type-overview)' },
   },
   {
     id: 'openrouter',
-    name: 'OpenRouter (free models)',
+    name: 'OpenRouter',
     kind: 'Hosted',
     baseUrl: 'https://openrouter.ai/api/v1',
     model: 'meta-llama/llama-3.3-70b:free',
     keyHint: 'sk-or-••••••••5e1d',
     enabled: false,
+    logo: { initials: 'R', color: 'var(--type-concept)' },
+  },
+  {
+    id: 'ollama',
+    name: 'Ollama',
+    kind: 'Local',
+    baseUrl: 'http://ollama:11434',
+    model: 'qwen3:8b',
+    keyHint: 'No key needed',
+    enabled: true,
+    logo: { initials: 'Ol', color: 'var(--type-other)' },
   },
   {
     id: 'mock',
@@ -366,8 +400,159 @@ export const providers: Provider[] = [
     model: 'fixed-answers',
     keyHint: 'No key needed',
     enabled: false,
+    logo: { initials: 'M', color: 'var(--type-other)' },
   },
 ]
+
+export type ModelFeature = 'plugins' | 'vision' | 'caching' | 'system' | 'streaming' | 'thinking' | 'background'
+export type ModelEntry = {
+  id: string
+  name: string
+  providerId: string
+  context: string
+  description: string
+  releaseDate: string
+  cutoff: string
+  price: { input: number; output: number; cacheWrite: number; cacheRead: number }
+  features: ModelFeature[]
+  tools: string[]
+  enabled: boolean
+  isNew?: boolean
+}
+
+const ALL: ModelFeature[] = ['plugins', 'vision', 'caching', 'system', 'streaming', 'thinking', 'background']
+const model = (m: Partial<ModelEntry> & Pick<ModelEntry, 'id' | 'name' | 'providerId'>): ModelEntry => ({
+  context: '1M',
+  description: 'General purpose model for coding, writing and cited question answering.',
+  releaseDate: '2026-09-29',
+  cutoff: '2026-04-30',
+  price: { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 },
+  features: ALL,
+  tools: ['Web Browser', 'Code Sandbox'],
+  enabled: false,
+  ...m,
+})
+
+export const providerModels: ModelEntry[] = [
+  model({
+    id: 'gpt-6-1-sol',
+    name: 'GPT-6.1 Sol',
+    providerId: 'openai',
+    enabled: true,
+    description:
+      'GPT-6.1 Sol delivers near-Astra performance for complex coding and professional work at a lower cost.',
+  }),
+  model({
+    id: 'gpt-6-3-astra',
+    name: 'GPT-6.3 Astra',
+    providerId: 'openai',
+    price: { input: 5, output: 25, cacheWrite: 6, cacheRead: 0.5 },
+  }),
+  model({
+    id: 'gpt-6-2-astra',
+    name: 'GPT-6.2 Astra',
+    providerId: 'openai',
+    price: { input: 5, output: 25, cacheWrite: 6, cacheRead: 0.5 },
+  }),
+  model({ id: 'gpt-6-2-sol', name: 'GPT-6.2 Sol', providerId: 'openai' }),
+  model({
+    id: 'claude-sonnet-5-5',
+    name: 'Claude Sonnet 5.5',
+    providerId: 'anthropic',
+    enabled: true,
+    description: 'Balanced model with strong reasoning and careful, well cited answers.',
+    price: { input: 3, output: 15, cacheWrite: 3.75, cacheRead: 0.3 },
+    tools: ['Web Browser'],
+  }),
+  model({
+    id: 'claude-haiku-5-5',
+    name: 'Claude Haiku 5.5',
+    providerId: 'anthropic',
+    description: 'Fast and cheap, good for steps that run many times such as retrieval and lint.',
+    price: { input: 1, output: 5, cacheWrite: 1.25, cacheRead: 0.1 },
+    tools: [],
+  }),
+  model({
+    id: 'claude-opus-5-5',
+    name: 'Claude Opus 5.5',
+    providerId: 'anthropic',
+    description: 'Most capable model, for long documents and hard questions.',
+    price: { input: 15, output: 75, cacheWrite: 18.75, cacheRead: 1.5 },
+    tools: [],
+  }),
+  model({
+    id: 'gemini-4-argon',
+    name: 'Gemini 4 Argon',
+    providerId: 'google',
+    enabled: true,
+    features: ['vision', 'system', 'streaming', 'thinking', 'caching'],
+  }),
+  model({
+    id: 'gemini-helium',
+    name: 'Gemini Helium',
+    providerId: 'google',
+    isNew: true,
+    features: ['vision', 'system', 'streaming'],
+  }),
+  model({
+    id: 'gemini-nano-banana-3',
+    name: 'Gemini Nano Banana 3',
+    providerId: 'google',
+    context: '131K',
+    features: ['vision', 'streaming'],
+    tools: [],
+  }),
+  model({
+    id: 'bedrock-claude-sonnet',
+    name: 'Claude Sonnet 5.5 (Bedrock)',
+    providerId: 'bedrock',
+    context: '200K',
+    price: { input: 3, output: 15, cacheWrite: 3.75, cacheRead: 0.3 },
+    tools: [],
+  }),
+  model({
+    id: 'llama-3-3-70b-free',
+    name: 'Llama 3.3 70B (free)',
+    providerId: 'openrouter',
+    context: '128K',
+    price: { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 },
+    features: ['system', 'streaming'],
+    tools: [],
+  }),
+  model({
+    id: 'qwen3-8b',
+    name: 'Qwen3 8B',
+    providerId: 'ollama',
+    enabled: true,
+    context: '128K',
+    description: 'Runs on your own machine through Ollama. Free, private and good enough for development.',
+    price: { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 },
+    features: ['system', 'streaming', 'thinking'],
+    tools: [],
+  }),
+  model({
+    id: 'nomic-embed-text',
+    name: 'Nomic Embed Text',
+    providerId: 'ollama',
+    context: '8K',
+    description: 'Embedding model used to index documents for search.',
+    price: { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 },
+    features: [],
+    tools: [],
+  }),
+  model({
+    id: 'fixed-answers',
+    name: 'Fixed answers',
+    providerId: 'mock',
+    context: '1K',
+    description: 'Returns the same canned answer. Used by tests that must run offline.',
+    price: { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 },
+    features: ['streaming'],
+    tools: [],
+  }),
+]
+
+export const defaultModelId = 'gpt-6-1-sol'
 
 export type QuotaRow = { id: string; name: string; detail: string; used: number; limit: number | null }
 
