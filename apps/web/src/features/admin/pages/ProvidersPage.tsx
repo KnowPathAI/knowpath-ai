@@ -9,11 +9,13 @@ import {
   defaultModelId,
   providerModels,
   providers as seedProviders,
+  userQuotas,
+  workspaceQuotas,
   type ModelEntry,
   type Provider,
 } from '@/mocks/qa-admin'
 import { CustomModelDialog } from '../components/custom-model-dialog'
-import { ModelsPanel } from '../components/models-panel'
+import { ModelsPanel, type ModelParameters } from '../components/models-panel'
 import { ProviderDialog } from '../components/provider-dialog'
 import { ProvidersPanel } from '../components/providers-panel'
 import { QuotaPanel } from '../components/quota-panel'
@@ -23,6 +25,10 @@ export function ProvidersPage() {
   const [providers, setProviders] = useState<Provider[]>(seedProviders)
   const [models, setModels] = useState<ModelEntry[]>(providerModels)
   const [defaultId, setDefaultId] = useState(defaultModelId)
+  // Saved limits and parameters live here so they survive switching tabs (the panels unmount).
+  const [parameters, setParameters] = useState<Record<string, ModelParameters>>({})
+  const [workspaceLimits, setWorkspaceLimits] = useState(workspaceQuotas)
+  const [userLimits, setUserLimits] = useState(userQuotas)
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Provider>()
 
@@ -53,6 +59,8 @@ export function ProvidersPage() {
             defaultId={defaultId}
             setDefaultId={setDefaultId}
             onEditProvider={setEditing}
+            parameters={parameters}
+            setParameters={setParameters}
           />
         </TabsContent>
         <TabsContent value="keys" className="pt-6">
@@ -62,7 +70,14 @@ export function ProvidersPage() {
         </TabsContent>
         <TabsContent value="quota" className="pt-6">
           <div className="mx-auto max-w-[900px]">
-            <QuotaPanel demo={state} onRetry={clear} />
+            <QuotaPanel
+              demo={state}
+              onRetry={clear}
+              workspaces={workspaceLimits}
+              setWorkspaces={setWorkspaceLimits}
+              users={userLimits}
+              setUsers={setUserLimits}
+            />
           </div>
         </TabsContent>
       </Tabs>

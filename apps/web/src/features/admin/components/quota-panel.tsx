@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/shared/empty-state'
 import { KpiCard } from '@/components/shared/kpi-card'
 import type { DemoState } from '@/lib/demo-state'
-import { userQuotas, workspaceQuotas, type QuotaRow } from '@/mocks/qa-admin'
+import type { QuotaRow } from '@/mocks/qa-admin'
 
 function EditLimitDialog({
   row,
@@ -136,9 +136,21 @@ function Group({ title, rows, onEdit }: { title: string; rows: QuotaRow[]; onEdi
   )
 }
 
-export function QuotaPanel({ demo, onRetry }: { demo: DemoState; onRetry: () => void }) {
-  const [workspaces, setWorkspaces] = useState(workspaceQuotas)
-  const [users, setUsers] = useState(userQuotas)
+export function QuotaPanel({
+  demo,
+  onRetry,
+  workspaces,
+  setWorkspaces,
+  users,
+  setUsers,
+}: {
+  demo: DemoState
+  onRetry: () => void
+  workspaces: QuotaRow[]
+  setWorkspaces: Dispatch<SetStateAction<QuotaRow[]>>
+  users: QuotaRow[]
+  setUsers: Dispatch<SetStateAction<QuotaRow[]>>
+}) {
   const [editing, setEditing] = useState<{ row: QuotaRow; group: 'workspace' | 'user' }>()
 
   if (demo === 'loading')

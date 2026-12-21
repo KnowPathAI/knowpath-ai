@@ -92,6 +92,26 @@ describe('ProvidersPage', () => {
       expect(screen.queryByText('Saved')).not.toBeInTheDocument()
     })
 
+    it('keeps saved parameters per model after switching tabs or models', () => {
+      renderAt()
+      fireEvent.mouseDown(screen.getByRole('tab', { name: 'Parameters' }), { button: 0 })
+      fireEvent.change(screen.getByRole('textbox', { name: 'Temperature' }), { target: { value: '0.75' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Save parameters' }))
+      fireEvent.mouseDown(screen.getByRole('tab', { name: 'Overview' }), { button: 0 })
+      fireEvent.mouseDown(screen.getByRole('tab', { name: 'Parameters' }), { button: 0 })
+      expect(screen.getByRole('textbox', { name: 'Temperature' })).toHaveValue('0.75')
+      fireEvent.click(screen.getByRole('button', { name: 'Claude Sonnet 5.5' }))
+      fireEvent.mouseDown(screen.getByRole('tab', { name: 'Parameters' }), { button: 0 })
+      expect(screen.getByRole('textbox', { name: 'Temperature' })).toHaveValue('0.2')
+      fireEvent.click(screen.getByRole('button', { name: 'GPT-6.1 Sol' }))
+      fireEvent.mouseDown(screen.getByRole('tab', { name: 'Parameters' }), { button: 0 })
+      expect(screen.getByRole('textbox', { name: 'Temperature' })).toHaveValue('0.75')
+      openTab('API keys')
+      openTab('Models')
+      fireEvent.mouseDown(screen.getByRole('tab', { name: 'Parameters' }), { button: 0 })
+      expect(screen.getByRole('textbox', { name: 'Temperature' })).toHaveValue('0.75')
+    })
+
     it('opens provider settings from the gear', () => {
       renderAt()
       fireEvent.click(screen.getByRole('button', { name: 'Settings for OpenAI' }))
@@ -196,6 +216,21 @@ describe('ProvidersPage', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Token limit' }), { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save limit' }))
     expect(screen.queryByText('Limit reached')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['Personal: minh', '123456'],
+    ['Lê Thu Hà', '250000'],
+  ])('keeps the saved limit of %s after switching tabs', (name, limit) => {
+    renderAt()
+    openTab('Quota')
+    fireEvent.click(screen.getByRole('button', { name: `Edit limit for ${name}` }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Token limit' }), { target: { value: limit } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save limit' }))
+    openTab('API keys')
+    openTab('Quota')
+    fireEvent.click(screen.getByRole('button', { name: `Edit limit for ${name}` }))
+    expect(screen.getByRole('textbox', { name: 'Token limit' })).toHaveValue(limit)
   })
 
   it.each([
