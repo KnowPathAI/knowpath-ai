@@ -108,8 +108,13 @@ export function AnswerView({
   onSave: () => void
   onReport: () => void
 }) {
-  const [open, setOpen] = useState(true)
+  // Steps are shown while the answer is being written, then fold away. Older answers start folded.
+  const [open, setOpen] = useState(live)
   const { stepsDone, words, finished } = useLiveProgress(answer, live, onLiveDone)
+  const wasLive = useRef(live)
+  useEffect(() => {
+    if (wasLive.current && finished) setOpen(false)
+  }, [finished])
   const stepsFinished = stepsDone >= answer.steps.length
   // Let the page keep the newest text in view while it grows.
   useEffect(() => {

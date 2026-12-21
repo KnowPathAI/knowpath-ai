@@ -55,8 +55,10 @@ describe('QaPage', () => {
     expect(screen.queryByText(/Page 27/)).not.toBeInTheDocument()
   })
 
-  it('shows the tool steps and the source cards of an answer', () => {
+  it('shows the tool steps and the source cards of an answer once unfolded', () => {
     renderAt()
+    expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Show steps/ }))
     const steps = within(screen.getByRole('list', { name: 'Steps' }))
     expect(steps.getAllByText('Search knowledge base')).toHaveLength(2)
     expect(steps.getByText('“dropout overfitting”')).toBeInTheDocument()
@@ -83,7 +85,6 @@ describe('QaPage', () => {
     const steps = within(screen.getAllByRole('list', { name: 'Steps' }).at(-1) as HTMLElement)
     expect(steps.getByText('“L1 L2 regularization”')).toBeInTheDocument()
     expect(steps.getByText(/Searching/)).toBeInTheDocument()
-    expect(screen.getAllByRole('list', { name: 'Sources used' })).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: 'Save to wiki' })).toHaveLength(1)
 
     expect(await steps.findByText(/3 passages in/, undefined, { timeout: 2000 })).toBeInTheDocument()
@@ -96,14 +97,18 @@ describe('QaPage', () => {
     await screen.findByText(/chỉ vài đặc trưng thật sự quan trọng/, undefined, { timeout: 6000 })
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Save to wiki' })).toHaveLength(2))
     expect(screen.queryByRole('status', { name: 'Answer in progress' })).not.toBeInTheDocument()
+    // The steps were open while the answer was written and fold away when it is done.
+    await waitFor(() => expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument())
+    expect(screen.getAllByRole('button', { name: /Show steps/ })).toHaveLength(2)
   }, 10000)
 
   it('hides and shows the steps with the arrow', () => {
     renderAt()
-    fireEvent.click(screen.getByRole('button', { name: 'Hide steps' }))
     expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Show steps/ }))
     expect(screen.getByRole('list', { name: 'Steps' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Hide steps' }))
+    expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
   })
 
   it('opens the citation popover when the mouse rests on it', async () => {
