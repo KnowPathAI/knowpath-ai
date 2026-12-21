@@ -65,15 +65,16 @@ AI hỗ trợ: Claude Code viết component, mock data, test và bản nháp doc
 
 Trong `apps/web`:
 
-| Lệnh                     | Kết quả                                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `npx tsc -b`             | Không lỗi                                                                                                     |
-| `npx oxlint`             | 0 lỗi; 2 cảnh báo `only-export-components` có sẵn ở `ui/button.tsx` và `auth-context.tsx`                     |
-| `npx vitest run`         | 25 file, 130 test qua (7 file mới: chat, MCP, models và quota, users, monitoring, routes admin, activity log) |
-| `npx prettier --check .` | Qua                                                                                                           |
-| `npm run build`          | Qua                                                                                                           |
+| Lệnh                                                                  | Kết quả                                                                                                                                                              |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx tsc -b`                                                          | Không lỗi                                                                                                                                                            |
+| `npx oxlint`                                                          | 0 lỗi; 2 cảnh báo `only-export-components` có sẵn ở `ui/button.tsx` và `auth-context.tsx`                                                                            |
+| `npx vitest run`                                                      | 25 file, 133 test qua (7 file mới: chat, MCP, models và quota, users, monitoring, routes admin, activity log; thêm 3 test giữ tham số và hạn mức đã lưu khi đổi tab) |
+| `npx prettier --check .`                                              | Qua                                                                                                                                                                  |
+| `npm run build`                                                       | Qua                                                                                                                                                                  |
+| `npx playwright test tests/ui/layout.spec.ts tests/ui/review.spec.ts` | 65 test qua trên 5 viewport (320, 390, 768, 1024, 1366), sáng và tối; gồm đo cuộn ngang vùng làm việc của Admin và MCP                                               |
 
-Chưa kiểm tra: chế độ tối và màn hình hẹp (người làm xem trên trình duyệt ở chế độ sáng, màn rộng, và chỉnh theo ảnh tham chiếu). Reviewer nên xem hai trường hợp này; `BrandLogo` có nền trắng cố định nên cần nhìn kỹ ở chế độ tối.
+Màn hình hẹp (320, 390, 768) và chế độ tối đã được kiểm bằng Playwright sau vòng review của Hải Đăng. Chưa kiểm tra trên Safari và thiết bị thật; `BrandLogo` có nền trắng cố định nên cần nhìn kỹ ở chế độ tối.
 
 ## 5. PR
 
