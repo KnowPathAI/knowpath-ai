@@ -119,7 +119,7 @@ export function KnowledgeCanvas({
         ref={svg}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="group"
-        aria-label="Knowledge graph. Arrow keys pan; plus and minus zoom. Select a node to show page details."
+        aria-label="Knowledge graph. Arrow keys pan; plus and minus zoom. Scroll to zoom. Select a node to read its wiki page."
         tabIndex={0}
         className="h-full min-h-80 w-full cursor-grab touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         onKeyDown={(event) => {
@@ -192,7 +192,7 @@ export function KnowledgeCanvas({
                 key={node.id}
                 role="button"
                 tabIndex={0}
-                aria-label={`Show details for ${node.title}`}
+                aria-label={`Read ${node.title}`}
                 className="group cursor-pointer outline-none"
                 onClick={() => onSelect(node.id)}
                 onKeyDown={(event) => {
@@ -229,7 +229,7 @@ export function KnowledgeCanvas({
                   {node.title}
                 </text>
                 <title>
-                  {node.title}: {degree} connections. Show page details.
+                  {node.title}: {degree} connections. Read wiki page.
                 </title>
               </g>
             )

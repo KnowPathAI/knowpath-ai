@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Info, Network, SlidersHorizontal } from 'lucide-react'
 import { ContentState } from '@/components/shared/content-state'
 import { EmptyState } from '@/components/shared/empty-state'
@@ -20,6 +20,7 @@ import { graphNeighborhood } from '../graph-data'
 
 export function GraphPage() {
   const pages = useWikiDocuments()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [hidden, setHidden] = useState<PageKind[]>([])
   const [details, setDetails] = useState<string>()
@@ -140,7 +141,7 @@ export function GraphPage() {
                 nodes={nodes}
                 edges={shownEdges}
                 center={selected?.id ?? center.id}
-                onSelect={setDetails}
+                onSelect={(id) => navigate(wikiHref('/wiki', id))}
               />
             ) : (
               <EmptyState
@@ -173,7 +174,9 @@ export function GraphPage() {
               {local ? `Local view: ${center.title} and its direct neighbors` : 'Global view'} · {nodes.length} visible
               pages · {shownEdges.length} links
             </p>
-            <p className="text-xs text-muted-foreground">Drag or use arrow keys to pan · Select a node for details.</p>
+            <p className="text-xs text-muted-foreground">
+              Drag or use arrow keys to pan · Scroll to zoom ? Select a node to read its wiki page.
+            </p>
           </footer>
         </ContentState>
       </div>
