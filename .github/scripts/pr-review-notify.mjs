@@ -1,11 +1,19 @@
-// Thông báo Discord cho PR: nhờ review (ping reviewer) và kết quả review (ping chủ PR).
-// Env: DISCORD_WEBHOOK_PR, DISCORD_USER_MAP (JSON: GitHub login -> Discord user ID),
+// Thông báo cho PR:
+//   Discord, kênh riêng của từng người: được gán làm reviewer (kênh người đó), review xong Approved / Changes requested (kênh chủ PR).
+//   Slack #github: PR mới.
+// Env: DISCORD_WEBHOOKS (JSON {"github": {login: url}}), DISCORD_WEBHOOK_PR (kênh chung, dùng khi người đó chưa có kênh riêng),
+//      SLACK_WEBHOOK_GITHUB, DISCORD_USER_MAP (JSON: GitHub login -> Discord user ID),
+//      PERSON_NAME_MAP (JSON: GitHub login -> tên hiển thị, dùng trong tin Slack; thiếu thì hiện login),
 //      GITHUB_EVENT_NAME, GITHUB_EVENT_PATH (GitHub Actions tự cấp), JIRA_BASE_URL.
 import { readFileSync } from 'node:fs';
+import { parseJson, postDiscord, postSlack, routeToPeople, slackEscape } from './notify-route.mjs';
 
 const {
+  DISCORD_WEBHOOKS,
   DISCORD_WEBHOOK_PR,
+  SLACK_WEBHOOK_GITHUB,
   DISCORD_USER_MAP = '{}',
+  PERSON_NAME_MAP = '{}',
   GITHUB_EVENT_NAME,
   GITHUB_EVENT_PATH,
   JIRA_BASE_URL = 'https://bro73.atlassian.net',
@@ -13,27 +21,24 @@ const {
   SAMPLE, // '1': gửi thử, không ping ai
 } = process.env;
 
-if (!DISCORD_WEBHOOK_PR) {
-  console.log('::warning::DISCORD_WEBHOOK_PR chưa được cấu hình, bỏ qua.');
-  process.exit(0);
-}
-
 const event = JSON.parse(readFileSync(GITHUB_EVENT_PATH, 'utf8'));
-const userMap = JSON.parse(DISCORD_USER_MAP || '{}');
+const userMap = parseJson(DISCORD_USER_MAP);
+const webhooks = parseJson(DISCORD_WEBHOOKS);
+const nameMap = parseJson(PERSON_NAME_MAP);
+const nameOf = (login) => nameMap[login] ?? login;
 const pr = event.pull_request;
 
-const who = (login) => (userMap[login] ? `<@${userMap[login]}>` : `@${login}`);
+const who = (login) => (userMap[login] ? `<@${userMap[login]}>` : nameOf(login));
 const prLink = `[#${pr.number} ${pr.title}](<${pr.html_url}>)`;
 
-function jiraLinks() {
+function jiraKeys() {
   const text = `${pr.title}\n${pr.head.ref}\n${pr.body ?? ''}`;
-  const keys = [...new Set(text.match(new RegExp(`\\b${JIRA_KEY_PATTERN}\\b`, 'g')) ?? [])].slice(0, 3);
-  return keys.map((k) => `[${k}](<${JIRA_BASE_URL}/browse/${k}>)`).join(' ');
+  return [...new Set(text.match(new RegExp(`\\b${JIRA_KEY_PATTERN}\\b`, 'g')) ?? [])].slice(0, 3);
 }
 
 function reviewRequestMessage(logins) {
-  if (logins.length === 0) return null;
-  const jira = jiraLinks();
+  const keys = jiraKeys();
+  const jira = keys.map((k) => `[${k}](<${JIRA_BASE_URL}/browse/${k}>)`).join(' ');
   return [
     `📣 **Nhờ review** · ${logins.map(who).join(' ')}`,
     prLink,
@@ -41,50 +46,92 @@ function reviewRequestMessage(logins) {
   ].join('\n');
 }
 
-function buildMessage() {
+function newPrSlackText() {
+  const keys = jiraKeys().map((k) => `<${JIRA_BASE_URL}/browse/${k}|${k}>`);
+  const reviewers = (pr.requested_reviewers ?? []).map((u) => nameOf(u.login));
+  return [
+    `🆕 *PR mới* <${pr.html_url}|#${pr.number} ${slackEscape(pr.title)}>`,
+    `└ ✍️ ${nameOf(pr.user.login)}${keys.length ? ` · 🎫 ${keys.join(' ')}` : ''}${reviewers.length ? ` · 🔍 ${reviewers.join(', ')}` : ' · chưa gán reviewer'}`,
+  ].join('\n');
+}
+
+// Trả về { discord: [{ login, content }], slack: text | null }. Mỗi `login` là người nhận, quyết định kênh Discord.
+function plan() {
+  const none = { discord: [], slack: null };
+
   if (GITHUB_EVENT_NAME === 'pull_request' || GITHUB_EVENT_NAME === 'pull_request_target') {
-    if (pr.draft) return null; // draft: chờ Ready for review
-    const all = (pr.requested_reviewers ?? []).map((u) => u.login);
+    if (pr.draft) return none; // draft: chờ Ready for review
     switch (event.action) {
-      case 'opened':
-      case 'ready_for_review':
-        return reviewRequestMessage(all);
+      case 'opened': // chỉ báo Slack; reviewer gán lúc tạo PR sẽ tới ở sự kiện review_requested ngay sau
+        return { discord: [], slack: newPrSlackText() };
+      case 'ready_for_review': {
+        // PR mở ở dạng draft rồi mới sẵn sàng: báo Slack, và báo từng reviewer đang được gán vào kênh riêng của họ
+        const logins = (pr.requested_reviewers ?? []).map((u) => u.login);
+        return { discord: logins.map((login) => ({ login, content: reviewRequestMessage([login]) })), slack: newPrSlackText() };
+      }
       case 'review_requested': {
-        // Reviewer gán ngay lúc tạo PR đã nằm trong tin 'opened' → bỏ qua để không trùng.
-        const ageSec = (Date.now() - Date.parse(pr.created_at)) / 1000;
-        if (ageSec < 90) return null;
-        const login = event.requested_reviewer?.login; // gán team thì không có login
-        return login ? reviewRequestMessage([login]) : null;
+        const rr = event.requested_reviewer;
+        if (!rr || rr.type === 'Bot') return none; // gán team hoặc Copilot thì không có ai để báo
+        return { discord: [{ login: rr.login, content: reviewRequestMessage([rr.login]) }], slack: null };
       }
       default:
-        return null;
+        return none;
     }
   }
 
   if (GITHUB_EVENT_NAME === 'pull_request_review' && event.action === 'submitted') {
     const reviewer = event.review.user.login;
-    if (reviewer === pr.user.login) return null;
+    if (reviewer === pr.user.login) return none;
     const state = event.review.state.toLowerCase();
     const reviewLink = `[Xem nhận xét](<${event.review.html_url}>)`;
+    const author = pr.user.login;
     if (state === 'approved')
-      return [`✅ **Đã approve** · ${who(pr.user.login)}`, prLink, `└ 👤 Reviewer: ${who(reviewer)}${event.review.body ? ` · 💬 ${reviewLink}` : ''}`].join('\n');
+      return {
+        discord: [{ login: author, content: [`✅ **Đã approve** · ${who(author)}`, prLink, `└ 👤 Reviewer: ${who(reviewer)}${event.review.body ? ` · 💬 ${reviewLink}` : ''}`].join('\n') }],
+        slack: null,
+      };
     if (state === 'changes_requested')
-      return [`🔁 **Yêu cầu sửa** · ${who(pr.user.login)}`, prLink, `└ 👤 Reviewer: ${who(reviewer)} · 💬 ${reviewLink}`].join('\n');
+      return {
+        discord: [{ login: author, content: [`🔁 **Yêu cầu sửa** · ${who(author)}`, prLink, `└ 👤 Reviewer: ${who(reviewer)} · 💬 ${reviewLink}`].join('\n') }],
+        slack: null,
+      };
   }
-  return null;
+  return none;
 }
 
-const built = buildMessage();
-const content = built;
-if (!content) {
+const { discord, slack } = plan();
+if (discord.length === 0 && !slack) {
   console.log(`Không cần gửi (${GITHUB_EVENT_NAME}/${event.action}).`);
   process.exit(0);
 }
 
-const res = await fetch(DISCORD_WEBHOOK_PR, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ content: content.slice(0, 2000), allowed_mentions: { parse: SAMPLE ? [] : ['users'] }, flags: 4 }),
-});
-if (!res.ok) throw new Error(`Discord ${res.status}: ${await res.text()}`);
-console.log('Đã gửi:', content);
+const failures = [];
+const attempt = async (label, send) => {
+  try {
+    await send();
+  } catch (e) {
+    failures.push(`${label}: ${e.message}`);
+  }
+};
+
+for (const item of discord) {
+  // Mỗi người một kênh riêng; người chưa có kênh thì rơi về kênh chung.
+  const [target] = routeToPeople({ webhooks, kind: 'github', keys: [item.login], fallbackUrl: DISCORD_WEBHOOK_PR });
+  if (!target) {
+    console.log(`::warning::${item.login} chưa có kênh Discord riêng và không có kênh chung, bỏ qua.`);
+    continue;
+  }
+  await attempt(`Discord ${item.login}`, async () => {
+    await postDiscord(target.url, item.content, { ping: !SAMPLE });
+    console.log(`Đã gửi cho ${item.login}:`, item.content);
+  });
+}
+
+if (slack && SLACK_WEBHOOK_GITHUB) {
+  await attempt('Slack', async () => {
+    await postSlack(SLACK_WEBHOOK_GITHUB, slack);
+    console.log('Đã gửi Slack:', slack);
+  });
+}
+
+if (failures.length) throw new Error(failures.join('; '));

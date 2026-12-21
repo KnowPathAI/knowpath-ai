@@ -33,8 +33,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
           ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
-      - name: Test CI change detection and required gate
-        run: node --test .github/scripts/ci.test.mjs
+      - name: Test CI scripts and notification routing
+        run: node --test .github/scripts/*.test.mjs
       - id: paths
         env:
           CI_EVENT: ${{ github.event_name }}
