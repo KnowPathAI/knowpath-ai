@@ -5,11 +5,12 @@
 | Task | [KPA S09: AI agent] https://bro73.atlassian.net/browse/SCRUM-303 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Phạm Đăng Khoa, Nguyễn Hữu Minh Tuấn |
-| Version hiện tại | 1 |
+| Version hiện tại | 1.1 |
 
-| Version | Người làm docs | Thay đổi |
-|---|---|---|
-| 1 | Từ Phúc Nguyên | Bản đầu |
+| Version | Ngày | Người làm docs | Thay đổi |
+|---|---|---|---|
+| 1.0 | 2026-12-18 | Từ Phúc Nguyên | Bản đầu |
+| 1.1 | 2026-12-21 | Từ Phúc Nguyên | Sửa theo review PR #34: hướng dẫn nối Jira và `gh`, hook chặn thêm file cấu hình, agent hỏi xác nhận trước khi push |
 
 File này dành cho mọi thành viên, kể cả người mới dùng AI trong repo này. Agent (Claude Code, Codex…) đọc bản rút gọn ở
 [`AGENTS.md`](../../AGENTS.md) ở thư mục gốc. Hai file phải khớp nhau: sửa một file thì xem file kia.
@@ -45,9 +46,11 @@ Task nhỏ (sửa lỗi, chỉnh UI) có thể bỏ bước 2, nhưng vẫn ph�
 2. Mở Claude Code ở thư mục gốc của repo. Lần đầu nó hỏi có tin tưởng thư mục này không: chọn đồng ý, vì repo có cấu hình hook trong `.claude/settings.json`.
 3. Claude Code đọc `CLAUDE.md`, file này nạp `AGENTS.md`. Skill của nhóm có bản gốc ở `.agents/skills/` và bản trỏ ở `.claude/skills/`, gọi bằng `/tên-skill`.
 4. Ghi chú riêng của bạn (không chia sẻ) để trong `CLAUDE.local.md`, cấu hình riêng để trong `.claude/settings.local.json`. Cả hai đã bị `.gitignore`.
-5. Mở đầu mỗi phiên, nói rõ bạn đang làm task nào (mã Jira và tên module). Agent không tự đoán.
+5. Đăng nhập GitHub CLI để agent mở PR: `gh auth login`, rồi kiểm tra bằng `gh auth status`. Tài khoản phải có quyền ghi vào repo.
+6. Nối agent với Jira để nó ghi Evidence và chuyển In Review: kết nối connector Atlassian (Claude Code: gõ `/mcp`, chọn Atlassian và đăng nhập; Codex: thêm Atlassian MCP server trong cấu hình), dùng tài khoản đã vào site `bro73.atlassian.net`. Thử bằng câu "đọc task SCRUM-303 trên Jira". Chưa nối thì agent vẫn làm được bước 1 đến 6 của mục 2; đến bước 7 bạn tự ghi Evidence và chuyển trạng thái trên Jira.
+7. Mở đầu mỗi phiên, nói rõ bạn đang làm task nào (mã Jira và tên module). Agent không tự đoán.
 
-Sửa hook thì chạy `node --test scripts/claude-hooks.test.mjs` (chưa có trong CI). Hook hiện có một việc: chặn agent sửa file `.env` và các file khóa (`.pem`, `.key`). Hook chỉ nhìn được lệnh sửa file của agent, không bắt được lệnh shell ghi đè file, nên đừng coi nó là lớp bảo vệ duy nhất.
+Sửa hook thì chạy `node --test scripts/claude-hooks.test.mjs` (chưa có trong CI). Hook hiện có một việc: chặn agent sửa file `.env` và các file khóa (`.pem`, `.key`), không phân biệt hoa thường. Hook cũng chặn agent sửa chính nó và cấu hình của nó (`scripts/claude-hooks.mjs`, `.claude/settings.json`, `.claude/settings.local.json`), để agent không tự tắt được hook; muốn đổi các file này thì bạn sửa tay. Đầu vào hook không đọc được (JSON hỏng) thì hook báo lỗi và chặn, không cho qua. Hook chỉ nhìn được lệnh sửa file của agent, không bắt được lệnh shell ghi đè file, nên đừng coi nó là lớp bảo vệ duy nhất.
 
 ## 4. Spec của task và tài liệu module
 
@@ -116,7 +119,7 @@ Ba nhóm này được dán vào mục Verification của PR.
 
 ## 8. Commit, PR, Jira và review
 
-Agent chỉ commit, push, mở PR hoặc đổi Jira khi bạn nói. Khi bạn nói xong, agent làm lần lượt:
+Agent chỉ commit, push, mở PR hoặc đổi Jira khi bạn nói. Vì các bước này hướng ra ngoài và khó hoàn tác (bot Discord báo Reviewer, Jira đổi trạng thái), nghe bạn nói "xong" thì agent hỏi lại đúng một câu: "Bạn xác nhận push, mở PR và chuyển In Review chứ?" và chỉ làm khi bạn trả lời có. Câu như "xong rồi, giờ sửa tiếp test" không phải lệnh. Sau khi bạn xác nhận, agent làm lần lượt:
 
 1. Soạn work doc `docs/work/<jira-key>-<slug>.md` từ spec và kết quả đã chạy (link spec, kết quả, việc còn mở), bạn đọc lại. Work doc nằm trong cùng PR nên chưa cần số PR.
 2. Commit nhỏ, mỗi commit một scope, đúng dạng `type(scope): description`, `Refs: SCRUM-XXX` ở body, không có dòng ghi AI.
@@ -125,7 +128,7 @@ Agent chỉ commit, push, mở PR hoặc đổi Jira khi bạn nói. Khi bạn n
 5. Chuyển task sang **In Review** (Jira chặn nếu thiếu Evidence hoặc Reviewer, xem [working-rules.md](working-rules.md) mục 5.2).
 
 Agent không chuyển task sang Done và không merge. Khi reviewer Request changes, người làm chuyển task về In Progress, sửa xong chuyển lại In Review ([working-rules.md](working-rules.md) mục 5.4); agent làm các bước này khi người làm bảo, cập nhật spec nếu góp ý đổi yêu cầu, và không tự resolve comment của reviewer. Task cần nhiều PR thì tách subtask trên Jira, mỗi subtask một lượt "xong" như trên ([working-rules.md](working-rules.md) mục 5.5). Khi reviewer góp ý, chỉ sửa đúng các điểm được nêu; muốn đổi rộng hơn thì hỏi hoặc
-tách PR. Reviewer đối chiếu PR với spec và module doc, có thể gõ `/review-task` để agent chạy các kiểm tra chuẩn (CI, PR còn mới so với `dev`, mẫu PR, spec, secret), soạn nhận xét và đề xuất kết luận. Agent chỉ đăng Approve hoặc Request changes khi **người** review nói; phần Jira để PM lo.
+tách PR. Reviewer đối chiếu PR với spec và module doc, có thể gõ `/review-task` để agent chạy các kiểm tra chuẩn (CI, PR còn mới so với `dev`, mẫu PR, spec, secret), soạn nhận xét và đề xuất kết luận. Agent chỉ đăng Approve hoặc Request changes khi **người** review nói; Agent không đổi Jira; Done theo [working-rules.md](working-rules.md) mục 5.6 (người làm chuyển sau khi merge, Reviewer chuyển với task không có PR).
 Khi review nên để ý thêm: test có kiểm hành vi thật không, có file hay thư viện lạ ngoài spec không.
 
 ## 9. Luật cứng

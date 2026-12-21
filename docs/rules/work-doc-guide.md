@@ -104,7 +104,7 @@ Task code không có spec (sửa nhỏ) thì thêm mục "Quyết định và đ
 | Quyết định | Mỗi quyết định có phương án khác, lý do chọn và đánh đổi |
 | Chưa chốt | Ghi "Chưa chốt" kèm điều kiện hoặc thời điểm chốt |
 | Số liệu, lệnh | Chỉ ghi lệnh đã chạy thật và kết quả thật |
-| Tham chiếu ngoài | Không nhắc dự án hay sản phẩm khác làm so sánh. Chỉ nhắc thư viện, công cụ, tài liệu giao nộp (ví dụ đề cương SP27_TamTTT_KnowPathAI). Ngoại lệ: tài liệu nghiên cứu ở `docs/research/` và dòng ghi nguồn giấy phép khi dùng lại nội dung có giấy phép |
+| Tham chiếu ngoài | Không nhắc dự án hay sản phẩm khác làm so sánh. Chỉ nhắc thư viện, công cụ, tài liệu giao nộp (ví dụ đề cương SP27_TamTTT_KnowPathAI). Ngoại lệ: tài liệu nghiên cứu ở `docs/research/` |
 | Trình bày | Dùng bảng khi so sánh; không in đậm tràn lan; không câu mở bài, kết bài |
 | AI hỗ trợ | Một câu: phần nào có Claude Code hỗ trợ và người làm kiểm tra bằng cách nào |
 | Ai viết | Agent soạn work doc từ spec và kết quả đã chạy, ngay trước khi commit, cùng PR của task; người làm đọc lại ([ai-workflow.md](ai-workflow.md) mục 8) |

@@ -5,12 +5,13 @@
 | Task | [KPA S09: AI agent] Quy trình làm việc với AI cho cả nhóm (hướng dẫn, spec, skill) — https://bro73.atlassian.net/browse/SCRUM-303 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Phạm Đăng Khoa, Nguyễn Hữu Minh Tuấn |
-| Version hiện tại | 1.1 |
+| Version hiện tại | 1.2 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1.0 | 2026-12-18 | Từ Phúc Nguyên | Bản đầu |
 | 1.1 | 2026-12-18 | Từ Phúc Nguyên | `modules/` đổi thành `specs/` ; work doc gọn, bỏ link PR; task nhiều PR tách subtask; thêm skill `review-task` |
+| 1.2 | 2026-12-21 | Từ Phúc Nguyên | Sửa theo review PR #34 |
 
 ## 1. Mục tiêu
 

@@ -30,13 +30,13 @@ giữ module doc đúng và là người đầu tiên được hỏi khi cần �
 | `source` | core/source, web/sources | Minh |
 | `ingestion` | ai/ingestion | Minh |
 | `retrieval` | ai/retrieval | Minh |
-| `job` | core/job, hàng đợi RabbitMQ | Nguyên |
+| `job` | core/job, hàng đợi RabbitMQ | Minh |
 | `chat` | core/chat, ai/qa, web/qa | Nguyên |
 | `mcp` | core/mcp, ai/mcp, web/mcp | Nguyên |
 | `llm-gateway` | ai/common/gateway, providers và quota ở core/admin | Nguyên |
-| `wiki` | core/wiki, ai/wiki_agent, web/wiki và graph | Đăng |
+| `wiki` | core/wiki, ai/wiki_agent, web/wiki và graph | Hải Đăng |
 | `learning` | core/learning, ai/learning, web/study: quiz, flashcard, Feynman | Khoa |
 | `learner-memory` | hồ sơ người học trong core/learning | Khoa |
-| `generation` | core/generation, ai/generation: slide, video | Tuấn |
-| `notification` | core/notification | Nguyên |
+| `generation` | core/generation, ai/generation, web/generation: slide, video | Tuấn |
+| `notification` | core/notification | Khoa |
 | `admin` | core/admin, web/admin: audit, quota, kiểm duyệt | Nguyên |
