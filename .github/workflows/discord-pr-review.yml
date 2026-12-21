@@ -1,5 +1,6 @@
-# Discord: nhờ review (ping reviewer) và kết quả review (ping chủ PR).
-# Secret: DISCORD_WEBHOOK_PR · Variable: DISCORD_USER_MAP (GitHub login -> Discord ID)
+# Discord kênh riêng từng người: nhờ review (kênh reviewer) và kết quả review (kênh chủ PR). Slack #github: PR mới.
+# Secret: DISCORD_WEBHOOKS (kênh riêng), DISCORD_WEBHOOK_PR (kênh chung dự phòng), SLACK_WEBHOOK_GITHUB
+# Variable: DISCORD_USER_MAP (GitHub login -> Discord ID)
 name: Discord PR review
 
 # pull_request_target: chạy bằng code của nhánh base, nên PR đang conflict vẫn được báo.
@@ -25,5 +26,8 @@ jobs:
           sparse-checkout: .github/scripts
       - run: node .github/scripts/pr-review-notify.mjs
         env:
+          DISCORD_WEBHOOKS: ${{ secrets.DISCORD_WEBHOOKS }}
           DISCORD_WEBHOOK_PR: ${{ secrets.DISCORD_WEBHOOK_PR }}
+          SLACK_WEBHOOK_GITHUB: ${{ secrets.SLACK_WEBHOOK_GITHUB }}
           DISCORD_USER_MAP: ${{ vars.DISCORD_USER_MAP }}
+          PERSON_NAME_MAP: ${{ vars.PERSON_NAME_MAP }}
