@@ -81,21 +81,59 @@ describe('ProvidersPage', () => {
       expect(screen.getByText('Saved')).toBeInTheDocument()
     })
 
-    it('opens provider settings from the gear and adds a custom model', () => {
+    it('opens provider settings from the gear', () => {
       renderAt()
       fireEvent.click(screen.getByRole('button', { name: 'Settings for OpenAI' }))
       expect(screen.getByRole('dialog', { name: 'Edit OpenAI' })).toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    })
 
+    it('adds a custom model with the manual form', async () => {
+      renderAt()
       fireEvent.click(screen.getByRole('button', { name: /Add custom model/ }))
-      const dialog = screen.getByRole('dialog', { name: 'Add custom model' })
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Add model' }))
-      expect(within(dialog).getByText('Name and model ID are required')).toBeInTheDocument()
+      const dialog = screen.getByRole('dialog', { name: 'Add Custom Model' })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Test & Save' }))
+      expect(within(dialog).getByText('Name is required')).toBeInTheDocument()
+      expect(within(dialog).getByText('Model ID is required')).toBeInTheDocument()
+      expect(within(dialog).getByText('Endpoint URL is required')).toBeInTheDocument()
       fireEvent.change(within(dialog).getByRole('textbox', { name: 'Name' }), { target: { value: 'Campus model' } })
       fireEvent.change(within(dialog).getByRole('textbox', { name: 'Model ID' }), { target: { value: 'campus-1' } })
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Add model' }))
-      expect(screen.getByText('Showing 16 of 16 models')).toBeInTheDocument()
+      fireEvent.change(within(dialog).getByRole('textbox', { name: 'Endpoint URL' }), {
+        target: { value: 'http://localhost:8080/v1/completions' },
+      })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Test & Save' }))
+      expect(within(dialog).getByRole('button', { name: 'Testing…' })).toBeDisabled()
+      expect(await screen.findByText('Showing 16 of 16 models', undefined, { timeout: 2000 })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Campus model' })).toBeInTheDocument()
+    })
+
+    it('fills the form from pasted JSON or an OpenRouter model', () => {
+      renderAt()
+      fireEvent.click(screen.getByRole('button', { name: /Add custom model/ }))
+      const dialog = screen.getByRole('dialog', { name: 'Add Custom Model' })
+      fireEvent.mouseDown(within(dialog).getByRole('tab', { name: 'Import JSON' }), { button: 0 })
+      fireEvent.change(within(dialog).getByRole('textbox', { name: 'Model JSON' }), { target: { value: 'nope' } })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Import' }))
+      expect(within(dialog).getByText(/at least "name" and "id"/)).toBeInTheDocument()
+      fireEvent.change(within(dialog).getByRole('textbox', { name: 'Model JSON' }), {
+        target: { value: '{"name":"Kimi","id":"kimi-2.5","context":256000}' },
+      })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Import' }))
+      expect(within(dialog).getByRole('textbox', { name: 'Name' })).toHaveValue('Kimi')
+      expect(within(dialog).getByRole('textbox', { name: 'Context Length' })).toHaveValue('256000')
+
+      fireEvent.mouseDown(within(dialog).getByRole('tab', { name: 'Import OpenRouter' }), { button: 0 })
+      fireEvent.click(within(dialog).getByRole('button', { name: /DeepSeek V4/ }))
+      expect(within(dialog).getByRole('textbox', { name: 'Model ID' })).toHaveValue('deepseek/deepseek-v4')
+    })
+
+    it('asks for the key when the authentication type needs one', () => {
+      renderAt()
+      fireEvent.click(screen.getByRole('button', { name: /Add custom model/ }))
+      const dialog = screen.getByRole('dialog', { name: 'Add Custom Model' })
+      expect(within(dialog).queryByLabelText('API key')).not.toBeInTheDocument()
+      fireEvent.click(within(dialog).getByRole('combobox', { name: 'Authentication Type' }))
+      fireEvent.click(screen.getByRole('option', { name: 'API key' }))
+      expect(within(dialog).getByLabelText('API key')).toBeInTheDocument()
     })
   })
 
