@@ -6,7 +6,7 @@ description: Use when the person is the Reviewer of a PR and asks to review it (
 # Review a task PR
 
 Help the Reviewer review one PR. The Reviewer decides; you check, draft and, only when told, post. Talk to the person in
-Vietnamese, in plain words. Jira (status, comments, Done) is not your job here: the PM handles it.
+Vietnamese, in plain words. Do not change Jira yourself. Done follows [working-rules.md](../../../docs/rules/working-rules.md) section 5.6: the author moves it after the last PR is merged, the Reviewer moves it for a task with no PR. Remind the person when it is their turn.
 
 ## 1. Ask how to review
 
@@ -61,6 +61,6 @@ When the person says to post:
 - Request changes: `gh pr review <n> --request-changes --body "<the list from 'Cần sửa'>"`, or line comments for specific lines.
 
 Write the text in the person's voice, in Vietnamese unless the PR is in English. No AI attribution line ("Generated with", "Co-Authored-By"
-or similar). Never merge the PR, never push to the author's branch, never resolve their comments, and never change Jira. After
+or similar). Never merge the PR, never push to the author's branch, never resolve their comments, and never change Jira on your own. After
 Approve, the author merges ([working-rules.md](../../../docs/rules/working-rules.md) section 5.5); after Request changes, the author moves the
 task back to In Progress.

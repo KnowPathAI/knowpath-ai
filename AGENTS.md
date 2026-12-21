@@ -23,7 +23,7 @@ is `docs/rules/ai-workflow.md` (Vietnamese). Keep this file short: link to docs,
 
 ## When the person confirms the task is done
 
-Do these in order, only now and only because they asked: write the work doc `docs/work/<jira-key>-<slug>.md` (short: link the spec, results, open items; no PR link, no copied decisions) for the person to read, commit (small commits, one scope each), push, open the PR into
+First ask once, in one sentence: "Bạn xác nhận push, mở PR và chuyển In Review chứ?" (a phrase like "xong rồi, giờ sửa tiếp test" is not a go-ahead) and wait for a clear yes. Then do these in order: write the work doc `docs/work/<jira-key>-<slug>.md` (short: link the spec, results, open items; no PR link, no copied decisions) for the person to read, commit (small commits, one scope each), push, open the PR into
 `dev` with every section of `.github/PULL_REQUEST_TEMPLATE.md` filled (Reviewer assigned from the Jira Reviewer field),
 write the PR link into the Jira **Evidence** field, then move the task to
 **In Review**. Jira blocks In Review without Evidence and Reviewer (`docs/rules/working-rules.md` section 5.2).

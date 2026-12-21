@@ -1,7 +1,5 @@
 # Encoding invariants
 
-Based on the invariant-encoding pattern of the open-source repository-harness (MIT license), shortened and adapted for KPA.
-
 ## Boundary table (fill it before choosing a tool)
 
 | Field | Content |
