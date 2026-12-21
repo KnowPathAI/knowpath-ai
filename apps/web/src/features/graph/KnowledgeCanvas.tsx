@@ -25,6 +25,7 @@ export function KnowledgeCanvas({
   onSelect: (id: string) => void
 }) {
   const canvas = useRef<HTMLDivElement>(null)
+  const svg = useRef<SVGSVGElement>(null)
   const [size, setSize] = useState({ width: 1000, height: 360 })
   useEffect(() => {
     const element = canvas.current
@@ -53,6 +54,28 @@ export function KnowledgeCanvas({
     return result
   }, [nodes, edges])
   const [view, setView] = useState({ x: 0, y: 0, zoom: 1 })
+  useEffect(() => {
+    const element = svg.current
+    if (!element) return
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault()
+      const matrix = element.getScreenCTM()
+      if (!matrix) return
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse())
+      const { width, height } = element.viewBox.baseVal
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1
+      setView((value) => {
+        const zoom = Math.max(0.6, Math.min(2.5, value.zoom * Math.exp(-event.deltaY * unit * 0.001)))
+        const ratio = zoom / value.zoom
+        const x = point.x - width / 2
+        const y = point.y - height / 2
+        return { zoom, x: x - (x - value.x) * ratio, y: y - (y - value.y) * ratio }
+      })
+    }
+    // React's delegated wheel listener is passive; a native listener must cancel page scrolling.
+    element.addEventListener('wheel', wheel, { passive: false })
+    return () => element.removeEventListener('wheel', wheel)
+  }, [])
   const focus = positions.get(center) ?? { x: 500, y: 180 }
   const drag = useRef<{ x: number; y: number } | null>(null)
   const zoom = (delta: number) =>
@@ -93,6 +116,7 @@ export function KnowledgeCanvas({
         </Tooltip>
       </div>
       <svg
+        ref={svg}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="group"
         aria-label="Knowledge graph. Arrow keys pan; plus and minus zoom. Select a node to show page details."

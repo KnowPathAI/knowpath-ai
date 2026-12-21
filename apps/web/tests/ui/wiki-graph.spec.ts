@@ -334,3 +334,53 @@ test('creation validates duplicate names and cancellation leaves the wiki unchan
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Concepts 5', exact: true })).toBeVisible()
 })
+
+test('graph wheel zoom keeps the cursor anchored, clamps zoom and prevents page scrolling', async ({ page }) => {
+  await page.goto('/graph?page=overfitting')
+  const canvas = page.getByRole('group', { name: /^Knowledge graph\./ })
+  const box = (await canvas.boundingBox())!
+  await expect
+    .poll(() =>
+      canvas.evaluate(
+        (element) =>
+          Math.abs((element as SVGSVGElement).viewBox.baseVal.width - element.getBoundingClientRect().width) < 1,
+      ),
+    )
+    .toBe(true)
+  const pointer = { x: Math.round(box.x + box.width * 0.65), y: Math.round(box.y + box.height * 0.4) }
+  const worldAtPointer = () =>
+    canvas.locator(':scope > g').evaluate((group, point) => {
+      const matrix = (group as SVGGraphicsElement).getScreenCTM()!
+      const world = new DOMPoint(point.x, point.y).matrixTransform(matrix.inverse())
+      return { x: world.x, y: world.y }
+    }, pointer)
+  const before = await worldAtPointer()
+  const initial = await canvas.locator(':scope > g').getAttribute('transform')
+  await page.evaluate(() => {
+    const svg = document.querySelector('svg[aria-label^="Knowledge graph."]')!
+    svg.addEventListener('wheel', (event) => {
+      svg.setAttribute('data-wheel-canceled', String(event.defaultPrevented))
+    })
+  })
+  await page.mouse.move(pointer.x, pointer.y)
+  await page.mouse.wheel(0, -200)
+  await expect(canvas.locator(':scope > g')).not.toHaveAttribute('transform', initial!)
+  await expect(canvas).toHaveAttribute('data-wheel-canceled', 'true')
+  const after = await worldAtPointer()
+  expect(after.x).toBeCloseTo(before.x, 3)
+  expect(after.y).toBeCloseTo(before.y, 3)
+  await page.mouse.wheel(0, -10000)
+  await expect(canvas.locator(':scope > g')).toHaveAttribute('transform', /scale\(2\.5\)/)
+  await expect(page.getByRole('button', { name: 'Zoom in', exact: true })).toBeDisabled()
+  await page.mouse.wheel(0, 10000)
+  await expect(canvas.locator(':scope > g')).toHaveAttribute('transform', /scale\(0\.6\)/)
+  await expect(page.getByRole('button', { name: 'Zoom out', exact: true })).toBeDisabled()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await page.getByRole('button', { name: 'Reset view', exact: true }).click()
+  await expect(canvas.locator(':scope > g')).toHaveAttribute('transform', initial!)
+  await canvas.focus()
+  await canvas.press('ArrowRight')
+  await expect(canvas.locator(':scope > g')).not.toHaveAttribute('transform', initial!)
+  await canvas.press('+')
+  await expect(canvas.locator(':scope > g')).toHaveAttribute('transform', /scale\(1\.2\)/)
+})
