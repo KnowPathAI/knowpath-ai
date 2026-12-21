@@ -58,3 +58,7 @@ Thêm `?state=loading`, `?state=empty`, `?state=error` vào từng route. Retry 
 ## Kiểm tra
 
 Chạy `npm run test:ui -- tests/ui/study.spec.ts tests/ui/layout.spec.ts` để kiểm tra Home, thư viện, flashcard, quiz, Feynman và bố cục ở các cỡ màn. Dùng `npm run dev` để xem các route và trạng thái.
+
+## Ảnh chụp
+
+Ảnh các màn ở 1440 × 900 nằm trong [study-space/](./study-space/).
