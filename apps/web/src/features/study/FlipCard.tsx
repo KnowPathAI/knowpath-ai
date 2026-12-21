@@ -49,14 +49,19 @@ export function FlipCard({
         <div
           aria-hidden={!flipped}
           inert={!flipped}
-          onClick={onFlip}
-          className="col-start-1 row-start-1 grid cursor-pointer content-between gap-6 rounded-3xl border-2 border-primary bg-primary-soft p-8 [backface-visibility:hidden] [transform:rotateY(180deg)] sm:p-10"
+          className="col-start-1 row-start-1 grid content-between gap-6 rounded-3xl border-2 border-primary bg-primary-soft p-8 [backface-visibility:hidden] [transform:rotateY(180deg)] sm:p-10"
         >
-          <span className="text-sm font-medium text-primary">Answer</span>
-          <span className="text-3xl leading-snug font-semibold sm:text-4xl">{back}</span>
-          <span onClick={(event) => event.stopPropagation()}>
-            <StudySource topic={topic} />
-          </span>
+          <button
+            type="button"
+            aria-label="Show question"
+            onClick={onFlip}
+            className="grid gap-6 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            <span className="text-sm font-medium text-primary">Answer</span>
+            <span className="text-3xl leading-snug font-semibold sm:text-4xl">{back}</span>
+            <span className="text-sm text-primary">Back to question</span>
+          </button>
+          <StudySource topic={topic} />
         </div>
       </div>
     </div>

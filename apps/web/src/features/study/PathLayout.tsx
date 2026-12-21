@@ -16,15 +16,17 @@ export function PathLayout() {
   const learning = location.pathname.endsWith('/learn')
   const progress = pathProgress(path, session.scores)
   const fallback = path.topics[progress.next === -1 ? path.topics.length - 1 : progress.next]
+  const custom = session.items.find(
+    (item) => item.id === params.get('item') && item.pathId === path.id && item.kind === params.get('mode'),
+  )
   const asked = params.get('step') as StudyTopic | null
-  const step = asked && path.topics.includes(asked) ? asked : fallback
+  const step = custom?.topic ?? (asked && path.topics.includes(asked) ? asked : fallback)
   // Pin the step in the URL so finishing a quiz does not move the learner to the next step.
   if (learning && asked !== step) {
     const next = new URLSearchParams(params)
     next.set('step', step)
     return <Navigate to={{ pathname: location.pathname, search: `?${next}` }} replace />
   }
-  const stepIndex = path.topics.indexOf(step)
-  const context: PathContext = { path, step, stepIndex, locked: progress.states[stepIndex] === 'locked', progress }
+  const context: PathContext = { path, step, progress, itemId: custom?.id }
   return <Outlet context={context} />
 }

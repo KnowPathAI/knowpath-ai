@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Check, CircleAlert, CircleCheck, CircleHelp, History, Loader2, Sparkles } from 'lucide-react'
+import { ArrowUp, CircleAlert, CircleCheck, CircleHelp, History, Loader2, Sparkles } from 'lucide-react'
 import { cn } from 'cn'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
-import { Progress } from '@/components/ui/progress'
 import { Textarea } from '@/components/ui/input'
 import { feynmanTopics, type StudyTopic } from '@/mocks/study'
 import { StudySource } from '../StudySource'
@@ -12,9 +11,9 @@ import { useStudy } from '../StudySession'
 import { usePath } from '../path-context'
 import { timeAgo } from '../study-kinds'
 
-type Message = { id: number; role: 'user' | 'ai'; text: string; review?: boolean }
+type Message = { id: number; role: 'user' | 'ai'; text: string; review?: boolean; custom?: boolean }
 
-const STEPS = ['Reading your explanation', 'Checking it against the wiki source', 'Writing feedback']
+const STEPS = ['Preparing sample feedback']
 const STEP_MS = 650
 
 const FEEDBACK = {
@@ -25,7 +24,7 @@ const FEEDBACK = {
 
 // ChatGPT-style Feynman coach. Feedback is fixed sample data, and the screen says so.
 export function ExplainPhase({ topic, title }: { topic: StudyTopic; title: string }) {
-  const { path } = usePath()
+  const { path, itemId } = usePath()
   const session = useStudy()
   const key = path.id + ':' + topic
   const history = session.explanations[key] ?? []
@@ -44,14 +43,15 @@ export function ExplainPhase({ topic, title }: { topic: StudyTopic; title: strin
   // Review finished: keep it in the history and the activity feed once.
   const finish = () => {
     setStep(-1)
-    setMessages((old) => [...old, { id: old.length, role: 'ai', text: '', review: true }])
+    setMessages((old) => [...old, { id: old.length, role: 'ai', text: '', review: true, custom: last !== data.answer }])
     session.addExplanation(key, { at: Date.now(), score: right, total: data.feedback.length, text: last })
     session.log({
       kind: 'explain',
       pathId: path.id,
       topic,
       name: title,
-      detail: `Understood ${right} of ${data.feedback.length} ideas`,
+      detail: 'Viewed sample feedback',
+      itemId,
     })
   }
 
@@ -62,7 +62,7 @@ export function ExplainPhase({ topic, title }: { topic: StudyTopic; title: strin
   }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    end.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' })
+    end.current?.scrollIntoView?.({ block: 'end', behavior: 'instant' })
   }, [messages.length, step])
 
   const send = () => {
@@ -80,6 +80,9 @@ export function ExplainPhase({ topic, title }: { topic: StudyTopic; title: strin
         <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-8">
           <h1 className="min-w-0 basis-full truncate font-semibold sm:flex-1 sm:basis-auto">{title}</h1>
           <Badge tone="info">Sample feedback</Badge>
+          <p className="basis-full text-xs leading-relaxed text-muted-foreground">
+            Feedback refers to the prepared sample. Your own explanation is kept as a draft, not graded.
+          </p>
           <Button
             variant="ghost"
             size="sm"
@@ -99,18 +102,30 @@ export function ExplainPhase({ topic, title }: { topic: StudyTopic; title: strin
         )}
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-8">
-          <ol aria-label="Conversation" className="mx-auto grid max-w-3xl gap-8 py-6">
+          <ol
+            aria-label="Conversation"
+            className="mx-auto grid min-w-0 max-w-3xl grid-cols-1 gap-6 py-6 [overflow-wrap:anywhere]"
+          >
             {messages.map((message) =>
               message.role === 'user' ? (
                 <li key={message.id} className="flex justify-end">
-                  <p className="max-w-[85%] rounded-3xl bg-rail px-5 py-3 text-base leading-7">{message.text}</p>
+                  <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-rail px-4 py-3 text-sm leading-relaxed [overflow-wrap:anywhere]">
+                    {message.text}
+                  </p>
                 </li>
               ) : (
                 <li key={message.id} className="flex gap-4">
                   <Avatar />
                   <div className="grid min-w-0 flex-1 gap-4 pt-0.5 text-base leading-7">
                     {message.review ? (
-                      <Review topic={topic} custom={last !== data.answer} onAgain={() => setDraft('')} />
+                      <Review
+                        topic={topic}
+                        custom={message.custom ?? false}
+                        onAgain={() => {
+                          setDraft('')
+                          document.getElementById('feynman-draft')?.focus()
+                        }}
+                      />
                     ) : (
                       <>
                         <p>{message.text}</p>
@@ -138,26 +153,10 @@ export function ExplainPhase({ topic, title }: { topic: StudyTopic; title: strin
               <li className="flex gap-4">
                 <Avatar />
                 <div className="min-w-0 flex-1 pt-0.5">
-                  <details open className="rounded-xl border border-border bg-surface text-sm">
-                    <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
-                      <Icon icon={Loader2} className="animate-spin" />
-                      Reviewing your explanation…
-                    </summary>
-                    <ol className="grid gap-1.5 border-t border-border px-3 py-2">
-                      {STEPS.map((label, index) => (
-                        <li
-                          key={label}
-                          className={cn('flex items-center gap-2', index > step && 'text-muted-foreground/60')}
-                        >
-                          <Icon
-                            icon={index < step ? Check : Loader2}
-                            className={cn('size-3.5', index === step && 'animate-spin', index > step && 'opacity-30')}
-                          />
-                          {label}
-                        </li>
-                      ))}
-                    </ol>
-                  </details>
+                  <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Icon icon={Loader2} className="animate-spin" />
+                    Preparing sample feedback…
+                  </p>
                 </div>
               </li>
             )}
@@ -174,14 +173,16 @@ export function ExplainPhase({ topic, title }: { topic: StudyTopic; title: strin
         >
           <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-3xl bg-rail p-2 pl-4 focus-within:ring-2 focus-within:ring-ring/30">
             <Textarea
+              id="feynman-draft"
               aria-label="Your explanation"
+              maxLength={4000}
               value={draft}
               disabled={thinking}
               placeholder="Explain it in your own words…"
               className="field-sizing-content max-h-48 min-h-11 resize-none overflow-y-auto border-0 bg-transparent px-0 py-2.5 text-base shadow-none [scrollbar-width:thin] focus-visible:ring-0"
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey) {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault()
                   send()
                 }
@@ -209,34 +210,23 @@ export function ExplainPhase({ topic, title }: { topic: StudyTopic; title: strin
 
   function Review({ topic, custom, onAgain }: { topic: StudyTopic; custom: boolean; onAgain: () => void }) {
     const total = data.feedback.length
-    const gaps = data.feedback.filter((item) => item.label !== 'Correct')
     return (
-      <div className="grid gap-4">
-        <details className="rounded-xl border border-border bg-surface text-sm">
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
-            <Icon icon={Check} />
-            Reviewed in 3 steps
-          </summary>
-          <ol className="grid gap-1.5 border-t border-border px-3 py-2 text-muted-foreground">
-            {STEPS.map((label) => (
-              <li key={label} className="flex items-center gap-2">
-                <Icon icon={Check} className="size-3.5" />
-                {label}
-              </li>
-            ))}
-          </ol>
-        </details>
-
-        <div className="grid gap-2 rounded-2xl border border-border p-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="font-semibold">Understanding</p>
-            <p className="text-sm text-muted-foreground">
-              {right} of {total} ideas right
-            </p>
-          </div>
-          <Progress value={(right / total) * 100} aria-label="Understanding" className="h-2" />
+      <section
+        aria-label="Sample review"
+        className="grid min-w-0 gap-4 rounded-2xl border border-border p-4 text-sm leading-relaxed sm:p-5 [overflow-wrap:anywhere]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">Sample review</h2>
+          <span className="text-xs text-muted-foreground">
+            Sample: {right} of {total} ideas correct
+          </span>
         </div>
-
+        <details className="rounded-lg bg-surface p-3">
+          <summary className="cursor-pointer font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
+            Sample explanation being reviewed
+          </summary>
+          <p className="pt-2 text-muted-foreground">{data.answer}</p>
+        </details>
         {custom && (
           <p className="text-sm text-muted-foreground">
             Your own text is not graded yet. Below is the prepared feedback for the sample explanation.
@@ -250,20 +240,25 @@ export function ExplainPhase({ topic, title }: { topic: StudyTopic; title: strin
                 <Icon icon={style.icon} className={cn('mt-1 shrink-0', style.tone)} />
                 <div className="min-w-0">
                   <p className="font-medium">
-                    {item.label} · {item.title}
+                    <span className={style.tone}>
+                      {item.label === 'Correct' ? 'Keep' : item.label === 'Missing' ? 'Add' : 'Revisit'}
+                    </span>{' '}
+                    · {item.title}
                   </p>
                   <p className="text-muted-foreground">{item.text}</p>
-                  <StudySource topic={topic} />
                 </div>
               </li>
             )
           })}
         </ul>
-        {gaps.length > 0 && <p>Next, review {gaps.map((item) => item.title.toLowerCase()).join(' and ')}.</p>}
-        <Button variant="outline" className="w-fit" onClick={onAgain}>
-          Explain it again
-        </Button>
-      </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <StudySource topic={topic} />
+          <Button variant="outline" size="sm" className="w-fit" onClick={onAgain}>
+            Explain it again
+          </Button>
+        </div>
+      </section>
     )
   }
 }
@@ -276,18 +271,18 @@ function Attempts({ history }: { history: { at: number; score: number; total: nu
         Past explanations
       </h2>
       {history.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Your attempts and scores show up here.</p>
+        <p className="text-sm text-muted-foreground">
+          Drafts from this session appear here. Sample feedback is not a grade for your text.
+        </p>
       ) : (
         <ol className="grid gap-2">
           {history.map((attempt) => (
             <li key={attempt.at} className="grid gap-1 rounded-xl border border-border p-3 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium">
-                  {attempt.score}/{attempt.total} ideas
-                </span>
+                <span className="font-medium">Draft · sample feedback</span>
                 <span className="text-xs text-muted-foreground">{timeAgo(attempt.at)}</span>
               </div>
-              <p className="line-clamp-2 text-muted-foreground">{attempt.text}</p>
+              <p className="line-clamp-2 text-muted-foreground [overflow-wrap:anywhere]">{attempt.text}</p>
             </li>
           ))}
         </ol>

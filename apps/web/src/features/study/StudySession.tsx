@@ -24,7 +24,6 @@ type Session = {
   // Flashcards the learner has viewed in this session.
   reviewed: string[]
   review: (id: string, rating: string) => void
-  restart: (ids: string[]) => void
   activity: StudyActivity[]
   log: (entry: Omit<StudyActivity, 'id' | 'at'>) => void
   items: CustomItem[]
@@ -39,7 +38,7 @@ const Context = createContext<Session | null>(null)
 export function StudySession({ children }: { children: ReactNode }) {
   const [custom, setCustom] = useState<StudyPath[]>([])
   const [scores, setScores] = useState<Record<string, number>>(studySeedScores)
-  const [reviewed, setReviewed] = useState<string[]>([])
+  const [reviewed, setReviewed] = useState<string[]>(['l2', 'strength'])
   const [activity, setActivity] = useState<StudyActivity[]>(studyActivitySeed)
   const [items, setItems] = useState<CustomItem[]>([])
   const [explanations, setExplanations] = useState<Record<string, Explanation[]>>({})
@@ -52,9 +51,8 @@ export function StudySession({ children }: { children: ReactNode }) {
         recordScore: (key, score) => setScores((old) => ({ ...old, [key]: Math.max(old[key] ?? 0, score) })),
         reviewed,
         review: (id) => setReviewed((old) => (old.includes(id) ? old : [...old, id])),
-        restart: (ids) => setReviewed((old) => old.filter((id) => !ids.includes(id))),
         activity,
-        log: (entry) => setActivity((old) => [{ ...entry, id: `a-${Date.now()}`, at: Date.now() }, ...old]),
+        log: (entry) => setActivity((old) => [{ ...entry, id: crypto.randomUUID(), at: Date.now() }, ...old]),
         items,
         addItem: (item) => setItems((old) => [...old, item]),
         explanations,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react'
 import { cn } from 'cn'
@@ -9,9 +9,12 @@ import { studyQuizzes, studySources, type QuizQuestion, type StudyTopic } from '
 import { StudySource } from '../StudySource'
 import { useStudy } from '../StudySession'
 import { usePath } from '../path-context'
+import { MatchAnswer } from './MatchAnswer'
+import { ScoreRing } from '../ScoreRing'
+import { Badge } from '@/components/ui/badge'
 
 export function QuizPhase({ title }: { title: string }) {
-  const { path, step } = usePath()
+  const { path, step, itemId } = usePath()
   const session = useStudy()
   const [run, setRun] = useState<{ key: number; only: number[] | null }>({ key: 0, only: null })
   const all = studyQuizzes[step]
@@ -24,10 +27,11 @@ export function QuizPhase({ title }: { title: string }) {
       indexes={run.only ?? all.map((_, i) => i)}
       graded={run.only === null}
       threshold={path.threshold}
+      bestScore={session.scores[path.id + ':' + step] ?? 0}
       onFinish={(score) => {
         if (run.only !== null) return
         session.recordScore(path.id + ':' + step, score)
-        session.log({ kind: 'quiz', pathId: path.id, topic: step, name: title, detail: `Scored ${score}%` })
+        session.log({ kind: 'quiz', pathId: path.id, topic: step, name: title, detail: `Scored ${score}%`, itemId })
       }}
       onRetry={() => setRun((old) => ({ key: old.key + 1, only: null }))}
       onPractice={(only) => setRun((old) => ({ key: old.key + 1, only }))}
@@ -52,6 +56,7 @@ function Attempt({
   indexes,
   graded,
   threshold,
+  bestScore,
   onFinish,
   onRetry,
   onPractice,
@@ -61,14 +66,22 @@ function Attempt({
   indexes: number[]
   graded: boolean
   threshold: number
+  bestScore: number
   onFinish: (score: number, missed: QuizQuestion[]) => void
   onRetry: () => void
   onPractice: (only: number[]) => void
 }) {
-  const { path } = usePath()
+  const { path, progress } = usePath()
   const [index, setIndex] = useState(0)
   const [given, setGiven] = useState<(Given | undefined)[]>([])
   const [done, setDone] = useState(false)
+  const resultStart = useRef<HTMLElement>(null)
+  const resultHeading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (!done) return
+    resultStart.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    resultHeading.current?.focus({ preventScroll: true })
+  }, [done])
   const question = questions[index]
   const result = given[index]
   const last = index === questions.length - 1
@@ -97,33 +110,60 @@ function Attempt({
     const wrong = indexes.filter((_, i) => !given[i]?.ok)
     const pass = score >= threshold
     return (
-      <div className="mx-auto grid w-full max-w-2xl gap-10 px-4 py-10 sm:px-8">
-        <section aria-label="Quiz result" className="grid justify-items-center gap-3 text-center">
-          <p
-            className={cn(
-              'text-6xl font-bold tracking-tight tabular-nums',
-              pass || !graded ? 'text-success' : 'text-foreground',
+      <div className="mx-auto grid w-full max-w-3xl gap-8 px-4 py-8 sm:px-8">
+        <section
+          ref={resultStart}
+          aria-label="Quiz result"
+          className="grid min-w-0 gap-6 rounded-2xl border border-border bg-surface p-5 sm:p-8 [&_button]:max-w-full [&_button]:whitespace-normal [&_a]:max-w-full [&_a]:whitespace-normal"
+        >
+          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+            <ScoreRing value={score} pass={pass} className="size-28 shrink-0" />
+            <div className="grid min-w-0 flex-1 gap-2">
+              <p className="text-sm font-medium text-muted-foreground">
+                {graded ? 'Attempt complete' : 'Focused practice'}
+              </p>
+              <h1 ref={resultHeading} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+                {!graded ? 'Practice finished' : pass ? 'You know this topic' : 'A few ideas to revisit'}
+              </h1>
+              <p className="text-muted-foreground">
+                {right} of {questions.length} correct · {wrong.length} to review
+              </p>
+            </div>
+          </div>
+          <div role="status" className="grid gap-2 border-t border-border pt-4 text-sm">
+            {!graded ? (
+              <p>Practice does not change your score. Take the full quiz to update your best.</p>
+            ) : (
+              <>
+                <p>
+                  {progress.percent === 100
+                    ? 'Path complete. Every topic has a passing score.'
+                    : bestScore >= threshold
+                      ? 'Topic complete. Your best score keeps this topic completed.'
+                      : `Reach ${threshold}% to complete this topic. All library items are open.`}
+                </p>
+                <p className="text-muted-foreground">
+                  This attempt: <strong className="font-semibold text-foreground">{score}%</strong> · Best score:{' '}
+                  <strong className="font-semibold text-foreground">{bestScore}%</strong>
+                </p>
+              </>
             )}
-          >
-            {score}%
-          </p>
-          <h1 className="text-2xl font-semibold">
-            {!graded ? 'Practice finished' : pass ? 'Nice work!' : 'Keep practicing'}
-          </h1>
-          <p className="text-base text-muted-foreground">
-            {right} of {questions.length} correct
-            {graded && ` · ${pass ? 'Topic complete.' : `Reach ${threshold}% to complete this topic.`}`}
-            {!graded && ' · Practice does not change your score.'}
-          </p>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
+          </div>
+          <div className="flex flex-wrap gap-2">
             {wrong.length > 0 && (
-              <Button size="lg" onClick={() => onPractice(wrong)}>
+              <Button onClick={() => onPractice(wrong)}>
                 <Icon icon={RotateCcw} />
                 Practice {wrong.length} missed
               </Button>
             )}
-            <Button size="lg" variant={wrong.length > 0 ? 'outline' : 'primary'} onClick={onRetry}>
+            <Button variant={wrong.length > 0 ? 'outline' : 'primary'} onClick={onRetry}>
               Try again
+            </Button>
+            <Button variant="ghost" asChild>
+              <Link to={`/study/paths/${path.id}/learn`}>
+                Back to library
+                <Icon icon={ArrowRight} />
+              </Link>
             </Button>
           </div>
         </section>
@@ -220,16 +260,6 @@ function Answer({
 }) {
   const [typed, setTyped] = useState('')
   const [picked, setPicked] = useState<number | null>(null)
-  const [term, setTerm] = useState<number | null>(null)
-  const [pairs, setPairs] = useState<Record<number, number>>({})
-  // Meanings are shown in a fixed shuffled order so the pair order is not the answer order.
-  const order = useMemo(
-    () =>
-      question.type === 'match'
-        ? question.pairs.map((_, i) => i).sort((a, b) => ((a * 2 + 1) % 3) - ((b * 2 + 1) % 3))
-        : [],
-    [question],
-  )
   const revealed = result !== undefined
 
   useEffect(() => {
@@ -344,85 +374,7 @@ function Answer({
       </form>
     )
 
-  // match
-  const complete = Object.keys(pairs).length === question.pairs.length
-  const assign = (definition: number) => {
-    if (term === null || revealed) return
-    setPairs((old) => {
-      const next = { ...old }
-      for (const key of Object.keys(next)) if (next[Number(key)] === definition) delete next[Number(key)]
-      next[term] = definition
-      return next
-    })
-    setTerm(null)
-  }
-  const owner = (definition: number) => {
-    const key = Object.keys(pairs).find((k) => pairs[Number(k)] === definition)
-    return key === undefined ? null : Number(key)
-  }
-  return (
-    <div className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div role="group" aria-label="Terms" className="grid content-start gap-2">
-          {question.pairs.map((pair, i) => {
-            const ok = pairs[i] === i
-            return (
-              <button
-                key={pair.term}
-                type="button"
-                disabled={revealed}
-                aria-pressed={term === i}
-                onClick={() => setTerm(i)}
-                className={cn(
-                  rowClass(revealed, ok, true),
-                  !revealed && term === i && 'border-primary bg-primary-soft',
-                )}
-              >
-                <Key>{pairs[i] !== undefined ? i + 1 : '·'}</Key>
-                <span className="min-w-0 flex-1 font-medium">{pair.term}</span>
-                <Mark revealed={revealed} right={ok} picked />
-              </button>
-            )
-          })}
-        </div>
-        <div role="group" aria-label="Meanings" className="grid content-start gap-2">
-          {order.map((definition) => {
-            const who = owner(definition)
-            return (
-              <button
-                key={definition}
-                type="button"
-                disabled={revealed || term === null}
-                onClick={() => assign(definition)}
-                className={cn(
-                  rowClass(revealed, who === definition, who !== null),
-                  !revealed && who !== null && 'border-primary',
-                  !revealed && term === null && 'hover:border-border hover:bg-background',
-                )}
-              >
-                <Key>{who === null ? '·' : who + 1}</Key>
-                <span className="min-w-0 flex-1">{question.pairs[definition].definition}</span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-      {!revealed && (
-        <Button
-          className="w-fit"
-          disabled={!complete}
-          onClick={() =>
-            submit(
-              question.pairs.map((p, i) => `${p.term} → ${question.pairs[pairs[i]].definition}`).join('; '),
-              question.pairs.every((_, i) => pairs[i] === i),
-            )
-          }
-        >
-          Check
-        </Button>
-      )}
-    </div>
-  )
+  return <MatchAnswer question={question} revealed={revealed} submit={submit} />
 }
 
 // Shown under the answers once they are checked, so nothing covers the question.
@@ -492,55 +444,99 @@ function Review({
   given: (Given | undefined)[]
   topic: StudyTopic
 }) {
+  const [filter, setFilter] = useState<'all' | 'missed'>('all')
+  const missed = given.filter((g) => !g?.ok).length
   return (
-    <section aria-label="Answer review" className="grid gap-4">
-      <h2 className="text-lg font-semibold">Your answers</h2>
-      <ol className="divide-y divide-border border-y border-border">
-        {questions.map((q, i) => (
-          <ReviewCard key={q.prompt} n={i + 1} q={q} g={given[i]} topic={topic} />
-        ))}
+    <section aria-label="Answer review" className="grid min-w-0 gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">Your answers</h2>
+        <div role="group" aria-label="Filter answers" className="flex min-w-0 flex-wrap gap-1">
+          <Button
+            variant={filter === 'all' ? 'soft' : 'ghost'}
+            size="sm"
+            aria-pressed={filter === 'all'}
+            onClick={() => setFilter('all')}
+          >
+            All ({questions.length})
+          </Button>
+          <Button
+            variant={filter === 'missed' ? 'soft' : 'ghost'}
+            size="sm"
+            aria-pressed={filter === 'missed'}
+            onClick={() => setFilter('missed')}
+          >
+            Missed ({missed})
+          </Button>
+        </div>
+      </div>
+      {filter === 'missed' && missed === 0 && (
+        <p className="rounded-xl bg-success-soft p-4 text-sm text-success">No missed questions in this attempt.</p>
+      )}
+      <ol className="grid min-w-0 gap-3">
+        {questions.map((q, i) =>
+          filter === 'missed' && given[i]?.ok ? null : (
+            <ReviewCard key={q.prompt} n={i + 1} q={q} g={given[i]} topic={topic} />
+          ),
+        )}
       </ol>
     </section>
   )
 }
 
 function ReviewCard({ n, q, g, topic }: { n: number; q: QuizQuestion; g?: Given; topic: StudyTopic }) {
-  const [why, setWhy] = useState(false)
   return (
-    <li className="flex gap-4 py-5">
-      <span
-        className={cn(
-          'flex size-8 shrink-0 items-center justify-center rounded-full',
-          g?.ok ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger',
-        )}
-        aria-label={g?.ok ? 'Correct' : 'Incorrect'}
-      >
-        <Icon icon={g?.ok ? Check : X} className="size-4" />
-      </span>
-      <div className="grid min-w-0 flex-1 gap-2 text-base">
-        <p className="font-medium">
-          {n}. {q.type === 'fill' ? q.prompt.replace('____', '＿＿＿＿') : q.prompt}
-        </p>
-        <p>
-          <span className="text-muted-foreground">Your answer: </span>
-          <span className={g?.ok ? 'text-success' : 'text-danger line-through'}>{g?.text}</span>
-        </p>
+    <li className="grid min-w-0 gap-4 rounded-xl border border-border p-4 sm:p-5 [overflow-wrap:anywhere]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-medium text-muted-foreground">
+          Question {n} ·{' '}
+          {q.type === 'truefalse'
+            ? 'True or false'
+            : q.type === 'fill'
+              ? 'Fill in'
+              : q.type === 'match'
+                ? 'Match pairs'
+                : 'Multiple choice'}
+        </span>
+        <Badge tone={g?.ok ? 'success' : 'danger'}>
+          <Icon icon={g?.ok ? Check : X} className="size-3.5" />
+          {g?.ok ? 'Correct' : 'Incorrect'}
+        </Badge>
+      </div>
+      <h3 className="font-semibold">{q.prompt.replace('____', '[blank]')}</h3>
+      <div className="grid gap-3 text-sm sm:grid-cols-2">
+        <div className="grid content-start gap-1 rounded-lg bg-surface p-3">
+          <p className="text-xs font-medium text-muted-foreground">Your answer</p>
+          <AnswerText text={g?.text ?? ''} />
+        </div>
         {!g?.ok && (
-          <p>
-            <span className="text-muted-foreground">Correct answer: </span>
-            <span className="font-medium">{g?.correct}</span>
-          </p>
-        )}
-        <Button variant="link" className="h-auto w-fit p-0" aria-expanded={why} onClick={() => setWhy(!why)}>
-          {why ? 'Hide explanation' : 'Why?'}
-        </Button>
-        {why && (
-          <div className="grid gap-2 text-muted-foreground">
-            <p>{q.explanation}</p>
-            <StudySource topic={topic} />
+          <div className="grid content-start gap-1 rounded-lg bg-success-soft p-3">
+            <p className="text-xs font-medium text-success">Correct answer</p>
+            <AnswerText text={g?.correct ?? ''} />
           </div>
         )}
       </div>
+      <details className="group border-t border-border pt-3 text-sm">
+        <summary className="w-fit cursor-pointer rounded-sm font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
+          Why this answer?
+        </summary>
+        <div className="grid gap-2 pt-3 text-muted-foreground">
+          <p>{q.explanation}</p>
+          <StudySource topic={topic} />
+        </div>
+      </details>
     </li>
+  )
+}
+
+function AnswerText({ text }: { text: string }) {
+  const parts = text.split('; ')
+  return parts.length > 1 ? (
+    <ul className="grid gap-2">
+      {parts.map((part) => (
+        <li key={part}>{part}</li>
+      ))}
+    </ul>
+  ) : (
+    <p>{text}</p>
   )
 }

@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { toast } from 'sonner'
 import { Check, Loader2, Sparkles } from 'lucide-react'
 import { cn } from 'cn'
@@ -7,12 +10,12 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { Icon } from '@/components/ui/icon'
 import { Input } from '@/components/ui/input'
-import { studySourceOptions } from '@/mocks/study'
+import { studySourceOptions, studyFlashcards, studyQuizzes } from '@/mocks/study'
 import { useStudy, type StudyMode } from './StudySession'
 import { STUDY_KINDS } from './study-kinds'
 
-const COUNTS: Record<StudyMode, number[]> = { cards: [5, 10, 20], quiz: [5, 10, 15], explain: [] }
 const STEPS = ['Reading the source', 'Picking the key ideas', 'Writing the content']
+const schema = z.object({ name: z.string().trim().max(100, 'Use 100 characters or fewer.') })
 
 // Generates a deck, quiz or Feynman exercise from a source. Generation is simulated in this mock.
 export function CreateItemDialog({
@@ -25,9 +28,16 @@ export function CreateItemDialog({
   onClose: () => void
 }) {
   const session = useStudy()
-  const [name, setName] = useState('')
+  const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { name: '' } })
+  const name = useWatch({ control: form.control, name: 'name' })
   const [source, setSource] = useState(studySourceOptions[0].id)
-  const [count, setCount] = useState(10)
+  const pickedSource = studySourceOptions.find((option) => option.id === source) ?? studySourceOptions[0]
+  const count =
+    kind === 'cards'
+      ? studyFlashcards.filter((card) => card.topic === pickedSource.topics[0]).length
+      : kind === 'quiz'
+        ? studyQuizzes[pickedSource.topics[0]].length
+        : 1
   const [step, setStep] = useState(-1)
   const busy = step >= 0
   const info = kind ? STUDY_KINDS[kind] : null
@@ -36,7 +46,7 @@ export function CreateItemDialog({
     if (!kind) return
     const picked = studySourceOptions.find((option) => option.id === source) ?? studySourceOptions[0]
     session.addItem({
-      id: `item-${Date.now()}`,
+      id: `item-${crypto.randomUUID()}`,
       pathId,
       kind,
       topic: picked.topics[0],
@@ -45,7 +55,7 @@ export function CreateItemDialog({
     })
     toast.success(`${STUDY_KINDS[kind].label} created`)
     setStep(-1)
-    setName('')
+    form.reset()
     onClose()
   }
 
@@ -58,7 +68,11 @@ export function CreateItemDialog({
   return (
     <Dialog open={kind !== null} onOpenChange={(open) => !open && !busy && onClose()}>
       {info && kind && (
-        <DialogContent title={`New ${info.label.toLowerCase()}`} description="Pick a source and AI writes it for you.">
+        <DialogContent
+          title={`New ${info.label.toLowerCase()}`}
+          description="Choose a source to preview a sample study item. AI generation is simulated."
+          closeDisabled={busy}
+        >
           {busy ? (
             <ol aria-label="Generating" className="grid gap-3 py-2">
               {STEPS.map((label, i) => (
@@ -74,19 +88,18 @@ export function CreateItemDialog({
               ))}
             </ol>
           ) : (
-            <form
-              className="grid gap-5"
-              onSubmit={(event) => {
-                event.preventDefault()
-                setStep(0)
-              }}
-            >
-              <Field label="Name" htmlFor="item-name" hint="Optional">
+            <form className="grid gap-5" onSubmit={form.handleSubmit(() => setStep(0))}>
+              <Field
+                label="Name"
+                htmlFor="item-name"
+                hint="Optional · up to 100 characters"
+                error={form.formState.errors.name?.message}
+              >
                 <Input
                   id="item-name"
                   placeholder={`e.g. ${kind === 'quiz' ? 'Chapter 3 check' : kind === 'cards' ? 'Key terms' : 'Explain the main idea'}`}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  maxLength={100}
+                  {...form.register('name')}
                 />
               </Field>
               <fieldset className="grid gap-2">
@@ -115,24 +128,12 @@ export function CreateItemDialog({
                   ))}
                 </div>
               </fieldset>
-              {COUNTS[kind].length > 0 && (
-                <fieldset>
-                  <legend className="mb-2 text-sm font-medium">{kind === 'cards' ? 'Cards' : 'Questions'}</legend>
-                  <div className="flex gap-2">
-                    {COUNTS[kind].map((n) => (
-                      <Button
-                        key={n}
-                        type="button"
-                        variant={count === n ? 'soft' : 'outline'}
-                        aria-pressed={count === n}
-                        onClick={() => setCount(n)}
-                      >
-                        {n}
-                      </Button>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
+              <p className="rounded-lg bg-surface p-3 text-sm text-muted-foreground">
+                This preview uses {count} sample{' '}
+                {kind === 'cards' ? 'cards' : kind === 'quiz' ? 'questions' : 'exercise'} about{' '}
+                {pickedSource.topics[0].replace('-', ' ')}. Custom AI content will be available when generation is
+                connected.
+              </p>
               <Button type="submit" className="justify-self-end">
                 <Icon icon={Sparkles} />
                 Generate

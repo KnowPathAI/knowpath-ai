@@ -42,7 +42,9 @@ export function LearnPage() {
   const asked = params.get('mode')
   const mode: StudyMode | null = asked === 'cards' || asked === 'quiz' || asked === 'explain' ? asked : null
   const library = `/study/paths/${path.id}/learn`
-  const custom = session.items.find((item) => item.id === params.get('item'))
+  const custom = session.items.find(
+    (item) => item.id === params.get('item') && item.pathId === path.id && item.kind === mode,
+  )
 
   if (mode) {
     const go = (next: StudyMode) => navigate(stepLink(path.id, step, 'learn', next))
@@ -52,7 +54,7 @@ export function LearnPage() {
         <header className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3 text-sm sm:px-6">
           <Link
             to={library}
-            className="flex min-w-0 items-center gap-2 font-medium outline-none hover:text-primary focus-visible:text-primary"
+            className="flex shrink-0 items-center gap-2 font-medium outline-none hover:text-primary focus-visible:text-primary"
           >
             <Icon icon={ArrowLeft} />
             Library
@@ -97,17 +99,36 @@ export function LearnPage() {
   )
   const added: Item[] = session.items
     .filter((item) => item.pathId === path.id)
-    .map((item) => ({
-      id: item.id,
-      kind: item.kind,
-      topic: item.topic,
-      name: item.name,
-      meta:
-        item.kind === 'cards' ? `${item.count} cards` : item.kind === 'quiz' ? `${item.count} questions` : 'AI chat',
-      status: 'Not started',
-      done: false,
-      fresh: true,
-    }))
+    .map((item) => {
+      const best = session.scores[path.id + ':' + item.topic]
+      const cards = studyFlashcards.filter((card) => card.topic === item.topic)
+      const seen = cards.filter((card) => session.reviewed.includes(card.id)).length
+      const tries = session.explanations[path.id + ':' + item.topic]?.length ?? 0
+      const done = item.kind === 'quiz' ? (best ?? 0) >= path.threshold : item.kind === 'cards' && seen === cards.length
+      const status =
+        item.kind === 'quiz'
+          ? best === undefined
+            ? 'Not started'
+            : `Best ${best}%`
+          : item.kind === 'cards'
+            ? `${seen}/${cards.length} viewed`
+            : `${tries} drafts`
+      return {
+        id: item.id,
+        kind: item.kind,
+        topic: item.topic,
+        name: item.name,
+        meta:
+          item.kind === 'cards'
+            ? `${item.count} cards`
+            : item.kind === 'quiz'
+              ? `${item.count} questions`
+              : 'Sample chat',
+        status,
+        done,
+        fresh: true,
+      }
+    })
   return <Library pathTitle={path.title} pathId={path.id} items={[...added, ...base]} />
 }
 
@@ -131,7 +152,7 @@ function Library({ pathTitle, pathId, items }: { pathTitle: string; pathId: stri
             Learning paths
           </Link>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight">{pathTitle}</h1>
+            <h1 className="min-w-0 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{pathTitle}</h1>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button>
@@ -195,7 +216,9 @@ function Library({ pathTitle, pathId, items }: { pathTitle: string; pathId: stri
                       {item.fresh && <Badge className="absolute top-3 right-3 bg-background">New</Badge>}
                     </CoverImage>
                     <div className="grid content-between gap-2 p-4">
-                      <p className="text-lg font-semibold group-hover:text-primary">{item.name}</p>
+                      <p className="text-lg font-semibold group-hover:text-primary [overflow-wrap:anywhere]">
+                        {item.name}
+                      </p>
                       <p className="text-sm text-muted-foreground">
                         {studySources[item.topic].title} · {item.meta}
                       </p>
@@ -216,7 +239,7 @@ function Library({ pathTitle, pathId, items }: { pathTitle: string; pathId: stri
           </ul>
         )}
       </div>
-      <CreateItemDialog kind={creating} pathId={pathId} onClose={() => setCreating(null)} />
+      <CreateItemDialog key={creating ?? 'closed'} kind={creating} pathId={pathId} onClose={() => setCreating(null)} />
     </div>
   )
 }

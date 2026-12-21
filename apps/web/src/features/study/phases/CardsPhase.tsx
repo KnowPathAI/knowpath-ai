@@ -11,7 +11,7 @@ import { usePath } from '../path-context'
 
 // Plain flashcards: flip to see the answer, Next moves on. No grading.
 export function CardsPhase({ step, title, onDone }: { step: StudyTopic; title: string; onDone: () => void }) {
-  const { path } = usePath()
+  const { path, itemId } = usePath()
   const session = useStudy()
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
@@ -34,7 +34,14 @@ export function CardsPhase({ step, title, onDone }: { step: StudyTopic; title: s
   const go = (to: number) => {
     if (card && to > index) session.review(card.id, 'Good')
     if (to === cards.length)
-      session.log({ kind: 'cards', pathId: path.id, topic: step, name: title, detail: `Viewed ${cards.length} cards` })
+      session.log({
+        kind: 'cards',
+        pathId: path.id,
+        topic: step,
+        name: title,
+        detail: `Viewed ${cards.length} cards`,
+        itemId,
+      })
     setIndex(to)
     setFlipped(false)
   }
@@ -43,6 +50,12 @@ export function CardsPhase({ step, title, onDone }: { step: StudyTopic; title: s
     const handle = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return
       const target = document.activeElement
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target?.closest('[role=dialog]')
+      )
+        return
       if (event.key === ' ') {
         if (target instanceof HTMLButtonElement || target instanceof HTMLAnchorElement) return
         event.preventDefault()
@@ -112,7 +125,6 @@ export function CardsPhase({ step, title, onDone }: { step: StudyTopic; title: s
             <Button
               variant="outline"
               onClick={() => {
-                session.restart(cards.map((item) => item.id))
                 setIndex(0)
                 setFlipped(false)
               }}

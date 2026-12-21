@@ -4,9 +4,8 @@ import type { pathProgress } from './path-state'
 
 export type PathContext = {
   path: StudyPath
+  itemId?: string
   step: StudyTopic
-  stepIndex: number
-  locked: boolean
   progress: ReturnType<typeof pathProgress>
 }
 

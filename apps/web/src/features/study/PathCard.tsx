@@ -16,7 +16,7 @@ export function PathCard({ path, progress }: { path: StudyPath; progress: Progre
       to={`/study/paths/${path.id}`}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background outline-none transition-shadow hover:shadow-card focus-visible:ring-2 focus-visible:ring-ring/40"
     >
-      <CoverImage coverKey={path.id} className="h-44">
+      <CoverImage coverKey={path.id} src={path.cover} className="h-44">
         <StatusBadge status={pathStatus(progress)} className="absolute top-3 left-3" />
       </CoverImage>
       <div className="flex flex-1 flex-col gap-3 p-5">

@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, Check, ChevronLeft, FileText, Network, Plus, X, type LucideIcon } from 'lucide-react'
 import { toast } from 'sonner'
@@ -9,19 +12,16 @@ import { Input, SearchInput, Textarea } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/shared/empty-state'
-import { studySourceOptions, type PathKind, type StudySourceOption } from '@/mocks/study'
-import { PathCover } from '../PathCover'
+import { studySourceOptions, type StudySourceOption } from '@/mocks/study'
+import { CoverUpload } from '../CoverUpload'
 import { useStudy } from '../StudySession'
 
-const KINDS: PathKind[] = ['concept', 'query', 'entity']
 const LIMIT = 400
-const SWATCH: Record<PathKind, string> = {
-  concept: 'bg-type-concept',
-  query: 'bg-type-query',
-  source: 'bg-type-other',
-  entity: 'bg-type-entity',
-  overview: 'bg-type-other',
-}
+const schema = z.object({
+  title: z.string().trim().min(1, 'Enter a path name.').max(100, 'Use 100 characters or fewer.'),
+  category: z.string().trim().max(80, 'Use 80 characters or fewer.'),
+  goal: z.string().trim().max(LIMIT),
+})
 
 type SourceKind = StudySourceOption['kind']
 
@@ -36,10 +36,12 @@ export function PathCreatePage() {
   const session = useStudy()
   const navigate = useNavigate()
   const [step, setStep] = useState<1 | 2>(1)
-  const [title, setTitle] = useState('')
-  const [category, setCategory] = useState('')
-  const [goal, setGoal] = useState('')
-  const [kind, setKind] = useState<PathKind>('concept')
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: { title: '', category: '', goal: '' },
+  })
+  const [title, category, goal] = useWatch({ control: form.control, name: ['title', 'category', 'goal'] })
+  const [cover, setCover] = useState<string>()
   const [picked, setPicked] = useState<string[]>([])
   const [tab, setTab] = useState<SourceKind>('page')
   const [query, setQuery] = useState('')
@@ -47,7 +49,6 @@ export function PathCreatePage() {
   const topics = [...new Set(chosen.flatMap((option) => option.topics))]
   const toggle = (id: string) =>
     setPicked((old) => (old.includes(id) ? old.filter((item) => item !== id) : [...old, id]))
-  const canContinue = title.trim().length > 0
   const create = () => {
     const id =
       'custom-' +
@@ -56,7 +57,7 @@ export function PathCreatePage() {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-') +
       '-' +
-      (session.paths.length + 1)
+      crypto.randomUUID().slice(0, 8)
     session.addPath({
       id,
       title: title.trim(),
@@ -66,7 +67,8 @@ export function PathCreatePage() {
       category: category.trim() || 'My paths',
       level: 'Beginner',
       minutes: topics.length * 10,
-      kind,
+      kind: 'concept',
+      cover,
     })
     toast.success('Learning path created')
     navigate(`/study/paths/${id}`)
@@ -93,7 +95,11 @@ export function PathCreatePage() {
             </Button>
           )}
           {step === 1 ? (
-            <Button disabled={!canContinue} onClick={() => setStep(2)}>
+            <Button
+              onClick={async () => {
+                if (await form.trigger()) setStep(2)
+              }}
+            >
               Continue
             </Button>
           ) : (
@@ -112,40 +118,31 @@ export function PathCreatePage() {
           aria-label="Path overview"
           className="mx-auto grid w-full max-w-xl grid-cols-1 content-start gap-6 p-4 sm:p-8 [&>*]:min-w-0"
         >
-          <PathCover kind={kind} className="h-36 rounded-xl" />
-          <div role="group" aria-label="Cover colour" className="-mt-2 flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Cover</span>
-            {KINDS.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-label={`Cover ${item}`}
-                aria-pressed={kind === item}
-                onClick={() => setKind(item)}
-                className={
-                  'size-6 rounded-full outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring ' +
-                  SWATCH[item] +
-                  ' ' +
-                  (kind === item ? 'ring-2 ring-foreground' : '')
-                }
-              />
-            ))}
-          </div>
-          <Field label="Path name" htmlFor="path-name" hint="Required">
+          <h1 className="text-2xl font-semibold tracking-tight">Make room for a new idea</h1>
+          <p className="-mt-4 text-muted-foreground">
+            Name your path, choose a cover, then add the sources you want to learn from.
+          </p>
+          <CoverUpload value={cover} onChange={setCover} />
+          <Field
+            label="Path name"
+            htmlFor="path-name"
+            hint="Required · up to 100 characters"
+            error={form.formState.errors.title?.message}
+          >
             <Input
               id="path-name"
               autoFocus
               placeholder="e.g. Evaluation basics"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              maxLength={100}
+              {...form.register('title')}
             />
           </Field>
-          <Field label="Category" htmlFor="path-category">
+          <Field label="Category" htmlFor="path-category" error={form.formState.errors.category?.message}>
             <Input
               id="path-category"
               placeholder="e.g. Machine learning"
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
+              maxLength={80}
+              {...form.register('category')}
             />
           </Field>
           <Field label="Description" htmlFor="path-goal" hint={`${goal.length}/${LIMIT}`}>
@@ -154,8 +151,7 @@ export function PathCreatePage() {
               rows={4}
               maxLength={LIMIT}
               placeholder="What will you be able to do after this path?"
-              value={goal}
-              onChange={(event) => setGoal(event.target.value)}
+              {...form.register('goal')}
             />
           </Field>
         </section>
@@ -165,7 +161,7 @@ export function PathCreatePage() {
           className="mx-auto grid w-full max-w-5xl grid-cols-1 content-start gap-4 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_20rem] [&>*]:min-w-0"
         >
           <div className="grid grid-cols-1 content-start gap-4 rounded-xl border border-border p-4 [&>*]:min-w-0">
-            <h2 className="font-semibold">What do you want to learn from?</h2>
+            <h1 className="text-xl font-semibold">What do you want to learn from?</h1>
             <Tabs value={tab} onValueChange={(value) => setTab(value as SourceKind)}>
               <TabsList className="flex-wrap">
                 {(Object.keys(SOURCE_KINDS) as SourceKind[]).map((kind) => (

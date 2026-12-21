@@ -33,6 +33,7 @@ export type StudyPath = {
   level: 'Beginner' | 'Intermediate'
   minutes: number
   kind: PathKind
+  cover?: string
 }
 
 export const studyPaths: StudyPath[] = [
@@ -352,7 +353,7 @@ export const feynmanTopics: Record<StudyTopic, { prompt: string; answer: string;
 }
 
 // Mock learner data for the Home screen: 7 days, Monday first.
-export const studyStreak = { days: 4, week: [true, true, false, true, true, false, false], today: 4 }
+export const studyStreak = { days: 4, week: [true, true, true, true, false, false, false], today: 3 }
 
 // Names shown in the path library, so every deck, quiz and exercise has its own title.
 export const studyLibraryNames: Record<StudyTopic, { cards: string; quiz: string; explain: string }> = {
@@ -437,6 +438,7 @@ export type StudyActivity = {
   name: string
   detail: string
   at: number
+  itemId?: string
 }
 
 const minutesAgo = (minutes: number) => Date.now() - minutes * 60_000
@@ -466,7 +468,7 @@ export const studyActivitySeed: StudyActivity[] = [
     pathId: 'evaluation',
     topic: 'overfitting',
     name: 'Explain the generalization gap',
-    detail: 'Understood 2 of 3 ideas',
+    detail: 'Viewed sample feedback',
     at: minutesAgo(60 * 26),
   },
 ]

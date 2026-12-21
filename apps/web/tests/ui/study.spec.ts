@@ -68,10 +68,9 @@ test('feynman chat shows review steps then sample feedback', async ({ page }) =>
   await page.goto('/study/paths/generalization/learn?step=overfitting&mode=explain')
   await page.getByRole('button', { name: 'Use the sample explanation' }).click()
   await page.getByRole('button', { name: 'Send explanation' }).click()
-  await expect(page.getByText('Reviewing your explanation…')).toBeVisible()
-  await expect(page.getByText('Reviewed in 3 steps')).toBeVisible()
-  await expect(page.getByText('Correct · Training noise')).toBeVisible()
-  await expect(page.getByText(/of 3 ideas right/)).toBeVisible()
+  await expect(page.getByText('Preparing sample feedback…')).toBeVisible()
+  await expect(page.getByText('Keep · Training noise')).toBeVisible()
+  await expect(page.getByText(/of 3 ideas correct/)).toBeVisible()
   await expect(
     page
       .getByRole('complementary', { name: 'Past explanations' })
@@ -123,16 +122,134 @@ async function answerQuiz(page: Page, correct: boolean[]) {
 test('quiz passes a topic and shows a review list', async ({ page }) => {
   await page.goto('/study/paths/generalization/learn?step=overfitting&mode=quiz')
   await answerQuiz(page, [false, false, true, true, true])
-  await expect(page.getByText('3 of 5 correct · Reach 80% to complete this topic.')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Quiz result' }).getByRole('heading', { level: 1 })).toBeInViewport()
+  await expect(page.getByText('3 of 5 correct · 2 to review')).toBeVisible()
+  await expect(page.getByText('Reach 80% to complete this topic. All library items are open.')).toBeVisible()
   await page.getByRole('button', { name: 'Practice 2 missed' }).click()
   await answerQuiz(page, [true, true])
-  await expect(page.getByText('2 of 2 correct · Practice does not change your score.')).toBeVisible()
+  await expect(
+    page.getByText('Practice does not change your score. Take the full quiz to update your best.'),
+  ).toBeVisible()
   await page.getByRole('button', { name: 'Try again' }).click()
   await answerQuiz(page, [true, true, true, true, true])
-  await expect(page.getByText('5 of 5 correct · Topic complete.')).toBeVisible()
-  await page.getByRole('button', { name: 'Why?' }).first().click()
-  await expect(page.getByRole('button', { name: 'Hide explanation' })).toBeVisible()
-  await page.getByRole('link', { name: 'Library' }).click()
+  await expect(page.getByText('5 of 5 correct · 0 to review')).toBeVisible()
+  await page.getByText('Why this answer?', { exact: true }).first().click()
+  await expect(
+    page.getByRole('region', { name: 'Answer review' }).getByRole('button', { name: 'Source · Overfitting' }).first(),
+  ).toBeVisible()
+  await page.getByRole('link', { name: 'Library', exact: true }).click()
   await expect(page.getByRole('button', { name: 'New' })).toBeVisible()
   await expect(page.getByText('Passed · 100%')).toBeVisible()
+})
+
+async function noOverflow(page: Page) {
+  const overflow = await page.evaluate(() => {
+    const elements = [
+      document.documentElement,
+      ...document.querySelectorAll<HTMLElement>('main, [role="region"], section, form, article'),
+    ]
+    return elements
+      .filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2)
+      .map((el) => `${el.tagName}: ${el.scrollWidth}/${el.clientWidth}`)
+  })
+  expect(overflow).toEqual([])
+}
+
+test('quiz review labels each answer, filters misses and preserves the best score after a failed retake', async ({
+  page,
+}) => {
+  await page.goto('/study/paths/basics/learn?step=overfitting&mode=quiz')
+  await answerQuiz(page, [true, true, true, true, true])
+  await expect(page.getByText('Path complete. Every topic has a passing score.')).toBeVisible()
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await answerQuiz(page, [true, true, true, false, false])
+  const result = page.getByRole('region', { name: 'Quiz result' })
+  await expect(result).toContainText('This attempt: 60%')
+  await expect(result).toContainText('Best score: 100%')
+  await expect(result).toContainText('Path complete')
+  await expect(page.getByText(/unlock/i)).toHaveCount(0)
+  const review = page.getByRole('region', { name: 'Answer review' })
+  await expect(review.getByText('Correct', { exact: true })).toHaveCount(3)
+  await expect(review.getByText('Incorrect', { exact: true })).toHaveCount(2)
+  await expect(review.getByText('Correct answer', { exact: true })).toHaveCount(2)
+  await expect(review.getByText('validation', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Missed (2)' }).click()
+  await expect(review.getByRole('heading', { level: 3 })).toHaveCount(2)
+  await noOverflow(page)
+})
+
+test('matching makes pairs explicit, supports reassignment and reset before checking', async ({ page }) => {
+  await page.goto('/study/paths/generalization/learn?step=overfitting&mode=quiz')
+  const answers = page.getByRole('group', { name: 'Answers' })
+  await answers.getByRole('button').first().click()
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await answers.getByRole('button', { name: 'False' }).click()
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await answers.getByRole('button').nth(2).click()
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByLabel('Your answer').fill('validation')
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  const terms = page.getByRole('group', { name: 'Terms' }).getByRole('button')
+  const meanings = page.getByRole('group', { name: 'Meanings' }).getByRole('button')
+  const pairs = page.getByRole('list', { name: 'Selected pairs' })
+  await terms.nth(0).click()
+  await meanings.filter({ hasText: 'Measured on held-out data' }).click()
+  await expect(pairs).toContainText('Training score')
+  await expect(pairs).toContainText('Measured on held-out data')
+  await terms.nth(1).click()
+  await meanings.filter({ hasText: 'Measured on held-out data' }).click()
+  await expect(pairs.getByRole('listitem')).toHaveCount(1)
+  await expect(pairs).toContainText('Validation score')
+  await page.getByRole('button', { name: 'Reset pairs' }).click()
+  await expect(pairs).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Check', exact: true })).toBeDisabled()
+})
+
+test('new path validates the name, previews a cover and keeps it in the created path', async ({ page }) => {
+  await page.goto('/study/paths/new')
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await expect(page.getByText('Enter a path name.')).toBeVisible()
+  await page.getByLabel('Path name').fill('Validation reference')
+  await page.getByLabel('Upload cover', { exact: true }).setInputFiles('public/study/cover-validation.png')
+  await expect(page.getByRole('button', { name: 'Remove cover' })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Overfitting Wiki page · Concepts' }).click()
+  await page.getByRole('button', { name: 'Create path', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Validation reference', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Learning paths', exact: true }).last().click()
+  const card = page
+    .getByRole('link')
+    .filter({ has: page.getByRole('heading', { name: 'Validation reference', exact: true }) })
+  await expect(card.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
+  await noOverflow(page)
+})
+
+test('cover upload rejects invalid image data and oversized files', async ({ page }) => {
+  await page.goto('/study/paths/new')
+  const input = page.getByLabel('Upload cover', { exact: true })
+  await input.setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not an image') })
+  await expect(page.getByRole('alert')).toContainText('Could not read this image')
+  await input.setInputFiles({ name: 'too-large.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024 + 1) })
+  await expect(page.getByRole('alert').filter({ hasText: 'too-large.png' })).toBeVisible()
+})
+
+test('long explanations stay within the viewport and feedback keeps its sample context', async ({ page }) => {
+  await page.goto('/study/paths/generalization/learn?step=overfitting&mode=explain')
+  await page.getByLabel('Your explanation').fill('LongMemoryReference'.repeat(100))
+  await page.getByRole('button', { name: 'Send explanation' }).click()
+  await expect(page.getByRole('region', { name: 'Sample review' })).toBeVisible()
+  await expect(page.getByText('Your own text is not graded yet.', { exact: false })).toBeVisible()
+  await page.getByText('Sample explanation being reviewed', { exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Sample review' })).toContainText('An overfit model learns noise')
+  await noOverflow(page)
+  await page.getByRole('button', { name: 'Explain it again' }).click()
+  await expect(page.getByLabel('Your explanation')).toBeFocused()
+})
+
+test('all topics are open and memory is deferred', async ({ page }) => {
+  await page.goto('/study/paths/generalization/learn?step=regularization&mode=quiz')
+  await expect(page.getByRole('heading', { name: 'What does regularization discourage?' })).toBeVisible()
+  await page.goto('/study/memory')
+  await expect(page.getByRole('heading', { name: 'Your study space', exact: true })).toBeVisible()
 })
