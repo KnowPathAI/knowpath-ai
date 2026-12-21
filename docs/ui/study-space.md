@@ -52,4 +52,4 @@ Từ `apps/web`: `npm test`, `npm run lint`, `npm run format:check`, `npm run bu
 
 ## Ảnh chụp
 
-Ảnh production preview trong [study-space/](study-space/): 01–10 là desktop, 11–13 là mobile và dark. Ảnh kết quả quiz có chiều cao lớn hơn để thấy danh sách đáp án. Các ảnh khoanh đỏ của bản tham khảo được bỏ sau khi cập nhật bằng chứng mới.
+Ảnh production preview trong [study-space/](study-space/): 01–10 là desktop, 11–13 là mobile và dark, 14 là Home desktop dark. Streak dùng token xanh dương `primary`/`primary-soft` để đồng nhất màu nhấn ở hai theme; ảnh Home đã cập nhật theo màu cuối cùng. Ảnh kết quả quiz có chiều cao lớn hơn để thấy danh sách đáp án. Các ảnh khoanh đỏ của bản tham khảo được bỏ sau khi cập nhật bằng chứng mới.
