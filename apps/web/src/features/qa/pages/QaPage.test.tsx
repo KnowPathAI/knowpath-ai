@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QaPage } from './QaPage'
@@ -77,6 +77,27 @@ describe('QaPage', () => {
     expect(scroll).toHaveBeenCalled()
   })
 
+  it('writes the answer live: search step, found passages, sources, streaming text, then actions', async () => {
+    renderAt()
+    ask('So sánh L1 và L2')
+    const steps = within(screen.getAllByRole('list', { name: 'Steps' }).at(-1) as HTMLElement)
+    expect(steps.getByText('“L1 L2 regularization”')).toBeInTheDocument()
+    expect(steps.getByText(/Searching/)).toBeInTheDocument()
+    expect(screen.getAllByRole('list', { name: 'Sources used' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Save to wiki' })).toHaveLength(1)
+
+    expect(await steps.findByText(/3 passages in/, undefined, { timeout: 2000 })).toBeInTheDocument()
+    expect(steps.getByText('lecture-03-generalization.pdf')).toBeInTheDocument()
+    expect(steps.getByText('notes-overfitting.md')).toBeInTheDocument()
+    expect(steps.getByText(/Searched/)).toBeInTheDocument()
+
+    await screen.findByText(/L1 đẩy nhiều/, undefined, { timeout: 3000 })
+    expect(screen.getAllByRole('button', { name: 'Save to wiki' })).toHaveLength(1)
+    await screen.findByText(/chỉ vài đặc trưng thật sự quan trọng/, undefined, { timeout: 6000 })
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Save to wiki' })).toHaveLength(2))
+    expect(screen.queryByRole('status', { name: 'Answer in progress' })).not.toBeInTheDocument()
+  }, 10000)
+
   it('hides and shows the steps with the arrow', () => {
     renderAt()
     fireEvent.click(screen.getByRole('button', { name: 'Hide steps' }))
@@ -120,14 +141,15 @@ describe('QaPage', () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
     ask('So sánh L1 và L2')
     expect(await screen.findByText(/L1 đẩy nhiều trọng số/, undefined, { timeout: 3000 })).toBeInTheDocument()
-    expect(screen.getByText('Thinking')).toBeInTheDocument()
+    expect(screen.getByText('Thought it through')).toBeInTheDocument()
+    expect(screen.getByText(/look each one up in your documents/)).toBeInTheDocument()
   })
 
   it('answers a new question after a short wait and reads every document', async () => {
     renderAt()
     expect(screen.getByText(/Searching all 14 documents/)).toBeInTheDocument()
     ask('So sánh L1 và L2')
-    expect(screen.getByRole('status', { name: 'Writing the answer' })).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Answer in progress' })).toBeInTheDocument()
     expect(await screen.findByText(/L1 đẩy nhiều trọng số/, undefined, { timeout: 3000 })).toBeInTheDocument()
   })
 

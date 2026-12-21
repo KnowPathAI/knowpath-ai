@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -36,7 +36,18 @@ let nextId = 100
 function buildAnswer(options: ComposerOptions): QaAnswer {
   const base = comparisonAnswer
   if (!options.thinking) return base
-  return { ...base, steps: [{ tool: 'Thinking', detail: 'Plan the searches before answering' }, ...base.steps] }
+  return {
+    ...base,
+    steps: [
+      {
+        tool: 'Thinking',
+        detail: 'Plan the searches before answering',
+        reasoning:
+          'The question compares two ideas, so I will look each one up in your documents first and only then write the comparison.',
+      },
+      ...base.steps,
+    ],
+  }
 }
 
 export function QaPage() {
@@ -60,23 +71,38 @@ export function QaPage() {
   const turns = turnsByChat[activeId] ?? []
   const asking = pendingChat === activeId
   // Keep the newest message in view: when a question is sent, while the answer is being written, and when it arrives.
-  useEffect(() => {
-    bottom.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
-  }, [turns.length, asking, activeId])
+  const scrollDown = useCallback(() => bottom.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' }), [])
+  useEffect(scrollDown, [scrollDown, turns.length, asking, activeId])
   const append = (chatId: string, turn: QaTurn) =>
     setTurnsByChat((all) => ({ ...all, [chatId]: [...(all[chatId] ?? []), turn] }))
 
   const ask = (chatId: string, question: string, fail: boolean) => {
     setPendingChat(chatId)
+    if (!fail) {
+      // The answer appears at once and writes itself: steps first, then the text.
+      append(chatId, {
+        id: `t${nextId++}`,
+        role: 'assistant',
+        status: 'done',
+        live: true,
+        answer: buildAnswer(options),
+      })
+      return
+    }
     timer.current = setTimeout(() => {
       setPendingChat(undefined)
-      append(
-        chatId,
-        fail
-          ? { id: `t${nextId++}`, role: 'assistant', status: 'error', question }
-          : { id: `t${nextId++}`, role: 'assistant', status: 'done', answer: buildAnswer(options) },
-      )
+      append(chatId, { id: `t${nextId++}`, role: 'assistant', status: 'error', question })
     }, ANSWER_DELAY_MS)
+  }
+
+  const finishLive = (turnId: string) => {
+    setPendingChat(undefined)
+    setTurnsByChat((all) => ({
+      ...all,
+      [activeId]: (all[activeId] ?? []).map((t) =>
+        t.id === turnId && t.role === 'assistant' && t.status === 'done' ? { ...t, live: false } : t,
+      ),
+    }))
   }
 
   const send = () => {
@@ -239,12 +265,15 @@ export function QaPage() {
                       key={turn.id}
                       answer={turn.answer}
                       note={notes[turn.id]}
+                      live={turn.live}
+                      onLiveDone={() => finishLive(turn.id)}
+                      onProgress={scrollDown}
                       onSave={() => setSaving(turn.id)}
                       onReport={() => setReporting(turn.id)}
                     />
                   )
                 })}
-                {asking && (
+                {asking && !turns.some((t) => t.role === 'assistant' && t.status === 'done' && t.live) && (
                   <div role="status" aria-label="Writing the answer" className="flex gap-3">
                     <AssistantAvatar />
                     <div className="grid flex-1 gap-2 pt-1">

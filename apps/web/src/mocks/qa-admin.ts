@@ -76,20 +76,21 @@ export const qaDocuments: QaDocument[] = [
   },
 ]
 
-export type QaStep = { tool: string; detail: string }
+// A step the agent took. Searches list how many passages were found and in which documents; thinking has its reasoning.
+export type QaStep = { tool: string; detail: string; passages?: number; docIds?: string[]; reasoning?: string }
 export type QaBlock = { text: string; cites: number[] }
 export type QaCitation = { n: number; docId: string; chunkId: string }
 export type QaAnswer = { steps: QaStep[]; blocks: QaBlock[]; citations: QaCitation[] }
 
 export type QaTurn =
   | { id: string; role: 'user'; text: string }
-  | { id: string; role: 'assistant'; status: 'done'; answer: QaAnswer }
+  | { id: string; role: 'assistant'; status: 'done'; answer: QaAnswer; live?: boolean }
   | { id: string; role: 'assistant'; status: 'error'; question: string }
 
 export const dropoutAnswer: QaAnswer = {
   steps: [
-    { tool: 'Search knowledge base', detail: 'dropout overfitting' },
-    { tool: 'Search knowledge base', detail: 'dropout ensemble inference' },
+    { tool: 'Search knowledge base', detail: 'dropout overfitting', passages: 4, docIds: ['d1', 'd2'] },
+    { tool: 'Search knowledge base', detail: 'dropout ensemble inference', passages: 3, docIds: ['d1', 'd2'] },
   ],
   blocks: [
     {
@@ -109,7 +110,7 @@ export const dropoutAnswer: QaAnswer = {
 }
 
 export const comparisonAnswer: QaAnswer = {
-  steps: [{ tool: 'Search knowledge base', detail: 'L1 L2 regularization' }],
+  steps: [{ tool: 'Search knowledge base', detail: 'L1 L2 regularization', passages: 3, docIds: ['d2', 'd3'] }],
   blocks: [
     {
       text: 'L1 đẩy nhiều trọng số về đúng bằng 0 nên chọn đặc trưng một cách tự nhiên, còn L2 co đều mọi trọng số một cách mượt.',
