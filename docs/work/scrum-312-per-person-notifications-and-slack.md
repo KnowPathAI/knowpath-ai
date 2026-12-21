@@ -3,7 +3,7 @@
 | Thông tin        | Nội dung                                                |
 | ---------------- | ------------------------------------------------------- |
 | Task             | [SCRUM-312](https://bro73.atlassian.net/browse/SCRUM-312) |
-| PR               | Xem mục 5                                               |
+| PR               | Ghi ở trường Evidence của task Jira                       |
 | Người làm docs   | Từ Phúc Nguyên                                          |
 | Người review     | Hải Đăng                                                |
 | Version hiện tại | 1                                                       |
@@ -53,7 +53,7 @@ Chưa kiểm tra: gửi tin thật qua workflow trên GitHub Actions. Sau khi me
 
 ## 5. PR
 
-(Điền link PR sau khi mở.)
+Link PR nằm ở trường Evidence của task Jira.
 
 ## 6. Còn mở
 
