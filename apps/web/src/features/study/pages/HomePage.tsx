@@ -108,13 +108,16 @@ export function HomePage() {
         aria-label="Your progress"
         className="grid grid-cols-1 content-start gap-4 sm:grid-cols-2 xl:grid-cols-1 [&>*]:min-w-0"
       >
-        <section aria-label="Streak" className="grid content-start gap-5 rounded-2xl bg-warning-soft p-5">
+        <section
+          aria-label="Streak"
+          className="grid content-start gap-5 rounded-2xl border border-primary/15 bg-primary-soft/50 p-5"
+        >
           <div className="flex items-center gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-background text-warning">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-background text-primary">
               <Icon icon={Flame} size="md" />
             </span>
             <div>
-              <p className="text-sm text-warning">Keep the habit</p>
+              <p className="text-sm text-primary">Keep the habit</p>
               <p className="text-3xl font-semibold tracking-tight tabular-nums">{studyStreak.days} days</p>
             </div>
           </div>
@@ -128,8 +131,8 @@ export function HomePage() {
                 <span
                   className={cn(
                     'flex size-8 items-center justify-center rounded-full',
-                    studied ? 'bg-warning text-warning-soft' : 'bg-background/70',
-                    i === studyStreak.today && 'ring-2 ring-warning ring-offset-2 ring-offset-background',
+                    studied ? 'bg-primary text-primary-foreground' : 'bg-background/70',
+                    i === studyStreak.today && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
                   )}
                 >
                   {studied && <Icon icon={Check} className="size-4" />}
@@ -140,7 +143,7 @@ export function HomePage() {
               </li>
             ))}
           </ol>
-          <p className="text-xs text-warning">A sample study week · one session at a time.</p>
+          <p className="text-xs text-muted-foreground">A sample study week · one session at a time.</p>
         </section>
 
         <section
