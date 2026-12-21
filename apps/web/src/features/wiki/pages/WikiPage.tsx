@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge'
 import { EditorHeader } from '@/components/shared/editor-header'
 import { WikiTree } from '@/components/shared/wiki-tree'
 import { ResponsiveSidebar } from '@/components/shared/responsive-sidebar'
+import { WikiBreadcrumb } from '../WikiBreadcrumb'
+import { KIND_LABEL, KIND_ORDER } from '@/lib/kinds'
 import { Alert } from '@/components/ui/alert'
 import { useWikiDocuments, wikiHref } from '@/mocks/wiki'
 import { WikiContent } from '../WikiContent'
@@ -17,7 +19,8 @@ export function WikiPage() {
   const pages = useWikiDocuments()
   const [params, setParams] = useSearchParams()
   const [linksOpen, setLinksOpen] = useState(false)
-  const page = pages.find((item) => item.id === (params.get('page') ?? 'overfitting'))
+  const folder = KIND_ORDER.find((kind) => kind === params.get('folder'))
+  const page = folder ? undefined : pages.find((item) => item.id === (params.get('page') ?? 'overfitting'))
   return (
     <div className="flex h-full min-w-0 flex-col overflow-hidden xl:flex-row">
       <ResponsiveSidebar title="Wiki pages">
@@ -25,8 +28,8 @@ export function WikiPage() {
       </ResponsiveSidebar>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <EditorHeader
-          title="Wiki"
-          status="Sample workspace · changes last until reload"
+          title={folder ? KIND_LABEL[folder] : (page?.title ?? 'Wiki')}
+          navigation={<WikiBreadcrumb page={page} folder={folder} />}
           actions={
             <>
               <div role="group" aria-label="Workspace tools" className="flex items-center gap-1">
@@ -78,7 +81,25 @@ export function WikiPage() {
         />
         <div className="min-h-0 flex-1 overflow-auto px-5 py-8 sm:px-10 sm:py-10 lg:px-12">
           <WikiState>
-            {page ? (
+            {folder ? (
+              <section className="mx-auto grid max-w-[75ch] gap-4">
+                <h2 className="text-2xl font-semibold">{KIND_LABEL[folder]}</h2>
+                <ul className="grid gap-1">
+                  {pages
+                    .filter((item) => item.kind === folder)
+                    .map((item) => (
+                      <li key={item.id}>
+                        <Link
+                          className="block rounded-lg px-3 py-2 text-sm outline-none hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring"
+                          to={wikiHref('/wiki', item.id)}
+                        >
+                          {item.title}
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </section>
+            ) : page ? (
               <div className="mx-auto grid w-full min-w-0 max-w-[75ch] gap-8 [&_article]:mx-0 [&_article]:max-w-none [&_article>:first-child]:mt-0">
                 <header className="grid gap-4 border-b border-border pb-6">
                   <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h2>

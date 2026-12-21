@@ -248,3 +248,21 @@ test('wiki tools have tooltips and quality links expose hover and keyboard focus
   await pageLink.focus()
   await expect(pageLink).toBeFocused()
 })
+
+test('wiki breadcrumb opens its folder and history arrows navigate back and forward', async ({ page }) => {
+  await page.goto('/wiki?page=overfitting')
+  const breadcrumb = page.getByRole('navigation', { name: 'Wiki breadcrumb' })
+  await expect(breadcrumb.getByRole('link', { name: 'Overfitting', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(page.getByText(/Sample workspace/)).toHaveCount(0)
+  await breadcrumb.getByRole('link', { name: 'Concepts', exact: true }).click()
+  await expect(page).toHaveURL(/folder=concept/)
+  await page.getByRole('link', { name: 'Regularization', exact: true }).click()
+  await expect(page).toHaveURL(/page=regularization/)
+  await page.getByRole('button', { name: 'Go back', exact: true }).click()
+  await expect(page).toHaveURL(/folder=concept/)
+  await page.getByRole('button', { name: 'Go forward', exact: true }).click()
+  await expect(page).toHaveURL(/page=regularization/)
+})
