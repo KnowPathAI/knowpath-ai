@@ -48,19 +48,20 @@ jobs:
         env:
           IMAGE: ghcr.io/knowpathai/minio@${{ steps.build.outputs.digest }}
         run: |
-          set -eu
+          set -eux
           container=
           trap 'if [ -n "$container" ]; then docker rm -f "$container"; fi' EXIT
           for platform in linux/amd64 linux/arm64; do
             docker pull --platform "$platform" "$IMAGE"
-            test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.licenses"}}' "$IMAGE")" = AGPL-3.0-or-later
-            test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.source"}}' "$IMAGE")" = https://github.com/KnowPathAI/knowpath-ai
+            container=$(docker run -d --platform "$platform" "$IMAGE")
+            docker inspect --format '{{json .Config.Labels}}' "$container"
+            test "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.licenses"}}' "$container")" = AGPL-3.0-or-later
+            test "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.source"}}' "$container")" = https://github.com/KnowPathAI/knowpath-ai
             docker run --rm --platform "$platform" --entrypoint sh "$IMAGE" -ec '
               test -s /usr/share/licenses/minio/LICENSE
               echo "be6d0bd3696c3a13a35f02d3a0280b64319c67918b4501c5c3d87f96d000085c  /usr/share/minio/minio-source.tar.gz" | sha256sum -c -
               minio --version
             '
-            container=$(docker run -d --platform "$platform" "$IMAGE")
             ready=false
             for attempt in $(seq 1 30); do
               if docker exec "$container" curl -fsS http://localhost:9000/minio/health/ready; then
