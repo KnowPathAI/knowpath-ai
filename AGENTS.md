@@ -10,6 +10,8 @@ is `docs/rules/ai-workflow.md` (Vietnamese). Keep this file short: link to docs,
 - Stay inside the requested scope. Reading does not authorize editing, starting services or installing tools.
 - Before building a feature or changing behavior, find the task spec `docs/specs/<module>/<jira-key>-<slug>.md`.
   If there is none, offer the `spec-interview` skill: first ask whether the person wants it and at which depth.
+- Small task with a clear scope: lean flow (describe the requirement, implement, run the relevant checks, report), no spec needed;
+  permission, data or architecture changes still need clarifying. If the person already stated the goal or review level, use it; do not ask a menu again.
 - Stop and ask, and write the question under "Câu hỏi còn mở" in the spec, when: roles or permissions are unclear,
   a new library is needed, business behavior is unclear, or important docs would be deleted. Do not invent policy;
   a configurable default is not a decision. A minor open question may stay if the spec names who must answer it and the PR
@@ -17,6 +19,8 @@ is `docs/rules/ai-workflow.md` (Vietnamese). Keep this file short: link to docs,
 - Check that a command, fixture or access exists before relying on it. Report what is unavailable instead of faking a result.
 - When you finish, report to the person: what matches the spec, what differs (extra or missing), what you ran, and what
   you could not run or verify. Then wait for their check. Work is not done without this report.
+- If code is missing or differs from the spec, report the gap and wait for the owner to decide: fix the code or change the requirement.
+  Never drop or weaken acceptance criteria to match the code. If Jira, spec and module doc contradict, state it for the owner to settle, then sync the docs.
 - After review feedback, change only what was asked. If you see a larger improvement, say so and let the person decide.
 - A lasting decision goes into `docs/specs/<module>/README.md` in the same PR as the code, not only in chat.
 - If the same agent mistake happens twice, propose one line for this file in a PR.

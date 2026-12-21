@@ -10,8 +10,9 @@ Talk to the person in Vietnamese, in plain words, with a concrete example for ea
 
 ## 1. Ask before asking
 
-Use what the person already said in this session (Jira key, module, goal). If the Jira key or module is missing, ask one line.
-Do not read Jira or guess from the branch name. Then ask whether they want to be interviewed and how:
+Use what the person already said in this session (Jira key, module, goal, interview depth). If the Jira key or module is missing, ask one line.
+Do not read Jira or guess from the branch name. If they already stated the goal or the depth, use it and do not show the menu again.
+A small task with a clear scope needs no spec: use the lean flow in `docs/rules/ai-workflow.md` section 2. A change to permissions, data or architecture is never skipped, however few lines it is. Otherwise ask whether they want to be interviewed and how:
 
 1. 🙅 Không cần hỏi: they already have a spec; read it back, get their confirmation, then stop interviewing.
 2. 🧭 Ngữ cảnh chung: goal, who uses it, where it fits, dependencies.
@@ -21,7 +22,7 @@ Do not read Jira or guess from the branch name. Then ask whether they want to be
 
 ## 2. Read before you ask
 
-Read `docs/specs/<module>/` (the module `README.md` and the other specs), then the related docs (`docs/hld.md`,
+Read the module `README.md` and the current task spec in `docs/specs/<module>/` first; read older specs only when they are relevant, and never treat a superseded historical requirement as a current rule. Then the related docs (`docs/hld.md`,
 `docs/rules/`, and `docs/db/`, `docs/lld/` once they exist) and the code the task touches. Never ask the person something you can look up.
 Always ask one question: "Còn chỗ nào ngoài repo (Discord, comment PR, Jira, Drive) đã bàn về việc này chưa? Dán link hoặc nội dung giúp mình."
 
@@ -53,6 +54,8 @@ may stay open if the spec names who must answer it. A configurable default is no
 
 ## 5. Finish
 
+For a task that changes behavior, cover the groups that apply (small tasks need not fill all): the success path, invalid input, access and data scope, and the effect on existing behavior. Each criterion says how it is checked. Example: editing a flashcard needs both "the owner can edit" and "another person cannot", not only "the API returns 200".
+
 Every completion criterion must read "Khi [tình huống] thì [kết quả], kiểm bằng [test / lệnh / bước thử tay]". If a criterion
 cannot be checked, write "không kiểm chứng được" and why. Read the whole spec back to the person and get their confirmation.
-Do not start coding before they agree. Do not commit or push anything.
+If the code is missing or differs from the spec, report the gap and let the owner decide to fix the code or change the requirement; never drop or weaken a criterion to match the code. Do not start coding before they agree. Do not commit or push anything.

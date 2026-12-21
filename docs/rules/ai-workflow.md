@@ -5,12 +5,13 @@
 | Task | [KPA S09: AI agent] https://bro73.atlassian.net/browse/SCRUM-303 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Phạm Đăng Khoa, Nguyễn Hữu Minh Tuấn |
-| Version hiện tại | 1.1 |
+| Version hiện tại | 1.2 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1.0 | 2026-12-18 | Từ Phúc Nguyên | Bản đầu |
 | 1.1 | 2026-12-21 | Từ Phúc Nguyên | Sửa theo review PR #34: hướng dẫn nối Jira và `gh`, hook chặn thêm file cấu hình, agent hỏi xác nhận trước khi push |
+| 1.2 | 2026-12-21 | Từ Phúc Nguyên | Sửa theo review PR #34 (Khoa): hook chuẩn hóa đường dẫn, tiêu chí nghiệm thu kiểm hành vi, không sửa yêu cầu cho khớp code, quy trình gọn cho task nhỏ |
 
 File này dành cho mọi thành viên, kể cả người mới dùng AI trong repo này. Agent (Claude Code, Codex…) đọc bản rút gọn ở
 [`AGENTS.md`](../../AGENTS.md) ở thư mục gốc. Hai file phải khớp nhau: sửa một file thì xem file kia.
@@ -38,7 +39,7 @@ File này dành cho mọi thành viên, kể cả người mới dùng AI trong 
 | 8. Review | Reviewer | Góp ý business và kỹ thuật, đối chiếu với spec. Sửa rồi lặp bước 3 đến 5. Reviewer approve, người làm merge theo [working-rules.md](working-rules.md) mục 5.5 |
 | 9. Done | Theo [working-rules.md](working-rules.md) mục 5.6 | Task chuyển Done sau khi được duyệt |
 
-Task nhỏ (sửa lỗi, chỉnh UI) có thể bỏ bước 2, nhưng vẫn phải có bước 4.
+**Task nhỏ, phạm vi rõ** (sửa lỗi, chỉnh UI) dùng quy trình gọn: mô tả yêu cầu trong chat, làm, chạy kiểm tra liên quan, báo kết quả theo mục 7; không cần spec. Thay đổi phân quyền, dữ liệu hoặc kiến trúc vẫn phải làm rõ yêu cầu trước (và có spec nếu ảnh hưởng lâu dài) dù chỉ vài dòng code. Nếu bạn đã nêu rõ mục tiêu hoặc mức độ hỏi/review thì agent dùng luôn, không hỏi lại menu.
 
 ## 3. Bắt đầu lần đầu
 
@@ -64,8 +65,10 @@ Mỗi module có một thư mục `docs/specs/<module>/`. Danh sách module và 
 
 Quy tắc:
 
-- **Đầu task:** spec có mục "Tham chiếu" trỏ tới module doc, tài liệu chung (`hld.md`, và `db/`, `lld/` khi có) và chỗ đã bàn ngoài repo (comment PR, Jira, Discord, Drive). Agent đọc thư mục module trước khi hỏi.
-- **Trong task:** khi yêu cầu đổi, **sửa thẳng spec, thay nội dung cũ**, không ghi lịch sử trong spec (lịch sử đã có trong Git).
+- **Đầu task:** spec có mục "Tham chiếu" trỏ tới module doc, tài liệu chung (`hld.md`, và `db/`, `lld/` khi có) và chỗ đã bàn ngoài repo (comment PR, Jira, Discord, Drive). Agent đọc module doc và spec hiện tại trước khi hỏi.
+- **Trong task:** khi yêu cầu **thật sự** đổi (người phụ trách quyết định), **sửa thẳng spec, thay nội dung cũ**, không ghi lịch sử trong spec (lịch sử đã có trong Git). Code thiếu hoặc khác spec thì không phải lý do sửa spec: agent báo chỗ lệch, người phụ trách chọn sửa code hay đổi yêu cầu; agent không tự bỏ hay giảm tiêu chí nghiệm thu cho khớp code (chưa làm kiểm tra quyền thì báo chưa đạt, không xóa tiêu chí kiểm tra quyền).
+- **Jira, spec và module doc mâu thuẫn nhau:** agent nêu rõ chỗ mâu thuẫn để người phụ trách chốt, rồi mới đồng bộ các tài liệu liên quan.
+- **Spec cũ:** agent đọc module doc và spec hiện tại trước, chỉ đọc spec cũ khi liên quan; yêu cầu lịch sử đã bị thay thế không phải luật hiện hành.
 - **Cuối task:** phần lâu dài trong spec được tóm tắt vào `README.md` của module trong **cùng PR**, kèm một dòng nhật ký (ngày, task, đổi gì). Reviewer xem cả hai trong diff.
 - **Task chạm nhiều module:** spec nằm ở module sở hữu thứ chính, các module khác chỉ link tới.
 - **Chuyện bàn ở ngoài repo** (họp, Discord, comment) mà ảnh hưởng nhiều task: người chốt, hoặc người đầu tiên đụng tới, ghi vào module doc liên quan. Chưa chốt thì ghi dạng "Đề xuất, chưa chốt".
@@ -73,7 +76,7 @@ Quy tắc:
 - Work doc của task ([work-doc-guide.md](work-doc-guide.md)) gọn: link tới spec, báo kết quả và việc còn mở. Không chép quyết định hay kết quả kiểm tra, không ghi link PR.
 
 **Tiêu chí hoàn thành** trong spec viết theo khuôn *Khi [tình huống] thì [kết quả], kiểm bằng [test / lệnh / bước thử tay]*.
-Dòng nào không kiểm được thì ghi rõ "không kiểm chứng được" kèm lý do. Ví dụ:
+Dòng nào không kiểm được thì ghi rõ "không kiểm chứng được" kèm lý do. Task đổi hành vi thì cân nhắc bốn nhóm (chỉ viết nhóm liên quan): luồng thành công, đầu vào không hợp lệ, quyền truy cập và phạm vi dữ liệu, ảnh hưởng tới hành vi cũ. Sửa flashcard phải kiểm cả "chủ sở hữu sửa được" lẫn "người khác không sửa được", không chỉ "API trả 200". Reviewer đối chiếu test với các tiêu chí này. Ví dụ:
 *Khi chạy với provider `mock` mà không có mạng thì `chat` trả kết quả cố định, kiểm bằng `pytest tests/llm_gateway/test_mock.py`*.
 
 ## 5. Hỏi trước khi code: skill `spec-interview`
@@ -111,7 +114,7 @@ Agent tự báo, không chờ bạn gõ lệnh, theo ba nhóm:
 | Nhóm | Nội dung |
 |---|---|
 | Đúng spec | Từng tiêu chí đã kiểm chứng, kèm lệnh hoặc test đã chạy và kết quả |
-| Lệch spec | Code làm thừa hoặc thiếu so với spec. Bạn chọn sửa code hay sửa spec |
+| Lệch spec | Code làm thừa hoặc thiếu so với spec. Bạn chọn sửa code hay sửa spec; agent không tự sửa spec cho khớp code |
 | Chưa kiểm chứng | Cái chưa chạy hoặc không kiểm chứng được, và lý do |
 
 Đây là chỗ bắt các yêu cầu bạn đã đổi bằng prompt nhanh mà chưa ghi vào spec. Bạn kiểm tra rồi prompt tiếp hoặc nói "xong".

@@ -10,7 +10,7 @@ Vietnamese, in plain words. Do not change Jira yourself. Done follows [working-r
 
 ## 1. Ask how to review
 
-Get the PR number (or the branch). Then ask which kind of review:
+Get the PR number (or the branch). If the person already named the review level or focus, use it; otherwise ask which kind of review:
 
 1. 🚀 Nhanh: CI, the spec's completion criteria, the PR template. No line-by-line reading.
 2. 🔍 Kỹ: everything in 1, plus read every changed file against the spec and the rules.
@@ -40,7 +40,7 @@ starts services or installs tools without asking.
 ## 3. Review the content
 
 For 🔍 and 🎯, read the diff (`gh pr diff <n>`) against the spec and `docs/rules/coding-rules.md`. Look for: a completion criterion with no
-test, a test that does not check real behavior, behavior the spec does not mention, permission checks missing, error handling that
+test, a test that does not check real behavior (compare the tests with the spec criteria: success path, invalid input, access and data scope, effect on existing behavior; for example an edit endpoint needs a test that the owner can edit and one that another person cannot, not only a 200), a criterion that was removed or weakened in the diff to match the code, behavior the spec does not mention, permission checks missing, error handling that
 swallows failures, and anything the author did not list as not verified.
 
 ## 4. Draft, then wait

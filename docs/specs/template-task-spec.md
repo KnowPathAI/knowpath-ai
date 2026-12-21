@@ -48,4 +48,6 @@ Câu liên quan vai trò, quyền, thư viện mới hoặc nghiệp vụ chưa 
 
 Khuôn: *Khi [tình huống] thì [kết quả], kiểm bằng [test / lệnh / bước thử tay]*. Dòng không kiểm được ghi "không kiểm chứng được" và lý do.
 
+Task đổi hành vi thì cân nhắc bốn nhóm, chỉ viết nhóm có liên quan (task nhỏ không cần đủ bốn): luồng thành công, đầu vào không hợp lệ, quyền truy cập và phạm vi dữ liệu, ảnh hưởng tới hành vi cũ. Ví dụ sửa flashcard: kiểm cả "chủ sở hữu sửa được" lẫn "người khác không sửa được", không chỉ "API trả 200".
+
 - [ ]
