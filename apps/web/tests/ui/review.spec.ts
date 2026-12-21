@@ -15,15 +15,54 @@ for (const theme of ['light', 'dark']) {
       await page.addInitScript((value) => localStorage.setItem('theme', value), theme)
     })
 
-    test('chat composer stays visible before and after closing citations', async ({ page }, testInfo) => {
+    test('chat composer stays usable while the citation popover opens and closes', async ({ page }) => {
       await page.goto('/qa')
-      await withinViewport(page.getByRole('button', { name: 'Send', exact: true }))
+      const send = page.getByRole('button', { name: 'Send', exact: true })
+      await withinViewport(send)
       expect((await page.locator('textarea').boundingBox())!.width).toBeGreaterThan(180)
-      await page.getByRole('button', { name: 'Source 1', exact: true }).click()
-      await expect(page.getByRole('heading', { name: 'Source [1]' })).toBeVisible()
-      if (testInfo.project.name !== 'desktop') await expect(page.getByRole('dialog')).toBeVisible()
-      await page.getByRole('button', { name: 'Close', exact: true }).click()
-      await withinViewport(page.getByRole('button', { name: 'Send', exact: true }))
+      const popover = page.getByRole('dialog', { name: 'Source 1' })
+      const open = async () => {
+        await page.getByRole('button', { name: 'Source 1', exact: true }).click()
+        await expect(popover).toBeVisible()
+        // Source 1 cites chunk d1-c2 (dropout masks), not the neighbouring chunks.
+        await expect(popover.getByTestId('cited-chunk')).toContainText(
+          'Dropout randomly sets a fraction of hidden units',
+        )
+        await expect(popover.getByTestId('cited-chunk')).not.toContainText('keep probability')
+        await expect(popover.getByText('Regularization adds a penalty')).toHaveCount(0)
+      }
+      await open()
+      await page.keyboard.press('Escape')
+      await expect(popover).toBeHidden()
+      await withinViewport(send)
+      await open()
+      // Click a spot of the chat area that the popover does not cover, even on a phone.
+      await page.locator('main').click({ position: { x: 2, y: 2 } })
+      await expect(popover).toBeHidden()
+      await page.locator('textarea').fill('Does the composer still work?')
+      await expect(send).toBeEnabled()
+      await withinViewport(send)
+    })
+
+    test('admin and MCP work areas never scroll sideways and keep their controls', async ({ page }) => {
+      for (const route of ['/admin', '/mcp', '/mcp/claude-desktop']) {
+        await page.goto(route)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        const wide = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('main, div.min-w-0.flex-1.overflow-y-auto')]
+            .filter((area) => area.scrollWidth > area.clientWidth + 1)
+            .map((area) => `${area.scrollWidth}/${area.clientWidth}`),
+        )
+        expect(wide, route).toEqual([])
+      }
+      await page.goto('/admin')
+      const modelSwitch = page.getByRole('switch', { name: 'Enable GPT-6.3 Astra' })
+      await modelSwitch.scrollIntoViewIfNeeded()
+      await withinViewport(modelSwitch)
+      await page.goto('/mcp')
+      expect((await page.getByRole('searchbox', { name: 'Search MCP clients' }).boundingBox())!.width).toBeGreaterThan(
+        120,
+      )
     })
 
     test('wiki links can open and close without squeezing the reader', async ({ page }, testInfo) => {
