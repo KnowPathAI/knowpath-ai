@@ -946,8 +946,3 @@ export const auditLogs: AuditLog[] = [
     changes: { Status: 'active → suspended' },
   }),
 ]
-
-// ---- Learner own key (BYOK, F37) ----
-
-export const byokProviders = ['Anthropic', 'OpenAI', 'Google', 'OpenRouter']
-export const freeQuota = { used: 310_000, limit: 500_000 }

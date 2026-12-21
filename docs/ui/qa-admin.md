@@ -44,7 +44,7 @@ Trạng thái: loading, empty ("No MCP clients yet" ở danh sách, "No tokens y
 
 ## 3. Admin
 
-Menu bên trái có năm mục. Trang đầu có ba tab.
+Menu bên trái có bốn mục. Trang đầu có ba tab.
 
 **Models and quota (`/admin`)**:
 
@@ -57,8 +57,6 @@ Menu bên trái có năm mục. Trang đầu có ba tab.
 **Monitoring (`/admin/monitoring`)**: chọn 24h, 7d hoặc 30d. Gồm số liệu chính (câu hỏi, độ trễ p95, token, chi phí), biểu đồ độ trễ và token, bảng sức khỏe dịch vụ, bảng job nền, kết quả đánh giá AI từ CI so với mục tiêu.
 
 **Activity log (`/admin/activity`, F38)**: bảng ai làm gì và lúc nào (đăng nhập, đăng nhập thất bại, tạo, sửa, xóa, khóa, đổi hạn mức, đổi provider, thu hồi token). Tìm theo email, lọc theo khoảng thời gian (24h, 7d, 30d) và hành động, "Clear filters", nút tải lại, phân trang 10 dòng. Bấm một dòng để mở chi tiết: loại và tên đối tượng, người làm, vai trò, kết quả, thời gian xử lý, IP, trình duyệt, mã yêu cầu, lỗi nếu có, và mục "What changed" (giá trị trước và sau). Đăng nhập để màu trung tính, thay đổi dữ liệu có màu, thao tác nguy hiểm màu đỏ. Thời điểm "bây giờ" của mock cố định ở `AUDIT_NOW`.
-
-**Your API key (`/admin/byok`, F37 phía học viên)**: đây là màn của học viên, được đặt trong khu Admin để mock nằm cùng chỗ với các màn khóa và quota (trên màn có ghi rõ "Preview of a learner screen"). Khi làm thật, màn này thuộc Settings của học viên. Nội dung: thanh quota miễn phí, chọn "Use the free quota" hoặc "Use my own API key"; chọn key riêng thì chọn provider, dán key, lưu (hiện dạng che, ghi "Stored encrypted", không xem lại được), "Test key" (key chứa chữ "bad" bị từ chối) và "Remove key" có xác nhận.
 
 ## 4. Việc còn mở
 
