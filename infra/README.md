@@ -57,9 +57,9 @@ default startup and its download-inclusive timing remain blocked. A package owne
 must change visibility before the team can use this startup without credentials.
 
 The isolated 2026-12-21 runtime regression used an explicitly rebuilt local MinIO
-image and cached service images: all six services became healthy in 38.9 seconds;
-recreation with retained volumes took 32.6 seconds and a fresh volume reset took
-27.4 seconds. These figures exclude image downloads and compilation. Read/write,
+image and cached service images: all six services became healthy in 33.4 seconds;
+recreation with retained volumes took 27.4 seconds and a fresh volume reset took
+32.7 seconds. These figures exclude image downloads and compilation. Read/write,
 authentication rejection, persistence and reset passed; they do not establish the
 download-inclusive setup time for the published image.
 
@@ -120,12 +120,19 @@ separate from the base setup target. Stop only Ollama with
 | PostgreSQL | `pg_isready` for the configured database/user |
 | OpenSearch | HTTP cluster health reaches yellow or green within 3 seconds |
 | Redis | `redis-cli ping` returns `PONG` |
-| RabbitMQ | Node running and listeners accepting connections; 30-second timeout for diagnostics under load |
+| RabbitMQ | Diagnostics run as the rabbitmq user; node running and listeners accepting connections; 30-second timeout under load |
 | MinIO | HTTP `/minio/health/ready` succeeds |
 | Ollama | `ollama list` connects to the server |
 
 OpenSearch yellow is expected for replica shards on a single node; Docker still
 reports `healthy`.
+
+RabbitMQ diagnostics must run as the broker user: an early root healthcheck can
+create a root-owned `.erlang.cookie` before the broker starts and cause `eacces`.
+The Compose healthcheck uses `su-exec rabbitmq`; the optional runtime regression
+below exercises that early-check case. If an older local container failed this
+way, recreate RabbitMQ with the updated configuration; its entrypoint restores
+volume ownership without deleting the volume.
 
 ```bash
 docker compose ps -a
@@ -182,6 +189,8 @@ Contributors can explicitly rebuild locally, independently of ordinary startup:
 # From the repository root; requires network access and additional CPU/build space.
 docker build --platform linux/amd64 -t knowpath-local/minio:RELEASE.2025-10-15T17-29-55Z infra/minio
 node infra/test-compose.mjs
+# Optional: requires Docker and pulls the pinned RabbitMQ image if not cached.
+node infra/test-compose.mjs --runtime
 docker build --check infra/minio
 ```
 

@@ -66,13 +66,15 @@ Kết quả ngày 21/12/2026 sau khi sửa review:
 | `docker build --check infra/minio` | Qua, không cảnh báo |
 | Build MinIO `linux/amd64` từ Dockerfile đã sửa | Qua; user minio đọc được LICENSE và archive, SHA-256 archive khớp `be6d0bd3696c3a13a35f02d3a0280b64319c67918b4501c5c3d87f96d000085c` |
 | OCI labels và LICENSE của đúng release | Qua; source repo đúng, release đúng, AGPL-3.0-or-later khớp header upstream |
-| Startup project riêng `scrum298-pr26-review21` | 6 service healthy trong 38,9 giây; dùng image MinIO build local và các image đã cache, không tính download/compile |
+| Startup project riêng `scrum298-pr26-review21` | 6 service healthy trong 33,4 giây; dùng image MinIO build local và các image đã cache, không tính download/compile |
 | Đọc/ghi PostgreSQL, Redis, OpenSearch, RabbitMQ, MinIO | Qua; durable queue/persistent message và bucket/object trả đúng dữ liệu |
 | Ollama, HTTP/TCP, DNS nội bộ, sai quyền truy cập | Qua: `/api/tags`, 8 cổng host, service DNS; RabbitMQ/MinIO từ chối truy cập dữ liệu không xác thực |
-| `down/up` giữ volume | Qua: 6 service healthy trong 32,6 giây; hàng/khóa/document/queue-message/object và marker volume Ollama còn nguyên |
-| `down --volumes`, dựng lại | Qua: xóa đúng 6 volume test, 6 service healthy trong 27,4 giây; toàn bộ dữ liệu probe đã mất |
+| `down/up` giữ volume | Qua: 6 service healthy trong 27,4 giây; hàng/khóa/document/queue-message/object và marker volume Ollama còn nguyên |
+| `down --volumes`, dựng lại | Qua: xóa đúng 6 volume test, 6 service healthy trong 32,7 giây; toàn bộ dữ liệu probe đã mất |
 | Dọn kiểm thử | Đã xóa container/network/volume của project test; không sửa `.env` hoặc dữ liệu stack khác |
 | `node --test .github/scripts/ci.test.mjs` | 22/22 qua; gate CI không đổi |
+| `node infra/test-compose.mjs --runtime` | Qua; healthcheck trước khi broker chạy tạo cookie thuộc rabbitmq. Test thất bại trước sửa (owner root), qua sau sửa |
+| [Publish MinIO, run 50811187725](https://github.com/KnowPathAI/knowpath-ai/actions/runs/50811187725) | Qua: authenticated pull, nhãn OCI, LICENSE/source đọc được, SHA-256 và HTTP readiness trên cả amd64/arm64; Compose đã ghim digest `aef633da7b6c7cbf431abbe2557d2373fe3bc8018072770af28585c3eca03eaa` |
 | `docker --config .git/anonymous-docker compose --project-directory infra --env-file infra/.env.example pull minio` với config `{}` | Bị chặn: unauthorized, exit 18; anonymous GHCR token HTTP 401 |
 
 Luồng runtime trên dùng override image local một cách tường minh, không đại diện
@@ -84,6 +86,12 @@ không nằm trong token Git hiện tại.
 Bước kiểm tra source readability đã phát hiện archive được `ADD` với mode 0600;
 đã sửa `COPY --chmod=0644` cho archive và LICENSE, build lại và xác nhận bằng user
 minio. Workflow kiểm tra cả hai kiến trúc để chặn tái phát.
+
+Trong lượt hồi quy tiếp theo, RabbitMQ từng thoát với `.erlang.cookie: eacces`.
+Đã tái hiện: gọi diagnostics bằng root khi broker chưa chạy tạo cookie owner root,
+khiến broker user rabbitmq không đọc được. Healthcheck chuyển sang
+`su-exec rabbitmq` cho cả hai lệnh; test `--runtime` dùng chính healthcheck render
+từ Compose để xác nhận owner cookie, không đọc hay in nội dung cookie.
 
 Các kết quả dưới đây là lịch sử nghiệm thu ngày 16/12 (version 2), trước khi chuyển
 sang image dựng sẵn; thời gian 7 phút không dùng làm bằng chứng cho luồng GHCR mới.
