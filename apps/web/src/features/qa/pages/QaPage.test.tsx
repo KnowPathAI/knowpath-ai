@@ -1,12 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QaPage } from './QaPage'
-
-function Where() {
-  const l = useLocation()
-  return <p data-testid="where">{l.pathname + l.search}</p>
-}
 
 function mockViewport(wide: boolean) {
   vi.stubGlobal(
@@ -26,7 +21,6 @@ const renderAt = (url = '/qa') =>
     <MemoryRouter initialEntries={[url]}>
       <Routes>
         <Route path="/qa" element={<QaPage />} />
-        <Route path="*" element={<Where />} />
       </Routes>
     </MemoryRouter>,
   )
@@ -50,15 +44,15 @@ describe('QaPage', () => {
     )
   })
 
-  it('opens the cited chunk in a popover and jumps to the source page from it', () => {
+  it('opens the cited chunk in a popover with only the cited passage', () => {
     renderAt()
     expect(screen.getAllByRole('button', { name: /^Source \d$/ })).toHaveLength(3)
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Source 2' }))
     expect(screen.getByTestId('cited-chunk')).toHaveTextContent('scaled by the keep probability')
-    expect(screen.getByText(/A typical keep probability/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'View source' }))
-    expect(screen.getByTestId('where')).toHaveTextContent('/qa/source/d1?chunk=')
+    expect(screen.queryByText(/A typical keep probability/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'View source' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Page 27/)).not.toBeInTheDocument()
   })
 
   it('shows the tool steps and the source cards of an answer', () => {
@@ -66,12 +60,9 @@ describe('QaPage', () => {
     const steps = within(screen.getByRole('list', { name: 'Steps' }))
     expect(steps.getAllByText('Search knowledge base')).toHaveLength(2)
     expect(steps.getByText('“dropout overfitting”')).toBeInTheDocument()
-    fireEvent.click(
-      within(screen.getByRole('list', { name: 'Sources used' })).getByRole('button', {
-        name: /lecture-03-generalization/,
-      }),
-    )
-    expect(screen.getByTestId('where')).toHaveTextContent('/qa/source/d2?chunk=')
+    expect(
+      within(screen.getByRole('list', { name: 'Sources used' })).getByText('lecture-03-generalization.pdf'),
+    ).toBeInTheDocument()
   })
 
   it('hides and shows the steps with the arrow', () => {

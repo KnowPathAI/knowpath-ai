@@ -22,8 +22,8 @@ Hỏi luôn đọc toàn bộ tài liệu trong kho của workspace, không có 
 | 1    | Mở `/qa`                                   | Chat đầu tiên đã có một câu hỏi và câu trả lời mẫu. Chat mới hiện trạng thái trống kèm ba câu hỏi gợi ý. Đầu chat có ô chọn model                                                                                                          |
 | 2    | Gõ câu hỏi, nhấn Enter hoặc nút gửi        | Câu hỏi hiện ngay, vùng trả lời hiện skeleton khoảng 1 giây, rồi ra câu trả lời                                                                                                                                                            |
 | 3    | Xem câu trả lời                            | Các dòng "Using Search knowledge base “…”" cho biết agent đã tìm gì, thẻ nguồn (tên tài liệu, "From Uploads"), rồi nội dung có số citation                                                                                                 |
-| 4    | Bấm số citation                            | Popover ngay tại chỗ hiện đoạn (chunk) được trích, tô sáng, mờ dần phần chữ trước và sau; bấm "View source" để xem cả tài liệu                                                                                                             |
-| 5    | Bấm thẻ nguồn                              | Mở cả tài liệu, đoạn được trích được tô sáng                                                                                                                                                                                               |
+| 4    | Rê chuột hoặc bấm số citation              | Popover ngay tại chỗ chỉ hiện đoạn (chunk) được trích; chưa có trang xem nguồn                                                                                                                                                             |
+| 5    | Xem thẻ nguồn                              | Thẻ chỉ hiển thị tên tài liệu, chưa bấm được                                                                                                                                                                                               |
 | 6    | Gõ `/` hoặc bấm nút `+` ở ô nhập           | Menu: AI Agents, Prompt Library, Output Settings, Upload Files, Send Audio, Open Editor, kèm công tắc Knowledge Base, Thinking Mode, Background Mode. Chọn agent hoặc prompt thì áp dụng; mục chưa có thì báo "not available in this mock" |
 | 7    | Bật Thinking mode rồi hỏi                  | Câu trả lời có thêm bước "Thinking". Tắt Knowledge base thì câu trả lời không có citation                                                                                                                                                  |
 | 8    | Bấm "Save to wiki" hoặc "Report a problem" | Hộp thoại lưu (tên trang, thư mục) hoặc báo sai (đáp án hoặc citation, ghi chú); xong hiện dòng xác nhận                                                                                                                                   |
@@ -60,6 +60,6 @@ Menu bên trái có ba mục. Trang đầu có ba tab.
 
 - Agent Mode dạng deep research (chạy lâu, báo tiến độ): hiện mới có khối "Steps" trong câu trả lời. Cần chốt hành vi với PM.
 - Citation tới trang PDF hoặc đoạn video: mock chỉ mở chunk văn bản.
-- Logo lấy từ bộ icon mở (Simple Icons, LobeHub Icons) lưu ở `apps/web/public/logos`; VS Code chưa có logo nên còn huy hiệu chữ cái. Logo thuộc về chủ thương hiệu, chỉ dùng để minh họa trong mock.
+- Logo lấy từ bộ LobeHub Icons lưu ở `apps/web/public/logos`; VS Code chưa có logo nên còn huy hiệu chữ cái. Logo thuộc về chủ thương hiệu, chỉ dùng để minh họa trong mock.
 - Học viên tự nhập API key (BYOK) và kiểm duyệt wiki công khai chưa có màn hình.
 - Chọn phạm vi hỏi (thư mục, vài tài liệu) bỏ có chủ ý: hỏi luôn đọc cả kho.

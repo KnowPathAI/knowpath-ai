@@ -155,7 +155,7 @@ export const chatModels: ChatModel[] = [
     id: 'gemini-4-argon',
     name: 'Gemini 4 Argon',
     provider: 'Google',
-    logo: { initials: 'G', color: 'var(--type-entity)', src: '/logos/google.svg' },
+    logo: { initials: 'G', color: 'var(--type-entity)', src: '/logos/gemini.svg' },
   },
 ]
 

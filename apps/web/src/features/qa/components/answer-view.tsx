@@ -16,13 +16,11 @@ export function AssistantAvatar() {
 export function AnswerView({
   answer,
   note,
-  onViewSource,
   onSave,
   onReport,
 }: {
   answer: QaAnswer
   note?: string
-  onViewSource: (docId: string, chunkId: string) => void
   onSave: () => void
   onReport: () => void
 }) {
@@ -70,16 +68,12 @@ export function AnswerView({
                   ))}
                 </ol>
                 <ul aria-label="Sources used" className="flex flex-wrap gap-2">
-                  {sources.map(({ doc, citation }) => (
+                  {sources.map(({ doc }) => (
                     <li key={doc.id}>
-                      <button
-                        type="button"
-                        onClick={() => onViewSource(doc.id, citation.chunkId)}
-                        className="rounded-xl border border-border bg-background px-3 py-2 text-left shadow-card outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring/40"
-                      >
+                      <div className="rounded-xl border border-border bg-background px-3 py-2 text-left shadow-card">
                         <span className="block text-sm font-semibold">{doc.name}</span>
                         <span className="block text-xs text-muted-foreground">From Uploads</span>
-                      </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -94,15 +88,7 @@ export function AnswerView({
               const citation = answer.citations.find((c) => c.n === n)
               const doc = qaDocuments.find((d) => d.id === citation?.docId)
               if (!citation || !doc) return null
-              return (
-                <CitationPopover
-                  key={n}
-                  n={n}
-                  doc={doc}
-                  chunkId={citation.chunkId}
-                  onViewSource={() => onViewSource(doc.id, citation.chunkId)}
-                />
-              )
+              return <CitationPopover key={n} n={n} doc={doc} chunkId={citation.chunkId} />
             })}
           </p>
         ))}

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
@@ -42,7 +41,6 @@ function buildAnswer(options: ComposerOptions): QaAnswer {
 
 export function QaPage() {
   const { state: demo, clear } = useDemoState()
-  const navigate = useNavigate()
   const [folders, setFolders] = useState<QaChatFolder[]>(qaChatFolders)
   const [activeId, setActiveId] = useState('c1')
   const [turnsByChat, setTurnsByChat] = useState<Record<string, QaTurn[]>>({ c1: seedTurns })
@@ -237,7 +235,6 @@ export function QaPage() {
                       key={turn.id}
                       answer={turn.answer}
                       note={notes[turn.id]}
-                      onViewSource={(docId, chunkId) => navigate(`/qa/source/${docId}?chunk=${chunkId}`)}
                       onSave={() => setSaving(turn.id)}
                       onReport={() => setReporting(turn.id)}
                     />
