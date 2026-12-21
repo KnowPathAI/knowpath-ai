@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { KIND_LABEL, KIND_ORDER } from '@/lib/kinds'
 import type { PageKind } from '@/types/kb'
 
 export type WikiRevision = {
@@ -14,6 +15,7 @@ export type WikiDocument = {
   title: string
   kind: PageKind
   content: string
+  folderId?: string
   revisions: WikiRevision[]
 }
 
@@ -109,6 +111,8 @@ function initialDocuments(): WikiDocument[] {
   }))
 }
 
+export type WikiFolder = { id: string; title: string }
+let folders: WikiFolder[] = KIND_ORDER.map((kind) => ({ id: kind, title: KIND_LABEL[kind] }))
 let documents = initialDocuments()
 const listeners = new Set<() => void>()
 const subscribe = (listener: () => void) => {
@@ -119,6 +123,55 @@ const subscribe = (listener: () => void) => {
 }
 export const getWikiDocuments = () => documents
 export const useWikiDocuments = () => useSyncExternalStore(subscribe, getWikiDocuments)
+
+export const getWikiFolders = () => folders
+export const useWikiFolders = () => useSyncExternalStore(subscribe, getWikiFolders)
+
+function validateTitle(title: string) {
+  const value = title.trim()
+  if (!value || value.length > 100) throw new Error('Enter a name between 1 and 100 characters.')
+  return value
+}
+
+export function createWikiFolder(title: string) {
+  const name = validateTitle(title)
+  if (folders.some((folder) => folder.title.toLowerCase() === name.toLowerCase()))
+    throw new Error('A folder with this name already exists.')
+  const folder = { id: crypto.randomUUID(), title: name }
+  folders = [...folders, folder]
+  listeners.forEach((listener) => listener())
+  return folder
+}
+
+export function createWikiDocument(title: string, folderId: string) {
+  const name = validateTitle(title)
+  if (!folders.some((folder) => folder.id === folderId)) throw new Error('Choose an existing folder.')
+  // Wikilinks resolve globally by title, so duplicate titles would make navigation ambiguous.
+  if (documents.some((page) => page.title.toLowerCase() === name.toLowerCase()))
+    throw new Error('A page with this name already exists.')
+  const kind = KIND_ORDER.find((kind) => kind === folderId) ?? 'concept'
+  const content = `## ${name}\n\nStart writing here.`
+  const page: WikiDocument = {
+    id: crypto.randomUUID(),
+    title: name,
+    kind,
+    folderId,
+    content,
+    revisions: [
+      {
+        id: crypto.randomUUID(),
+        author: 'Hai Dang',
+        origin: 'Learner',
+        date: new Date().toISOString(),
+        summary: 'Create page',
+        content,
+      },
+    ],
+  }
+  documents = [...documents, page]
+  listeners.forEach((listener) => listener())
+  return page
+}
 
 export function saveWikiDocument(id: string, content: string, summary = 'Edit Markdown content') {
   const revision: WikiRevision = {

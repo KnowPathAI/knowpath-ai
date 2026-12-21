@@ -12,30 +12,36 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { EditorHeader } from '@/components/shared/editor-header'
-import { WikiTree } from '@/components/shared/wiki-tree'
+import { WikiWorkspaceTree } from '../WikiWorkspaceTree'
 import { ResponsiveSidebar } from '@/components/shared/responsive-sidebar'
 import { WikiBreadcrumb } from '../WikiBreadcrumb'
-import { KIND_LABEL, KIND_ORDER } from '@/lib/kinds'
 import { Alert } from '@/components/ui/alert'
-import { useWikiDocuments, wikiHref } from '@/mocks/wiki'
+import { useWikiDocuments, useWikiFolders, wikiHref } from '@/mocks/wiki'
 import { WikiContent } from '../WikiContent'
 import { WikiLinksPanel } from '../WikiLinksPanel'
 import { WikiState } from '../WikiState'
 
 export function WikiPage() {
   const pages = useWikiDocuments()
+  const folders = useWikiFolders()
   const [params, setParams] = useSearchParams()
   const [linksOpen, setLinksOpen] = useState(false)
-  const folder = KIND_ORDER.find((kind) => kind === params.get('folder'))
+  const folder = folders.find((item) => item.id === params.get('folder'))
   const page = folder ? undefined : pages.find((item) => item.id === (params.get('page') ?? 'overfitting'))
   return (
     <div className="flex h-full min-w-0 flex-col overflow-hidden xl:flex-row">
       <ResponsiveSidebar title="Wiki pages">
-        <WikiTree pages={pages} activeId={page?.id} onSelect={(id) => setParams({ page: id })} />
+        <WikiWorkspaceTree
+          pages={pages}
+          activeId={page?.id}
+          folderId={folder?.id}
+          onSelect={(id) => setParams({ page: id })}
+          onFolder={(id) => setParams({ folder: id })}
+        />
       </ResponsiveSidebar>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <EditorHeader
-          title={folder ? KIND_LABEL[folder] : (page?.title ?? 'Wiki')}
+          title={folder ? folder.title : (page?.title ?? 'Wiki')}
           navigation={<WikiBreadcrumb page={page} folder={folder} />}
           actions={
             <>
@@ -102,10 +108,10 @@ export function WikiPage() {
           <WikiState>
             {folder ? (
               <section className="mx-auto grid max-w-[75ch] gap-4">
-                <h2 className="text-2xl font-semibold">{KIND_LABEL[folder]}</h2>
+                <h2 className="text-2xl font-semibold">{folder.title}</h2>
                 <ul className="grid gap-1">
                   {pages
-                    .filter((item) => item.kind === folder)
+                    .filter((item) => (item.folderId ?? item.kind) === folder.id)
                     .map((item) => (
                       <li key={item.id}>
                         <Link

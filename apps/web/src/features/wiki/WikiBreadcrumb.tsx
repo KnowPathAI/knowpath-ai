@@ -2,13 +2,12 @@ import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
-import { KIND_LABEL } from '@/lib/kinds'
-import { wikiHref, type WikiDocument } from '@/mocks/wiki'
-import type { PageKind } from '@/types/kb'
+import { wikiHref, useWikiFolders, type WikiDocument, type WikiFolder } from '@/mocks/wiki'
 
-export function WikiBreadcrumb({ page, folder }: { page?: WikiDocument; folder?: PageKind }) {
+export function WikiBreadcrumb({ page, folder }: { page?: WikiDocument; folder?: WikiFolder }) {
   const navigate = useNavigate()
-  const kind = folder ?? page?.kind
+  const folders = useWikiFolders()
+  const kind = folder ?? folders.find((item) => item.id === (page?.folderId ?? page?.kind))
   const FolderTitle = folder ? 'h1' : 'span'
   const linkClass =
     'min-w-0 truncate rounded px-1 py-1 text-sm outline-none hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring'
@@ -30,8 +29,12 @@ export function WikiBreadcrumb({ page, folder }: { page?: WikiDocument; folder?:
         <ol className="flex min-w-0 items-center gap-1">
           {kind && (
             <li className="min-w-0">
-              <Link className={linkClass} to={`/wiki?folder=${kind}`} aria-current={folder ? 'page' : undefined}>
-                <FolderTitle>{KIND_LABEL[kind]}</FolderTitle>
+              <Link
+                className={linkClass}
+                to={`/wiki?folder=${encodeURIComponent(kind.id)}`}
+                aria-current={folder ? 'page' : undefined}
+              >
+                <FolderTitle>{kind.title}</FolderTitle>
               </Link>
             </li>
           )}
