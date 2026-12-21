@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowUp,
   Bot,
-  Clock,
   FileText,
   Library,
   Mic,
@@ -14,7 +13,6 @@ import {
   Upload,
   type LucideIcon,
 } from 'lucide-react'
-import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { SearchInput } from '@/components/ui/input'
@@ -33,34 +31,6 @@ const MENU: MenuItem[] = [
   { id: 'audio', label: 'Send Audio', icon: Mic },
   { id: 'editor', label: 'Open Editor', icon: PenLine },
 ]
-
-function ToggleChip({
-  label,
-  icon,
-  pressed,
-  onChange,
-}: {
-  label: string
-  icon: LucideIcon
-  pressed: boolean
-  onChange: (value: boolean) => void
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      aria-label={label}
-      title={label}
-      onClick={() => onChange(!pressed)}
-      className={cn(
-        'inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/40',
-        pressed ? 'bg-primary-soft text-primary' : 'text-muted-foreground hover:bg-rail',
-      )}
-    >
-      <Icon icon={icon} />
-    </button>
-  )
-}
 
 function SlashMenu({
   options,
@@ -153,7 +123,6 @@ function SlashMenu({
                 aria-label={label}
                 checked={options[key]}
                 onCheckedChange={(value) => onOptions({ ...options, [key]: value })}
-                className="h-6 w-11"
               />
             </label>
           ))}
@@ -183,7 +152,6 @@ export function Composer({
   onNote: (text: string | undefined) => void
 }) {
   const [menu, setMenu] = useState(false)
-  const tokens = Math.ceil(value.trim().length / 4)
   return (
     <div className="rounded-2xl border border-border bg-background p-3 shadow-overlay transition-colors focus-within:border-primary">
       <textarea
@@ -232,12 +200,6 @@ export function Composer({
         >
           <Icon icon={Paperclip} />
         </Button>
-        <ToggleChip
-          label="Background mode"
-          icon={Clock}
-          pressed={options.background}
-          onChange={(background) => onOptions({ ...options, background })}
-        />
         {options.agent && (
           <button
             type="button"
@@ -248,8 +210,7 @@ export function Composer({
             <Icon icon={Bot} /> {options.agent} ×
           </button>
         )}
-        <span className="ml-auto px-1 text-xs text-muted-foreground">~{tokens} token</span>
-        <Button size="icon-sm" aria-label="Send" disabled={!value.trim() || busy} onClick={onSend}>
+        <Button size="icon-sm" className="ml-auto" aria-label="Send" disabled={!value.trim() || busy} onClick={onSend}>
           <Icon icon={ArrowUp} />
         </Button>
       </div>

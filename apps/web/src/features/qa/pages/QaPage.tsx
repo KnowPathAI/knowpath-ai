@@ -164,7 +164,6 @@ export function QaPage() {
               ))}
             </SelectContent>
           </Select>
-          <span className="ml-auto text-xs text-muted-foreground">$0.0694 this chat</span>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-8">
           <div className="mx-auto flex max-w-[720px] flex-col gap-6">

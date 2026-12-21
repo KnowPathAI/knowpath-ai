@@ -345,7 +345,7 @@ export const providers: Provider[] = [
     model: 'claude-sonnet-5-5',
     keyHint: 'sk-ant-••••••••9c2e',
     enabled: true,
-    logo: { initials: 'A', color: 'var(--type-source)', src: '/logos/anthropic.svg' },
+    logo: { initials: 'A', color: 'var(--type-source)', src: '/logos/claude.svg' },
   },
   {
     id: 'openai',
