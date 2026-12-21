@@ -6,12 +6,13 @@
 | PR | [#26](https://github.com/KnowPathAI/knowpath-ai/pull/26) |
 | Người làm docs | dangnh |
 | Người review | Từ Phúc Nguyên (@donan2k5) |
-| Version hiện tại | 2 |
+| Version hiện tại | 3 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-16 | dangnh | Cấu hình local, hướng dẫn vận hành, kết quả kiểm tra và giới hạn nghiệm thu |
 | 2 | 2026-12-16 | dangnh | Kiểm thử runtime khi Docker hoạt động; tăng timeout RabbitMQ, xác nhận health, kết nối, persistence và reset |
+| 3 | 2026-12-21 | dangnh | Sửa review: pull MinIO từ GHCR theo digest, workflow publish và kiểm tra hai kiến trúc, source/license, restart và memlock; kiểm thử hồi quy, ghi rõ blocker package private |
 
 ## Mục tiêu
 
@@ -28,6 +29,15 @@ Ollama chỉ chạy khi bật profile. Chuẩn bị hạ tầng cho migration S0
 | `infra/README.md` | Điều kiện máy, lệnh chạy, cổng và tài khoản, kết nối ứng dụng, healthcheck, Ollama, dừng và reset |
 | `README.md` | Mục Run locally (Chạy local), bỏ thông báo Compose chưa có |
 | `services/core/README.md` | Trỏ tới PostgreSQL trong Compose, giải thích biến môi trường khi đổi cấu hình |
+| `.github/workflows/publish-minio.yml` | Publish amd64/arm64, quyền packages chỉ ở job publish, kiểm tra image đã publish; không sửa gate CI |
+| `infra/test-compose.mjs` | Kiểm thử hợp đồng cấu hình bằng Docker Compose, dùng file mẫu độc lập với `.env` cá nhân |
+
+Ngày 21/12: Compose mặc định không còn build MinIO, dùng image tổ chức GHCR ghim
+release và digest. Dockerfile giữ nguồn tương ứng, LICENSE và nhãn OCI
+`AGPL-3.0-or-later`; file đi kèm đọc được bằng user không phải root. Cả sáu service
+dùng `restart: "no"`. README giải thích cách xử lý `memlock` trên rootless Linux,
+quy trình publish/rebuild và điều kiện package Public. `.env.example` giải thích
+quan hệ `POSTGRES_*` với biến `DB_*` của core. Đã đồng bộ nhánh với `dev`.
 
 Ứng dụng vẫn chạy trên host theo HLD. Không thêm migration, model, bucket, index hay
 queue nghiệp vụ. Quy trình dùng chung được ghi tại [infra/README.md](../../infra/README.md).
@@ -39,7 +49,7 @@ cấu hình core, Compose validator, registry và kiểm tra đọc/ghi dữ li�
 | Quyết định | Phương án khác | Lý do chọn | Đánh đổi |
 |---|---|---|---|
 | Tách hạ tầng trong `infra/`, ứng dụng chạy trên host | Container hóa cả ứng dụng | Khớp phạm vi Jira và HLD | `.env` của Compose không tự truyền sang shell chạy ứng dụng |
-| Build MinIO chính thức từ source release có checksum | Image upstream hoặc mirror bên thứ ba | Kiểm tra thực tế Docker Hub và Quay đều trả 401 cho image MinIO; không yêu cầu tài khoản mới hay tin mirror lạ | Lần đầu phải compile Go, cần mạng và CPU; stack mặc định đã healthy trong khoảng 7 phút trên máy kiểm thử |
+| Pull MinIO do tổ chức build từ source release có checksum, ghim digest | Mỗi thành viên tự compile hoặc dùng mirror khác | Loại bỏ compile Go khỏi startup; workflow và nguồn build kiểm tra được | Owner phải mở package Public; chưa nghiệm thu được pull ẩn danh khi package còn private |
 | OpenSearch single-node, tắt security, chỉ publish localhost | Bật demo security/TLS | Giảm bước cấu hình local; không cần secret thật | Chỉ dành cho local; yellow vẫn hợp lệ khi replica không có node thứ hai |
 | Ollama trong profile, không tải model tự động | Luôn khởi động và tải model | Nhóm không bị buộc tải model lớn; model chốt ở S10 | Healthy chỉ xác nhận server, chưa xác nhận khả năng inference |
 | Named volume và hostname RabbitMQ ổn định | Bind mount dữ liệu vào repo | Tránh lệ thuộc đường dẫn/permission của host; giữ định danh node sau khi tạo lại | Muốn reset phải xóa volume, thao tác mất dữ liệu được ghi rõ trong README |
@@ -47,6 +57,36 @@ cấu hình core, Compose validator, registry và kiểm tra đọc/ghi dữ li�
 | Timeout RabbitMQ 30 giây | Giữ 10 giây | Khi máy chạy đồng thời nhiều container, hai lệnh diagnostics có lần vượt 10 giây dù server đã boot | Cho phép healthcheck lâu hơn trước khi kết luận thất bại |
 
 ## Rủi ro và cách kiểm tra
+
+Kết quả ngày 21/12/2026 sau khi sửa review:
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `node infra/test-compose.mjs` | Qua: 5/6 service theo profile, healthcheck/volume, loopback, restart no, MinIO không có build và có digest; override biến, từ chối ba password rỗng |
+| `docker build --check infra/minio` | Qua, không cảnh báo |
+| Build MinIO `linux/amd64` từ Dockerfile đã sửa | Qua; user minio đọc được LICENSE và archive, SHA-256 archive khớp `be6d0bd3696c3a13a35f02d3a0280b64319c67918b4501c5c3d87f96d000085c` |
+| OCI labels và LICENSE của đúng release | Qua; source repo đúng, release đúng, AGPL-3.0-or-later khớp header upstream |
+| Startup project riêng `scrum298-pr26-review21` | 6 service healthy trong 38,9 giây; dùng image MinIO build local và các image đã cache, không tính download/compile |
+| Đọc/ghi PostgreSQL, Redis, OpenSearch, RabbitMQ, MinIO | Qua; durable queue/persistent message và bucket/object trả đúng dữ liệu |
+| Ollama, HTTP/TCP, DNS nội bộ, sai quyền truy cập | Qua: `/api/tags`, 8 cổng host, service DNS; RabbitMQ/MinIO từ chối truy cập dữ liệu không xác thực |
+| `down/up` giữ volume | Qua: 6 service healthy trong 32,6 giây; hàng/khóa/document/queue-message/object và marker volume Ollama còn nguyên |
+| `down --volumes`, dựng lại | Qua: xóa đúng 6 volume test, 6 service healthy trong 27,4 giây; toàn bộ dữ liệu probe đã mất |
+| Dọn kiểm thử | Đã xóa container/network/volume của project test; không sửa `.env` hoặc dữ liệu stack khác |
+| `node --test .github/scripts/ci.test.mjs` | 22/22 qua; gate CI không đổi |
+| `docker --config .git/anonymous-docker compose --project-directory infra --env-file infra/.env.example pull minio` với config `{}` | Bị chặn: unauthorized, exit 18; anonymous GHCR token HTTP 401 |
+
+Luồng runtime trên dùng override image local một cách tường minh, không đại diện
+cho luồng mặc định tải GHCR. Chưa thể ghi thời gian startup mới có tính download
+hay xác nhận tiêu chí người mới chạy dưới 15 phút. Package owner cần chuyển Public,
+sau đó chạy lại pull ẩn danh và startup từ đúng digest trong Compose. Quyền package
+không nằm trong token Git hiện tại.
+
+Bước kiểm tra source readability đã phát hiện archive được `ADD` với mode 0600;
+đã sửa `COPY --chmod=0644` cho archive và LICENSE, build lại và xác nhận bằng user
+minio. Workflow kiểm tra cả hai kiến trúc để chặn tái phát.
+
+Các kết quả dưới đây là lịch sử nghiệm thu ngày 16/12 (version 2), trước khi chuyển
+sang image dựng sẵn; thời gian 7 phút không dùng làm bằng chứng cho luồng GHCR mới.
 
 | Kiểm tra đã chạy | Kết quả |
 |---|---|
@@ -97,6 +137,7 @@ Các phần cấu hình, hướng dẫn và work-doc được commit riêng, bod
 
 ## Còn mở
 
+- Owner chuyển package `ghcr.io/knowpathai/minio` sang Public, rồi kiểm tra pull ẩn danh, health và thời gian startup gồm tải image; hiện chưa đáp ứng hết mục 1 trong review.
 - Cập nhật Evidence của SCRUM-298 và trạng thái Jira theo quy trình nhóm; không có thay đổi Jira trong lần kiểm thử này.
 - Thời gian thành viên mới tự cài Docker/WSL chưa được đo; số đo hiện tại bắt đầu khi Docker Engine đã sẵn sàng.
 - S03 thực hiện Flyway migration; S10 chọn và tải model Ollama. Bucket/index/queue được tạo cùng module sử dụng.

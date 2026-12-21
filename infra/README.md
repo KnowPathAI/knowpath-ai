@@ -56,6 +56,13 @@ retest it was still private: anonymous token requests returned HTTP 401, so the
 default startup and its download-inclusive timing remain blocked. A package owner
 must change visibility before the team can use this startup without credentials.
 
+The isolated 2026-12-21 runtime regression used an explicitly rebuilt local MinIO
+image and cached service images: all six services became healthy in 38.9 seconds;
+recreation with retained volumes took 32.6 seconds and a fresh volume reset took
+27.4 seconds. These figures exclude image downloads and compilation. Read/write,
+authentication rejection, persistence and reset passed; they do not establish the
+download-inclusive setup time for the published image.
+
 In PowerShell, copy with
 `Copy-Item .env.example .env`. Copy only on first setup to keep your overrides.
 `docker compose up` also starts all five services in the foreground. `--wait`
@@ -146,6 +153,9 @@ cross-compilation. It runs on changes to that Dockerfile or workflow on `main`,
 `workflow_dispatch` becomes available on the default branch. Once merged, remove
 the temporary feature branch trigger. Manual dispatch supports later rebuilds.
 Only the publish job has `packages: write`; the normal CI gate is unchanged.
+The job also pulls its published digest and checks source/license readability,
+the source checksum, OCI labels and HTTP readiness on both architectures using
+its registry login. This does not verify anonymous access.
 
 1. Run the workflow and confirm the published digest in its summary.
 2. A package owner sets [MinIO package visibility](https://github.com/orgs/KnowPathAI/packages/container/minio/settings)
