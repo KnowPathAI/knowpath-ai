@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { FilePreview } from '@/components/shared/file-preview'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
-import { samples, type Entry } from '@/mocks/sources'
+import { folders as initialFolders, root, samples, type Entry } from '@/mocks/sources'
 import { LibraryContext } from './library'
 
 const media: Record<string, { kind: 'image' | 'pdf' | 'video' | 'audio'; mime: string }> = {
@@ -53,6 +53,8 @@ function Processing({ item, update }: { item: Entry; update: (item: Entry) => vo
 }
 
 export function SourceLayout({ children }: { children: ReactNode }) {
+  const [folder, setFolder] = useState(root)
+  const [folders, setFolders] = useState(initialFolders)
   const [items, setItems] = useState(samples)
   const [preview, setPreview] = useState<ReturnType<typeof openPreview>>()
   useEffect(
@@ -86,6 +88,10 @@ export function SourceLayout({ children }: { children: ReactNode }) {
     <LibraryContext.Provider
       value={{
         items,
+        folder,
+        folders,
+        setFolder,
+        createFolder: (path) => setFolders((previous) => [...previous, path]),
         add,
         preview: (item) => setPreview(openPreview(item)),
         remove: setRemove,
@@ -108,7 +114,7 @@ export function SourceLayout({ children }: { children: ReactNode }) {
           <DialogContent
             title={preview.type === 'Wiki' ? 'Wiki preview' : 'Source preview'}
             description={[preview.folder, preview.tag, preview.date].join(' · ')}
-            className="max-w-3xl [&_h3]:break-all"
+            className="max-w-3xl wrap-anywhere [&_h3]:break-all"
           >
             <FilePreview
               key={preview.id}

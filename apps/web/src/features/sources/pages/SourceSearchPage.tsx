@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { BookOpen, Files } from 'lucide-react'
 import { SearchInput } from '@/components/ui/input'
-import { Alert } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/shared/empty-state'
@@ -9,6 +8,7 @@ import { SearchResultItem } from '@/components/shared/search-result-item'
 import { PageHeader } from '@/components/shared/page-header'
 import { wikiPages } from '@/mocks/sources'
 import { matches, useLibrary } from '../library'
+import { SourceLoadError } from '../SourceLoadError'
 import { useLoadState } from '../use-load-state'
 export function SourceSearchPage() {
   const [query, setQuery] = useState('')
@@ -28,12 +28,7 @@ export function SourceSearchPage() {
       {loading ? (
         <Skeleton className="h-28" role="status" aria-label="Searching" />
       ) : error ? (
-        <Alert tone="danger">
-          {error}{' '}
-          <Button variant="outline" size="sm" onClick={onRetry}>
-            Try again
-          </Button>
-        </Alert>
+        <SourceLoadError message={error} onRetry={onRetry} />
       ) : results.length ? (
         <section className="grid min-w-0 grid-cols-1 gap-3">
           <p role="status" className="text-sm text-muted-foreground">

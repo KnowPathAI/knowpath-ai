@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { matches } from './library'
+import { matches, childrenOf } from './library'
 import { samples, wikiPages } from '@/mocks/sources'
 describe('source search', () => {
   it('ignores case and surrounding whitespace', () => {
@@ -14,4 +14,10 @@ describe('source search', () => {
   it('shows the full list for a blank query', () => {
     expect(samples.every((item) => matches(item, '  '))).toBe(true)
   })
+})
+
+it('lists only direct children even when sibling names share a prefix', () => {
+  const paths = ['Root/A', 'Root/AB', 'Root/A/One', 'Root/A/One/Two', 'Root/AB/One']
+  expect(childrenOf(paths, 'Root/A')).toEqual(['Root/A/One'])
+  expect(childrenOf(paths, 'Root/AB/One')).toEqual([])
 })

@@ -13,9 +13,25 @@ export type Entry = {
   uploaded?: boolean
   failOnce?: boolean
 }
-export const folders = ['Course materials', 'Reading list', 'Research']
+export const root = 'My library'
+export const folders = [
+  root + '/Course materials',
+  root + '/Reading list',
+  root + '/Research',
+  root + '/Course materials/Chapter 1',
+]
 export const tags = ['Algorithms', 'Databases', 'Study skills']
 export const samples: Entry[] = [
+  {
+    id: '6',
+    name: 'Study plan.md',
+    folder: root,
+    tag: tags[2],
+    type: 'MD',
+    date: 'Dec 17, 2026',
+    status: 'INDEXED',
+    text: 'Week one: compare search algorithms. Week two: review database indexes and query plans.',
+  },
   {
     id: '1',
     name: 'Binary search.pdf',
@@ -40,7 +56,7 @@ export const samples: Entry[] = [
   {
     id: '3',
     name: 'Query planning.mp4',
-    folder: folders[0],
+    folder: root,
     tag: tags[1],
     type: 'MP4',
     date: 'Dec 14, 2026',
@@ -61,7 +77,7 @@ export const samples: Entry[] = [
   {
     id: '5',
     name: 'Graph traversal.mp3',
-    folder: folders[0],
+    folder: folders[3],
     tag: tags[0],
     type: 'MP3',
     date: 'Dec 10, 2026',

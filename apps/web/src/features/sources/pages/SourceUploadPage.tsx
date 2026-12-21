@@ -9,14 +9,16 @@ import { PageHeader } from '@/components/shared/page-header'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ProcessStatusBadge } from '@/components/shared/process-status-badge'
+import { SourceLoadError } from '../SourceLoadError'
 import { useLoadState } from '../use-load-state'
-import { folders, tags } from '@/mocks/sources'
-import { useLibrary, phases } from '../library'
+import { FolderPicker } from '../FolderPicker'
+import { tags } from '@/mocks/sources'
+import { useLibrary, phases, uploadLimits } from '../library'
 import { SourceFilter } from '../SourceFilter'
 export function SourceUploadPage() {
-  const { items, add, remove, retry, preview } = useLibrary()
+  const { folder, items, add, remove, retry, preview } = useLibrary()
   const [params] = useSearchParams()
-  const [folder, setFolder] = useState(folders[0])
+
   const [tag, setTag] = useState(tags[0])
   const [error, setError] = useState('')
   const { loading, error: loadError, onRetry } = useLoadState()
@@ -33,17 +35,13 @@ export function SourceUploadPage() {
         }
       />
       <div className="flex flex-wrap gap-4">
-        <Field label="Folder">
-          <SourceFilter label="Folder" value={folder} onChange={setFolder} options={folders} />
-        </Field>
+        <FolderPicker />
         <Field label="Tag">
           <SourceFilter label="Tag" value={tag} onChange={setTag} options={tags} />
         </Field>
       </div>
       <FileDropzone
-        accept=".pdf,.md,.txt,.mp3,.mp4,.jpg,.jpeg,.png"
-        maxBytes={50 * 1024 * 1024}
-        maxFiles={10}
+        {...uploadLimits}
         description="Drop PDF, Markdown, TXT, MP3, MP4, JPG or PNG files here."
         disabled={loading || !!loadError}
         onFiles={(files) => {
@@ -61,12 +59,7 @@ export function SourceUploadPage() {
       {loading ? (
         <Skeleton className="h-24" role="status" aria-label="Loading uploads" />
       ) : loadError ? (
-        <Alert tone="danger">
-          {loadError}{' '}
-          <Button variant="outline" onClick={onRetry}>
-            Try again
-          </Button>
-        </Alert>
+        <SourceLoadError message={loadError} onRetry={onRetry} />
       ) : !queue.length ? (
         <EmptyState title="No uploads yet" description="Add files to track processing and open a preview." />
       ) : (
@@ -76,7 +69,7 @@ export function SourceUploadPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 flex-1 basis-40">
                   <p className="text-sm font-medium break-all">{item.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs wrap-anywhere text-muted-foreground">
                     {Math.ceil((item.file?.size ?? 0) / 1024)} KB · {item.folder} · {item.tag}
                   </p>
                 </div>
