@@ -61,3 +61,12 @@ In short:
 - Branch off `dev` and open a PR into `dev` using `.github/PULL_REQUEST_TEMPLATE.md`. `main` only takes merges from `dev`.
 - `dev` and `main` are protected: no direct pushes, every assigned Reviewer approves (GitHub enforces at least 1); PRs into `dev` must be up to date with `dev`.
 - A task moves to In Review only with at least one Reviewer and its Evidence filled in on Jira.
+
+## Working with AI
+
+Most of us write code with an AI agent (Claude Code or Codex). Before your first task:
+
+1. Install Claude Code (or Codex) and open it in the repo root; it reads `CLAUDE.md`, which loads [`AGENTS.md`](AGENTS.md).
+2. Log in to GitHub CLI so the agent can open PRs: `gh auth login`, then `gh auth status`.
+3. Connect the Atlassian connector (Claude Code: `/mcp`, choose Atlassian) with an account that can open `bro73.atlassian.net`, so the agent can write Evidence and move a task to In Review.
+4. Tell the agent which Jira task you work on, then follow [`docs/rules/ai-workflow.md`](docs/rules/ai-workflow.md).
