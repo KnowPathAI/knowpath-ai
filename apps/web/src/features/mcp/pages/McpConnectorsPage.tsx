@@ -18,10 +18,10 @@ import { useMcp } from '../mcp-context'
 function ConnectorRow({ connector }: { connector: McpConnector }) {
   const count = connector.tokens.length
   return (
-    <li>
+    <li className="min-w-0">
       <Link
         to={`/mcp/${connector.id}`}
-        className="flex items-center gap-3 rounded-xl p-3 outline-none transition-colors hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring/40"
+        className="flex min-w-0 items-center gap-3 rounded-xl p-3 outline-none transition-colors hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring/40"
       >
         <BrandLogo name={connector.name} {...connector.logo} />
         <span className="min-w-0 flex-1">
@@ -38,9 +38,9 @@ function ConnectorRow({ connector }: { connector: McpConnector }) {
 function Group({ title, items }: { title: string; items: McpConnector[] }) {
   if (items.length === 0) return null
   return (
-    <section aria-label={title} className="grid gap-1">
+    <section aria-label={title} className="grid min-w-0 grid-cols-1 gap-1">
       <h2 className="text-lg font-semibold">{title}</h2>
-      <ul className="grid gap-1 divide-y divide-border">
+      <ul className="grid grid-cols-1 gap-1 divide-y divide-border">
         {items.map((connector) => (
           <ConnectorRow key={connector.id} connector={connector} />
         ))}
@@ -72,7 +72,7 @@ export function McpConnectorsPage() {
           value={query}
           disabled={demo === 'loading'}
           onChange={(event) => setQuery(event.target.value)}
-          className="min-w-0 flex-1"
+          className="min-w-48 flex-1"
         />
         <RangeTabs value={filter} onChange={setFilter} options={['All', 'Connected']} />
       </div>

@@ -54,10 +54,13 @@ function Stat({ label, value, caption }: { label: string; value: string; caption
   )
 }
 
-function ParametersForm() {
-  const [temperature, setTemperature] = useState('0.2')
-  const [maxTokens, setMaxTokens] = useState('4096')
-  const [topP, setTopP] = useState('1')
+export type ModelParameters = { temperature: string; maxTokens: string; topP: string }
+const defaultParameters: ModelParameters = { temperature: '0.2', maxTokens: '4096', topP: '1' }
+
+function ParametersForm({ stored, onSave }: { stored: ModelParameters; onSave: (value: ModelParameters) => void }) {
+  const [temperature, setTemperature] = useState(stored.temperature)
+  const [maxTokens, setMaxTokens] = useState(stored.maxTokens)
+  const [topP, setTopP] = useState(stored.topP)
   const [saved, setSaved] = useState(false)
   const change = (set: (value: string) => void) => (event: React.ChangeEvent<HTMLInputElement>) => {
     set(event.target.value)
@@ -69,6 +72,7 @@ function ParametersForm() {
         className="grid max-w-sm content-start gap-4"
         onSubmit={(event) => {
           event.preventDefault()
+          onSave({ temperature, maxTokens, topP })
           setSaved(true)
         }}
       >
@@ -99,11 +103,15 @@ function ModelDetail({
   provider,
   isDefault,
   onSetDefault,
+  parameters,
+  onSaveParameters,
 }: {
   model: ModelEntry
   provider?: Provider
   isDefault: boolean
   onSetDefault: () => void
+  parameters: ModelParameters
+  onSaveParameters: (value: ModelParameters) => void
 }) {
   const free = model.price.input === 0 && model.price.output === 0
   return (
@@ -182,7 +190,7 @@ function ModelDetail({
           </p>
         </TabsContent>
         <TabsContent value="parameters" className="pt-4">
-          <ParametersForm />
+          <ParametersForm stored={parameters} onSave={onSaveParameters} />
         </TabsContent>
       </Tabs>
     </section>
@@ -198,6 +206,8 @@ export function ModelsPanel({
   defaultId,
   setDefaultId,
   onEditProvider,
+  parameters,
+  setParameters,
 }: {
   demo: DemoState
   onRetry: () => void
@@ -207,6 +217,8 @@ export function ModelsPanel({
   defaultId: string
   setDefaultId: (id: string) => void
   onEditProvider: (provider: Provider) => void
+  parameters: Record<string, ModelParameters>
+  setParameters: Dispatch<SetStateAction<Record<string, ModelParameters>>>
 }) {
   const [providerId, setProviderId] = useState('all')
   const [query, setQuery] = useState('')
@@ -246,8 +258,8 @@ export function ModelsPanel({
     setModels((all) => all.map((m) => (m.id === id ? { ...m, enabled } : m)))
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[16rem_20rem_minmax(0,1fr)]">
-      <nav aria-label="Providers" className="grid content-start gap-1">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_20rem_minmax(0,1fr)]">
+      <nav aria-label="Providers" className="grid min-w-0 grid-cols-1 content-start gap-1">
         <button
           type="button"
           aria-pressed={providerId === 'all'}
@@ -321,7 +333,7 @@ export function ModelsPanel({
         {shown.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">No model matches your search.</p>
         ) : (
-          <ul className="grid gap-1">
+          <ul className="grid grid-cols-1 gap-1">
             {shown.map((m) => {
               const provider = providers.find((p) => p.id === m.providerId)
               return (
@@ -369,6 +381,8 @@ export function ModelsPanel({
         provider={providers.find((p) => p.id === selected.providerId)}
         isDefault={selected.id === defaultId}
         onSetDefault={() => setDefaultId(selected.id)}
+        parameters={parameters[selected.id] ?? defaultParameters}
+        onSaveParameters={(value) => setParameters((all) => ({ ...all, [selected.id]: value }))}
       />
     </div>
   )
