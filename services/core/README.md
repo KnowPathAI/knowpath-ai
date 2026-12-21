@@ -33,7 +33,8 @@ under `modules/`, never folded into another domain's package or into `common/`.
 Requires Java 21 (the Maven wrapper downloads Maven itself).
 
 ```bash
-./mvnw test              # compile + run tests, no database needed
+./mvnw test              # unit tests, no database needed
+./mvnw verify            # includes PostgreSQL migration tests via Testcontainers, requires Docker
 ./mvnw spring-boot:run   # starts on :8080, needs PostgreSQL
 ```
 
@@ -43,5 +44,9 @@ Start PostgreSQL with [infra/README.md](../../infra/README.md). If database, por
 credentials change, export matching `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` in
 the shell running core; `infra/.env` is loaded only by Compose.
 Leave `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` empty in dev: a key pair is generated at startup.
+
+Flyway applies [versioned migrations](src/main/resources/db/migration/) at startup.
+The [database guide](../../docs/db/design.md) covers the schema and optional local seed.
+The seed is separate from Flyway and creates a suspended demo admin with no login credentials.
 
 Once running: `/actuator/health`, `/swagger-ui/index.html`, `/.well-known/jwks.json`.

@@ -66,6 +66,10 @@ above; PostgreSQL defaults match core's configuration.
 
 ## Contributing
 
+CI checks formatting, lint, tests, builds and committed secrets. The required
+`up-to-date` check passes only when all applicable CI jobs succeed. See the
+[CI guide](docs/ci.md) for checks, triggers and local verification commands.
+
 Read [`docs/rules/working-rules.md`](docs/rules/working-rules.md) before your first task. Team docs are in Vietnamese;
 READMEs and code are in English.
 
