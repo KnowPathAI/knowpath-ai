@@ -1,0 +1,483 @@
+import type { ProcessStatus } from '@/components/shared/process-status-badge'
+
+// Mock data for SCRUM-308: cited chat, MCP tokens and the admin portal.
+
+// ---------------------------------------------------------------- chat
+export type DocChunk = { id: string; page: number; text: string }
+export type QaDocument = { id: string; name: string; chunks: DocChunk[] }
+
+export const workspaceDocumentCount = 14
+
+export const qaDocuments: QaDocument[] = [
+  {
+    id: 'd1',
+    name: 'textbook-ch4-regularization.pdf',
+    chunks: [
+      {
+        id: 'd1-c1',
+        page: 11,
+        text: 'Regularization adds a penalty or a constraint so that a flexible model cannot memorize the training set. Weight decay, early stopping and dropout are the three techniques used most often.',
+      },
+      {
+        id: 'd1-c2',
+        page: 12,
+        text: 'Dropout randomly sets a fraction of hidden units to zero at each update, which prevents co-adaptation of feature detectors.',
+      },
+      {
+        id: 'd1-c3',
+        page: 13,
+        text: 'At test time, all units are retained and their outgoing weights are scaled by the keep probability.',
+      },
+      {
+        id: 'd1-c4',
+        page: 14,
+        text: 'A typical keep probability is 0.5 for hidden layers and 0.8 to 0.9 for the input layer. Very small networks rarely benefit from dropout.',
+      },
+    ],
+  },
+  {
+    id: 'd2',
+    name: 'lecture-03-generalization.pdf',
+    chunks: [
+      {
+        id: 'd2-c1',
+        page: 26,
+        text: 'The gap between training error and validation error is the visible symptom of overfitting.',
+      },
+      {
+        id: 'd2-c2',
+        page: 27,
+        text: 'Dropout can be seen as training an ensemble of exponentially many thinned networks that share weights.',
+      },
+      {
+        id: 'd2-c3',
+        page: 28,
+        text: 'L1 regularization drives many weights exactly to zero and so performs feature selection; L2 shrinks all weights smoothly.',
+      },
+    ],
+  },
+  {
+    id: 'd3',
+    name: 'notes-overfitting.md',
+    chunks: [
+      {
+        id: 'd3-c1',
+        page: 1,
+        text: 'Checklist when a model overfits: get more data, simplify the model, add regularization, stop earlier, augment the data.',
+      },
+      {
+        id: 'd3-c2',
+        page: 2,
+        text: 'L2 is the default choice. Use L1 when you expect only a few features to matter and want a sparse model.',
+      },
+    ],
+  },
+]
+
+export type QaStep = { kind: 'search' | 'read'; text: string }
+export type QaBlock = { text: string; cites: number[] }
+export type QaCitation = { n: number; docId: string; chunkId: string }
+export type QaAnswer = { steps: QaStep[]; blocks: QaBlock[]; citations: QaCitation[] }
+
+export type QaTurn =
+  | { id: string; role: 'user'; text: string }
+  | { id: string; role: 'assistant'; status: 'done'; answer: QaAnswer }
+  | { id: string; role: 'assistant'; status: 'error'; question: string }
+
+export const dropoutAnswer: QaAnswer = {
+  steps: [
+    { kind: 'search', text: 'Searched “dropout overfitting” in 14 documents' },
+    { kind: 'read', text: 'Read textbook-ch4-regularization.pdf, p.12–13' },
+    { kind: 'search', text: 'Searched “dropout ensemble inference”' },
+    { kind: 'read', text: 'Read lecture-03-generalization.pdf, p.27' },
+  ],
+  blocks: [
+    {
+      text: 'Dropout tắt ngẫu nhiên một phần nơ-ron trong mỗi bước huấn luyện, nên mạng không thể dựa vào một nơ-ron cụ thể. Điều này buộc các nơ-ron học đặc trưng hữu ích độc lập với nhau.',
+      cites: [1],
+    },
+    {
+      text: 'Khi suy luận, toàn bộ nơ-ron được bật lại và trọng số được co theo tỉ lệ giữ. Kết quả giống một tập hợp rất nhiều mạng con, vì vậy phương sai giảm.',
+      cites: [2, 3],
+    },
+  ],
+  citations: [
+    { n: 1, docId: 'd1', chunkId: 'd1-c2' },
+    { n: 2, docId: 'd1', chunkId: 'd1-c3' },
+    { n: 3, docId: 'd2', chunkId: 'd2-c2' },
+  ],
+}
+
+export const comparisonAnswer: QaAnswer = {
+  steps: [
+    { kind: 'search', text: 'Searched “L1 L2 regularization” in 14 documents' },
+    { kind: 'read', text: 'Read lecture-03-generalization.pdf, p.28' },
+    { kind: 'read', text: 'Read notes-overfitting.md, p.2' },
+  ],
+  blocks: [
+    {
+      text: 'L1 đẩy nhiều trọng số về đúng bằng 0 nên chọn đặc trưng một cách tự nhiên, còn L2 co đều mọi trọng số một cách mượt.',
+      cites: [1],
+    },
+    {
+      text: 'Ghi chú của bạn khuyên dùng L2 làm mặc định, và chỉ dùng L1 khi bạn nghĩ chỉ vài đặc trưng thật sự quan trọng.',
+      cites: [2],
+    },
+  ],
+  citations: [
+    { n: 1, docId: 'd2', chunkId: 'd2-c3' },
+    { n: 2, docId: 'd3', chunkId: 'd3-c2' },
+  ],
+}
+
+export const seedTurns: QaTurn[] = [
+  { id: 't1', role: 'user', text: 'Dropout giúp giảm overfitting bằng cách nào?' },
+  { id: 't2', role: 'assistant', status: 'done', answer: dropoutAnswer },
+]
+
+export type QaChat = { id: string; title: string }
+export type QaChatFolder = { name: string; color: string; chats: QaChat[] }
+
+export const qaChatFolders: QaChatFolder[] = [
+  {
+    name: 'Machine Learning',
+    color: 'var(--type-concept)',
+    chats: [
+      { id: 'c1', title: 'Dropout giúp giảm overfitting thế nào?' },
+      { id: 'c2', title: 'So sánh L1 và L2' },
+    ],
+  },
+  {
+    name: 'Exam prep',
+    color: 'var(--type-source)',
+    chats: [
+      { id: 'c3', title: 'Learning rate nên chọn ra sao?' },
+      { id: 'c4', title: 'Cross-validation k-fold là gì?' },
+    ],
+  },
+]
+
+export const suggestedQuestions = [
+  'So sánh L1 và L2 regularization',
+  'Khi nào nên dùng early stopping?',
+  'Tóm tắt các cách giảm overfitting',
+]
+
+export const wikiFolders = ['Machine Learning', 'Exam prep', 'Inbox']
+
+// ----------------------------------------------------------------- MCP
+export type McpScope = 'read' | 'read-write'
+export type McpToken = { id: string; name: string; scope: McpScope; preview: string; lastUsed: string; expires: string }
+
+export const MCP_ENDPOINT = 'https://app.knowpath.example/mcp/ws-ml-course'
+
+export const mcpTools: Array<{ name: string; description: string; write: boolean }> = [
+  { name: 'search_wiki', description: 'Search wiki pages and sources', write: false },
+  { name: 'read_page', description: 'Read one wiki page', write: false },
+  { name: 'ask', description: 'Ask a cited question', write: false },
+  { name: 'add_source', description: 'Add a document or link as a source', write: true },
+  { name: 'write_page', description: 'Create or edit a wiki page (saved as a revision)', write: true },
+  { name: 'create_quiz', description: 'Create a quiz from wiki pages', write: true },
+]
+
+export const mcpTokens: McpToken[] = [
+  {
+    id: 'tk1',
+    name: 'Claude Desktop (laptop)',
+    scope: 'read-write',
+    preview: 'kpa_mcp_live_••••8f2c',
+    lastUsed: '2 hours ago',
+    expires: 'Expires in 62 days',
+  },
+  {
+    id: 'tk2',
+    name: 'Cursor',
+    scope: 'read',
+    preview: 'kpa_mcp_live_••••31ab',
+    lastUsed: 'Yesterday',
+    expires: 'Expires in 12 days',
+  },
+  {
+    id: 'tk3',
+    name: 'Study group bot',
+    scope: 'read',
+    preview: 'kpa_mcp_live_••••c9d0',
+    lastUsed: 'Never used',
+    expires: 'Never expires',
+  },
+]
+
+export const expiryOptions = [
+  { value: '30', label: '30 days' },
+  { value: '90', label: '90 days' },
+  { value: 'never', label: 'Never' },
+]
+
+// --------------------------------------------------------------- admin
+export type Provider = {
+  id: string
+  name: string
+  kind: 'Local' | 'Hosted' | 'Mock'
+  baseUrl: string
+  model: string
+  keyHint: string
+  enabled: boolean
+}
+
+// The array order is the fallback order: the first enabled provider answers, the next one takes over on failure.
+export const providers: Provider[] = [
+  {
+    id: 'ollama',
+    name: 'Ollama',
+    kind: 'Local',
+    baseUrl: 'http://ollama:11434',
+    model: 'qwen3:8b',
+    keyHint: 'No key needed',
+    enabled: true,
+  },
+  {
+    id: 'bedrock',
+    name: 'Amazon Bedrock',
+    kind: 'Hosted',
+    baseUrl: 'https://bedrock-runtime.ap-southeast-1.amazonaws.com',
+    model: 'claude-sonnet-5-5',
+    keyHint: 'AKIA••••••••Q7TA',
+    enabled: true,
+  },
+  {
+    id: 'openrouter',
+    name: 'OpenRouter (free models)',
+    kind: 'Hosted',
+    baseUrl: 'https://openrouter.ai/api/v1',
+    model: 'meta-llama/llama-3.3-70b:free',
+    keyHint: 'sk-or-••••••••5e1d',
+    enabled: false,
+  },
+  {
+    id: 'mock',
+    name: 'Mock',
+    kind: 'Mock',
+    baseUrl: 'offline',
+    model: 'fixed-answers',
+    keyHint: 'No key needed',
+    enabled: false,
+  },
+]
+
+export type QuotaRow = { id: string; name: string; detail: string; used: number; limit: number | null }
+
+export const workspaceQuotas: QuotaRow[] = [
+  { id: 'w1', name: 'ML course 2026', detail: '24 members', used: 1_820_000, limit: 2_000_000 },
+  { id: 'w2', name: 'Thesis reading group', detail: '6 members', used: 420_000, limit: 1_000_000 },
+  { id: 'w3', name: 'Personal: minh', detail: '1 member', used: 1_050_000, limit: 1_000_000 },
+]
+
+export const userQuotas: QuotaRow[] = [
+  { id: 'u1', name: 'Lê Thu Hà', detail: 'ha.le@student.example', used: 310_000, limit: 500_000 },
+  { id: 'u2', name: 'Phạm Quốc Bảo', detail: 'bao.pham@student.example', used: 96_000, limit: 500_000 },
+  { id: 'u3', name: 'Võ Mai Anh', detail: 'anh.vo@student.example', used: 0, limit: null },
+]
+
+export type AdminUser = {
+  id: string
+  name: string
+  email: string
+  role: 'Learner' | 'Admin'
+  status: 'active' | 'suspended'
+  lastActive: string
+}
+
+export const adminUsers: AdminUser[] = [
+  {
+    id: 'a1',
+    name: 'Từ Phúc Nguyên',
+    email: 'nguyen@team.example',
+    role: 'Admin',
+    status: 'active',
+    lastActive: 'Today',
+  },
+  {
+    id: 'a2',
+    name: 'Lê Thu Hà',
+    email: 'ha.le@student.example',
+    role: 'Learner',
+    status: 'active',
+    lastActive: 'Today',
+  },
+  {
+    id: 'a3',
+    name: 'Phạm Quốc Bảo',
+    email: 'bao.pham@student.example',
+    role: 'Learner',
+    status: 'active',
+    lastActive: 'Yesterday',
+  },
+  {
+    id: 'a4',
+    name: 'Võ Mai Anh',
+    email: 'anh.vo@student.example',
+    role: 'Learner',
+    status: 'suspended',
+    lastActive: '12 days ago',
+  },
+  {
+    id: 'a5',
+    name: 'Đặng Gia Huy',
+    email: 'huy.dang@student.example',
+    role: 'Learner',
+    status: 'active',
+    lastActive: '3 days ago',
+  },
+  {
+    id: 'a6',
+    name: 'Ngô Bích Ngọc',
+    email: 'ngoc.ngo@student.example',
+    role: 'Learner',
+    status: 'active',
+    lastActive: 'Today',
+  },
+  {
+    id: 'a7',
+    name: 'Trần Minh Khang',
+    email: 'khang.tran@student.example',
+    role: 'Learner',
+    status: 'active',
+    lastActive: '5 days ago',
+  },
+  {
+    id: 'a8',
+    name: 'Hồ Thanh Tâm',
+    email: 'tam.ho@student.example',
+    role: 'Learner',
+    status: 'suspended',
+    lastActive: '30 days ago',
+  },
+  {
+    id: 'a9',
+    name: 'Bùi Anh Tuấn',
+    email: 'tuan.bui@student.example',
+    role: 'Learner',
+    status: 'active',
+    lastActive: 'Today',
+  },
+  {
+    id: 'a10',
+    name: 'Đinh Hải Yến',
+    email: 'yen.dinh@student.example',
+    role: 'Learner',
+    status: 'active',
+    lastActive: 'Yesterday',
+  },
+  {
+    id: 'a11',
+    name: 'Lý Gia Bảo',
+    email: 'bao.ly@student.example',
+    role: 'Learner',
+    status: 'active',
+    lastActive: '2 days ago',
+  },
+  {
+    id: 'a12',
+    name: 'Mai Khánh Linh',
+    email: 'linh.mai@student.example',
+    role: 'Admin',
+    status: 'active',
+    lastActive: 'Today',
+  },
+]
+
+// ---------------------------------------------------------- monitoring
+export type MonitorRange = '24h' | '7d' | '30d'
+export const monitorRanges: MonitorRange[] = ['24h', '7d', '30d']
+
+const series = (labels: string[], base: number, wobble: number) =>
+  labels.map((label, i) => ({ label, value: Math.round(base + Math.sin(i * 1.3) * wobble + ((i * 29) % 13)) }))
+
+const labelsFor = (range: MonitorRange) =>
+  range === '24h'
+    ? Array.from({ length: 12 }, (_, i) => `${String(i * 2).padStart(2, '0')}:00`)
+    : Array.from({ length: range === '7d' ? 7 : 30 }, (_, i) => `${i + 1}/12`)
+
+export function monitoringFor(range: MonitorRange) {
+  const factor = range === '24h' ? 1 : range === '7d' ? 6 : 24
+  const labels = labelsFor(range)
+  return {
+    kpis: [
+      {
+        label: 'Questions',
+        value: (312 * factor).toLocaleString(),
+        delta: 8,
+        series: series(labels, 40, 12).map((p) => p.value),
+      },
+      { label: 'Latency p95', value: '2.4 s', delta: -5, series: series(labels, 26, 6).map((p) => p.value) },
+      {
+        label: 'Tokens',
+        value: `${(0.84 * factor).toFixed(1)} M`,
+        delta: 12,
+        series: series(labels, 60, 15).map((p) => p.value),
+      },
+      {
+        label: 'LLM cost',
+        value: `$${(3.2 * factor).toFixed(0)}`,
+        delta: 4,
+        series: series(labels, 30, 8).map((p) => p.value),
+      },
+    ],
+    latency: series(labels, 120, 40),
+    tokens: series(labels, 200, 60),
+  }
+}
+
+export type ServiceHealth = { name: string; status: 'healthy' | 'degraded' | 'down'; detail: string }
+export const services: ServiceHealth[] = [
+  { name: 'Core API', status: 'healthy', detail: '41 ms median' },
+  { name: 'AI service', status: 'healthy', detail: '1.2 s median' },
+  { name: 'PostgreSQL', status: 'healthy', detail: '12 connections' },
+  { name: 'OpenSearch', status: 'degraded', detail: 'Yellow cluster, 1 replica unassigned' },
+  { name: 'RabbitMQ', status: 'healthy', detail: '3 messages waiting' },
+  { name: 'Ollama', status: 'down', detail: 'No response for 4 min' },
+]
+
+export type BackgroundJob = {
+  id: string
+  type: string
+  target: string
+  status: ProcessStatus
+  started: string
+  duration: string
+}
+export const backgroundJobs: BackgroundJob[] = [
+  {
+    id: 'j1',
+    type: 'Parse document',
+    target: 'lecture-05-optimizers.pdf',
+    status: 'running',
+    started: '2 min ago',
+    duration: '—',
+  },
+  { id: 'j2', type: 'Embed chunks', target: 'textbook-ch6-cnn.pdf', status: 'queued', started: '—', duration: '—' },
+  { id: 'j3', type: 'Wiki lint', target: 'ML course 2026', status: 'completed', started: '1 h ago', duration: '48 s' },
+  {
+    id: 'j4',
+    type: 'Parse document',
+    target: 'scan-handwritten.jpg',
+    status: 'failed',
+    started: '3 h ago',
+    duration: '12 s',
+  },
+  {
+    id: 'j5',
+    type: 'Generate slides',
+    target: 'Regularization overview',
+    status: 'completed',
+    started: '5 h ago',
+    duration: '2 min',
+  },
+]
+
+export type EvalResult = { name: string; value: number; target: number; unit: string }
+export const evalResults: EvalResult[] = [
+  { name: 'Top-5 retrieval accuracy', value: 82, target: 80, unit: '%' },
+  { name: 'Citation correctness', value: 83, target: 85, unit: '%' },
+  { name: 'Wiki inconsistency detection', value: 74, target: 70, unit: '%' },
+]
