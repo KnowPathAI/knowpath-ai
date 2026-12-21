@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
-import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,7 +27,7 @@ export function ProvidersPanel({
   setItems: Dispatch<SetStateAction<Provider[]>>
 }) {
   const [checks, setChecks] = useState<Record<string, Check>>({})
-  const [editing, setEditing] = useState<Provider | 'new'>()
+  const [editing, setEditing] = useState<Provider>()
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   useEffect(() => {
     const pending = timers.current
@@ -55,11 +55,6 @@ export function ProvidersPanel({
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-start justify-end gap-3">
-        <Button onClick={() => setEditing('new')}>
-          <Icon icon={Plus} /> Add provider
-        </Button>
-      </div>
       {demo === 'loading' ? (
         <div role="status" aria-label="Loading providers" className="grid gap-3">
           <Skeleton className="h-24" />
@@ -73,11 +68,7 @@ export function ProvidersPanel({
           </Button>
         </Alert>
       ) : rows.length === 0 ? (
-        <EmptyState
-          title="No providers configured"
-          description="Without a provider, no question can be answered. Add one to get started."
-          action={<Button onClick={() => setEditing('new')}>Add provider</Button>}
-        />
+        <EmptyState title="No providers configured" description="Without a provider, no question can be answered." />
       ) : (
         <ol aria-label="Providers in fallback order" className="grid gap-3">
           {rows.map((provider, index) => {
@@ -151,7 +142,7 @@ export function ProvidersPanel({
       )}
       {editing && (
         <ProviderDialog
-          provider={editing === 'new' ? undefined : editing}
+          provider={editing}
           onOpenChange={(open) => !open && setEditing(undefined)}
           onSave={(saved) => {
             setItems((all) =>

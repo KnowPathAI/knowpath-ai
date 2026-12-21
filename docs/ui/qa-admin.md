@@ -49,7 +49,7 @@ Menu bên trái có ba mục. Trang đầu có ba tab.
 **Models and quota (`/admin`)**:
 
 - Models (bố cục ba cột): cột trái là provider có logo và số model đang bật, bánh răng mở cài đặt provider; cột giữa là danh sách model có công tắc, tìm kiếm; cột phải là chi tiết model (Overview: ID, provider, context, giá, tính năng, tool của provider; Parameters: temperature, max tokens, top P). "Set as default" đổi model mặc định. Nút "Add custom model" ở đầu trang mở hộp thoại ba chế độ (Create Manually, Import JSON, Import OpenRouter); chế độ tay có các tab Authentication, Pricing, Capabilities, Request Options và nút "Test & Save".
-- API keys: các provider theo thứ tự fallback (provider bật đầu tiên là Primary). Mũi tên đổi thứ tự, công tắc bật tắt, "Test connection" (Ollama cố ý báo lỗi), "Edit" mở hộp thoại, "Add provider" thêm mới.
+- API keys: các provider theo thứ tự fallback (provider bật đầu tiên là Primary). Mũi tên đổi thứ tự, công tắc bật tắt, "Test connection" (Ollama cố ý báo lỗi), "Edit" mở hộp thoại.
 - Quota: mức dùng token theo workspace và theo học viên bằng `UsageMeter`; "Edit limit" đổi hạn mức, để trống là không giới hạn.
 
 **Users (`/admin/users`)**: tìm theo tên hoặc email, lọc theo trạng thái, phân trang 5 người mỗi trang, Suspend hoặc Restore, Delete có hộp thoại xác nhận.
