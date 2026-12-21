@@ -39,6 +39,41 @@ test('protects the hook itself and the agent settings so the agent cannot switch
   assert.equal(isProtectedFile('.claude/skills/review-task/SKILL.md'), false)
 })
 
+test('protects the hook files and .env when the path has . or .. segments or backslashes', () => {
+  const paths = [
+    '.claude/./settings.json',
+    './.claude/settings.json',
+    '.claude/settings.json/.',
+    'scripts/./claude-hooks.mjs',
+    'a/../.claude/settings.json',
+    'scripts/x/../claude-hooks.mjs',
+    '/repo/./scripts/claude-hooks.mjs',
+    '/repo/sub/../.claude/settings.local.json',
+    'C:\\repo\\.claude\\.\\settings.json',
+    '.claude\\..\\.claude\\settings.json',
+    'infra/./.env',
+    'infra/x/../.env.production',
+    'keys/./server.pem',
+  ]
+  for (const path of paths) {
+    assert.equal(isProtectedFile(path), true, path)
+    assert.match(checkGuard({ tool_input: { file_path: path } }) ?? '', /^Blocked/, path)
+  }
+  for (const path of ['.claude/./skills/review-task/SKILL.md', 'scripts/./claude-hooks.test.mjs', 'a/../docs/README.md', 'infra/./.env.example']) {
+    assert.equal(isProtectedFile(path), false, path)
+    assert.equal(checkGuard({ tool_input: { file_path: path } }), null, path)
+  }
+})
+
+test('guard command exits 2 on a path with . segments and 0 on a normal file', () => {
+  const run = file_path =>
+    spawnSync('node', [script, 'guard'], { input: JSON.stringify({ tool_name: 'Edit', tool_input: { file_path } }), encoding: 'utf8' })
+  assert.equal(run('.claude/./settings.json').status, 2)
+  assert.equal(run('scripts/./claude-hooks.mjs').status, 2)
+  assert.equal(run('a/../.claude/settings.json').status, 2)
+  assert.equal(run('docs/./README.md').status, 0)
+})
+
 test('guard command exits 2 when the hook input is not valid JSON', () => {
   const result = spawnSync('node', [script, 'guard'], { input: '{not json', encoding: 'utf8' })
   assert.equal(result.status, 2)

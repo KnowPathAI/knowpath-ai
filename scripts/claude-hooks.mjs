@@ -3,7 +3,7 @@
 // It reads the hook JSON from stdin. Exit 2 sends stderr back to the agent, 0 lets the call through.
 // It only sees file-edit tools; it cannot catch a shell command that overwrites a file.
 import { readFileSync } from 'node:fs'
-import { basename, resolve } from 'node:path'
+import { basename, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // File names are matched case-insensitively: Windows treats `.ENV` and `.env` as the same file.
@@ -12,8 +12,14 @@ const ALLOWED_NAMES = [/^\.env\.example$/i]
 // The hook and its wiring. If the agent could edit these it could switch the hook off.
 const HOOK_FILES = [/(^|\/)\.claude\/settings(\.local)?\.json$/i, /(^|\/)scripts\/claude-hooks\.mjs$/i]
 
+// Backslashes become slashes, then `.` and `..` segments are resolved, so `.claude/./settings.json` and
+// `a/../.claude/settings.json` are checked as `.claude/settings.json`.
+function normalizePath(filePath) {
+  return posix.normalize(filePath.replaceAll('\\', '/'))
+}
+
 export function isProtectedFile(filePath) {
-  const normalized = filePath.replaceAll('\\', '/')
+  const normalized = normalizePath(filePath)
   if (HOOK_FILES.some(re => re.test(normalized))) return true
   const name = basename(normalized)
   if (ALLOWED_NAMES.some(re => re.test(name))) return false
@@ -25,8 +31,9 @@ export function checkGuard(input) {
   const toolInput = input.tool_input ?? {}
   const filePath = toolInput.file_path ?? toolInput.notebook_path ?? ''
   if (!filePath || !isProtectedFile(filePath)) return null
-  const name = basename(filePath.replaceAll('\\', '/'))
-  if (HOOK_FILES.some(re => re.test(filePath.replaceAll('\\', '/')))) {
+  const normalized = normalizePath(filePath)
+  const name = basename(normalized)
+  if (HOOK_FILES.some(re => re.test(normalized))) {
     return `Blocked: ${name} configures this guard. Ask the developer to change it by hand.`
   }
   return `Blocked: ${name} may hold secrets. Edit .env.example (placeholders only) and let the developer fill .env by hand.`
