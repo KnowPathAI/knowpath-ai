@@ -19,8 +19,8 @@ RUN apk add --no-cache ca-certificates curl \
     && addgroup -S minio && adduser -S -G minio minio \
     && mkdir /data && chown minio:minio /data
 COPY --from=build /out/minio /usr/local/bin/minio
-COPY --from=build /src/LICENSE /usr/share/licenses/minio/LICENSE
-COPY --from=build /tmp/minio.tar.gz /usr/share/minio/minio-source.tar.gz
+COPY --from=build --chmod=0644 /src/LICENSE /usr/share/licenses/minio/LICENSE
+COPY --from=build --chmod=0644 /tmp/minio.tar.gz /usr/share/minio/minio-source.tar.gz
 USER minio
 EXPOSE 9000 9001
 ENTRYPOINT ["minio"]
