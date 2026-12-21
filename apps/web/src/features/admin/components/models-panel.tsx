@@ -44,15 +44,13 @@ const money = (value: number) => `$${value}`
 
 function Chip({ icon, label, tone }: { icon: LucideIcon; label: string; tone: 'info' | 'success' }) {
   return (
-    <span className="flex items-center gap-2 text-sm">
-      <span
-        className={cn(
-          'flex size-7 items-center justify-center rounded-lg',
-          tone === 'info' ? 'bg-primary-soft text-primary' : 'bg-success-soft text-success',
-        )}
-      >
-        <Icon icon={icon} />
-      </span>
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
+        tone === 'info' ? 'bg-primary-soft text-primary' : 'bg-success-soft text-success',
+      )}
+    >
+      <Icon icon={icon} />
       {label}
     </span>
   )
@@ -74,11 +72,11 @@ function ModelDetail({
     ['Model ID', model.id],
     ['Provider', provider?.name ?? model.providerId],
     ['Context length', model.context],
-    ['Release date', model.releaseDate],
+    ['Released', model.releaseDate],
     ['Knowledge cutoff', model.cutoff],
     [
       'Pricing / 1M tokens',
-      <span key="p" className="flex flex-wrap gap-x-4 gap-y-1">
+      <span key="p" className="flex flex-wrap gap-x-5 gap-y-0.5">
         <span>Input {money(model.price.input)}</span>
         <span>Output {money(model.price.output)}</span>
         <span>Cache write {money(model.price.cacheWrite)}</span>
@@ -107,33 +105,28 @@ function ModelDetail({
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="parameters">Parameters</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview" className="grid gap-5 pt-5">
+        <TabsContent value="overview" className="grid gap-4 pt-4">
           <p className="text-sm text-muted-foreground">{model.description}</p>
-          <dl className="grid gap-4 text-sm sm:grid-cols-[10rem_1fr]">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
             {rows.map(([label, value]) => (
-              <div key={label} className="contents">
-                <dt className="text-muted-foreground">{label}</dt>
+              <div key={label} className={label.startsWith('Pricing') ? 'col-span-full' : undefined}>
+                <dt className="text-xs text-muted-foreground">{label}</dt>
                 <dd className="font-medium break-words">{value}</dd>
               </div>
             ))}
-            <dt className="text-muted-foreground">Features</dt>
-            <dd className="flex flex-wrap gap-x-6 gap-y-3">
-              {model.features.length === 0 && <span className="text-muted-foreground">None</span>}
+          </dl>
+          <div className="grid gap-2">
+            <p className="text-xs text-muted-foreground">Features</p>
+            <div className="flex flex-wrap gap-1.5">
+              {model.features.length === 0 && <span className="text-sm text-muted-foreground">None</span>}
               {model.features.map((key) => (
                 <Chip key={key} icon={FEATURES[key].icon} label={FEATURES[key].label} tone="info" />
               ))}
-            </dd>
-            {model.tools.length > 0 && (
-              <>
-                <dt className="text-muted-foreground">Provider tools</dt>
-                <dd className="flex flex-wrap gap-x-6 gap-y-3">
-                  {model.tools.map((tool) => (
-                    <Chip key={tool} icon={TOOL_ICONS[tool] ?? Terminal} label={tool} tone="success" />
-                  ))}
-                </dd>
-              </>
-            )}
-          </dl>
+              {model.tools.map((tool) => (
+                <Chip key={tool} icon={TOOL_ICONS[tool] ?? Terminal} label={tool} tone="success" />
+              ))}
+            </div>
+          </div>
         </TabsContent>
         <TabsContent value="parameters" className="pt-5">
           <form
