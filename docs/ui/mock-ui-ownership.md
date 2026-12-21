@@ -5,11 +5,12 @@
 | Task             | [KPA S13a-e: mock UI] SCRUM-307, SCRUM-308, SCRUM-309, SCRUM-310, SCRUM-311 |
 | Người làm docs   | Từ Phúc Nguyên                                                              |
 | Người review     | Hải Đăng                                                                    |
-| Version hiện tại | 1                                                                           |
+| Version hiện tại | 2                                                                           |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                     |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------- |
 | 1       | 2026-12-16 | Từ Phúc Nguyên | Bản đầu: mỗi người một thư mục, một file route, các trang trống ghi sẵn việc |
+| 2       | 2026-12-21 | Phạm Đăng Khoa | Đồng bộ route, reviewer và phạm vi Study Space theo review SCRUM-310 |
 
 Khung `apps/web` đã chia sẵn để năm người làm song song mà không sửa chung file. Luật giao diện chung nằm ở [design-system.md](design-system.md). Hạn cả năm task: 2026-12-18; cả năm bị chặn bởi SCRUM-299 (khung UI chung).
 
@@ -33,7 +34,7 @@ Khung `apps/web` đã chia sẵn để năm người làm song song mà không s
 | Minh   | SCRUM-307 Thư viện nguồn                                     | `/sources`, `/sources/upload`, `/sources/search`                                                  | `features/sources/`                                                               | `SourceLibraryPage`, `SourceUploadPage`, `SourceSearchPage`                                                        |
 | Nguyên | SCRUM-308 Chat citation, MCP, Admin                          | `/qa`, `/mcp`, `/admin`, `/admin/monitoring`                                                      | `features/qa/`, `features/mcp/`, `features/admin/`                                | `QaPage` (đã có), `McpTokensPage`, `ProvidersPage`, `MonitoringPage`                                               |
 | Đăng   | SCRUM-309 Wiki editor, Graph, lint                           | `/wiki`, `/wiki/edit`, `/wiki/revisions`, `/wiki/lint`, `/graph`                                  | `features/wiki/`, `features/graph/`                                               | `WikiPage` (đọc, đã có), `WikiEditorPage`, `WikiRevisionsPage`, `LintReportPage`, `GraphPage` (trống)              |
-| Khoa   | SCRUM-310 Study Space                                        | `/study`, `/study/roadmap`, `/study/quiz`, `/study/flashcards`, `/study/feynman`, `/study/memory` | `features/study/`                                                                 | `ProgressPage`, `RoadmapPage`, `QuizPage`, `FlashcardsPage`, `FeynmanPage`, `MemoryPage`                           |
+| Khoa   | SCRUM-310 Study Space                                        | `/study`, `/study/paths`, `/study/paths/new`, `/study/paths/:pathId/learn` | `features/study/`                                                                 | Home, Paths, PathCreate, Learn; Cards/Quiz/Explain phase; Memory hoãn theo review 2026-12-21                           |
 | Tuấn   | SCRUM-311 Đăng nhập, Workspace, Wiki công khai, Slide, Video | `/login`, `/register`, `/workspace`, `/studio`, `/studio/video`, `/public/:slug`                  | `features/auth/`, `features/account/`, `features/generation/`, `features/public/` | `LoginPage`, `RegisterPage` (đã có, thêm OTP), `WorkspaceMembersPage`, `SlidesPage`, `VideoPage`, `PublicWikiPage` |
 
 Study (Khoa) và Studio (Tuấn) là hai route và hai thư mục khác nhau nên hai người không chạm vào cùng một file. Mỗi trang trống liệt kê màn hình cần làm và component có sẵn nên dùng.
@@ -45,7 +46,7 @@ Study (Khoa) và Studio (Tuấn) là hai route và hai thư mục khác nhau nê
 | Minh   | `docs/ui/source-library.md`     | Hải Đăng                 |
 | Nguyên | `docs/ui/qa-admin.md`           | Hải Đăng                 |
 | Đăng   | `docs/ui/wiki-graph.md`         | Nguyên                   |
-| Khoa   | `docs/ui/study-space.md`        | Hồng Minh Dương          |
+| Khoa   | `docs/ui/study-space.md`        | Hải Đăng, Từ Phúc Nguyên          |
 | Tuấn   | `docs/ui/account-generation.md` | Hải Đăng                 |
 
 ## 4. Component còn thiếu theo người
@@ -67,7 +68,7 @@ Các phần đặc thù còn cần làm trong feature tương ứng:
 | Minh   | Ghép thư viện nguồn, upload và preview với dữ liệu thật; renderer đặc thù nếu định dạng chưa có trong `FilePreview` |
 | Nguyên | Ghép phạm vi hỏi với `ResourcePicker`; cấu hình scope/hiện token một lần bằng `ApiKeyRow` và bảng token bằng `DataTable` |
 | Đăng   | Gợi ý wikilink khi gõ `[[` (cần Popover hoặc Command), khung so sánh revision (diff) |
-| Khoa   | Thẻ lật flashcard, đáp án quiz, bước lộ trình có khóa và mở khóa                     |
+| Khoa   | Đã có thẻ lật, quiz đa dạng và thư viện mở; bỏ khóa bước theo review 2026-12-21. UI Memory chờ F31 chốt |
 | Tuấn   | Ô nhập OTP, hàng thành viên có vai trò, ảnh thu nhỏ slide, vùng phát video           |
 
 Popover và Command lấy bằng `npx shadcn@latest add popover command` vào `components/ui/`. Người đầu tiên cần thì thêm, các người sau dùng lại.

@@ -3,62 +3,53 @@
 | Thông tin | Nội dung |
 |---|---|
 | Task | [SCRUM-310](https://bro73.atlassian.net/browse/SCRUM-310) |
-| Người làm | Phạm Đăng Khoa (bản đầu), Từ Phúc Nguyên (thiết kế lại) |
+| Người làm | Phạm Đăng Khoa; khung thư viện ban đầu của Từ Phúc Nguyên |
 | Reviewer | Hải Đăng, Từ Phúc Nguyên |
 
 ## Màn hình
 
-Study Space có menu trái riêng: Home, Learning paths. Màn Memory tạm gỡ vì nghiệp vụ F31 mới ở mức draft (xem [S12](../research/memory-feynman.md)). Menu ẩn khi đang làm một bài (flashcard, quiz, Feynman) để người học tập trung.
+Study Space dùng menu Home và Learning paths. Menu ẩn khi làm bài để dành vùng đọc. Giao diện dùng component và token S05, chữ tiếng Anh, hỗ trợ theme sáng/tối. Memory tạm gỡ đến khi nghiệp vụ F31 được chốt, theo yêu cầu review ngày 2026-12-21.
 
 | Route | Tương tác |
 |---|---|
-| /study | Home: Continue learning (thẻ có ảnh bìa, thanh %, Resume), Recent activity (bài làm gần đây, mở lại đúng bài), More paths (thẻ có ảnh bìa). Cột phải: streak nhấn màu cam với lịch tuần, ô số thẻ đã xem và điểm quiz trung bình |
-| /study/paths | Lưới learning path, mỗi thẻ có ảnh bìa lớn: tab All, In progress, Completed, tìm kiếm, nhãn trạng thái Not started, In progress, Completed, thanh % |
-| /study/paths/new | Tạo path 2 bước: Overview (tên, nhóm, mô tả, màu bìa), rồi chọn nguồn học theo 3 tab: trang wiki, cụm trên đồ thị, cả tài liệu hoặc sách |
-| /study/paths/:pathId | Chuyển thẳng tới thư viện của path |
-| /study/paths/:pathId/learn | Thư viện của path: tab All, Flashcards, Quiz, Feynman, tìm kiếm, mỗi bài là một thẻ có ảnh bìa, tên riêng, nhãn loại, chủ đề và trạng thái. Nút New mở menu Flashcards/Quiz/Feynman, rồi dialog chọn nguồn (trang wiki, cụm, tài liệu), số thẻ/câu và Generate (mô phỏng AI) |
-| /study/paths/:pathId/learn?step=&mode=cards | Flashcard: lật bằng click hoặc Space, Previous/Next (phím mũi tên), nút Shuffle trộn thẻ, nút con mắt bật/tắt hiệu ứng xoay, màn All cards viewed |
-| /study/paths/:pathId/learn?step=&mode=quiz | Quiz một câu mỗi lần: trắc nghiệm, đúng/sai, điền từ, ghép cặp. Phản hồi hiện ngay dưới đáp án kèm đáp án đúng, giải thích và nguồn. Câu hỏi và đáp án cỡ lớn. Màn kết quả đơn giản: điểm %, một dòng tóm tắt, nút luyện lại câu sai và làm lại, rồi danh sách câu với đáp án của bạn, đáp án đúng và nút Why? mở giải thích |
-| /study/paths/:pathId/learn?step=&mode=explain | Feynman dạng chat (ô nhập cố định ở đáy, tự giãn): bước xử lý, điểm hiểu bài (số ý đúng trên tổng), phản hồi Correct/Missing/Incorrect, nhãn Sample feedback, cột lịch sử các lần giải thích |
+| `/study` | Home: tiếp tục path, Recent activity mở đúng bài, More paths, tuần học mẫu và thống kê |
+| `/study/paths` | Danh sách path; tìm theo tên/nhóm/cấp độ, lọc All/In progress/Completed |
+| `/study/paths/new` | Hai bước: tên/nhóm/mô tả/ảnh bìa → chọn trang wiki, cụm graph hoặc tài liệu → tạo thư viện |
+| `/study/paths/:pathId/learn` | Thư viện mở, lọc Flashcards/Quiz/Feynman và tìm theo tên; nút New tạo bài mẫu từ nguồn |
+| `…/learn?step=<topic>&mode=cards` | Lật thẻ, Previous/Next, Shuffle, bật/tắt chuyển động, xem nguồn, học lại |
+| `…/learn?step=<topic>&mode=quiz` | Trắc nghiệm, đúng/sai, điền từ, ghép cặp; phản hồi ngay, xem kết quả và luyện riêng câu sai |
+| `…/learn?step=<topic>&mode=explain` | Feynman dạng hội thoại, bản nháp và lịch sử trong phiên, phản hồi mẫu ngắn có nguồn |
+
+`item=<id>` giữ tên và nguồn của bài tạo trong phiên, kể cả khi nguồn chứa chủ đề ngoài các chủ đề ban đầu của path. URL không hợp lệ quay về danh sách; các route Study cũ quay về Home.
 
 ## Luồng nghiệm thu
 
-Home → Resume trên path đang học → thư viện → chọn một quiz → làm hết 5 câu. Đạt từ 80% thì chủ đề đó được đánh dấu hoàn thành và % của path tăng. Dưới 80% thì màn kết quả mời luyện lại câu sai. Lượt luyện câu sai không đổi điểm.
+Home → Resume → thư viện → chọn bất kỳ quiz → trả lời đủ năm câu → kết quả. Mọi bài luôn mở, không còn khóa/mở bước. Đạt từ 80% hoàn thành chủ đề; tiến độ path tính theo tỷ lệ chủ đề có điểm tốt nhất đạt ngưỡng. Thứ tự học tự chọn. Lần làm lại điểm thấp không xóa điểm tốt nhất hay trạng thái hoàn thành. Đã thử quiz nhưng chưa đạt vẫn là In progress.
 
-Path là một kho bài học mở: không khóa bước, người học tự chọn flashcard, quiz hay Feynman và làm bao nhiêu tùy ý. Có chia module hay không là phần nhóm Learning (Khoa) thiết kế tiếp.
+Kết quả đưa điểm lên đầu vùng đọc và chuyển focus tới tiêu đề. Phân biệt điểm lần này với điểm tốt nhất; path hoàn thành có thông báo riêng. Mỗi câu có nhãn Correct/Incorrect bằng chữ và icon, đáp án đã chọn, đáp án đúng nếu sai, giải thích mở rộng và nguồn. Lọc All/Missed và luyện riêng câu sai; lượt luyện không đổi điểm của bài đầy đủ.
 
-Nguồn mở trong dialog với nội dung mẫu tương ứng, độc lập với trang Wiki đang phát triển. Mọi trạng thái học tồn tại trong provider của Study Space, giữ qua điều hướng và reset khi reload hoặc rời Study Space.
+Quiz ghép cặp dùng ký hiệu A/B/C giống nhau ở hai phía và danh sách cặp đã chọn bên dưới. Chọn lại term để đổi cặp, chọn meaning đang dùng sẽ chuyển meaning sang term mới, Reset pairs làm lại; Check chỉ bật khi đủ cặp. Sau Check có nhận xét từng cặp. Giao diện dùng button thật, không bắt buộc kéo thả hoặc phân biệt chỉ bằng màu.
 
-## Việc còn mở cho nhóm Learning
+New path dùng React Hook Form + Zod: tên bắt buộc sau trim, tối đa 100 ký tự; nhóm tối đa 80, mô tả 400. Ảnh PNG/JPEG/WebP tối đa 5 MB, giải mã kiểm tra file thực và giới hạn 8192 px mỗi chiều; có preview, thay và bỏ ảnh. Chọn nguồn ít nhất một chủ đề trước khi tạo. Ảnh đã chọn được giữ trên thẻ của path trong phiên.
 
-Bản này là khung UI tham khảo. Khoa thiết kế lại toàn bộ theo khung này và chốt các điểm sau:
+Feynman gom phản hồi vào một khối: số ý đúng của **bài mẫu**, bài mẫu có thể mở xem, Keep/Add/Revisit, một liên kết nguồn và nút luyện lại. Nội dung tùy ý không được chấm; mỗi phản hồi giữ đúng nhãn bài mẫu khi gửi thêm bản nháp. Không hiển thị chuỗi bước AI hay giả định điểm mẫu là điểm của người học. Chuỗi dài được xuống dòng, gồm tin nhắn và lịch sử.
 
-| Màn | Việc cần làm |
-|---|---|
-| Home | Ô streak và thống kê bên phải, khối Recent activity: tự chọn số liệu, màu và cách trình bày |
-| New path | Bước Overview chưa có chỗ tải ảnh bìa, hiện chỉ chọn màu |
-| Quiz | Câu ghép cặp: cách nối term với meaning còn khó theo dõi, cần thiết kế lại |
-| Quiz | Màn kết quả chưa đạt, cần thiết kế lại phần điểm và danh sách câu |
-| Feynman | Phần phản hồi còn rối (bước xử lý, điểm hiểu bài, ba nhóm ý), cần gọn lại |
-| Memory | Chưa làm UI cho tới khi nghiệp vụ F31 được chốt |
+## Dữ liệu và giới hạn
 
-## Trạng thái kiểm tra
+- Bốn path mẫu cho các trạng thái chưa học, đang học và hoàn thành. Tuần học là fixture được ghi rõ trên giao diện; số thẻ đã xem và trung bình **điểm tốt nhất** lấy từ session. Recent activity có ba mục mẫu và nhận thêm hoạt động mới.
+- Nội dung Machine Learning cố định. Nút New mô phỏng tạo bài từ wiki/cụm/tài liệu; hiển thị đúng số câu/thẻ có trong fixture, không hứa sinh 10–20 nội dung rồi chỉ mở ba thẻ/năm câu. Nguồn nhiều chủ đề dùng chủ đề đầu tiên trong bản mock.
+- Các bài cùng chủ đề trong một path dùng chung điểm tốt nhất. Flashcard tính số thẻ duy nhất đã xem; học lại không xóa thống kê đó. Chưa có FSRS hoặc chấm độ khó.
+- Feynman chỉ có phản hồi mẫu theo chủ đề, chưa gọi model hay chấm bài tự do. Lịch sử chứa bản nháp, không phải kết quả đánh giá cá nhân.
+- Trạng thái giữ trong provider khi điều hướng trong Study Space, reset khi reload hoặc rời Study Space. Chưa lưu dữ liệu/ảnh bìa lên server.
+- Ảnh bìa mới tạo bằng imagegen theo yêu cầu chủ task, thay ảnh mạng tạm; nguồn và prompt ở [study-space-assets.md](study-space-assets.md).
+- Giữ quy tắc giảm chuyển động toàn ứng dụng; bỏ ngoại lệ ép animation lật thẻ của khung tham khảo.
 
-Thêm `?state=loading`, `?state=empty`, `?state=error` vào từng route. Retry bỏ riêng tham số state.
+## Trạng thái và kiểm tra
 
-## Quy tắc bản mock
+Thêm `?state=loading`, `?state=empty`, `?state=error` vào route, hoặc nối bằng `&` nếu đã có query. Retry bỏ riêng `state`, giữ thông tin bài đang học.
 
-- Dữ liệu Machine Learning, 4 path mẫu có tiến độ khác nhau (0%, 50%, 100%) để thấy đủ trạng thái.
-- Tên bài trong thư viện, streak, số liệu Home và phản hồi Feynman là dữ liệu mẫu. Feynman ghi rõ Sample feedback trên giao diện.
-- Flashcard không chấm độ khó. Lịch FSRS sẽ được nối khi triển khai F28.
-- Hiệu ứng lật thẻ vẫn chạy khi hệ điều hành bật giảm chuyển động, vì người học có nút tắt riêng. Ngoại lệ này nằm trong `src/index.css`, chỉ áp cho `[data-flip-card="on"]`.
-- Ảnh bìa lấy từ `public/study/cover-*.jpg`, chọn theo id. Đây là ảnh tạm, cần thay bằng ảnh có giấy phép trước khi phát hành.
-- Bài tạo bằng nút New, lịch sử Feynman và Recent activity chỉ sống trong phiên.
-
-## Kiểm tra
-
-Chạy `npm run test:ui -- tests/ui/study.spec.ts tests/ui/layout.spec.ts` để kiểm tra Home, thư viện, flashcard, quiz, Feynman và bố cục ở các cỡ màn. Dùng `npm run dev` để xem các route và trạng thái.
+Từ `apps/web`: `npm test`, `npm run lint`, `npm run format:check`, `npm run build`, `npm run test:ui -- tests/ui/study.spec.ts tests/ui/layout.spec.ts`. Bộ trình duyệt kiểm tra năm viewport 320/390/768/1024/1366 px; layout toàn ứng dụng ở hai theme. Test hồi quy gồm đáp án đúng/sai, best score sau retake, hoàn thành path, ghép cặp/đổi cặp/reset, form và ảnh bìa, chuỗi dài Feynman, Memory hoãn và mọi chủ đề mở.
 
 ## Ảnh chụp
 
-Ảnh các màn ở 1440 × 900 nằm trong [study-space/](./study-space/).
+Ảnh production preview trong [study-space/](study-space/): 01–10 là desktop, 11–13 là mobile và dark. Ảnh kết quả quiz có chiều cao lớn hơn để thấy danh sách đáp án. Các ảnh khoanh đỏ của bản tham khảo được bỏ sau khi cập nhật bằng chứng mới.

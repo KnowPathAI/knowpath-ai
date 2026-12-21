@@ -6,61 +6,62 @@
 | PR | [#37](https://github.com/KnowPathAI/knowpath-ai/pull/37) |
 | Người làm docs | Phạm Đăng Khoa |
 | Người review | Hải Đăng, Từ Phúc Nguyên |
-| Version hiện tại | 3 |
+| Version hiện tại | 4 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-20 | Phạm Đăng Khoa | Sáu màn hình mock và luồng mở khóa quiz |
 | 2 | 2026-12-20 | Phạm Đăng Khoa | Bổ sung mastery và lịch sử trong phiên, kiểm tra form, nguồn và responsive 320 px |
 | 3 | 2026-12-20 | Phạm Đăng Khoa | Ghi lệnh và kết quả kiểm tra lại, đồng bộ phạm vi nghiệm thu và reviewer trong description Jira |
+| 4 | 2026-12-21 | Phạm Đăng Khoa | Hoàn thiện thư viện mở theo khung #38 và review, thay ảnh, thêm upload và test hồi quy |
 
 ## Task làm gì
 
-Dựng sáu màn hình Study Space cho người học, theo UI kit S05. Chủ đề mẫu Machine Learning, quiz trắc nghiệm.
+Dựng mock Study Space cho người học theo UI kit S05: Home, thư viện lộ trình mở, tạo path và bài học, flashcard, quiz đa dạng, Feynman dạng chat. Phạm vi cuối theo yêu cầu review 2026-12-21: bỏ khóa bước và hoãn UI Memory đến khi F31 được chốt.
 
 ## Kết quả
 
-[Luồng người dùng và phạm vi](../ui/study-space.md). Roadmap và Quiz dùng chung tiến độ. Flashcard có hàng đợi, Feynman có phản hồi mẫu dẫn nguồn, Learner Memory cho xem bằng chứng và chỉnh/xóa, Progress tổng hợp số liệu trong phiên.
+[Luồng và giới hạn](../ui/study-space.md), [ảnh bìa và prompt](../ui/study-space-assets.md), [ảnh chụp](../ui/study-space/). Home gọn ở desktop/mobile, thống kê khớp session và dữ liệu mẫu. Tạo path có ảnh bìa, kiểm tra form và file. Quiz ghép cặp có ký hiệu cặp, đổi/reset và nhận xét từng cặp; kết quả có điểm lần này/best, trạng thái chủ đề/path, đúng/sai, đáp án đúng, giải thích/nguồn, lọc câu sai và luyện riêng. Feynman thu gọn phản hồi, phân biệt bài mẫu với bản nháp và ngắt chuỗi dài.
 
-Codex hỗ trợ viết code và tài liệu. Kết quả được đối chiếu design system, build, unit test và kiểm tra Playwright.
+Khung của Từ Phúc Nguyên được tiếp nhận bằng fast-forward từ `07b11dd`, giữ lịch sử tác giả. Codex hỗ trợ hoàn thiện giao diện, test, ảnh và tài liệu; kết quả được kiểm tra bằng build, unit test, Playwright, đối chiếu code và ảnh chụp production preview.
 
 ## Quyết định và đánh đổi
 
 | Quyết định | Phương án khác | Lý do chọn | Đánh đổi |
 |---|---|---|---|
-| Sáu màn hình | Chọn 2–4 màn hình | Người phụ trách chốt đủ sáu nhóm output Jira | Phạm vi UI lớn hơn mức tối thiểu nghiệm thu |
-| React provider giữ trạng thái trong Study Space | Lưu localStorage | Theo cách mock cùng sprint, giữ phiên qua điều hướng | Reload hoặc rời Study Space sẽ reset |
-| Phản hồi Feynman cố định có nhãn mẫu | Gọi model | Mock giao diện theo Sprint 0 | Chỉ bài mẫu có phản hồi |
-
-Description Jira đã đồng bộ phạm vi sáu màn hình, ngưỡng mở khóa 80%, giới hạn bản mock và hai reviewer Hải Đăng, Từ Phúc Nguyên. Phạm vi được mở rộng để review đủ sáu nhóm output trong cùng luồng học.
+| Thư viện mở theo khung #38 | Giữ lộ trình khóa/mở của bản đầu | Yêu cầu review mới cho người học tự chọn bài | Thay luồng nghiệm thu và tài liệu Jira cũ |
+| Hoãn UI Memory | Chỉ sửa lỗi overflow của Memory cũ | Reviewer yêu cầu đợi F31 chốt nghiệp vụ | Chưa demo Memory trong task này |
+| Giữ best score, tách điểm lần làm | Dùng điểm hiện tại làm trạng thái tiến độ | Retake dưới ngưỡng không làm mất thành quả | Phải hiển thị rõ hai loại điểm |
+| Ghép cặp bằng ký hiệu và danh sách cặp | Vẽ dây/kéo thả | Dùng được ở mobile và bàn phím, không phụ thuộc màu | Mất thêm chiều cao cho danh sách cặp |
+| Feynman phản hồi mẫu gọn, có bài mẫu để đối chiếu | Giữ ba khối xử lý/điểm/phản hồi của frame | Giảm nhiễu và không khiến người học tưởng AI đã chấm bài riêng | Chưa có chấm Feynman thực |
+| Tạo bộ ảnh bằng imagegen | Giữ ảnh mạng tạm/watermark | Chủ task yêu cầu tạo ảnh riêng | Ba ảnh PNG tăng kích thước repo; có lazy loading |
+| React provider và data URL cho cover | API upload/lưu lâu dài | Đúng phạm vi mock Sprint 0 | Reload hoặc rời Study Space sẽ reset |
 
 ## Kiểm tra đã chạy
 
-Kiểm tra lại ngày 2026-12-20, chạy từ `apps/web` trừ các lệnh Git chạy ở gốc repo:
+Ngày 2026-12-21, các lệnh npm chạy từ `apps/web`:
 
 | Lệnh | Kết quả |
 |---|---|
-| `npm test` | 18 file, 60/60 unit test đạt |
-| `npm run lint` | Đạt; 3 cảnh báo Fast Refresh ở auth context, button và StudySession |
-| `npm run format:check` | Tất cả file khớp Prettier |
-| `npm run test:ui -- tests/ui/study.spec.ts tests/ui/layout.spec.ts` | 35/35 đạt trên 5 viewport; web server tự chạy `npm run build` thành công, còn cảnh báo bundle vượt 500 kB |
-| `git diff --check` | Đạt |
-| `git fetch origin` và `git merge-base --is-ancestor origin/dev HEAD` | Nhánh chứa phiên bản `dev` mới nhất tại thời điểm bàn giao |
+| `npm test` | 19 file, 64/64 unit test đạt; thêm test tiến độ và trạng thái thư viện mở |
+| `npm run lint` | Đạt; còn 2 cảnh báo Fast Refresh sẵn có ở auth context và button |
+| `npm run format:check` | Đạt |
+| `npm run test:ui -- tests/ui/study.spec.ts tests/ui/layout.spec.ts` | 75/75 đạt trên 5 viewport; gồm các tình huống review và layout sáng/tối |
+| Kiểm tra lại các ca quiz (lệnh bên dưới) | 10/10 đạt trên 5 viewport sau chỉnh focus/cuộn màn kết quả |
+| Build TypeScript/Vite qua web server Playwright | Đạt; còn cảnh báo bundle ứng dụng lớn hơn 500 kB |
 
-- Build TypeScript/Vite thành công. Vite cảnh báo bundle vượt 500 kB.
-- 60 unit test hiện có đạt.
-- Lint thành công, có cảnh báo Fast Refresh khi file export cả hook và component, tương tự auth context hiện có.
-- 35/35 kiểm thử Playwright đạt trên năm kích thước 320, 390, 768, 1024 và 1366 px. Bao gồm bố cục các route toàn ứng dụng ở theme sáng/tối, sáu màn hình và trạng thái, quiz chưa đạt/đạt 80%, cập nhật mastery và lịch sử, flashcard, phản hồi mẫu, nguồn và sửa/xóa memory.
-- Prettier và `git diff --check` đạt. Nhánh xuất phát từ `origin/dev`, đã fetch và đối chiếu trước bàn giao.
-- Form sửa memory dùng React Hook Form và Zod, từ chối nội dung chỉ có khoảng trắng.
-- Người phụ trách xác nhận đã kiểm tra thủ công sáu màn hình trước khi yêu cầu push và mở PR.
-- Gitleaks 8.30.1 quét các file thay đổi của task và lịch sử HEAD: không phát hiện secret. Quét toàn bộ working directory có báo chuỗi API key demo trong KpaPage.tsx của UI kit hiện có, ngoài phạm vi task.
+```bash
+npm run test:ui -- tests/ui/study.spec.ts --grep 'quiz passes|quiz review'
+```
+
+Ảnh production preview được đối chiếu trên desktop/mobile và dark. Test mới kiểm tra chuỗi dài sau tương tác, thay vì chỉ fixture mặc định; nhãn từng đáp án, retake và path cuối; ghép cặp/đổi/reset; cover hợp lệ, file giả và quá giới hạn. Lỗi Memory cũ được loại khỏi luồng vì màn này hoãn theo yêu cầu review, không ghi nhận là đã sửa nghiệp vụ Memory. Chưa kiểm tra thiết bị thật/iOS Safari.
 
 ## PR
 
-[PR #37](https://github.com/KnowPathAI/knowpath-ai/pull/37) vào `dev` chứa frontend, kiểm thử và hai tài liệu của SCRUM-310. Đã request Hải Đăng và Từ Phúc Nguyên review.
+[PR #37](https://github.com/KnowPathAI/knowpath-ai/pull/37) vào `dev` chứa toàn bộ frontend, kiểm thử, ảnh và tài liệu SCRUM-310. Reviewer: Hải Đăng, Từ Phúc Nguyên. Khung tham khảo #38 thuộc cùng task, đã được đưa vào nhánh làm việc; chưa merge PR #37 vào `dev`.
 
 ## Còn mở
 
-- Nối API, chấm tự luận, AI Feynman và lịch FSRS khi triển khai tính năng sau LLD.
-- Chờ reviewer duyệt PR và merge theo quy trình dự án.
+- Chờ hai reviewer duyệt lại; chỉ squash merge khi đủ approval, CI xanh và nhánh cập nhật với `dev`, rồi chuyển Jira Done.
+- Nối API, upload/lưu ảnh, sinh bài và chấm Feynman thật, lịch FSRS khi triển khai tính năng sau LLD.
+- UI Memory chỉ triển khai khi F31 được chốt; cần task và tiêu chí riêng cho phần này.
