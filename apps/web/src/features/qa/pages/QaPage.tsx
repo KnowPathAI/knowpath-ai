@@ -1,34 +1,46 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { SearchInput } from '@/components/ui/input'
 import { ListRow } from '@/components/ui/list-row'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { BrandLogo } from '@/components/shared/brand-logo'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ResponsiveSidebar } from '@/components/shared/responsive-sidebar'
 import { useDemoState } from '@/lib/demo-state'
 import {
+  chatModels,
   comparisonAnswer,
+  generalAnswer,
   qaChatFolders,
   qaDocuments,
   seedTurns,
   suggestedQuestions,
   workspaceDocumentCount,
+  type QaAnswer,
   type QaChatFolder,
   type QaTurn,
 } from '@/mocks/qa-admin'
 import { AnswerView, AssistantAvatar } from '../components/answer-view'
-import { DocumentPanel } from '../components/document-panel'
+import { Composer, type ComposerOptions } from '../components/composer'
 import { ReportDialog } from '../components/report-dialog'
 import { SaveWikiDialog } from '../components/save-wiki-dialog'
+import { SourceDialog } from '../components/source-dialog'
 
 const ANSWER_DELAY_MS = 900
 // Any question that contains one of these words fails, so the error state can be tried by hand.
 const FAILS = /\b(error|lỗi)\b/i
 
 let nextId = 100
+
+function buildAnswer(options: ComposerOptions): QaAnswer {
+  const base = options.knowledgeBase ? comparisonAnswer : generalAnswer
+  if (!options.thinking) return base
+  return { ...base, steps: [{ tool: 'Thinking', detail: 'Plan the searches before answering' }, ...base.steps] }
+}
 
 export function QaPage() {
   const { state: demo, clear } = useDemoState()
@@ -38,7 +50,10 @@ export function QaPage() {
   const [chatQuery, setChatQuery] = useState('')
   const [draft, setDraft] = useState('')
   const [pendingChat, setPendingChat] = useState<string>()
-  const [cite, setCite] = useState<{ turnId: string; n: number }>()
+  const [source, setSource] = useState<{ docId: string; chunkId: string }>()
+  const [modelId, setModelId] = useState(chatModels[0].id)
+  const [options, setOptions] = useState<ComposerOptions>({ knowledgeBase: true, thinking: false, background: false })
+  const [composerNote, setComposerNote] = useState<string>()
   const [saving, setSaving] = useState<string>()
   const [reporting, setReporting] = useState<string>()
   const [notes, setNotes] = useState<Record<string, string>>({})
@@ -58,17 +73,17 @@ export function QaPage() {
         chatId,
         fail
           ? { id: `t${nextId++}`, role: 'assistant', status: 'error', question }
-          : { id: `t${nextId++}`, role: 'assistant', status: 'done', answer: comparisonAnswer },
+          : { id: `t${nextId++}`, role: 'assistant', status: 'done', answer: buildAnswer(options) },
       )
     }, ANSWER_DELAY_MS)
   }
 
-  const send = (question = draft) => {
-    const text = question.trim()
+  const send = () => {
+    const text = draft.trim()
     if (!text || pendingChat) return
+    setComposerNote(undefined)
     append(activeId, { id: `t${nextId++}`, role: 'user', text })
     setDraft('')
-    setCite(undefined)
     ask(activeId, text, FAILS.test(text))
   }
 
@@ -84,15 +99,9 @@ export function QaPage() {
       return [{ ...first, chats: [{ id, title: 'New chat' }, ...first.chats] }, ...rest]
     })
     setActiveId(id)
-    setCite(undefined)
   }
 
-  const activeTurn = turns.find((t) => t.id === cite?.turnId)
-  const citation =
-    activeTurn?.role === 'assistant' && activeTurn.status === 'done'
-      ? activeTurn.answer.citations.find((c) => c.n === cite?.n)
-      : undefined
-  const citedDoc = qaDocuments.find((d) => d.id === citation?.docId)
+  const citedDoc = qaDocuments.find((d) => d.id === source?.docId)
   const query = chatQuery.trim().toLowerCase()
   const savingTurn = turns.find((t) => t.id === saving)
   const savingTitle = (() => {
@@ -130,10 +139,7 @@ export function QaPage() {
                       key={chat.id}
                       title={chat.title}
                       selected={chat.id === activeId}
-                      onClick={() => {
-                        setActiveId(chat.id)
-                        setCite(undefined)
-                      }}
+                      onClick={() => setActiveId(chat.id)}
                     />
                   ))}
                 </section>
@@ -144,7 +150,28 @@ export function QaPage() {
       </ResponsiveSidebar>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+        <div className="flex items-center gap-3 px-4 pt-3 sm:px-8">
+          <Select value={modelId} onValueChange={setModelId}>
+            <SelectTrigger
+              aria-label="Model"
+              className="h-10 w-auto min-w-52 border-transparent bg-transparent font-semibold hover:bg-rail"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {chatModels.map((model) => (
+                <SelectItem key={model.id} value={model.id}>
+                  <span className="flex items-center gap-2">
+                    <BrandLogo name={model.provider} {...model.logo} size="sm" />
+                    {model.name}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <span className="ml-auto text-xs text-muted-foreground">$0.0694 this chat</span>
+        </div>
+        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-8">
           <div className="mx-auto flex max-w-[720px] flex-col gap-6">
             {demo === 'loading' ? (
               <div role="status" aria-label="Loading chat" className="grid gap-6">
@@ -212,9 +239,8 @@ export function QaPage() {
                     <AnswerView
                       key={turn.id}
                       answer={turn.answer}
-                      activeCite={cite?.turnId === turn.id ? cite.n : undefined}
                       note={notes[turn.id]}
-                      onCite={(n) => setCite({ turnId: turn.id, n })}
+                      onViewSource={(docId, chunkId) => setSource({ docId, chunkId })}
                       onSave={() => setSaving(turn.id)}
                       onReport={() => setReporting(turn.id)}
                     />
@@ -224,7 +250,9 @@ export function QaPage() {
                   <div role="status" aria-label="Writing the answer" className="flex gap-3">
                     <AssistantAvatar />
                     <div className="grid flex-1 gap-2 pt-1">
-                      <p className="text-sm text-muted-foreground">Searching your documents…</p>
+                      <p className="text-sm text-muted-foreground">
+                        {options.knowledgeBase ? 'Searching your documents…' : 'Thinking…'}
+                      </p>
                       <Skeleton className="h-4" />
                       <Skeleton className="h-4 w-3/4" />
                     </div>
@@ -235,41 +263,21 @@ export function QaPage() {
           </div>
         </div>
         <div className="mx-auto w-full max-w-[720px] px-3 pb-4 sm:px-8">
-          <div className="rounded-2xl border border-border bg-background p-3 shadow-overlay transition-colors focus-within:border-primary">
-            <textarea
-              rows={2}
-              aria-label="Your question"
-              placeholder="Ask about the documents in this workspace…"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey) {
-                  event.preventDefault()
-                  send()
-                }
-              }}
-              className="w-full resize-none bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
-            />
-            <div className="flex flex-wrap items-center gap-1">
-              <p className="px-1 text-xs text-muted-foreground">
-                Searching all {workspaceDocumentCount} documents in this workspace
-              </p>
-              <Button
-                size="icon-sm"
-                className="ml-auto"
-                aria-label="Send"
-                disabled={!draft.trim() || !!pendingChat}
-                onClick={() => send()}
-              >
-                <Icon icon={ArrowUp} />
-              </Button>
-            </div>
-          </div>
+          <Composer
+            value={draft}
+            onChange={setDraft}
+            onSend={send}
+            busy={!!pendingChat}
+            options={options}
+            onOptions={setOptions}
+            note={composerNote}
+            onNote={setComposerNote}
+          />
         </div>
       </div>
 
-      {citation && citedDoc && (
-        <DocumentPanel doc={citedDoc} chunkId={citation.chunkId} n={citation.n} onClose={() => setCite(undefined)} />
+      {source && citedDoc && (
+        <SourceDialog doc={citedDoc} chunkId={source.chunkId} onClose={() => setSource(undefined)} />
       )}
       {saving && savingTurn && (
         <SaveWikiDialog

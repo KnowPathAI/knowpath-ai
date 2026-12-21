@@ -2,6 +2,8 @@ import type { ProcessStatus } from '@/components/shared/process-status-badge'
 
 // Mock data for SCRUM-308: cited chat, MCP tokens and the admin portal.
 
+export type Logo = { initials: string; color: string }
+
 // ---------------------------------------------------------------- chat
 export type DocChunk = { id: string; page: number; text: string }
 export type QaDocument = { id: string; name: string; chunks: DocChunk[] }
@@ -74,7 +76,7 @@ export const qaDocuments: QaDocument[] = [
   },
 ]
 
-export type QaStep = { kind: 'search' | 'read'; text: string }
+export type QaStep = { tool: string; detail: string }
 export type QaBlock = { text: string; cites: number[] }
 export type QaCitation = { n: number; docId: string; chunkId: string }
 export type QaAnswer = { steps: QaStep[]; blocks: QaBlock[]; citations: QaCitation[] }
@@ -86,10 +88,8 @@ export type QaTurn =
 
 export const dropoutAnswer: QaAnswer = {
   steps: [
-    { kind: 'search', text: 'Searched “dropout overfitting” in 14 documents' },
-    { kind: 'read', text: 'Read textbook-ch4-regularization.pdf, p.12–13' },
-    { kind: 'search', text: 'Searched “dropout ensemble inference”' },
-    { kind: 'read', text: 'Read lecture-03-generalization.pdf, p.27' },
+    { tool: 'Search knowledge base', detail: 'dropout overfitting' },
+    { tool: 'Search knowledge base', detail: 'dropout ensemble inference' },
   ],
   blocks: [
     {
@@ -109,11 +109,7 @@ export const dropoutAnswer: QaAnswer = {
 }
 
 export const comparisonAnswer: QaAnswer = {
-  steps: [
-    { kind: 'search', text: 'Searched “L1 L2 regularization” in 14 documents' },
-    { kind: 'read', text: 'Read lecture-03-generalization.pdf, p.28' },
-    { kind: 'read', text: 'Read notes-overfitting.md, p.2' },
-  ],
+  steps: [{ tool: 'Search knowledge base', detail: 'L1 L2 regularization' }],
   blocks: [
     {
       text: 'L1 đẩy nhiều trọng số về đúng bằng 0 nên chọn đặc trưng một cách tự nhiên, còn L2 co đều mọi trọng số một cách mượt.',
@@ -129,6 +125,37 @@ export const comparisonAnswer: QaAnswer = {
     { n: 2, docId: 'd3', chunkId: 'd3-c2' },
   ],
 }
+
+export const generalAnswer: QaAnswer = {
+  steps: [],
+  blocks: [
+    {
+      text: 'Knowledge base đang tắt nên câu trả lời này không dựa vào tài liệu của bạn và không có citation. Hãy bật Knowledge base để hỏi trên tài liệu.',
+      cites: [],
+    },
+  ],
+  citations: [],
+}
+
+export type ChatModel = { id: string; name: string; provider: string; logo: Logo }
+export const chatModels: ChatModel[] = [
+  {
+    id: 'claude-sonnet-5-5',
+    name: 'Claude Sonnet 5.5',
+    provider: 'Anthropic',
+    logo: { initials: 'A', color: 'var(--type-source)' },
+  },
+  { id: 'gpt-6-1-sol', name: 'GPT-6.1 Sol', provider: 'OpenAI', logo: { initials: 'O', color: 'var(--type-query)' } },
+  {
+    id: 'gemini-4-argon',
+    name: 'Gemini 4 Argon',
+    provider: 'Google',
+    logo: { initials: 'G', color: 'var(--type-entity)' },
+  },
+]
+
+export const composerAgents = ['Study coach', 'Exam writer', 'Source summarizer']
+export const composerPrompts = ['Explain like I am new: ', 'Compare two concepts: ', 'Summarize this source: ']
 
 export const seedTurns: QaTurn[] = [
   { id: 't1', role: 'user', text: 'Dropout giúp giảm overfitting bằng cách nào?' },

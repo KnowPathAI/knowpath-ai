@@ -42,18 +42,62 @@ describe('QaPage', () => {
     )
   })
 
-  it('opens the cited chunk next to the chat and highlights it', () => {
+  it('opens the cited chunk in a popover and the whole source from it', () => {
     renderAt()
     expect(screen.getAllByRole('button', { name: /^Source \d$/ })).toHaveLength(3)
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Source 2' }))
-    const panel = screen.getByRole('complementary', { name: 'Source document' })
-    const cited = panel.querySelector('[aria-current="true"]')
-    expect(cited).toHaveTextContent('scaled by the keep probability')
-    expect(within(panel).getByText('Cited passage')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Source 3' }))
-    expect(
-      screen.getByRole('complementary', { name: 'Source document' }).querySelector('[aria-current="true"]'),
-    ).toHaveTextContent('ensemble of exponentially many')
+    expect(screen.getByTestId('cited-chunk')).toHaveTextContent('scaled by the keep probability')
+    expect(screen.getByText(/A typical keep probability/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'View source' }))
+    const dialog = screen.getByRole('dialog', { name: 'textbook-ch4-regularization.pdf' })
+    expect(dialog.querySelector('[aria-current="true"]')).toHaveTextContent('scaled by the keep probability')
+    expect(within(dialog).getByText('Cited passage')).toBeInTheDocument()
+  })
+
+  it('shows the tool steps and the source cards of an answer', () => {
+    renderAt()
+    const steps = within(screen.getByRole('list', { name: 'Steps' }))
+    expect(steps.getAllByText('Search knowledge base')).toHaveLength(2)
+    expect(steps.getByText('“dropout overfitting”')).toBeInTheDocument()
+    fireEvent.click(
+      within(screen.getByRole('list', { name: 'Sources used' })).getByRole('button', {
+        name: /lecture-03-generalization/,
+      }),
+    )
+    expect(screen.getByRole('dialog', { name: 'lecture-03-generalization.pdf' })).toBeInTheDocument()
+  })
+
+  it('opens the options menu with "/" and uses its items', () => {
+    renderAt()
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: '/' } })
+    const menu = screen.getByRole('dialog', { name: 'Options menu' })
+    expect(screen.getByLabelText('Your question')).toHaveValue('')
+    for (const item of ['AI Agents', 'Prompt Library', 'Output Settings', 'Upload Files', 'Send Audio', 'Open Editor'])
+      expect(within(menu).getByRole('button', { name: item })).toBeInTheDocument()
+    fireEvent.change(within(menu).getByRole('searchbox'), { target: { value: 'prompt' } })
+    expect(within(menu).queryByRole('button', { name: 'AI Agents' })).not.toBeInTheDocument()
+    fireEvent.click(within(menu).getByRole('button', { name: 'Prompt Library' }))
+    fireEvent.click(within(menu).getByRole('button', { name: 'Compare two concepts' }))
+    expect(screen.getByLabelText('Your question')).toHaveValue('Compare two concepts: ')
+  })
+
+  it('picks an agent and warns when the knowledge base is off', () => {
+    renderAt()
+    fireEvent.click(screen.getByRole('button', { name: 'More options' }))
+    fireEvent.click(screen.getByRole('button', { name: 'AI Agents' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Study coach' }))
+    expect(screen.getByRole('button', { name: 'Remove agent Study coach' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Knowledge base' }))
+    expect(screen.getByText(/Knowledge base is off/)).toBeInTheDocument()
+  })
+
+  it('adds a thinking step when thinking mode is on', async () => {
+    renderAt()
+    fireEvent.click(screen.getByRole('button', { name: 'Thinking mode' }))
+    ask('So sánh L1 và L2')
+    expect(await screen.findByText(/L1 đẩy nhiều trọng số/, undefined, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByText('Thinking')).toBeInTheDocument()
   })
 
   it('answers a new question after a short wait and reads every document', async () => {
@@ -80,7 +124,7 @@ describe('QaPage', () => {
       'Dropout giúp giảm overfitting bằng cách nào?',
     )
     fireEvent.click(screen.getByRole('button', { name: 'Save page' }))
-    expect(screen.getByRole('status', { name: '' })).toHaveTextContent(
+    expect(screen.getByText(/^Saved “/)).toHaveTextContent(
       'Saved “Dropout giúp giảm overfitting bằng cách nào?” in Machine Learning.',
     )
     fireEvent.click(screen.getByRole('button', { name: /Report a problem/ }))
