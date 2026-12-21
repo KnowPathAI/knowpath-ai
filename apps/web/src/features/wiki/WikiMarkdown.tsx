@@ -23,7 +23,7 @@ export function WikiMarkdown({ content, pages }: { content: string; pages: WikiD
     )
     .join('')
   return (
-    <MarkdownReader className="break-words [&_.katex-display]:overflow-x-auto [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-surface [&_pre]:p-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-primary [&_blockquote]:rounded-xl [&_blockquote]:bg-surface [&_blockquote]:p-4">
+    <MarkdownReader className="[overflow-wrap:anywhere] [&_.katex-display]:overflow-x-auto [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-surface [&_pre]:p-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-primary [&_blockquote]:rounded-xl [&_blockquote]:bg-surface [&_blockquote]:p-4">
       <Markdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex]}

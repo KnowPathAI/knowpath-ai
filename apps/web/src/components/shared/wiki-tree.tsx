@@ -44,7 +44,7 @@ export function WikiTree({
                 className="flex w-full items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-semibold outline-none hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring/40"
               >
                 <Icon icon={ChevronRight} className={cn('transition-transform', expanded && 'rotate-90')} />
-                <span className="flex-1 text-left">{folder.title}</span>
+                <span className="min-w-0 flex-1 truncate text-left">{folder.title}</span>
                 <span className="text-xs font-normal text-muted-foreground">{pages.length}</span>
               </button>
               {expanded &&

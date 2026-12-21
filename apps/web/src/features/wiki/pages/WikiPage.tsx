@@ -107,7 +107,7 @@ export function WikiPage() {
         <div className="min-h-0 flex-1 overflow-auto px-5 py-8 sm:px-10 sm:py-10 lg:px-12">
           <WikiState>
             {folder ? (
-              <section className="mx-auto grid max-w-[75ch] gap-4">
+              <section className="mx-auto grid max-w-[75ch] gap-4 [overflow-wrap:anywhere]">
                 <h2 className="text-2xl font-semibold">{folder.title}</h2>
                 <ul className="grid gap-1">
                   {pages
@@ -125,7 +125,7 @@ export function WikiPage() {
                 </ul>
               </section>
             ) : page ? (
-              <div className="mx-auto grid w-full min-w-0 max-w-[75ch] gap-8 [&_article]:mx-0 [&_article]:max-w-none [&_article>:first-child]:mt-0">
+              <div className="mx-auto grid w-full min-w-0 max-w-[75ch] gap-8 [overflow-wrap:anywhere] [&_article]:mx-0 [&_article]:max-w-none [&_article>:first-child]:mt-0">
                 <header className="grid gap-4 border-b border-border pb-6">
                   <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h2>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

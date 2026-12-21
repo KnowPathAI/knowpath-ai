@@ -10,9 +10,9 @@ export function WikiBreadcrumb({ page, folder }: { page?: WikiDocument; folder?:
   const kind = folder ?? folders.find((item) => item.id === (page?.folderId ?? page?.kind))
   const FolderTitle = folder ? 'h1' : 'span'
   const linkClass =
-    'min-w-0 truncate rounded px-1 py-1 text-sm outline-none hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring'
+    'block min-w-0 truncate rounded px-1 py-1 text-sm outline-none hover:bg-rail focus-visible:ring-2 focus-visible:ring-ring'
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex w-full min-w-0 items-center gap-2">
       <div role="group" aria-label="Navigation history" className="flex shrink-0 gap-1">
         <Tooltip label="Go back">
           <Button variant="ghost" size="icon-sm" aria-label="Go back" onClick={() => navigate(-1)}>
@@ -32,9 +32,10 @@ export function WikiBreadcrumb({ page, folder }: { page?: WikiDocument; folder?:
               <Link
                 className={linkClass}
                 to={`/wiki?folder=${encodeURIComponent(kind.id)}`}
+                title={kind.title}
                 aria-current={folder ? 'page' : undefined}
               >
-                <FolderTitle>{kind.title}</FolderTitle>
+                <FolderTitle className="block truncate">{kind.title}</FolderTitle>
               </Link>
             </li>
           )}
@@ -42,7 +43,7 @@ export function WikiBreadcrumb({ page, folder }: { page?: WikiDocument; folder?:
             <>
               <ChevronRight aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />
               <li className="min-w-0">
-                <Link className={linkClass} to={wikiHref('/wiki', page.id)} aria-current="page">
+                <Link className={linkClass} to={wikiHref('/wiki', page.id)} title={page.title} aria-current="page">
                   <h1 className="truncate font-medium">{page.title}</h1>
                 </Link>
               </li>

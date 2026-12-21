@@ -395,3 +395,30 @@ test('graph node clicks open wiki directly while the details button keeps the gr
   await page.getByRole('link', { name: 'Read wiki page', exact: true }).click()
   await expect(page).toHaveURL(/wiki\?page=overfitting/)
 })
+
+test('long created page and folder names remain readable without overlapping breadcrumbs', async ({ page }) => {
+  await page.goto('/wiki')
+  const sidebarToggle = page.getByRole('button', { name: 'Wiki pages', exact: true })
+  if (await sidebarToggle.isVisible()) await sidebarToggle.click()
+  await page.getByRole('button', { name: 'New folder', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Folder name', exact: true }).fill('Folder'.repeat(16))
+  await page.getByRole('button', { name: 'Create folder', exact: true }).click()
+  await page.getByRole('button', { name: 'New page', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Page title', exact: true }).fill('Page'.repeat(25))
+  await page.getByRole('button', { name: 'Create page', exact: true }).click()
+  if (await page.getByRole('dialog', { name: 'Wiki pages', exact: true }).isVisible())
+    await page.keyboard.press('Escape')
+  const breadcrumb = page.getByRole('navigation', { name: 'Wiki breadcrumb' })
+  const links = breadcrumb.getByRole('link')
+  const folder = (await links.nth(0).boundingBox())!
+  const title = (await links.nth(1).boundingBox())!
+  expect(folder.x + folder.width).toBeLessThanOrEqual(title.x)
+  expect(
+    await page
+      .locator('main')
+      .evaluate((element) =>
+        [...element.querySelectorAll('header, article')].every((item) => item.scrollWidth <= item.clientWidth + 1),
+      ),
+  ).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
