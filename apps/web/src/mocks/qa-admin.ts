@@ -207,30 +207,108 @@ export const mcpTools: Array<{ name: string; description: string; write: boolean
   { name: 'create_quiz', description: 'Create a quiz from wiki pages', write: true },
 ]
 
-export const mcpTokens: McpToken[] = [
+export type McpConnector = {
+  id: string
+  name: string
+  subtitle: string
+  description: string
+  logo: Logo
+  config: string
+  tokens: McpToken[]
+}
+
+const configFor = (key: string) => `{
+  "mcpServers": {
+    "${key}": {
+      "url": "${MCP_ENDPOINT}",
+      "headers": { "Authorization": "Bearer <your token>" }
+    }
+  }
+}`
+
+export const mcpConnectors: McpConnector[] = [
   {
-    id: 'tk1',
-    name: 'Claude Desktop (laptop)',
-    scope: 'read-write',
-    preview: 'kpa_mcp_live_••••8f2c',
-    lastUsed: '2 hours ago',
-    expires: 'Expires in 62 days',
+    id: 'claude-desktop',
+    name: 'Claude Desktop',
+    subtitle: 'AI assistant · By Anthropic',
+    description:
+      'Connect Claude Desktop to read your wiki, ask cited questions and, with a read and write token, add sources and edit pages from a chat.',
+    logo: { initials: 'C', color: 'var(--type-source)' },
+    config: configFor('knowpath'),
+    tokens: [
+      {
+        id: 'tk1',
+        name: 'Laptop',
+        scope: 'read-write',
+        preview: 'kpa_mcp_live_••••8f2c',
+        lastUsed: '2 hours ago',
+        expires: 'Expires in 62 days',
+      },
+    ],
   },
   {
-    id: 'tk2',
+    id: 'cursor',
     name: 'Cursor',
-    scope: 'read',
-    preview: 'kpa_mcp_live_••••31ab',
-    lastUsed: 'Yesterday',
-    expires: 'Expires in 12 days',
+    subtitle: 'Code editor · By Anysphere',
+    description: 'Give Cursor read access to your course notes so it can answer questions about them while you code.',
+    logo: { initials: 'Cu', color: 'var(--type-other)' },
+    config: configFor('knowpath'),
+    tokens: [
+      {
+        id: 'tk2',
+        name: 'Desktop',
+        scope: 'read',
+        preview: 'kpa_mcp_live_••••31ab',
+        lastUsed: 'Yesterday',
+        expires: 'Expires in 12 days',
+      },
+      {
+        id: 'tk3',
+        name: 'Study group bot',
+        scope: 'read',
+        preview: 'kpa_mcp_live_••••c9d0',
+        lastUsed: 'Never used',
+        expires: 'Never expires',
+      },
+    ],
   },
   {
-    id: 'tk3',
-    name: 'Study group bot',
-    scope: 'read',
-    preview: 'kpa_mcp_live_••••c9d0',
-    lastUsed: 'Never used',
-    expires: 'Never expires',
+    id: 'claude-code',
+    name: 'Claude Code',
+    subtitle: 'Terminal agent · By Anthropic',
+    description:
+      'Let Claude Code search your wiki from the terminal. Add the server with one command and paste a token.',
+    logo: { initials: 'CC', color: 'var(--type-source)' },
+    config:
+      'claude mcp add --transport http knowpath ' + MCP_ENDPOINT + ' --header "Authorization: Bearer <your token>"',
+    tokens: [],
+  },
+  {
+    id: 'vscode',
+    name: 'VS Code',
+    subtitle: 'Code editor · By Microsoft',
+    description: 'Use your wiki as a tool inside Copilot chat in VS Code.',
+    logo: { initials: 'VS', color: 'var(--type-entity)' },
+    config: configFor('knowpath'),
+    tokens: [],
+  },
+  {
+    id: 'chatgpt',
+    name: 'ChatGPT',
+    subtitle: 'AI assistant · By OpenAI',
+    description: 'Add KnowPath as a connector in ChatGPT to ask questions about your documents.',
+    logo: { initials: 'G', color: 'var(--type-query)' },
+    config: configFor('knowpath'),
+    tokens: [],
+  },
+  {
+    id: 'custom',
+    name: 'Custom client',
+    subtitle: 'Any MCP client',
+    description: 'Use this for a script or a tool that is not listed. It only needs the endpoint and a bearer token.',
+    logo: { initials: '+', color: 'var(--type-concept)' },
+    config: configFor('knowpath'),
+    tokens: [],
   },
 ]
 
