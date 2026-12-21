@@ -1,7 +1,8 @@
-# Discord: báo khi task Jira chuyển sang In Review.
+# Báo khi task Jira vào In Review, bị yêu cầu sửa (In Review → In Progress) hoặc Done.
+# Discord kênh Jira riêng từng người; Slack #jira khi task vào In Review hoặc Done.
 # Lịch gọi nằm ngoài GitHub: cron-job.org gọi workflow_dispatch mỗi 1 phút (lịch schedule của GitHub không chạy được ở repo này).
 # Mỗi lượt chỉ hỏi Jira 1 lần; chống gửi trùng bằng changelog id.
-# Secret: JIRA_EMAIL, JIRA_API_TOKEN, DISCORD_WEBHOOK_JIRA_REVIEW (kênh riêng cho yêu cầu review)
+# Secret: JIRA_EMAIL, JIRA_API_TOKEN, DISCORD_WEBHOOKS (kênh riêng), DISCORD_WEBHOOK_JIRA_REVIEW (kênh chung dự phòng), SLACK_WEBHOOK_JIRA
 # Variable: DISCORD_USER_MAP_JIRA, PM_DISCORD_ID
 name: Jira in review
 
@@ -10,6 +11,8 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read # bước báo review của PR conflict
+  actions: read
 
 # Không chạy chồng: lượt sau chờ lượt trước xong (chống gửi trùng).
 concurrency:
@@ -34,6 +37,17 @@ jobs:
           LOOKBACK_MINUTES: '60'
           JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          DISCORD_WEBHOOKS: ${{ secrets.DISCORD_WEBHOOKS }}
           DISCORD_WEBHOOK_JIRA: ${{ secrets.DISCORD_WEBHOOK_JIRA_REVIEW }}
+          SLACK_WEBHOOK_JIRA: ${{ secrets.SLACK_WEBHOOK_JIRA }}
           DISCORD_USER_MAP_JIRA: ${{ vars.DISCORD_USER_MAP_JIRA }}
           PM_DISCORD_ID: ${{ vars.PM_DISCORD_ID }}
+      # PR conflict không chạy được discord-pr-review (pull_request_review bị GitHub bỏ qua), nên hỏi GitHub ở đây.
+      - run: node .github/scripts/pr-conflict-review-poll.mjs
+        if: always()
+        env:
+          DISCORD_WEBHOOKS: ${{ secrets.DISCORD_WEBHOOKS }}
+          DISCORD_WEBHOOK_PR: ${{ secrets.DISCORD_WEBHOOK_PR }}
+          DISCORD_USER_MAP: ${{ vars.DISCORD_USER_MAP }}
+          PERSON_NAME_MAP: ${{ vars.PERSON_NAME_MAP }}
+          GITHUB_TOKEN: ${{ github.token }}
