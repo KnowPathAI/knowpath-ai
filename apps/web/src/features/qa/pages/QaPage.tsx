@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
@@ -14,9 +15,7 @@ import { useDemoState } from '@/lib/demo-state'
 import {
   chatModels,
   comparisonAnswer,
-  generalAnswer,
   qaChatFolders,
-  qaDocuments,
   seedTurns,
   suggestedQuestions,
   workspaceDocumentCount,
@@ -28,7 +27,6 @@ import { AnswerView, AssistantAvatar } from '../components/answer-view'
 import { Composer, type ComposerOptions } from '../components/composer'
 import { ReportDialog } from '../components/report-dialog'
 import { SaveWikiDialog } from '../components/save-wiki-dialog'
-import { SourceDialog } from '../components/source-dialog'
 
 const ANSWER_DELAY_MS = 900
 // Any question that contains one of these words fails, so the error state can be tried by hand.
@@ -37,22 +35,22 @@ const FAILS = /\b(error|lỗi)\b/i
 let nextId = 100
 
 function buildAnswer(options: ComposerOptions): QaAnswer {
-  const base = options.knowledgeBase ? comparisonAnswer : generalAnswer
+  const base = comparisonAnswer
   if (!options.thinking) return base
   return { ...base, steps: [{ tool: 'Thinking', detail: 'Plan the searches before answering' }, ...base.steps] }
 }
 
 export function QaPage() {
   const { state: demo, clear } = useDemoState()
+  const navigate = useNavigate()
   const [folders, setFolders] = useState<QaChatFolder[]>(qaChatFolders)
   const [activeId, setActiveId] = useState('c1')
   const [turnsByChat, setTurnsByChat] = useState<Record<string, QaTurn[]>>({ c1: seedTurns })
   const [chatQuery, setChatQuery] = useState('')
   const [draft, setDraft] = useState('')
   const [pendingChat, setPendingChat] = useState<string>()
-  const [source, setSource] = useState<{ docId: string; chunkId: string }>()
   const [modelId, setModelId] = useState(chatModels[0].id)
-  const [options, setOptions] = useState<ComposerOptions>({ knowledgeBase: true, thinking: false, background: false })
+  const [options, setOptions] = useState<ComposerOptions>({ thinking: false, background: false })
   const [composerNote, setComposerNote] = useState<string>()
   const [saving, setSaving] = useState<string>()
   const [reporting, setReporting] = useState<string>()
@@ -101,7 +99,6 @@ export function QaPage() {
     setActiveId(id)
   }
 
-  const citedDoc = qaDocuments.find((d) => d.id === source?.docId)
   const query = chatQuery.trim().toLowerCase()
   const savingTurn = turns.find((t) => t.id === saving)
   const savingTitle = (() => {
@@ -240,7 +237,7 @@ export function QaPage() {
                       key={turn.id}
                       answer={turn.answer}
                       note={notes[turn.id]}
-                      onViewSource={(docId, chunkId) => setSource({ docId, chunkId })}
+                      onViewSource={(docId, chunkId) => navigate(`/qa/source/${docId}?chunk=${chunkId}`)}
                       onSave={() => setSaving(turn.id)}
                       onReport={() => setReporting(turn.id)}
                     />
@@ -250,9 +247,7 @@ export function QaPage() {
                   <div role="status" aria-label="Writing the answer" className="flex gap-3">
                     <AssistantAvatar />
                     <div className="grid flex-1 gap-2 pt-1">
-                      <p className="text-sm text-muted-foreground">
-                        {options.knowledgeBase ? 'Searching your documents…' : 'Thinking…'}
-                      </p>
+                      <p className="text-sm text-muted-foreground">Searching your documents…</p>
                       <Skeleton className="h-4" />
                       <Skeleton className="h-4 w-3/4" />
                     </div>
@@ -276,9 +271,6 @@ export function QaPage() {
         </div>
       </div>
 
-      {source && citedDoc && (
-        <SourceDialog doc={citedDoc} chunkId={source.chunkId} onClose={() => setSource(undefined)} />
-      )}
       {saving && savingTurn && (
         <SaveWikiDialog
           key={saving}

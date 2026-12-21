@@ -1,7 +1,12 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QaPage } from './QaPage'
+
+function Where() {
+  const l = useLocation()
+  return <p data-testid="where">{l.pathname + l.search}</p>
+}
 
 function mockViewport(wide: boolean) {
   vi.stubGlobal(
@@ -19,7 +24,10 @@ function mockViewport(wide: boolean) {
 const renderAt = (url = '/qa') =>
   render(
     <MemoryRouter initialEntries={[url]}>
-      <QaPage />
+      <Routes>
+        <Route path="/qa" element={<QaPage />} />
+        <Route path="*" element={<Where />} />
+      </Routes>
     </MemoryRouter>,
   )
 
@@ -42,7 +50,7 @@ describe('QaPage', () => {
     )
   })
 
-  it('opens the cited chunk in a popover and the whole source from it', () => {
+  it('opens the cited chunk in a popover and jumps to the source page from it', () => {
     renderAt()
     expect(screen.getAllByRole('button', { name: /^Source \d$/ })).toHaveLength(3)
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
@@ -50,9 +58,7 @@ describe('QaPage', () => {
     expect(screen.getByTestId('cited-chunk')).toHaveTextContent('scaled by the keep probability')
     expect(screen.getByText(/A typical keep probability/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'View source' }))
-    const dialog = screen.getByRole('dialog', { name: 'textbook-ch4-regularization.pdf' })
-    expect(dialog.querySelector('[aria-current="true"]')).toHaveTextContent('scaled by the keep probability')
-    expect(within(dialog).getByText('Cited passage')).toBeInTheDocument()
+    expect(screen.getByTestId('where')).toHaveTextContent('/qa/source/d1?chunk=')
   })
 
   it('shows the tool steps and the source cards of an answer', () => {
@@ -65,7 +71,21 @@ describe('QaPage', () => {
         name: /lecture-03-generalization/,
       }),
     )
-    expect(screen.getByRole('dialog', { name: 'lecture-03-generalization.pdf' })).toBeInTheDocument()
+    expect(screen.getByTestId('where')).toHaveTextContent('/qa/source/d2?chunk=')
+  })
+
+  it('hides and shows the steps with the arrow', () => {
+    renderAt()
+    fireEvent.click(screen.getByRole('button', { name: 'Hide steps' }))
+    expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Show steps/ }))
+    expect(screen.getByRole('list', { name: 'Steps' })).toBeInTheDocument()
+  })
+
+  it('opens the citation popover when the mouse rests on it', async () => {
+    renderAt()
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Source 2' }).parentElement as HTMLElement)
+    expect(await screen.findByTestId('cited-chunk')).toBeInTheDocument()
   })
 
   it('opens the options menu with "/" and uses its items', () => {
@@ -82,19 +102,19 @@ describe('QaPage', () => {
     expect(screen.getByLabelText('Your question')).toHaveValue('Compare two concepts: ')
   })
 
-  it('picks an agent and warns when the knowledge base is off', () => {
+  it('picks an agent from the options menu', () => {
     renderAt()
     fireEvent.click(screen.getByRole('button', { name: 'More options' }))
     fireEvent.click(screen.getByRole('button', { name: 'AI Agents' }))
     fireEvent.click(screen.getByRole('button', { name: 'Study coach' }))
     expect(screen.getByRole('button', { name: 'Remove agent Study coach' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Knowledge base' }))
-    expect(screen.getByText(/Knowledge base is off/)).toBeInTheDocument()
   })
 
   it('adds a thinking step when thinking mode is on', async () => {
     renderAt()
-    fireEvent.click(screen.getByRole('button', { name: 'Thinking mode' }))
+    fireEvent.click(screen.getByRole('button', { name: 'More options' }))
+    fireEvent.click(screen.getByRole('switch', { name: 'Thinking Mode' }))
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
     ask('So sánh L1 và L2')
     expect(await screen.findByText(/L1 đẩy nhiều trọng số/, undefined, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByText('Thinking')).toBeInTheDocument()

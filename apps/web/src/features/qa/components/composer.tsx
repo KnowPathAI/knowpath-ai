@@ -6,7 +6,6 @@ import {
   Clock,
   FileText,
   Library,
-  Lightbulb,
   Mic,
   PenLine,
   Plus,
@@ -23,7 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Switch } from '@/components/ui/switch'
 import { composerAgents, composerPrompts, workspaceDocumentCount } from '@/mocks/qa-admin'
 
-export type ComposerOptions = { knowledgeBase: boolean; thinking: boolean; background: boolean; agent?: string }
+export type ComposerOptions = { thinking: boolean; background: boolean; agent?: string }
 
 type MenuItem = { id: 'agents' | 'prompts' | 'output' | 'upload' | 'audio' | 'editor'; label: string; icon: LucideIcon }
 const MENU: MenuItem[] = [
@@ -59,7 +58,6 @@ function ToggleChip({
       )}
     >
       <Icon icon={icon} />
-      {pressed && label === 'Knowledge base' && <span>Search KB</span>}
     </button>
   )
 }
@@ -145,7 +143,6 @@ function SlashMenu({
         <div className="grid gap-1 border-t border-border pt-2">
           {(
             [
-              ['knowledgeBase', 'Knowledge Base'],
               ['thinking', 'Thinking Mode'],
               ['background', 'Background Mode'],
             ] as const
@@ -235,26 +232,6 @@ export function Composer({
         >
           <Icon icon={Paperclip} />
         </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Voice input"
-          onClick={() => onNote('Voice input is not available in this mock.')}
-        >
-          <Icon icon={Mic} />
-        </Button>
-        <ToggleChip
-          label="Knowledge base"
-          icon={Library}
-          pressed={options.knowledgeBase}
-          onChange={(knowledgeBase) => onOptions({ ...options, knowledgeBase })}
-        />
-        <ToggleChip
-          label="Thinking mode"
-          icon={Lightbulb}
-          pressed={options.thinking}
-          onChange={(thinking) => onOptions({ ...options, thinking })}
-        />
         <ToggleChip
           label="Background mode"
           icon={Clock}
@@ -277,10 +254,7 @@ export function Composer({
         </Button>
       </div>
       <p className="px-1 pt-1.5 text-xs text-muted-foreground" role={note ? 'status' : undefined}>
-        {note ??
-          (options.knowledgeBase
-            ? `Searching all ${workspaceDocumentCount} documents in this workspace`
-            : 'Knowledge base is off: answers will not cite your documents')}
+        {note ?? `Searching all ${workspaceDocumentCount} documents in this workspace`}
       </p>
     </div>
   )
