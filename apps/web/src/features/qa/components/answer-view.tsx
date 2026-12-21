@@ -130,7 +130,13 @@ export function AnswerView({
         !!s.doc && !!s.citation,
     )
 
-  let offset = 0
+  // The index of the first word of each block, so rendering a block never changes shared state.
+  const starts: number[] = []
+  let sum = 0
+  for (const b of answer.blocks) {
+    starts.push(sum)
+    sum += b.text.split(' ').length
+  }
   return (
     <div className="animate-in fade-in flex gap-3 leading-[1.7] duration-500">
       <AssistantAvatar />
@@ -170,10 +176,9 @@ export function AnswerView({
           </div>
         )}
         {stepsFinished &&
-          answer.blocks.map((block) => {
+          answer.blocks.map((block, index) => {
             const parts = block.text.split(' ')
-            const shown = Math.max(0, Math.min(parts.length, words - offset))
-            offset += parts.length
+            const shown = Math.max(0, Math.min(parts.length, words - starts[index]))
             if (shown === 0) return null
             const complete = shown === parts.length
             return (

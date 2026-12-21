@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ApiKeyRow } from '@/components/shared/api-key-row'
 import { expiryOptions, mcpTools, type McpScope } from '@/mocks/qa-admin'
 
-export type NewToken = { name: string; scope: McpScope; expiry: string; secret: string }
+export type NewToken = { id: string; name: string; scope: McpScope; expiry: string; secret: string }
 
 function toolsForScope(scope: McpScope) {
   return mcpTools.filter((tool) => scope === 'read-write' || !tool.write)
@@ -34,6 +34,7 @@ export function CreateTokenDialog({
   const submit = () => {
     if (!name.trim()) return setError('Enter a name so you can recognise this token later')
     const token = {
+      id: `tk${Date.now()}`,
       name: name.trim(),
       scope,
       expiry,
@@ -54,7 +55,7 @@ export function CreateTokenDialog({
               value={created.secret}
               scope={created.scope === 'read' ? 'Read only' : 'Read and write'}
               revealOnce
-              secretId={created.secret}
+              secretId={created.id}
             />
             <div className="flex justify-end">
               <Button onClick={() => onOpenChange(false)}>Done</Button>

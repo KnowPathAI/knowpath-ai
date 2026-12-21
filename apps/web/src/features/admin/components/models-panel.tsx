@@ -351,6 +351,8 @@ export function ModelsPanel({
                   </button>
                   <Switch
                     aria-label={`Enable ${m.name}`}
+                    title={m.id === defaultId ? 'Set another default model first' : undefined}
+                    disabled={m.id === defaultId}
                     checked={m.enabled}
                     onCheckedChange={(value) => toggle(m.id, value)}
                   />

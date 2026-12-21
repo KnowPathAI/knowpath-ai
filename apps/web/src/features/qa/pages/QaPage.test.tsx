@@ -69,7 +69,8 @@ describe('QaPage', () => {
 
   it('scrolls to the newest message when a question is sent and when the answer arrives', async () => {
     const scroll = vi.fn()
-    Element.prototype.scrollIntoView = scroll
+    // jsdom has no scrollIntoView; define it for this test only.
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scroll, configurable: true, writable: true })
     renderAt()
     scroll.mockClear()
     ask('So sánh L1 và L2')
@@ -101,6 +102,15 @@ describe('QaPage', () => {
     await waitFor(() => expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument())
     expect(screen.getAllByRole('button', { name: /Show steps/ })).toHaveLength(2)
   }, 10000)
+
+  it('does not lock sending when you leave a chat while an answer is being written', async () => {
+    renderAt()
+    ask('So sánh L1 và L2')
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'New chat' }))
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'Câu hỏi mới' } })
+    expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
+  })
 
   it('hides and shows the steps with the arrow', () => {
     renderAt()

@@ -87,7 +87,7 @@ export type QaTurn =
   | { id: string; role: 'assistant'; status: 'done'; answer: QaAnswer; live?: boolean }
   | { id: string; role: 'assistant'; status: 'error'; question: string }
 
-export const dropoutAnswer: QaAnswer = {
+const dropoutAnswer: QaAnswer = {
   steps: [
     { tool: 'Search knowledge base', detail: 'dropout overfitting', passages: 4, docIds: ['d1', 'd2'] },
     { tool: 'Search knowledge base', detail: 'dropout ensemble inference', passages: 3, docIds: ['d1', 'd2'] },
@@ -125,17 +125,6 @@ export const comparisonAnswer: QaAnswer = {
     { n: 1, docId: 'd2', chunkId: 'd2-c3' },
     { n: 2, docId: 'd3', chunkId: 'd3-c2' },
   ],
-}
-
-export const generalAnswer: QaAnswer = {
-  steps: [],
-  blocks: [
-    {
-      text: 'Knowledge base đang tắt nên câu trả lời này không dựa vào tài liệu của bạn và không có citation. Hãy bật Knowledge base để hỏi trên tài liệu.',
-      cites: [],
-    },
-  ],
-  citations: [],
 }
 
 export type ChatModel = { id: string; name: string; provider: string; logo: Logo }

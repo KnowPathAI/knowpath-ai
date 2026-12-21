@@ -53,7 +53,7 @@ export function McpConnectorPage() {
   const create = (token: NewToken) =>
     update((all) => [
       {
-        id: `tk${Date.now()}`,
+        id: token.id,
         name: token.name,
         scope: token.scope,
         preview: `${token.secret.slice(0, 13)}••••${token.secret.slice(-4)}`,

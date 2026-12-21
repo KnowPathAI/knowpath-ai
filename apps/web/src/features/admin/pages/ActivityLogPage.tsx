@@ -153,12 +153,16 @@ export function ActivityLogPage() {
   }
   const refresh = () => {
     setRefreshing(true)
+    clearTimeout(timer.current)
     timer.current = setTimeout(() => setRefreshing(false), REFRESH_MS)
   }
 
   return (
     <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-6 p-4 sm:p-8">
-      <PageHeader title="Activity log" description="Who did what, and when. Click a row to see the details." />
+      <PageHeader
+        title="Activity log"
+        description="Who did what, and when. Use the arrow at the start of a row to see the details."
+      />
       <FilterBar
         query={query}
         onQueryChange={(value) => {

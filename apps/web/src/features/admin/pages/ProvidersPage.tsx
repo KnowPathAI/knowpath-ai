@@ -69,6 +69,7 @@ export function ProvidersPage() {
       {adding && (
         <CustomModelDialog
           providers={providers}
+          existingIds={models.map((m) => m.id)}
           onOpenChange={(open) => !open && setAdding(false)}
           onAdd={(model) => {
             setModels((all) => [...all, model])

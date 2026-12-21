@@ -57,7 +57,8 @@ export function QaPage() {
   const [turnsByChat, setTurnsByChat] = useState<Record<string, QaTurn[]>>({ c1: seedTurns })
   const [chatQuery, setChatQuery] = useState('')
   const [draft, setDraft] = useState('')
-  const [pendingChat, setPendingChat] = useState<string>()
+  // The chat whose failing question is waiting for its error (the error state can be tried by hand).
+  const [failingChat, setFailingChat] = useState<string>()
   const [modelId, setModelId] = useState(chatModels[0].id)
   const [options, setOptions] = useState<ComposerOptions>({ thinking: false, background: false })
   const [composerNote, setComposerNote] = useState<string>()
@@ -69,7 +70,9 @@ export function QaPage() {
   const bottom = useRef<HTMLDivElement>(null)
 
   const turns = turnsByChat[activeId] ?? []
-  const asking = pendingChat === activeId
+  const asking = failingChat === activeId
+  // Busy comes from the open chat itself, so leaving a chat mid-answer never locks the others.
+  const busy = asking || turns.some((t) => t.role === 'assistant' && t.status === 'done' && t.live)
   // Keep the newest message in view: when a question is sent, while the answer is being written, and when it arrives.
   const scrollDown = useCallback(() => {
     bottom.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
@@ -81,7 +84,6 @@ export function QaPage() {
     setTurnsByChat((all) => ({ ...all, [chatId]: [...(all[chatId] ?? []), turn] }))
 
   const ask = (chatId: string, question: string, fail: boolean) => {
-    setPendingChat(chatId)
     if (!fail) {
       // The answer appears at once and writes itself: steps first, then the text.
       append(chatId, {
@@ -93,17 +95,17 @@ export function QaPage() {
       })
       return
     }
+    setFailingChat(chatId)
     timer.current = setTimeout(() => {
-      setPendingChat(undefined)
+      setFailingChat(undefined)
       append(chatId, { id: `t${nextId++}`, role: 'assistant', status: 'error', question })
     }, ANSWER_DELAY_MS)
   }
 
-  const finishLive = (turnId: string) => {
-    setPendingChat(undefined)
+  const finishLive = (chatId: string, turnId: string) => {
     setTurnsByChat((all) => ({
       ...all,
-      [activeId]: (all[activeId] ?? []).map((t) =>
+      [chatId]: (all[chatId] ?? []).map((t) =>
         t.id === turnId && t.role === 'assistant' && t.status === 'done' ? { ...t, live: false } : t,
       ),
     }))
@@ -111,7 +113,7 @@ export function QaPage() {
 
   const send = () => {
     const text = draft.trim()
-    if (!text || pendingChat) return
+    if (!text || busy) return
     setComposerNote(undefined)
     append(activeId, { id: `t${nextId++}`, role: 'user', text })
     setDraft('')
@@ -123,13 +125,25 @@ export function QaPage() {
     ask(activeId, question, false)
   }
 
+  const openChat = (id: string) => {
+    setTurnsByChat((all) =>
+      Object.fromEntries(
+        Object.entries(all).map(([chatId, list]) => [
+          chatId,
+          list.map((t) => (t.role === 'assistant' && t.status === 'done' && t.live ? { ...t, live: false } : t)),
+        ]),
+      ),
+    )
+    setActiveId(id)
+  }
+
   const newChat = () => {
     const id = `c${nextId++}`
     setFolders((all) => {
       const [first, ...rest] = all
       return [{ ...first, chats: [{ id, title: 'New chat' }, ...first.chats] }, ...rest]
     })
-    setActiveId(id)
+    openChat(id)
   }
 
   const query = chatQuery.trim().toLowerCase()
@@ -169,7 +183,7 @@ export function QaPage() {
                       key={chat.id}
                       title={chat.title}
                       selected={chat.id === activeId}
-                      onClick={() => setActiveId(chat.id)}
+                      onClick={() => openChat(chat.id)}
                     />
                   ))}
                 </section>
@@ -270,14 +284,14 @@ export function QaPage() {
                       answer={turn.answer}
                       note={notes[turn.id]}
                       live={turn.live}
-                      onLiveDone={() => finishLive(turn.id)}
+                      onLiveDone={() => finishLive(activeId, turn.id)}
                       onProgress={scrollDown}
                       onSave={() => setSaving(turn.id)}
                       onReport={() => setReporting(turn.id)}
                     />
                   )
                 })}
-                {asking && !turns.some((t) => t.role === 'assistant' && t.status === 'done' && t.live) && (
+                {asking && (
                   <div role="status" aria-label="Writing the answer" className="flex gap-3">
                     <AssistantAvatar />
                     <div className="grid flex-1 gap-2 pt-1">
@@ -297,7 +311,7 @@ export function QaPage() {
             value={draft}
             onChange={setDraft}
             onSend={send}
-            busy={!!pendingChat}
+            busy={busy}
             options={options}
             onOptions={setOptions}
             note={composerNote}

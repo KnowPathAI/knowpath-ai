@@ -55,7 +55,10 @@ export function UsersPage() {
       (u) => (status === 'all' || u.status === status) && (!q || `${u.name} ${u.email}`.toLowerCase().includes(q)),
     )
   }, [users, query, status])
-  const rows = demo === 'empty' ? [] : filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  // After deleting the last row of the last page, fall back to the new last page.
+  const lastPage = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const current = Math.min(page, lastPage)
+  const rows = demo === 'empty' ? [] : filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
   const total = demo === 'empty' ? 0 : filtered.length
 
   const toggle = (user: AdminUser) => {
@@ -108,7 +111,7 @@ export function UsersPage() {
         loading={demo === 'loading'}
         error={demo === 'error' ? 'The user list is not available right now.' : undefined}
         onRetry={clear}
-        pagination={{ page, pageSize: PAGE_SIZE, total, onPageChange: setPage }}
+        pagination={{ page: current, pageSize: PAGE_SIZE, total, onPageChange: setPage }}
         actions={(user) => (
           <div className="flex flex-wrap gap-2">
             <Button

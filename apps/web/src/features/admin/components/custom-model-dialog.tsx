@@ -48,10 +48,12 @@ const compactContext = (value: string) => {
 
 export function CustomModelDialog({
   providers,
+  existingIds,
   onOpenChange,
   onAdd,
 }: {
   providers: Provider[]
+  existingIds: string[]
   onOpenChange: (open: boolean) => void
   onAdd: (model: ModelEntry) => void
 }) {
@@ -80,6 +82,7 @@ export function CustomModelDialog({
   const [json, setJson] = useState('{\n  "name": "Kimi 2.5",\n  "id": "kimi-2.5",\n  "context": 128000\n}')
   const [jsonError, setJsonError] = useState<string>()
   const [testing, setTesting] = useState(false)
+  const [note, setNote] = useState<string>()
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -106,6 +109,7 @@ export function CustomModelDialog({
     const next: typeof errors = {}
     if (!form.name.trim()) next.name = 'Name is required'
     if (!form.modelId.trim()) next.modelId = 'Model ID is required'
+    else if (existingIds.includes(form.modelId.trim())) next.modelId = 'A model with this ID already exists'
     if (!/^\d+$/.test(form.context.trim())) next.context = 'Enter the context length as a number of tokens'
     if (!form.endpoint.trim()) next.endpoint = 'Endpoint URL is required'
     if (form.authType !== AUTH_TYPES[0] && !form.secret.trim()) next.secret = 'Enter the key or token'
@@ -182,9 +186,19 @@ export function CustomModelDialog({
                   <span className="flex size-10 items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
                     Icon
                   </span>
-                  <Button type="button" variant="ghost" onClick={() => undefined} aria-label="Upload image">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setNote('Uploading an icon is not available in this mock.')}
+                    aria-label="Upload image"
+                  >
                     <Icon icon={Upload} /> Upload image
                   </Button>
+                  {note && (
+                    <span role="status" className="text-xs text-muted-foreground">
+                      {note}
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
