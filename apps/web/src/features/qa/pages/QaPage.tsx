@@ -71,8 +71,12 @@ export function QaPage() {
   const turns = turnsByChat[activeId] ?? []
   const asking = pendingChat === activeId
   // Keep the newest message in view: when a question is sent, while the answer is being written, and when it arrives.
-  const scrollDown = useCallback(() => bottom.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' }), [])
-  useEffect(scrollDown, [scrollDown, turns.length, asking, activeId])
+  const scrollDown = useCallback(() => {
+    bottom.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
+  }, [])
+  useEffect(() => {
+    scrollDown()
+  }, [scrollDown, turns.length, asking, activeId])
   const append = (chatId: string, turn: QaTurn) =>
     setTurnsByChat((all) => ({ ...all, [chatId]: [...(all[chatId] ?? []), turn] }))
 
