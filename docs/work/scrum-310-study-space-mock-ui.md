@@ -6,7 +6,7 @@
 | PR | [#37](https://github.com/KnowPathAI/knowpath-ai/pull/37) |
 | Người làm docs | Phạm Đăng Khoa |
 | Người review | Hải Đăng, Từ Phúc Nguyên |
-| Version hiện tại | 5 |
+| Version hiện tại | 6 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
@@ -15,6 +15,7 @@
 | 3 | 2026-12-20 | Phạm Đăng Khoa | Ghi lệnh và kết quả kiểm tra lại, đồng bộ phạm vi nghiệm thu và reviewer trong description Jira |
 | 4 | 2026-12-21 | Phạm Đăng Khoa | Hoàn thiện thư viện mở theo khung #38 và review, thay ảnh, thêm upload và test hồi quy |
 | 5 | 2026-12-21 | Phạm Đăng Khoa | Đổi streak sang token xanh dương chung cho hai theme, cập nhật ảnh Home và đồng bộ dev trước review lại |
+| 6 | 2026-12-21 | Phạm Đăng Khoa | Chốt motion flashcard theo hệ điều hành, bỏ nút animation và chữ Back to question; bổ sung test hai chế độ |
 
 ## Task làm gì
 
@@ -38,6 +39,7 @@ Khung của Từ Phúc Nguyên được tiếp nhận bằng fast-forward từ `
 | Tạo bộ ảnh bằng imagegen | Giữ ảnh mạng tạm/watermark | Chủ task yêu cầu tạo ảnh riêng | Ba ảnh PNG tăng kích thước repo; có lazy loading |
 | React provider và data URL cho cover | API upload/lưu lâu dài | Đúng phạm vi mock Sprint 0 | Reload hoặc rời Study Space sẽ reset |
 | Streak dùng `primary`, `primary-soft`, `primary-foreground` | Nền vàng và màu warning | Chủ task yêu cầu đồng nhất màu nhấn với app ở cả sáng/tối | Dùng chữ/icon để giữ thông tin ngày học, không dựa riêng vào màu |
+| Motion flashcard tự theo hệ điều hành, bỏ nút animation | Khôi phục ngoại lệ CSS hoặc cho bật/tắt riêng | Chủ task chốt xử lý trực tiếp trong PR #37: thường thì xoay, giảm chuyển động thì đổi mặt ngay | Không cho ghi đè lựa chọn giảm chuyển động trong ứng dụng |
 
 ## Kiểm tra đã chạy
 
@@ -59,6 +61,8 @@ npm run test:ui -- tests/ui/study.spec.ts --grep 'quiz passes|quiz review'
 Ảnh production preview được đối chiếu trên desktop/mobile và dark. Test mới kiểm tra chuỗi dài sau tương tác, thay vì chỉ fixture mặc định; nhãn từng đáp án, retake và path cuối; ghép cặp/đổi/reset; cover hợp lệ, file giả và quá giới hạn. Lỗi Memory cũ được loại khỏi luồng vì màn này hoãn theo yêu cầu review, không ghi nhận là đã sửa nghiệp vụ Memory. Chưa kiểm tra thiết bị thật/iOS Safari.
 
 Sau đổi màu streak: `npm run test:ui -- tests/ui/study.spec.ts tests/ui/layout.spec.ts --grep 'study has a left menu|routes keep controls'` đạt **15/15** (Home và layout sáng/tối trên 5 viewport); web server Playwright build TypeScript/Vite thành công. Hook format/lint của commit `f8b6432` đạt, còn hai cảnh báo Fast Refresh có sẵn. Đã xem lại ảnh production Home ở desktop/mobile, hai theme; ảnh 01, 11, 13 được cập nhật và thêm 14 (Home desktop dark). Nhánh đã merge `origin/dev` ở `1aae644` để đáp ứng điều kiện cập nhật trước review.
+
+Sau chốt hành vi flashcard: `npm run test:ui -- tests/ui/study.spec.ts --grep flashcard` đạt **15/15** trên 5 viewport. Test đo `transitionDuration` 0,7 giây ở `no-preference`; ở `reduce`, `transitionProperty` là `none`, thẻ đạt góc 180° ngay và không có animation đang chạy. Kiểm tra bấm mặt sau để quay lại, nút animation/chữ Back to question không còn, luồng Next/Finish/Study again/Shuffle vẫn hoạt động. Web server Playwright build TypeScript/Vite thành công. Ảnh production flashcard 06 và 15 được cập nhật để reviewer đối chiếu.
 
 ## PR
 

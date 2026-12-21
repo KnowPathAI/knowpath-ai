@@ -24,14 +24,16 @@ test('study has a left menu and the home screen leads into a step', async ({ pag
   await expect(page.getByRole('button', { name: 'New' })).toBeVisible()
 })
 
-test('flashcards flip, move on without grading and toggle the animation', async ({ page }) => {
+test('flashcards flip and move on without grading or an animation toggle', async ({ page }) => {
   await page.goto('/study/paths/generalization/learn?step=overfitting&mode=cards')
   await expect(page.getByText('Card 1 of 3')).toBeVisible()
   await expect(page.getByRole('button', { name: /^(Again|Hard|Good|Easy)/ })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Flip animation' }).click()
-  await expect(page.getByRole('button', { name: 'Flip animation' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', { name: 'Flip animation' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Show answer' }).click()
   await expect(page.getByText('Source · Overfitting')).toBeVisible()
+  await expect(page.getByText('Back to question', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show question' }).click()
+  await expect(page.getByRole('button', { name: 'Show answer' })).toBeVisible()
   await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByText('Card 2 of 3')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Show answer' })).toBeVisible()
@@ -43,6 +45,43 @@ test('flashcards flip, move on without grading and toggle the animation', async 
   await page.getByRole('button', { name: 'Shuffle' }).click()
   await expect(page.getByText('Card 1 of 3')).toBeVisible()
 })
+
+for (const preference of ['no-preference', 'reduce'] as const) {
+  test(`flashcard motion follows the system preference: ${preference}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: preference })
+    await page.goto('/study/paths/generalization/learn?step=overfitting&mode=cards')
+    const card = page.locator('[data-flip-card]')
+    const motion = await card.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return { property: style.transitionProperty, seconds: parseFloat(style.transitionDuration) }
+    })
+    if (preference === 'reduce') {
+      expect(motion.property).toBe('none')
+    } else {
+      expect(motion.property).toContain('transform')
+      expect(motion.seconds).toBeCloseTo(0.7)
+    }
+    await page.getByRole('button', { name: 'Show answer' }).click()
+    if (preference === 'reduce') {
+      const immediate = await card.evaluate((element) => ({
+        rotation: Math.round(new DOMMatrix(getComputedStyle(element).transform).m11),
+        animations: element.getAnimations().length,
+      }))
+      expect(immediate).toEqual({ rotation: -1, animations: 0 })
+    } else {
+      await expect
+        .poll(() =>
+          card.evaluate((element) => Math.round(new DOMMatrix(getComputedStyle(element).transform).m11 * 1000) / 1000),
+        )
+        .toBe(-1)
+    }
+    await expect(page.getByRole('button', { name: 'Show question' })).toBeVisible()
+    await page.getByRole('button', { name: 'Show question' }).click()
+    await expect(page.getByRole('button', { name: 'Show answer' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Flip animation' })).toHaveCount(0)
+    await expect(page.getByText('Back to question', { exact: true })).toHaveCount(0)
+  })
+}
 
 test('library creates a new quiz from a source', async ({ page }) => {
   await page.goto('/study/paths/generalization/learn')

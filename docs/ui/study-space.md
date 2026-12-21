@@ -16,7 +16,7 @@ Study Space dùng menu Home và Learning paths. Menu ẩn khi làm bài để d�
 | `/study/paths` | Danh sách path; tìm theo tên/nhóm/cấp độ, lọc All/In progress/Completed |
 | `/study/paths/new` | Hai bước: tên/nhóm/mô tả/ảnh bìa → chọn trang wiki, cụm graph hoặc tài liệu → tạo thư viện |
 | `/study/paths/:pathId/learn` | Thư viện mở, lọc Flashcards/Quiz/Feynman và tìm theo tên; nút New tạo bài mẫu từ nguồn |
-| `…/learn?step=<topic>&mode=cards` | Lật thẻ, Previous/Next, Shuffle, bật/tắt chuyển động, xem nguồn, học lại |
+| `…/learn?step=<topic>&mode=cards` | Lật thẻ, Previous/Next, Shuffle, xem nguồn, học lại; chuyển động theo thiết lập hệ điều hành |
 | `…/learn?step=<topic>&mode=quiz` | Trắc nghiệm, đúng/sai, điền từ, ghép cặp; phản hồi ngay, xem kết quả và luyện riêng câu sai |
 | `…/learn?step=<topic>&mode=explain` | Feynman dạng hội thoại, bản nháp và lịch sử trong phiên, phản hồi mẫu ngắn có nguồn |
 
@@ -42,7 +42,7 @@ Feynman gom phản hồi vào một khối: số ý đúng của **bài mẫu**,
 - Feynman chỉ có phản hồi mẫu theo chủ đề, chưa gọi model hay chấm bài tự do. Lịch sử chứa bản nháp, không phải kết quả đánh giá cá nhân.
 - Trạng thái giữ trong provider khi điều hướng trong Study Space, reset khi reload hoặc rời Study Space. Chưa lưu dữ liệu/ảnh bìa lên server.
 - Ảnh bìa mới tạo bằng imagegen theo yêu cầu chủ task, thay ảnh mạng tạm; nguồn và prompt ở [study-space-assets.md](study-space-assets.md).
-- Giữ quy tắc giảm chuyển động toàn ứng dụng; bỏ ngoại lệ ép animation lật thẻ của khung tham khảo.
+- Flashcard không có nút Flip animation. Khi hệ điều hành không yêu cầu giảm chuyển động, thẻ xoay trong 0,7 giây; khi bật giảm chuyển động, thẻ đổi mặt ngay (`motion-reduce:transition-none`), không có ngoại lệ ép animation. Đây là hành vi chủ task chốt cho PR #37. Mặt sau không hiển thị chữ Back to question, vẫn bấm để lật về mặt trước và dùng bàn phím được.
 
 ## Trạng thái và kiểm tra
 
@@ -52,4 +52,4 @@ Từ `apps/web`: `npm test`, `npm run lint`, `npm run format:check`, `npm run bu
 
 ## Ảnh chụp
 
-Ảnh production preview trong [study-space/](study-space/): 01–10 là desktop, 11–13 là mobile và dark, 14 là Home desktop dark. Streak dùng token xanh dương `primary`/`primary-soft` để đồng nhất màu nhấn ở hai theme; ảnh Home đã cập nhật theo màu cuối cùng. Ảnh kết quả quiz có chiều cao lớn hơn để thấy danh sách đáp án. Các ảnh khoanh đỏ của bản tham khảo được bỏ sau khi cập nhật bằng chứng mới.
+Ảnh production preview trong [study-space/](study-space/): 01–10 là desktop, 11–13 là mobile và dark, 14 là Home desktop dark, 15 là mặt sau flashcard. Ảnh 06 và 15 thể hiện giao diện không có nút animation và không có chữ Back to question. Streak dùng token xanh dương `primary`/`primary-soft` để đồng nhất màu nhấn ở hai theme; ảnh Home đã cập nhật theo màu cuối cùng. Ảnh kết quả quiz có chiều cao lớn hơn để thấy danh sách đáp án. Các ảnh khoanh đỏ của bản tham khảo được bỏ sau khi cập nhật bằng chứng mới.

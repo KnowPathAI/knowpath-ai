@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Layers, RotateCcw, Shuffle } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Layers, RotateCcw, Shuffle } from 'lucide-react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
@@ -15,7 +15,6 @@ export function CardsPhase({ step, title, onDone }: { step: StudyTopic; title: s
   const session = useStudy()
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
-  const [animated, setAnimated] = useState(true)
   const [order, setOrder] = useState<string[] | null>(null)
   const deck = studyFlashcards.filter((card) => card.topic === step)
   const cards = order ? order.map((id) => deck.find((card) => card.id === id)!) : deck
@@ -82,17 +81,6 @@ export function CardsPhase({ step, title, onDone }: { step: StudyTopic; title: s
               <Icon icon={Shuffle} />
             </Button>
           </Tooltip>
-          <Tooltip label={animated ? 'Flip animation on' : 'Flip animation off'}>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Flip animation"
-              aria-pressed={animated}
-              onClick={() => setAnimated((value) => !value)}
-            >
-              <Icon icon={animated ? Eye : EyeOff} />
-            </Button>
-          </Tooltip>
         </div>
       </header>
 
@@ -142,7 +130,6 @@ export function CardsPhase({ step, title, onDone }: { step: StudyTopic; title: s
             front={card.front}
             back={card.back}
             flipped={flipped}
-            animated={animated}
             onFlip={() => setFlipped((value) => !value)}
           />
           <div className="flex items-center justify-between gap-3">

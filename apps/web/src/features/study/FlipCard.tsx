@@ -11,23 +11,20 @@ export function FlipCard({
   front,
   back,
   flipped,
-  animated = true,
   onFlip,
 }: {
   topic: StudyTopic
   front: string
   back: string
   flipped: boolean
-  animated?: boolean
   onFlip: () => void
 }) {
   return (
     <div className="[perspective:1600px]">
       <div
-        data-flip-card={animated ? 'on' : 'off'}
+        data-flip-card=""
         className={cn(
-          'relative grid min-h-96 duration-700 ease-in-out will-change-transform [transform-style:preserve-3d] sm:min-h-[26rem]',
-          animated && 'transition-transform',
+          'relative grid min-h-96 transition-transform duration-700 ease-in-out will-change-transform [transform-style:preserve-3d] motion-reduce:transition-none sm:min-h-[26rem]',
           flipped && '[transform:rotateY(180deg)]',
         )}
       >
@@ -59,7 +56,6 @@ export function FlipCard({
           >
             <span className="text-sm font-medium text-primary">Answer</span>
             <span className="text-3xl leading-snug font-semibold sm:text-4xl">{back}</span>
-            <span className="text-sm text-primary">Back to question</span>
           </button>
           <StudySource topic={topic} />
         </div>
