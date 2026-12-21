@@ -48,3 +48,16 @@ for (const key of ['DB_PASSWORD', 'RABBITMQ_PASSWORD', 'MINIO_ROOT_PASSWORD']) {
   assert.match(result.stderr, new RegExp(key))
 }
 console.log('Compose contracts passed: profiles, health, storage, loopback, restart, pinned MinIO, overrides and passwords.')
+
+if (process.argv.includes('--runtime')) {
+  const rabbit = all.services.rabbitmq
+  assert.equal(rabbit.healthcheck.test[0], 'CMD-SHELL')
+  // A healthcheck can run before broker startup finishes. It must not create
+  // a root-owned cookie that prevents the rabbitmq user from starting the node.
+  const owner = execFileSync('docker', [
+    'run', '--rm', '--entrypoint', 'sh', rabbit.image, '-ec',
+    `{ ${rabbit.healthcheck.test[1]}; } >/dev/null 2>&1 || true\nstat -c %U /var/lib/rabbitmq/.erlang.cookie`,
+  ], { encoding: 'utf8', env }).trim()
+  assert.equal(owner, 'rabbitmq', 'an early healthcheck must create a broker-owned cookie')
+  console.log('RabbitMQ runtime regression passed: early healthcheck cookie belongs to rabbitmq.')
+}
