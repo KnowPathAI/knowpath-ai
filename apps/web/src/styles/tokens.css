@@ -1,0 +1,136 @@
+/*
+ * Token giao diện KPA. Luật dùng token: docs/ui/design-system.md.
+ * Trong mã không viết mã màu (#...) hay kích thước rời, chỉ dùng các biến này.
+ */
+:root {
+  --background: #ffffff;
+  --foreground: #111827;
+  --surface: #f8fafc;
+  --rail: #f1f5f9;
+  --selected: #e2e8f0;
+  --border: #e5e7eb;
+  --muted-foreground: #596579;
+
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --primary-soft: #dbeafe;
+  --ink: #0f172a;
+  --ink-foreground: #ffffff;
+
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --warning: #92400e;
+  --warning-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --switch-off: #475569;
+  --ring: #2563eb;
+
+  /* Màu loại đối tượng: ô icon, nút graph, nhãn loại */
+  --type-entity: #2563eb;
+  --type-concept: #8d50f2;
+  --type-source: #f28a0b;
+  --type-query: #0fad83;
+  --type-overview: #f8bf12;
+  --type-other: #5f6a7d;
+
+  --graph-bg: #f8fafc;
+
+  /* Tên mà các component shadcn thêm về sau sẽ dùng */
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --muted: var(--rail);
+  --accent: var(--rail);
+  --accent-foreground: var(--foreground);
+  --secondary: var(--rail);
+  --secondary-foreground: var(--foreground);
+  --destructive: var(--danger);
+  --input: var(--border);
+
+  --shadow-card: 0 1px 2px #0f172a0d;
+  --shadow-overlay: 0 12px 28px #00000012, 0 2px 4px #0000001a;
+}
+
+.dark {
+  --background: #1a2332;
+  --foreground: #f1f5f9;
+  --surface: #212c3d;
+  --rail: #131b29;
+  --selected: #303d52;
+  --border: #3a4860;
+  --muted-foreground: #b4c0d2;
+
+  --primary: #60a5fa;
+  --primary-foreground: #0f172a;
+  --primary-soft: #172f59;
+  --ink: #e2e8f0;
+  --ink-foreground: #0f172a;
+
+  --success: #4ade80;
+  --success-soft: #052e16;
+  --warning: #fbbf24;
+  --warning-soft: #451a03;
+  --danger: #f87171;
+  --danger-soft: #450a0a;
+  --switch-off: #55657d;
+
+  --graph-bg: #141c2a;
+  --shadow-card: 0 1px 2px #00000066;
+  --shadow-overlay: 0 12px 28px #00000066;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-rail: var(--rail);
+  --color-selected: var(--selected);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-switch-off: var(--switch-off);
+  --color-ring: var(--ring);
+  --color-type-entity: var(--type-entity);
+  --color-type-concept: var(--type-concept);
+  --color-type-source: var(--type-source);
+  --color-type-query: var(--type-query);
+  --color-type-overview: var(--type-overview);
+  --color-type-other: var(--type-other);
+  --color-graph-bg: var(--graph-bg);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-overlay: var(--shadow-overlay);
+}
