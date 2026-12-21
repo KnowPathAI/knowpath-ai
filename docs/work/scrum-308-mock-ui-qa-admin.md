@@ -24,6 +24,8 @@ Dựng các màn hình mock cho phần hỏi đáp có citation, quản lý MCP 
 | `/mcp`, `/mcp/:id`  | Danh sách client có logo; trang chi tiết có token (tạo với xem trước tool theo quyền, hiện secret một lần, thu hồi), hướng dẫn kết nối, quyền của từng tool                          |
 | `/admin`            | Models (ba cột: provider có logo, danh sách model có công tắc, chi tiết model), API keys (thứ tự fallback, test kết nối) và Quota (mức dùng theo workspace và học viên, sửa hạn mức) |
 | `/admin/users`      | Tìm, lọc, phân trang, khóa hoặc mở khóa, xóa tài khoản                                                                                                                               |
+| `/admin/activity`   | Nhật ký hoạt động: tìm, lọc theo thời gian và hành động, bấm một dòng để xem chi tiết và giá trị trước sau (F38)                                                                     |
+| `/admin/byok`       | Màn của học viên: chọn quota miễn phí hoặc key riêng, lưu key che đi, test, xóa (F37); đặt trong Admin để review cùng chỗ                                                            |
 | `/admin/monitoring` | Số liệu chính, biểu đồ, sức khỏe dịch vụ, job nền, kết quả đánh giá AI                                                                                                               |
 
 Luồng chi tiết ở [docs/ui/qa-admin.md](../ui/qa-admin.md). Mỗi trang xem được loading, empty, error bằng `?state=loading|empty|error`. Rail bên trái có thêm mục MCP.
@@ -53,7 +55,7 @@ Trong `apps/web`:
 | ------------------------ | ----------------------------------------------------------------------------------------------- |
 | `npx tsc -b`             | Không lỗi                                                                                       |
 | `npx oxlint`             | 0 lỗi; 2 cảnh báo `only-export-components` có sẵn ở `ui/button.tsx` và `auth-context.tsx`       |
-| `npx vitest run`         | 24 file, 122 test qua (6 file mới: chat, MCP, models và quota, users, monitoring, routes admin) |
+| `npx vitest run`         | 26 file, 134 test qua (6 file mới: chat, MCP, models và quota, users, monitoring, routes admin) |
 | `npx prettier --check .` | Qua                                                                                             |
 | `npm run build`          | Qua                                                                                             |
 
@@ -65,10 +67,10 @@ Chưa kiểm tra: chế độ tối và màn hình hẹp. Giao diện đã đư�
 
 ## 6. Còn mở
 
-| Việc                                                     | Điều kiện                    |
-| -------------------------------------------------------- | ---------------------------- |
-| Chốt Agent Mode có deep research hay không               | PM xác nhận                  |
-| Citation tới trang PDF và đoạn video                     | Có viewer thật ở task sau    |
-| Màn hình học viên nhập API key (BYOK) và kiểm duyệt wiki | Giao cho task mock còn thiếu |
-| Thay huy hiệu chữ cái bằng logo thật                     | Có file logo                 |
-| Xem lại chế độ tối và màn hình hẹp                       | Trước khi gán Reviewer       |
+| Việc                                                | Điều kiện                 |
+| --------------------------------------------------- | ------------------------- |
+| Chốt Agent Mode có deep research hay không          | PM xác nhận               |
+| Citation tới trang PDF và đoạn video                | Có viewer thật ở task sau |
+| Chuyển màn BYOK từ Admin sang Settings của học viên | Khi có trang Settings     |
+| Thay huy hiệu chữ cái bằng logo thật                | Có file logo              |
+| Xem lại chế độ tối và màn hình hẹp                  | Trước khi gán Reviewer    |
