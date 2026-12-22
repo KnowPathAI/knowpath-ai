@@ -10,6 +10,8 @@ dependencies = [
   "pydantic-settings>=2.6",
   "httpx>=0.27",
   "pyjwt[crypto]>=2.9",
+  # Exact pin: 1.82.7 and 1.82.8 on PyPI were malicious. Review before bumping.
+  "litellm==1.114.2",
 ]
 
 [project.optional-dependencies]
