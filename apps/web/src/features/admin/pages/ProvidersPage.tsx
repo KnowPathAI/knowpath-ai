@@ -15,7 +15,8 @@ import {
   type Provider,
 } from '@/mocks/qa-admin'
 import { CustomModelDialog } from '../components/custom-model-dialog'
-import { ModelsPanel, type ModelParameters } from '../components/models-panel'
+import type { ModelParameters } from '../components/model-parameters'
+import { ModelsPanel } from '../components/models-panel'
 import { ProviderDialog } from '../components/provider-dialog'
 import { ProvidersPanel } from '../components/providers-panel'
 import { QuotaPanel } from '../components/quota-panel'
@@ -86,8 +87,9 @@ export function ProvidersPage() {
           providers={providers}
           existingIds={models.map((m) => m.id)}
           onOpenChange={(open) => !open && setAdding(false)}
-          onAdd={(model) => {
+          onAdd={(model, modelParameters) => {
             setModels((all) => [...all, model])
+            setParameters((all) => ({ ...all, [model.id]: modelParameters }))
             setAdding(false)
           }}
         />

@@ -256,7 +256,7 @@ export function QaPage() {
                     return (
                       <div
                         key={turn.id}
-                        className="animate-in fade-in slide-in-from-bottom-1 max-w-[80%] self-end rounded-2xl rounded-br-md bg-primary px-4 py-3 text-primary-foreground duration-300"
+                        className="animate-in fade-in slide-in-from-bottom-1 max-w-[80%] min-w-0 self-end rounded-2xl wrap-anywhere rounded-br-md bg-primary px-4 py-3 text-primary-foreground duration-300"
                       >
                         {turn.text}
                       </div>

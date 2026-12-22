@@ -24,6 +24,8 @@ export default defineConfig({
   test: {
     pool: process.platform === 'win32' ? 'vmThreads' : 'forks',
     maxWorkers: 2,
+    // vmThreads (Windows) cannot load react-router unless Vite transforms it.
+    deps: { optimizer: { client: { enabled: true, include: ['react-router-dom'] } } },
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',

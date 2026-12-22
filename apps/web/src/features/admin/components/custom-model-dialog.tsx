@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { ModelEntry, ModelFeature, Provider } from '@/mocks/qa-admin'
+import { defaultParameters, type ModelParameters } from './model-parameters'
 
 const TEST_DELAY_MS = 800
 
@@ -55,7 +56,7 @@ export function CustomModelDialog({
   providers: Provider[]
   existingIds: string[]
   onOpenChange: (open: boolean) => void
-  onAdd: (model: ModelEntry) => void
+  onAdd: (model: ModelEntry, parameters: ModelParameters) => void
 }) {
   const [mode, setMode] = useState('manual')
   const [section, setSection] = useState('auth')
@@ -73,8 +74,8 @@ export function CustomModelDialog({
     cacheWrite: '0',
     cacheRead: '0',
     features: ['system', 'streaming'],
-    temperature: '0.2',
-    maxTokens: '4096',
+    temperature: defaultParameters.temperature,
+    maxTokens: defaultParameters.maxTokens,
   })
   const [errors, setErrors] = useState<Partial<Record<'name' | 'modelId' | 'context' | 'endpoint' | 'secret', string>>>(
     {},
@@ -121,24 +122,27 @@ export function CustomModelDialog({
     setTesting(true)
     timer.current = setTimeout(() => {
       const price = (v: string) => Number(v) || 0
-      onAdd({
-        id: form.modelId.trim(),
-        name: form.name.trim(),
-        providerId: form.providerId,
-        context: compactContext(form.context.trim()),
-        description: 'Custom model added by an admin.',
-        releaseDate: '—',
-        cutoff: '—',
-        price: {
-          input: price(form.input),
-          output: price(form.output),
-          cacheWrite: price(form.cacheWrite),
-          cacheRead: price(form.cacheRead),
+      onAdd(
+        {
+          id: form.modelId.trim(),
+          name: form.name.trim(),
+          providerId: form.providerId,
+          context: compactContext(form.context.trim()),
+          description: 'Custom model added by an admin.',
+          releaseDate: '—',
+          cutoff: '—',
+          price: {
+            input: price(form.input),
+            output: price(form.output),
+            cacheWrite: price(form.cacheWrite),
+            cacheRead: price(form.cacheRead),
+          },
+          features: form.features,
+          tools: [],
+          enabled: false,
         },
-        features: form.features,
-        tools: [],
-        enabled: false,
-      })
+        { ...defaultParameters, temperature: form.temperature, maxTokens: form.maxTokens },
+      )
     }, TEST_DELAY_MS)
   }
 
@@ -168,7 +172,7 @@ export function CustomModelDialog({
 
           <TabsContent value="manual" className="pt-4">
             <form
-              className="grid gap-4"
+              className="grid grid-cols-1 gap-4"
               onSubmit={(event) => {
                 event.preventDefault()
                 submit()
@@ -219,14 +223,14 @@ export function CustomModelDialog({
               </div>
 
               <Tabs value={section} onValueChange={setSection}>
-                <TabsList aria-label="Model settings">
+                <TabsList aria-label="Model settings" className="flex-wrap gap-x-4 gap-y-2">
                   <TabsTrigger value="auth">Authentication</TabsTrigger>
                   <TabsTrigger value="pricing">Pricing</TabsTrigger>
                   <TabsTrigger value="capabilities">Capabilities</TabsTrigger>
                   <TabsTrigger value="request">Request Options</TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="auth" className="grid gap-4 pt-4">
+                <TabsContent value="auth" className="grid grid-cols-1 gap-4 pt-4">
                   <Field label="Provider">
                     <Select value={form.providerId} onValueChange={(v) => set('providerId', v)}>
                       <SelectTrigger aria-label="Provider">

@@ -30,6 +30,7 @@ import { CopyButton } from '@/components/shared/copy-button'
 import { EmptyState } from '@/components/shared/empty-state'
 import type { DemoState } from '@/lib/demo-state'
 import type { ModelEntry, ModelFeature, Provider } from '@/mocks/qa-admin'
+import { defaultParameters, type ModelParameters } from './model-parameters'
 
 const FEATURES: Record<ModelFeature, { label: string; icon: LucideIcon }> = {
   plugins: { label: 'Plugins', icon: Puzzle },
@@ -53,9 +54,6 @@ function Stat({ label, value, caption }: { label: string; value: string; caption
     </div>
   )
 }
-
-export type ModelParameters = { temperature: string; maxTokens: string; topP: string }
-const defaultParameters: ModelParameters = { temperature: '0.2', maxTokens: '4096', topP: '1' }
 
 function ParametersForm({ stored, onSave }: { stored: ModelParameters; onSave: (value: ModelParameters) => void }) {
   const [temperature, setTemperature] = useState(stored.temperature)

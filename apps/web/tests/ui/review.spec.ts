@@ -67,7 +67,8 @@ for (const theme of ['light', 'dark']) {
 
     test('wiki links can open and close without squeezing the reader', async ({ page }, testInfo) => {
       await page.goto('/wiki')
-      await page.getByRole('button', { name: 'Links', exact: true }).click()
+      await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+      await page.getByRole('menuitem', { name: 'Links', exact: true }).click()
       if (testInfo.project.name !== 'desktop') await expect(page.getByRole('dialog')).toBeVisible()
       await expect(page.locator('article')).toHaveCSS('width', /\d+px/)
       await page.getByRole('button', { name: 'Close', exact: true }).click()
@@ -132,4 +133,65 @@ test('blocked storage cannot prevent mounting or changing theme', async ({ page 
   await page.getByRole('button', { name: 'Toggle theme' }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)
   expect(errors).toEqual([])
+})
+
+test('a long unbroken question wraps inside the conversation', async ({ page }) => {
+  await page.goto('/qa')
+  const question = 'https://example.com/' + 'LongDocumentReference'.repeat(15)
+  await page.locator('textarea').fill(question)
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  const bubble = page.getByText(question)
+  await expect(bubble).toBeVisible()
+  const overflow = await bubble.evaluate((el) => {
+    let scroller = el.parentElement!
+    while (scroller.parentElement && getComputedStyle(scroller).overflowY !== 'auto') scroller = scroller.parentElement
+    return { bubble: el.scrollWidth - el.clientWidth, chat: scroller.scrollWidth - scroller.clientWidth }
+  })
+  expect(overflow).toEqual({ bubble: 0, chat: 0 })
+})
+
+test('the custom model dialog fits, and its request options are saved', async ({ page }) => {
+  await page.goto('/admin')
+  await page.getByRole('button', { name: /Add custom model/ }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add Custom Model' })
+  // Nothing may be wider than the dialog, on any of the four setting tabs.
+  const fits = async () => {
+    const problems = await dialog.evaluate((el) => {
+      const frame = el.getBoundingClientRect()
+      return [...el.querySelectorAll<HTMLElement>('input, button, [role="tab"], [role="combobox"]')]
+        .filter((control) => control.getBoundingClientRect().width > 0)
+        .filter((control) => {
+          const box = control.getBoundingClientRect()
+          return box.left < frame.left - 1 || box.right > frame.right + 1
+        })
+        .map((control) => control.outerHTML.slice(0, 120))
+    })
+    expect(problems).toEqual([])
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+  }
+  await dialog.getByRole('textbox', { name: 'Name' }).fill('UI review model')
+  await dialog.getByRole('textbox', { name: 'Model ID' }).fill('ui-review-model')
+  await fits()
+  await dialog.getByRole('textbox', { name: 'Endpoint URL' }).fill('https://example.test/v1')
+  for (const tab of ['Pricing', 'Capabilities', 'Request Options']) {
+    await dialog.getByRole('tab', { name: tab }).click()
+    await fits()
+  }
+  await dialog.getByRole('textbox', { name: 'Temperature' }).fill('0.75')
+  await dialog.getByRole('textbox', { name: 'Max output tokens' }).fill('1234')
+  await dialog.getByRole('button', { name: 'Test & Save' }).click()
+  await expect(dialog).toBeHidden()
+
+  const check = async (step: string) => {
+    await page.getByRole('tab', { name: 'Parameters' }).click()
+    await expect(page.getByRole('textbox', { name: 'Temperature' }), step).toHaveValue('0.75')
+    await expect(page.getByRole('textbox', { name: 'Max output tokens' })).toHaveValue('1234')
+  }
+  await page.getByRole('button', { name: 'UI review model', exact: true }).click()
+  await check('after adding')
+  await page.getByRole('tab', { name: 'API keys' }).click()
+  await page.getByRole('tab', { name: 'Models', exact: true }).click()
+  // The panel comes back with the default model selected, so pick the new one again.
+  await page.getByRole('button', { name: 'UI review model', exact: true }).click()
+  await check('after switching tabs')
 })
