@@ -16,3 +16,27 @@ tự gán reviewer nữa (đã bỏ `CODEOWNERS`), người mở PR tự chọn.
 `docs/rules/coding-rules.md`): luôn do Nguyên review.
 
 `docs/` (các file khác), `evals/`, `prompts/` và cấu hình ở thư mục gốc: ai review cũng được.
+
+## Module và chủ module
+
+Bảng trên chia theo **phạm vi của từng người**. Bảng dưới chia theo **module thật** (mỗi module có thư mục riêng trong
+[`docs/specs/`](../specs/README.md) chứa module doc và spec của từng task). Một người có thể là chủ nhiều module. Chủ module
+giữ module doc đúng và là người đầu tiên được hỏi khi cần đổi quyết định của module.
+
+| Module | Gồm | Chủ module |
+|---|---|---|
+| `auth` | core/auth, web/account | Tuấn |
+| `workspace` | core/workspace: thành viên, lời mời, thư mục, thẻ, công khai | Tuấn |
+| `source` | core/source, web/sources | Minh |
+| `ingestion` | ai/ingestion | Minh |
+| `retrieval` | ai/retrieval | Minh |
+| `job` | core/job, hàng đợi RabbitMQ | Minh |
+| `chat` | core/chat, ai/qa, web/qa | Nguyên |
+| `mcp` | core/mcp, ai/mcp, web/mcp | Nguyên |
+| `llm-gateway` | ai/common/gateway, providers và quota ở core/admin | Nguyên |
+| `wiki` | core/wiki, ai/wiki_agent, web/wiki và graph | Hải Đăng |
+| `learning` | core/learning, ai/learning, web/study: quiz, flashcard, Feynman | Khoa |
+| `learner-memory` | hồ sơ người học trong core/learning | Khoa |
+| `generation` | core/generation, ai/generation, web/generation: slide, video | Tuấn |
+| `notification` | core/notification | Khoa |
+| `admin` | core/admin, web/admin: audit, quota, kiểm duyệt | Nguyên |

@@ -4,6 +4,8 @@ Local infrastructure for SCRUM-298: PostgreSQL, OpenSearch, Redis, RabbitMQ and 
 Ollama is optional. Applications run separately on the host. This stack does not
 run migrations or provision application queues, indexes or S3 buckets.
 
+CI/CD workflows live in `.github/workflows/`, not here. Cloud IaC (AWS, Sprint 1+) will live here.
+
 ## Run locally
 
 The target is a healthy base stack within 15 minutes after prerequisites are ready;
@@ -219,4 +221,3 @@ docker compose up -d --wait --wait-timeout 180
 ```
 
 Re-run core migrations and recreate application buckets/indexes/queues as needed.
-CI/CD (S06) and cloud IaC belong to separate tasks.
