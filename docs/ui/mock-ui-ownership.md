@@ -46,7 +46,7 @@ Study (Khoa) và Studio (Tuấn) là hai route và hai thư mục khác nhau nê
 | Minh   | `docs/ui/source-library.md`     | Hải Đăng                 |
 | Nguyên | `docs/ui/qa-admin.md`           | Hải Đăng                 |
 | Đăng   | `docs/ui/wiki-graph.md`         | Nguyên                   |
-| Khoa   | `docs/ui/study-space.md`        | Hồng Minh Dương          |
+| Khoa   | `docs/ui/study-space.md`        | Dương Hồng Minh          |
 | Tuấn   | `docs/ui/account-generation.md` | Hải Đăng                 |
 
 ## 4. Component còn thiếu theo người

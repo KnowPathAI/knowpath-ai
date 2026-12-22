@@ -10,10 +10,10 @@
 | Version | Ngày       | Người làm docs | Thay đổi                                                                                             |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------------------------------- |
 | 1       | 2026-12-16 | Từ Phúc Nguyên | Viết lại thành bộ luật khớp với code: token, API từng component, mẫu bố cục, quy tắc cho người và AI |
-| 2 | 2026-12-17 | dangnh | Bổ sung shell workspace, navigation responsive, trang lỗi và token tương phản AA sau review PR #25 |
-| 3 | 2026-12-17 | dangnh | Bổ sung component dùng chung cho collection, file/job, action/form và quy tắc tích hợp |
-| 4 | 2026-12-17 | dangnh | Bổ sung ContentState và ví dụ trạng thái nội dung trong Feedback cho mock Wiki/Graph |
-| 5 | 2026-12-17 | dangnh | Mở rộng vùng đọc Wiki và căn nội dung cùng header trên màn hình rộng |
+| 2 | 2026-12-17 | Hải Đăng | Bổ sung shell workspace, navigation responsive, trang lỗi và token tương phản AA sau review PR #25 |
+| 3 | 2026-12-17 | Hải Đăng | Bổ sung component dùng chung cho collection, file/job, action/form và quy tắc tích hợp |
+| 4 | 2026-12-17 | Hải Đăng | Bổ sung ContentState và ví dụ trạng thái nội dung trong Feedback cho mock Wiki/Graph |
+| 5 | 2026-12-17 | Hải Đăng | Mở rộng vùng đọc Wiki và căn nội dung cùng header trên màn hình rộng |
 | 6 | 2026-12-17 | Nguyễn Hữu Minh Tuấn | Bổ sung `OtpInput`, `MemberRow`, `SlidePreview`, `SlideThumbnail`, `VideoPlayer` (SCRUM-311)         |
 | 7 | 2026-12-19 | Nguyễn Hữu Minh Tuấn | Thay `SlidePreview`, `SlideThumbnail` bằng `SlideCanvas` (theo review PR #33)                        |
 

@@ -23,9 +23,10 @@ com.kpa.core/
     learning/        quiz/flashcard/FSRS records
     notification/
     admin/
+    (planned: source, job, chat, generation, see docs/specs/README.md)
 ```
 
-Rule (binding, see `docs/rules/coding-rules.md` once S07 lands): a new domain gets its own package
+Rule (binding, see `docs/rules/coding-rules.md` section 3.1): a new domain gets its own package
 under `modules/`, never folded into another domain's package or into `common/`.
 
 ## Run locally

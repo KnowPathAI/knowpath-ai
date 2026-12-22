@@ -18,7 +18,7 @@ Jira: project `SCRUM` (team "Bro73"), epic `SCRUM-294` for Sprint 0.
 | `prompts` | Versioned LLM prompts | — |
 | `docs` | HLD, LLD, design, team rules (`docs/rules`) | Markdown |
 
-Each top-level folder has its own `README.md` with specifics.
+Each of these folders has its own `README.md` with specifics. `scripts/` (commit-message check, agent hook), `spikes/` (throwaway experiments) and `.agents/` (agent skills) are small support folders.
 
 ## Getting started
 
@@ -70,20 +70,25 @@ CI checks formatting, lint, tests, builds and committed secrets. The required
 `up-to-date` check passes only when all applicable CI jobs succeed. See the
 [CI guide](docs/ci.md) for checks, triggers and local verification commands.
 
-Read [`docs/rules/working-rules.md`](docs/rules/working-rules.md) before your first task. Team docs are in Vietnamese;
-READMEs and code are in English.
+**Read these two before your first task:**
 
-| Need | Read |
-|---|---|
-| Code rules, lint, commits, branches | [`docs/rules/coding-rules.md`](docs/rules/coding-rules.md) |
-| How a Jira task runs: reviewer, evidence, merge | [`docs/rules/working-rules.md`](docs/rules/working-rules.md) |
-| Who owns which module | [`docs/rules/module-owners.md`](docs/rules/module-owners.md) |
-| Writing the work doc for a task | [`docs/rules/work-doc-guide.md`](docs/rules/work-doc-guide.md) |
-| What the Discord bots post and who they ping | [`docs/rules/discord-notifications.md`](docs/rules/discord-notifications.md) |
-| AI-agent setup (Claude Code) | `CLAUDE.md` (task S09) |
+1. [`docs/rules/ai-workflow.md`](docs/rules/ai-workflow.md): how we work with AI agents (specs, asking before coding, reporting when done).
+2. [`docs/rules/working-rules.md`](docs/rules/working-rules.md): how a Jira task runs (reviewer, evidence, merge).
+
+Every other rule (code, module owners, work docs, Discord bots) is indexed in [`docs/README.md`](docs/README.md).
+Team docs are in Vietnamese; READMEs and code are in English. Agents start from [`AGENTS.md`](AGENTS.md).
 
 In short:
 
 - Branch off `dev` and open a PR into `dev` using `.github/PULL_REQUEST_TEMPLATE.md`. `main` only takes merges from `dev`.
-- `dev` and `main` are protected: no direct pushes, at least 1 approval; PRs into `dev` must be up to date with `dev`.
-- A task moves to In Review only with one Reviewer and its Evidence filled in on Jira.
+- `dev` and `main` are protected: no direct pushes, every assigned Reviewer approves (GitHub enforces at least 1); PRs into `dev` must be up to date with `dev`.
+- A task moves to In Review only with at least one Reviewer and its Evidence filled in on Jira.
+
+## Working with AI
+
+Most of us write code with an AI agent (Claude Code or Codex). Before your first task:
+
+1. Install Claude Code (or Codex) and open it in the repo root; it reads `CLAUDE.md`, which loads [`AGENTS.md`](AGENTS.md).
+2. Log in to GitHub CLI so the agent can open PRs: `gh auth login`, then `gh auth status`.
+3. Connect the Atlassian connector (Claude Code: `/mcp`, choose Atlassian) with an account that can open `bro73.atlassian.net`, so the agent can write Evidence and move a task to In Review.
+4. Tell the agent which Jira task you work on, then follow [`docs/rules/ai-workflow.md`](docs/rules/ai-workflow.md).
