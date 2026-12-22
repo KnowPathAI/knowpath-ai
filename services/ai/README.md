@@ -124,8 +124,6 @@ All other tests are offline.
 - No retry, fallback, streaming or real quota yet; `hooks.py` holds empty async trace and quota hooks.
 - `rerank` is cosine similarity over embeddings, not a cross-encoder.
 - Long `texts` or `documents` lists are sent in one call; vendors limit the batch size.
-- With Ollama, LiteLLM makes two blocking `/api/show` requests after each call, which can stall the service if Ollama
-  is slow.
 - `EmbedResult` has no token count.
 
 ### Add a provider
