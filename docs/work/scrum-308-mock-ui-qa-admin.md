@@ -6,11 +6,12 @@
 | PR               | https://github.com/KnowPathAI/knowpath-ai/pull/40                |
 | Người làm docs   | Từ Phúc Nguyên                                                   |
 | Người review     | Hải Đăng                                                         |
-| Version hiện tại | 1                                                                |
+| Version hiện tại | 2                                                                |
 
-| Version | Ngày       | Người làm docs | Thay đổi |
-| ------- | ---------- | -------------- | -------- |
-| 1       | 2026-12-21 | Từ Phúc Nguyên | Bản đầu  |
+| Version | Ngày       | Người làm docs | Thay đổi                                                                                                                                           |
+| ------- | ---------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | 2026-12-21 | Từ Phúc Nguyên | Bản đầu                                                                                                                                            |
+| 2       | 2026-12-22 | Từ Phúc Nguyên | Sửa theo review: câu hỏi dài tự xuống dòng, dialog thêm model vừa khung và lưu Request Options; cấu hình Vitest nạp được react-router trên Windows |
 
 ## 1. Task làm gì
 
