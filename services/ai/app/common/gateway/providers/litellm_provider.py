@@ -16,6 +16,8 @@ os.environ.setdefault("LITELLM_MODE", "PRODUCTION")
 import litellm  # noqa: E402
 from litellm.caching.llm_caching_handler import LLMClientCache  # noqa: E402
 from litellm.exceptions import Timeout  # noqa: E402
+from litellm.litellm_core_utils.model_cost_table import FailedLookup  # noqa: E402
+from litellm.llms.ollama.common_utils import OllamaModelInfo  # noqa: E402
 
 from app.common.gateway.config import GatewaySettings  # noqa: E402
 from app.common.gateway.errors import (  # noqa: E402
@@ -52,6 +54,20 @@ class _NoKeyedClientCache(LLMClientCache):
             return super().set_cache(key, value, litellm_owned_client, loop_bound, **kwargs)
 
 
+def _skip_ollama_lookup(
+    self: OllamaModelInfo, model: str, api_base: str | None, api_key: str | None
+) -> FailedLookup[dict[str, object]]:
+    """Stands in for LiteLLM asking `/api/show` about a model.
+
+    It does that with a blocking HTTP call on the event loop after a model's first reply, which
+    stalls every other request and outlives the timeout. The answer only feeds LiteLLM's price
+    and context size tables, which the gateway does not use.
+    """
+    return FailedLookup({"key": model, "litellm_provider": "ollama", "mode": "chat"})
+
+
+# A private method: tests/gateway/test_ollama_http.py fails if an upgrade moves the lookup.
+OllamaModelInfo._look_up_runtime_model_info = _skip_ollama_lookup  # type: ignore[method-assign,assignment]
 litellm.in_memory_llm_clients_cache = _NoKeyedClientCache()
 litellm.telemetry = False
 litellm.suppress_debug_info = True
