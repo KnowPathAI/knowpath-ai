@@ -3,10 +3,9 @@
 | Thông tin | Nội dung |
 |---|---|
 | Task | [SCRUM-310](https://bro73.atlassian.net/browse/SCRUM-310) |
-| PR | [#37](https://github.com/KnowPathAI/knowpath-ai/pull/37) |
 | Người làm docs | Phạm Đăng Khoa |
 | Người review | Hải Đăng, Từ Phúc Nguyên |
-| Version hiện tại | 6 |
+| Version hiện tại | 7 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
@@ -16,6 +15,7 @@
 | 4 | 2026-12-21 | Phạm Đăng Khoa | Hoàn thiện thư viện mở theo khung #38 và review, thay ảnh, thêm upload và test hồi quy |
 | 5 | 2026-12-21 | Phạm Đăng Khoa | Đổi streak sang token xanh dương chung cho hai theme, cập nhật ảnh Home và đồng bộ dev trước review lại |
 | 6 | 2026-12-21 | Phạm Đăng Khoa | Chốt motion flashcard theo hệ điều hành, bỏ nút animation và chữ Back to question; bổ sung test hai chế độ |
+| 7 | 2026-12-22 | Phạm Đăng Khoa | Sửa tên/category dài bị cắt và giữ topic từ deck tạo thêm sang quiz; thêm hồi quy và module doc |
 
 ## Task làm gì
 
@@ -26,6 +26,8 @@ Dựng mock Study Space cho người học theo UI kit S05: Home, thư viện l�
 [Luồng và giới hạn](../ui/study-space.md), [ảnh bìa và prompt](../ui/study-space-assets.md), [ảnh chụp](../ui/study-space/). Home gọn ở desktop/mobile, thống kê khớp session và dữ liệu mẫu. Tạo path có ảnh bìa, kiểm tra form và file. Quiz ghép cặp có ký hiệu cặp, đổi/reset và nhận xét từng cặp; kết quả có điểm lần này/best, trạng thái chủ đề/path, đúng/sai, đáp án đúng, giải thích/nguồn, lọc câu sai và luyện riêng. Feynman thu gọn phản hồi, phân biệt bài mẫu với bản nháp và ngắt chuỗi dài.
 
 Khung của Từ Phúc Nguyên được tiếp nhận bằng fast-forward từ `07b11dd`, giữ lịch sử tác giả. Codex hỗ trợ hoàn thiện giao diện, test, ảnh và tài liệu; kết quả được kiểm tra bằng build, unit test, Playwright, đối chiếu code và ảnh chụp production preview.
+
+Hai finding P2 ngày 22/12 được sửa: text dài xuống dòng trong catalog, và deck tạo thêm ngoài topic gốc tiếp tục sang đúng quiz/câu hỏi/nguồn. Bản sửa chỉ giới hạn layout của `PathCard` và cách xác nhận topic trong `PathLayout`; không đổi nội dung mẫu, ngưỡng điểm hay mẫu số tiến độ. Quy tắc lâu dài được ghi ở [module Learning](../specs/learning/README.md).
 
 ## Quyết định và đánh đổi
 
@@ -64,9 +66,7 @@ Sau đổi màu streak: `npm run test:ui -- tests/ui/study.spec.ts tests/ui/layo
 
 Sau chốt hành vi flashcard: `npm run test:ui -- tests/ui/study.spec.ts --grep flashcard` đạt **15/15** trên 5 viewport. Test đo `transitionDuration` 0,7 giây ở `no-preference`; ở `reduce`, `transitionProperty` là `none`, thẻ đạt góc 180° ngay và không có animation đang chạy. Kiểm tra bấm mặt sau để quay lại, nút animation/chữ Back to question không còn, luồng Next/Finish/Study again/Shuffle vẫn hoạt động. Web server Playwright build TypeScript/Vite thành công. Ảnh production flashcard 06 và 15 được cập nhật để reviewer đối chiếu.
 
-## PR
-
-[PR #37](https://github.com/KnowPathAI/knowpath-ai/pull/37) vào `dev` chứa toàn bộ frontend, kiểm thử, ảnh và tài liệu SCRUM-310. Reviewer: Hải Đăng, Từ Phúc Nguyên. Khung tham khảo #38 thuộc cùng task, đã được đưa vào nhánh làm việc; chưa merge PR #37 vào `dev`.
+Hai test mới `created path keeps long name and category readable in the catalog` và `created deck continues to a quiz of the same topic outside the original path` đều fail trước bản sửa. Sau sửa, lệnh `npm run test:ui -- tests/ui/study.spec.ts --grep 'created path keeps|created deck continues'` đạt **10/10** trên 5 viewport. Test thứ nhất kiểm tra text không vượt mép card, thay vì chỉ kiểm tra overflow toàn trang; test thứ hai tạo deck từ nguồn ngoài topic gốc, hoàn tất rồi kiểm tra URL, tên quiz, câu hỏi và nguồn. Sau đồng bộ dev mới, lint và format check đạt, unit test đạt **92/92** (28 file); toàn bộ `study.spec.ts` và `layout.spec.ts` đạt **95/95**. Web server Playwright build TypeScript/Vite thành công. Ảnh 16–19 được đối chiếu ở mobile/desktop. Kết quả CI HEAD và phạm vi chưa kiểm chứng được ghi trong mục Verification của PR.
 
 ## Còn mở
 

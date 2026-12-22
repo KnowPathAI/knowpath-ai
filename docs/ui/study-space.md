@@ -22,6 +22,8 @@ Study Space dùng menu Home và Learning paths. Menu ẩn khi làm bài để d�
 
 `item=<id>` giữ tên và nguồn của bài tạo trong phiên, kể cả khi nguồn chứa chủ đề ngoài các chủ đề ban đầu của path. URL không hợp lệ quay về danh sách; các route Study cũ quay về Home.
 
+Khi hoàn tất deck tạo thêm rồi chọn Continue to quiz, chủ đề vẫn được giữ dù URL không còn `item`. Chủ đề hợp lệ gồm chủ đề gốc và chủ đề của bài đã tạo trong chính path đó; quiz hiển thị đúng tên, câu hỏi và nguồn. Chủ đề của path khác không làm mở rộng phạm vi này. Quy tắc và ranh giới được ghi ở [module Learning](../specs/learning/README.md).
+
 ## Luồng nghiệm thu
 
 Home → Resume → thư viện → chọn bất kỳ quiz → trả lời đủ năm câu → kết quả. Mọi bài luôn mở, không còn khóa/mở bước. Đạt từ 80% hoàn thành chủ đề; tiến độ path tính theo tỷ lệ chủ đề có điểm tốt nhất đạt ngưỡng. Thứ tự học tự chọn. Lần làm lại điểm thấp không xóa điểm tốt nhất hay trạng thái hoàn thành. Đã thử quiz nhưng chưa đạt vẫn là In progress.
@@ -31,6 +33,8 @@ Kết quả đưa điểm lên đầu vùng đọc và chuyển focus tới tiê
 Quiz ghép cặp dùng ký hiệu A/B/C giống nhau ở hai phía và danh sách cặp đã chọn bên dưới. Chọn lại term để đổi cặp, chọn meaning đang dùng sẽ chuyển meaning sang term mới, Reset pairs làm lại; Check chỉ bật khi đủ cặp. Sau Check có nhận xét từng cặp. Giao diện dùng button thật, không bắt buộc kéo thả hoặc phân biệt chỉ bằng màu.
 
 New path dùng React Hook Form + Zod: tên bắt buộc sau trim, tối đa 100 ký tự; nhóm tối đa 80, mô tả 400. Ảnh PNG/JPEG/WebP tối đa 5 MB, giải mã kiểm tra file thực và giới hạn 8192 px mỗi chiều; có preview, thay và bỏ ảnh. Chọn nguồn ít nhất một chủ đề trước khi tạo. Ảnh đã chọn được giữ trên thẻ của path trong phiên.
+
+Tên và category được xuống dòng trong thẻ Learning paths, gồm chuỗi dài không có khoảng trắng nằm trong giới hạn form. Kiểm tra hồi quy đo cả giới hạn của text so với card, vì `overflow-hidden` có thể che lỗi mà không tạo cuộn ngang toàn trang.
 
 Feynman gom phản hồi vào một khối: số ý đúng của **bài mẫu**, bài mẫu có thể mở xem, Keep/Add/Revisit, một liên kết nguồn và nút luyện lại. Nội dung tùy ý không được chấm; mỗi phản hồi giữ đúng nhãn bài mẫu khi gửi thêm bản nháp. Không hiển thị chuỗi bước AI hay giả định điểm mẫu là điểm của người học. Chuỗi dài được xuống dòng, gồm tin nhắn và lịch sử.
 
@@ -53,3 +57,5 @@ Từ `apps/web`: `npm test`, `npm run lint`, `npm run format:check`, `npm run bu
 ## Ảnh chụp
 
 Ảnh production preview trong [study-space/](study-space/): 01–10 là desktop, 11–13 là mobile và dark, 14 là Home desktop dark, 15 là mặt sau flashcard. Ảnh 06 và 15 thể hiện giao diện không có nút animation và không có chữ Back to question. Streak dùng token xanh dương `primary`/`primary-soft` để đồng nhất màu nhấn ở hai theme; ảnh Home đã cập nhật theo màu cuối cùng. Ảnh kết quả quiz có chiều cao lớn hơn để thấy danh sách đáp án. Các ảnh khoanh đỏ của bản tham khảo được bỏ sau khi cập nhật bằng chứng mới.
+
+Ảnh 16–17 ghi nhận tên/category dài xuống dòng trong catalog ở 390/1366 px; ảnh 18–19 ghi nhận quiz Regularization sau khi hoàn tất deck tạo thêm trong path Basics. Đây là bằng chứng sau hai finding P2 ngày 22/12.
