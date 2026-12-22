@@ -5,7 +5,7 @@
 | Task | [SCRUM-310](https://bro73.atlassian.net/browse/SCRUM-310) |
 | Người làm docs | Phạm Đăng Khoa |
 | Người review | Hải Đăng, Từ Phúc Nguyên |
-| Version hiện tại | 7 |
+| Version hiện tại | 8 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
@@ -16,6 +16,7 @@
 | 5 | 2026-12-21 | Phạm Đăng Khoa | Đổi streak sang token xanh dương chung cho hai theme, cập nhật ảnh Home và đồng bộ dev trước review lại |
 | 6 | 2026-12-21 | Phạm Đăng Khoa | Chốt motion flashcard theo hệ điều hành, bỏ nút animation và chữ Back to question; bổ sung test hai chế độ |
 | 7 | 2026-12-22 | Phạm Đăng Khoa | Sửa tên/category dài bị cắt và giữ topic từ deck tạo thêm sang quiz; thêm hồi quy và module doc |
+| 8 | 2026-12-22 | Phạm Đăng Khoa | Sửa tên path dài ở Home More paths và tên deck dài trong vùng học flashcard; mở rộng test theo thao tác |
 
 ## Task làm gì
 
@@ -67,6 +68,10 @@ Sau đổi màu streak: `npm run test:ui -- tests/ui/study.spec.ts tests/ui/layo
 Sau chốt hành vi flashcard: `npm run test:ui -- tests/ui/study.spec.ts --grep flashcard` đạt **15/15** trên 5 viewport. Test đo `transitionDuration` 0,7 giây ở `no-preference`; ở `reduce`, `transitionProperty` là `none`, thẻ đạt góc 180° ngay và không có animation đang chạy. Kiểm tra bấm mặt sau để quay lại, nút animation/chữ Back to question không còn, luồng Next/Finish/Study again/Shuffle vẫn hoạt động. Web server Playwright build TypeScript/Vite thành công. Ảnh production flashcard 06 và 15 được cập nhật để reviewer đối chiếu.
 
 Hai test mới `created path keeps long name and category readable in the catalog` và `created deck continues to a quiz of the same topic outside the original path` đều fail trước bản sửa. Sau sửa, lệnh `npm run test:ui -- tests/ui/study.spec.ts --grep 'created path keeps|created deck continues'` đạt **10/10** trên 5 viewport. Test thứ nhất kiểm tra text không vượt mép card, thay vì chỉ kiểm tra overflow toàn trang; test thứ hai tạo deck từ nguồn ngoài topic gốc, hoàn tất rồi kiểm tra URL, tên quiz, câu hỏi và nguồn. Sau đồng bộ dev mới, lint và format check đạt, unit test đạt **92/92** (28 file); toàn bộ `study.spec.ts` và `layout.spec.ts` đạt **95/95**. Web server Playwright build TypeScript/Vite thành công. Ảnh 16–19 được đối chiếu ở mobile/desktop. Kết quả CI HEAD và phạm vi chưa kiểm chứng được ghi trong mục Verification của PR.
+
+Review tiếp theo tại `6da7244`: sửa tên path dài bị cắt trong Home → More paths và tên deck dài tràn vùng học flashcard. Quy tắc cập nhật ở [module Learning](../specs/learning/README.md#3-invariants), luồng ở [Study Space](../ui/study-space.md). Hai hồi quy tái hiện bằng tên hợp lệ 85 ký tự: trước sửa, mép tên path ở khoảng 947 px so với mép card 374 px, tên deck ở khoảng 971 px so với vùng học 390 px. Test mở rộng luồng tạo path → catalog → Home, và tạo deck → Next → Shuffle → Finish → Study again; đo đầy đủ chiều rộng/chiều cao chữ và mép vùng chứa.
+
+Sau đồng bộ `dev` tại `7ef43d8`, `npm run lint`, `npm run format:check` và `npm test` đạt (**165/165**, 35 file). Chạy lại toàn bộ `study.spec.ts` + `layout.spec.ts` đạt **100/100**, gồm 10 lượt của hai ca tên dài trên 320/390/768/1024/1366 px và layout sáng/tối. Web server Playwright build TypeScript/Vite thành công. Không thêm tính năng ngoài hai finding; chưa kiểm thiết bị thật/iOS Safari. Kết quả CI bản nộp lại được ghi ở Verification của PR và Evidence Jira.
 
 ## Còn mở
 

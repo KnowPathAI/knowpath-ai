@@ -34,7 +34,7 @@ Quiz ghép cặp dùng ký hiệu A/B/C giống nhau ở hai phía và danh sác
 
 New path dùng React Hook Form + Zod: tên bắt buộc sau trim, tối đa 100 ký tự; nhóm tối đa 80, mô tả 400. Ảnh PNG/JPEG/WebP tối đa 5 MB, giải mã kiểm tra file thực và giới hạn 8192 px mỗi chiều; có preview, thay và bỏ ảnh. Chọn nguồn ít nhất một chủ đề trước khi tạo. Ảnh đã chọn được giữ trên thẻ của path trong phiên.
 
-Tên và category được xuống dòng trong thẻ Learning paths, gồm chuỗi dài không có khoảng trắng nằm trong giới hạn form. Kiểm tra hồi quy đo cả giới hạn của text so với card, vì `overflow-hidden` có thể che lỗi mà không tạo cuộn ngang toàn trang.
+Tên và category được xuống dòng trong thẻ Learning paths, gồm chuỗi dài không có khoảng trắng nằm trong giới hạn form. Tên path cũng xuống dòng trong Home → More paths. Tên deck tạo thêm nằm trọn trong vùng học flashcard trước/sau Next, Shuffle, Finish và Study again. Kiểm tra hồi quy đo cả giới hạn của text so với card hoặc vùng học, vì `overflow-hidden` có thể che lỗi mà không tạo cuộn ngang toàn trang.
 
 Feynman gom phản hồi vào một khối: số ý đúng của **bài mẫu**, bài mẫu có thể mở xem, Keep/Add/Revisit, một liên kết nguồn và nút luyện lại. Nội dung tùy ý không được chấm; mỗi phản hồi giữ đúng nhãn bài mẫu khi gửi thêm bản nháp. Không hiển thị chuỗi bước AI hay giả định điểm mẫu là điểm của người học. Chuỗi dài được xuống dòng, gồm tin nhắn và lịch sử.
 
