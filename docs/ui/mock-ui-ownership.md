@@ -5,13 +5,14 @@
 | Task             | [KPA S13a-e: mock UI] SCRUM-307, SCRUM-308, SCRUM-309, SCRUM-310, SCRUM-311 |
 | Người làm docs   | Từ Phúc Nguyên                                                              |
 | Người review     | Hải Đăng                                                                    |
-| Version hiện tại | 3                                                                           |
+| Version hiện tại | 4                                                                           |
 
-| Version | Ngày       | Người làm docs       | Thay đổi                                                                                       |
-| ------- | ---------- | -------------------- | ---------------------------------------------------------------------------------------------- |
-| 1       | 2026-12-16 | Từ Phúc Nguyên       | Bản đầu: mỗi người một thư mục, một file route, các trang trống ghi sẵn việc                   |
-| 2       | 2026-12-20 | Nguyễn Hữu Minh Tuấn | Theo review PR #33: bỏ Wiki công khai khỏi phạm vi SCRUM-311, Workspace thành Settings hai tab |
-| 3       | 2026-12-21 | Phạm Đăng Khoa       | Đồng bộ route, reviewer và phạm vi Study Space theo review SCRUM-310                           |
+| Version | Ngày       | Người làm docs       | Thay đổi                                                                                                        |
+| ------- | ---------- | -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1       | 2026-12-16 | Từ Phúc Nguyên       | Bản đầu: mỗi người một thư mục, một file route, các trang trống ghi sẵn việc                                    |
+| 2       | 2026-12-20 | Nguyễn Hữu Minh Tuấn | Theo review PR #33: bỏ Wiki công khai khỏi phạm vi SCRUM-311, Workspace thành Settings hai tab                  |
+| 3       | 2026-12-21 | Từ Phúc Nguyên       | Cập nhật dòng của Nguyên (SCRUM-308): thêm `/mcp/:id`, `/admin/users`, `/admin/activity` và các trang tương ứng |
+| 4       | 2026-12-21 | Phạm Đăng Khoa       | Đồng bộ route, reviewer và phạm vi Study Space theo review SCRUM-310                           |
 
 Khung `apps/web` đã chia sẵn để năm người làm song song mà không sửa chung file. Luật giao diện chung nằm ở [design-system.md](design-system.md). Hạn cả năm task: 2026-12-18; cả năm bị chặn bởi SCRUM-299 (khung UI chung).
 
@@ -30,13 +31,13 @@ Khung `apps/web` đã chia sẵn để năm người làm song song mà không s
 
 ## 2. Ai làm gì
 
-| Người  | Task                                         | Route                                                                      | Thư mục                                                       | Trang trống đã tạo                                                                                    |
-| ------ | -------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Minh   | SCRUM-307 Thư viện nguồn                     | `/sources`, `/sources/upload`, `/sources/search`                           | `features/sources/`                                           | `SourceLibraryPage`, `SourceUploadPage`, `SourceSearchPage`                                           |
-| Nguyên | SCRUM-308 Chat citation, MCP, Admin          | `/qa`, `/mcp`, `/admin`, `/admin/monitoring`                               | `features/qa/`, `features/mcp/`, `features/admin/`            | `QaPage` (đã có), `McpTokensPage`, `ProvidersPage`, `MonitoringPage`                                  |
-| Đăng   | SCRUM-309 Wiki editor, Graph, lint           | `/wiki`, `/wiki/edit`, `/wiki/revisions`, `/wiki/lint`, `/graph`           | `features/wiki/`, `features/graph/`                           | `WikiPage` (đọc, đã có), `WikiEditorPage`, `WikiRevisionsPage`, `LintReportPage`, `GraphPage` (trống) |
+| Người  | Task                                         | Route                                                                                             | Thư mục                                                       | Trang trống đã tạo                                                                                                           |
+| ------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Minh   | SCRUM-307 Thư viện nguồn                     | `/sources`, `/sources/upload`, `/sources/search`                                                  | `features/sources/`                                           | `SourceLibraryPage`, `SourceUploadPage`, `SourceSearchPage`                                                                  |
+| Nguyên | SCRUM-308 Chat citation, MCP, Admin          | `/qa`, `/mcp`, `/mcp/:id`, `/admin`, `/admin/users`, `/admin/monitoring`, `/admin/activity`       | `features/qa/`, `features/mcp/`, `features/admin/`            | `QaPage` (đã có), `McpConnectorsPage`, `McpConnectorPage`, `ProvidersPage`, `UsersPage`, `MonitoringPage`, `ActivityLogPage` |
+| Đăng   | SCRUM-309 Wiki editor, Graph, lint           | `/wiki`, `/wiki/edit`, `/wiki/revisions`, `/wiki/lint`, `/graph`                                  | `features/wiki/`, `features/graph/`                           | `WikiPage` (đọc, đã có), `WikiEditorPage`, `WikiRevisionsPage`, `LintReportPage`, `GraphPage` (trống)                        |
 | Khoa   | SCRUM-310 Study Space                        | `/study`, `/study/paths`, `/study/paths/new`, `/study/paths/:pathId/learn` | `features/study/`                                             | Home, Paths, PathCreate, Learn; Cards/Quiz/Explain phase; Memory hoãn theo review 2026-12-21          |
-| Tuấn   | SCRUM-311 Đăng nhập, Workspace, Slide, Video | `/login`, `/register`, `/workspace/settings/*`, `/studio`, `/studio/video` | `features/auth/`, `features/account/`, `features/generation/` | `LoginPage`, `RegisterPage` (đã có, thêm OTP), `WorkspaceSettingsPage`, `SlidesPage`, `VideoPage`     |
+| Tuấn   | SCRUM-311 Đăng nhập, Workspace, Slide, Video | `/login`, `/register`, `/workspace/settings/*`, `/studio`, `/studio/video`                        | `features/auth/`, `features/account/`, `features/generation/` | `LoginPage`, `RegisterPage` (đã có, thêm OTP), `WorkspaceSettingsPage`, `SlidesPage`, `VideoPage`                            |
 
 Study (Khoa) và Studio (Tuấn) là hai route và hai thư mục khác nhau nên hai người không chạm vào cùng một file. Mỗi trang trống liệt kê màn hình cần làm và component có sẵn nên dùng.
 
