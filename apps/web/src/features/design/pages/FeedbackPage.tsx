@@ -10,10 +10,35 @@ import { Tooltip } from '@/components/ui/tooltip'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorState } from '@/components/shared/error-state'
 import { Block, DocPage } from './Block'
+import { useState } from 'react'
+import { ContentState } from '@/components/shared/content-state'
 
 export function FeedbackPage() {
+  const [contentState, setContentState] = useState<string | null>('loading')
   return (
     <DocPage title="Feedback" description="Telling the user what happened or what to do next.">
+      <Block title="Content states">
+        <div className="flex flex-wrap gap-2">
+          {['ready', 'loading', 'empty', 'error'].map((state) => (
+            <Button
+              key={state}
+              variant="outline"
+              aria-pressed={contentState === state}
+              onClick={() => setContentState(state)}
+            >
+              {state}
+            </Button>
+          ))}
+        </div>
+        <ContentState
+          state={contentState}
+          emptyTitle="No content yet"
+          emptyDescription="Add a source to get started."
+          onRetry={() => setContentState('ready')}
+        >
+          <p>Content is ready.</p>
+        </ContentState>
+      </Block>
       <Block title="Alert">
         <div className="grid max-w-xl gap-3">
           <Alert tone="info" title="Heads up">

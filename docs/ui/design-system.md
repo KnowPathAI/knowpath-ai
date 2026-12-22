@@ -5,13 +5,15 @@
 | Task             | [KPA S05: UI chung] https://bro73.atlassian.net/browse/SCRUM-299 |
 | Người làm docs   | Từ Phúc Nguyên                                                   |
 | Người review     | Hải Đăng                                                         |
-| Version hiện tại | 3                                                                |
+| Version hiện tại | 5                                                                |
 
 | Version | Ngày       | Người làm docs | Thay đổi                                                                                             |
 | ------- | ---------- | -------------- | ---------------------------------------------------------------------------------------------------- |
 | 1       | 2026-12-16 | Từ Phúc Nguyên | Viết lại thành bộ luật khớp với code: token, API từng component, mẫu bố cục, quy tắc cho người và AI |
 | 2 | 2026-12-17 | dangnh | Bổ sung shell workspace, navigation responsive, trang lỗi và token tương phản AA sau review PR #25 |
 | 3 | 2026-12-17 | dangnh | Bổ sung component dùng chung cho collection, file/job, action/form và quy tắc tích hợp |
+| 4 | 2026-12-17 | dangnh | Bổ sung ContentState và ví dụ trạng thái nội dung trong Feedback cho mock Wiki/Graph |
+| 5 | 2026-12-17 | dangnh | Mở rộng vùng đọc Wiki và căn nội dung cùng header trên màn hình rộng |
 
 Tài liệu này là luật cho mọi người và mọi AI agent viết giao diện trong `apps/web`. Đọc hết mục 0 và mục 8 trước khi viết dòng UI đầu tiên. Chỗ nào tài liệu và code khác nhau thì sửa cả hai trong cùng một PR. Bản xem được của mọi component nằm ở route `/design`.
 
@@ -303,13 +305,15 @@ Dưới 1280px, `ResponsiveSidebar` thay sidebar bằng nút mở dialog, giữ 
 | Trang mẫu `/design`     | `mx-auto max-w-[1000px] p-8` (`DocPage`)                 |
 | Soạn thảo hai cột       | Toàn chiều rộng, `EditorColumns` tự chia hai cột từ `lg` |
 
+Riêng trang đọc `/wiki` dùng toàn chiều rộng còn lại, không giữ cột 720px căn giữa. Vùng nội dung dùng `p-4 sm:p-6` để thẳng hàng với `EditorHeader`; feature ghi đè độ rộng của article tại container trang, không đổi `MarkdownReader` dùng chung.
+
 ### 5.3 Trang nội dung thường
 
 `PageHeader` ở trên, các khối cách nhau `gap-8`. Danh sách dùng `ListRow` hoặc `Table`; lưới thẻ dùng `Card` hoặc `CatalogCard`; chưa có dữ liệu dùng `EmptyState`. Mỗi trang đúng một nút `primary`, đặt ở `actions` của `PageHeader`.
 
 ### 5.4 Wiki
 
-Ba vùng: `WikiTree` (rộng 256px) trái, `MarkdownReader` giữa, `SidePanel` phải (liên kết, được nhắc ở). Hàng tab các trang đang mở nằm trên vùng đọc. Nội dung đổi theo trang đang mở, dùng `key={page.id}` cho `MarkdownReader` để reset.
+Ba vùng: `WikiTree` (rộng 256px) trái, `MarkdownReader` giữa, `SidePanel` phải (liên kết, được nhắc ở). Trang được chọn qua WikiTree, ID nằm ở query `page`. Nội dung đọc mở rộng theo vùng còn lại và thu lại khi panel Links mở; metadata và tiêu đề đầu tiên cách nhau `gap-4`.
 
 ### 5.5 Chat có trích dẫn
 
@@ -350,6 +354,8 @@ Trang trong `/design` dùng `DocPage` và `Block` (`features/design/pages/Block.
 
 ## 6. Hành vi và truy cập
 
+`ContentState` (`components/shared/content-state.tsx`) ghép `Skeleton`, `EmptyState` và `Alert` cho vùng nội dung. Props: `state` (`loading`, `empty`, `error`, hoặc giá trị khác để hiển thị `children`), `emptyTitle`, `emptyDescription`, `onRetry`, `children`. Ví dụ tương tác tại `/design/feedback`. Component nhận trạng thái qua props, không tự tải dữ liệu hoặc đọc URL.
+
 ### 6.1 Trạng thái
 
 Mọi phần tử tương tác có đủ: thường, hover, focus, tắt. Ô nhập thêm trạng thái lỗi (qua `Field` `error`). Danh sách có trạng thái tải (`Skeleton`), trống (`EmptyState`) và lỗi (`Alert` hoặc `ErrorState`).
@@ -371,7 +377,7 @@ Focus hiện bằng `focus-visible:ring-2 focus-visible:ring-ring/40` hoặc vò
 
 ### 6.4 Trang trống cho người phụ trách
 
-Trang chưa làm dùng `ScaffoldPage` (mục 4.3) và nằm trong thư mục feature của người phụ trách. Danh sách trang, người làm, doc luồng và component còn thiếu: [mock-ui-ownership.md](mock-ui-ownership.md). `/graph` để trống cho người phụ trách Graph; bản mẫu để tham khảo là `GraphCanvas` tại `/design/graph`, hai chỗ này không dùng chung code.
+Trang chưa làm dùng `ScaffoldPage` (mục 4.3) và nằm trong thư mục feature của người phụ trách. Danh sách trang, người làm, doc luồng và component còn thiếu: [mock-ui-ownership.md](mock-ui-ownership.md). `GraphCanvas` tại `/design/graph` giữ vai trò bản mẫu S05; `/graph` triển khai canvas riêng trong feature, tái dùng `layoutGraph` và component S05 cho bộ lọc, nút và panel. Luồng Wiki/Graph được mô tả tại [wiki-graph.md](wiki-graph.md).
 
 ## 7. Thêm component mới
 

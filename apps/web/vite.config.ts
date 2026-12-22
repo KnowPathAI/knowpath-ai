@@ -11,7 +11,18 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        strictExecutionOrder: true,
+        codeSplitting: {
+          groups: [{ name: 'vendor', test: /[\\/]node_modules[\\/]/, maxSize: 400_000 }],
+        },
+      },
+    },
+  },
   test: {
+    pool: process.platform === 'win32' ? 'vmThreads' : 'forks',
     maxWorkers: 2,
     environment: 'jsdom',
     globals: true,
