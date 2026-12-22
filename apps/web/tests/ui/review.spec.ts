@@ -28,7 +28,8 @@ for (const theme of ['light', 'dark']) {
 
     test('wiki links can open and close without squeezing the reader', async ({ page }, testInfo) => {
       await page.goto('/wiki')
-      await page.getByRole('button', { name: 'Links', exact: true }).click()
+      await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+      await page.getByRole('menuitem', { name: 'Links', exact: true }).click()
       if (testInfo.project.name !== 'desktop') await expect(page.getByRole('dialog')).toBeVisible()
       await expect(page.locator('article')).toHaveCSS('width', /\d+px/)
       await page.getByRole('button', { name: 'Close', exact: true }).click()
