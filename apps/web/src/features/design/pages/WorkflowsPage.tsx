@@ -11,6 +11,8 @@ import { ApiKeyRow } from '@/components/shared/api-key-row'
 import { SecretReveal } from '@/components/shared/secret-reveal'
 import { CopyButton } from '@/components/shared/copy-button'
 import { UsageMeter } from '@/components/shared/usage-meter'
+import { OtpInput } from '@/components/shared/otp-input'
+import { MemberRow } from '@/components/shared/member-row'
 import { Block, DocPage } from './Block'
 
 const schema = z.object({ name: z.string().min(1, 'Enter a workspace name.') })
@@ -20,6 +22,7 @@ export function WorkflowsPage() {
   const [fail, setFail] = useState(false)
   const [message, setMessage] = useState('')
   const [keyVisible, setKeyVisible] = useState(true)
+  const [otp, setOtp] = useState('')
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { name: '' } })
   return (
     <DocPage
@@ -106,6 +109,24 @@ export function WorkflowsPage() {
           <UsageMeter label="Personal notes" used={36} unit="pages" />
           <UsageMeter label="Video generation" used={0} limit={0} unit="jobs" />
         </div>
+      </Block>
+      <Block title="Verification code">
+        <OtpInput value={otp} onChange={setOtp} />
+        <p className="text-sm text-muted-foreground">Paste a code or type it. Focus moves forward on its own.</p>
+        <OtpInput value="4829" onChange={() => undefined} invalid label="Invalid code example" />
+      </Block>
+      <Block title="Workspace members">
+        <ul className="divide-y divide-border">
+          <MemberRow name="Nguyen Huu Minh Tuan" email="tuan@example.edu" role="owner" isYou />
+          <MemberRow
+            name="Pham Dang Khoa"
+            email="khoa@example.edu"
+            role="editor"
+            onRoleChange={() => undefined}
+            onRemove={() => undefined}
+          />
+          <MemberRow name="Hai Dang" email="dang@example.edu" role="viewer" pending onRemove={() => undefined} />
+        </ul>
       </Block>
     </DocPage>
   )
