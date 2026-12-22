@@ -1,19 +1,33 @@
-"""Gateway settings. The provider is chosen only here, through `KPA_LLM_*` env vars."""
+"""Gateway settings, read from `KPA_LLM_*` environment variables."""
 
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.common.gateway.vendors import MODEL_NAME_RULE, is_supported_model
 
 
 class GatewaySettings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="KPA_LLM_")
+    model_config = SettingsConfigDict(env_prefix="KPA_LLM_", env_ignore_empty=True, hide_input_in_errors=True)
 
-    provider: Literal["mock", "ollama", "openai_compat"] = "mock"
-    timeout_s: float = 30.0
-    chat_model: str = "qwen3:8b"
-    embed_model: str = "nomic-embed-text"
-    ollama_base_url: str = "http://localhost:11434"
-    # Any OpenAI-compatible endpoint with a free tier (OpenRouter, Groq, ...). Model names are per vendor.
-    openai_base_url: str = "https://openrouter.ai/api/v1"
-    openai_api_key: SecretStr | None = None
+    provider: Literal["mock", "litellm"] = "mock"
+    timeout_s: float = Field(default=30.0, gt=0)
+
+    # LiteLLM model names, "<vendor>/<model>".
+    chat_model: str = "ollama_chat/qwen3:8b"
+    embed_model: str = "ollama/bge-m3"
+
+    # Credentials and address of the chat model's vendor. A None base is the vendor's default.
+    api_key: SecretStr | None = None
+    api_base: str | None = None
+    # Credentials and address for embeddings, when they come from another vendor.
+    embed_api_key: SecretStr | None = None
+    embed_api_base: str | None = None
+
+    @field_validator("chat_model", "embed_model")
+    @classmethod
+    def _require_supported_model(cls, model: str) -> str:
+        if not is_supported_model(model):
+            raise ValueError(MODEL_NAME_RULE)
+        return model

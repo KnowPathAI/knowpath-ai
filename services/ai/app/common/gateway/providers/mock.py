@@ -3,7 +3,7 @@
 import hashlib
 import re
 
-from app.common.gateway.base import rank_by_scores
+from app.common.gateway.ranking import rank_by_scores
 from app.common.gateway.types import (
     ChatRequest,
     ChatResult,
@@ -31,6 +31,9 @@ class MockProvider:
 
     def __init__(self, reply: str = "mock reply") -> None:
         self._reply = reply
+
+    def model_for(self, operation: str, model: str | None) -> str:
+        return MOCK_MODEL
 
     async def chat(self, request: ChatRequest) -> ChatResult:
         return ChatResult(text=self._reply, model=MOCK_MODEL, prompt_tokens=0, completion_tokens=0)
