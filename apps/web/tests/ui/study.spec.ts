@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 test('study screens support loading, empty and recoverable error states', async ({ page }) => {
   for (const route of ['', '/paths', '/paths/generalization/learn']) {
@@ -293,7 +293,25 @@ test('all topics are open and memory is deferred', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Your study space', exact: true })).toBeVisible()
 })
 
-test('created path keeps long name and category readable in the catalog', async ({ page }) => {
+async function textFitsWithin(text: Locator, container: Locator) {
+  await expect(text).toBeVisible()
+  const bounds = await container.boundingBox()
+  expect(bounds).not.toBeNull()
+  const dimensions = await text.evaluate((element) => ({
+    contentWidth: element.scrollWidth,
+    visibleWidth: element.clientWidth,
+    contentHeight: element.scrollHeight,
+    visibleHeight: element.clientHeight,
+    left: element.getBoundingClientRect().left,
+    right: element.getBoundingClientRect().right,
+  }))
+  expect(dimensions.contentWidth).toBeLessThanOrEqual(dimensions.visibleWidth + 1)
+  expect(dimensions.contentHeight).toBeLessThanOrEqual(dimensions.visibleHeight + 1)
+  expect(dimensions.left).toBeGreaterThanOrEqual(bounds!.x - 1)
+  expect(dimensions.right).toBeLessThanOrEqual(bounds!.x + bounds!.width + 1)
+}
+
+test('created path keeps long name and category readable in the catalog and Home More paths', async ({ page }) => {
   const name = 'LongPathReference'.repeat(5)
   const category = 'LongCategoryReference'.repeat(3)
   await page.goto('/study/paths/new')
@@ -306,20 +324,51 @@ test('created path keeps long name and category readable in the catalog', async 
   const heading = page.getByRole('heading', { name, exact: true })
   const card = page.getByRole('link').filter({ has: heading })
   for (const text of [heading, card.getByText(category, { exact: true })]) {
-    await expect(text).toBeVisible()
-    const dimensions = await text.evaluate((element) => ({
-      contentWidth: element.scrollWidth,
-      visibleWidth: element.clientWidth,
-      contentHeight: element.scrollHeight,
-      visibleHeight: element.clientHeight,
-      right: element.getBoundingClientRect().right,
-      cardRight: element.closest('a')!.getBoundingClientRect().right,
-    }))
-    expect(dimensions.contentWidth).toBeLessThanOrEqual(dimensions.visibleWidth + 1)
-    expect(dimensions.contentHeight).toBeLessThanOrEqual(dimensions.visibleHeight + 1)
-    expect(dimensions.right).toBeLessThanOrEqual(dimensions.cardRight + 1)
+    await textFitsWithin(text, card)
   }
   await noOverflow(page)
+  const menu = page.getByRole('button', { name: 'Study', exact: true })
+  if (await menu.isVisible()) await menu.click()
+  await page.getByRole('link', { name: 'Home', exact: true }).and(page.locator('a[href="/study"]')).click()
+  const more = page.getByRole('region', { name: 'More paths', exact: true })
+  const homeTitle = more.getByText(name, { exact: true })
+  const homeCard = homeTitle.locator('../..')
+  await homeTitle.scrollIntoViewIfNeeded()
+  await textFitsWithin(homeTitle, homeCard)
+  await noOverflow(page)
+})
+
+test('long deck title fits the study area after Next, Shuffle and Study again', async ({ page }) => {
+  const name = 'LongDeckReference'.repeat(5)
+  await page.goto('/study/paths/basics/learn')
+  await page.getByRole('button', { name: 'New', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Flashcards', exact: true }).click()
+  await page.getByLabel('Name', { exact: true }).fill(name)
+  await page.getByRole('radio', { name: /Week 4 lecture: model selection/ }).check()
+  await page.getByRole('button', { name: 'Generate', exact: true }).click()
+  await page.getByRole('link', { name: new RegExp(name) }).click()
+  const heading = page.getByRole('heading', { name, exact: true })
+  const studyArea = heading.locator('../../..')
+  const check = async () => {
+    await textFitsWithin(heading, studyArea)
+    await noOverflow(page)
+  }
+  await expect(page.getByText('Card 1 of 3', { exact: true })).toBeVisible()
+  await check()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByText('Card 2 of 3', { exact: true })).toBeVisible()
+  await check()
+  await page.getByRole('button', { name: 'Shuffle', exact: true }).click()
+  await expect(page.getByText('Card 1 of 3', { exact: true })).toBeVisible()
+  await check()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Finish', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'All cards viewed' })).toBeVisible()
+  await check()
+  await page.getByRole('button', { name: 'Study again', exact: true }).click()
+  await expect(page.getByText('Card 1 of 3', { exact: true })).toBeVisible()
+  await check()
 })
 
 test('created deck continues to a quiz of the same topic outside the original path', async ({ page }) => {

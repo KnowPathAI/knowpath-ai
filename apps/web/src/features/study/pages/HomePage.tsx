@@ -202,13 +202,13 @@ function ExploreCard({ row }: { row: Row }) {
   return (
     <Link
       to={`/study/paths/${path.id}`}
-      className="group grid h-full overflow-hidden rounded-2xl border border-border bg-background outline-none transition-shadow hover:shadow-card focus-visible:ring-2 focus-visible:ring-ring/40"
+      className="group grid h-full min-w-0 grid-cols-1 overflow-hidden rounded-2xl border border-border bg-background outline-none transition-shadow hover:shadow-card focus-visible:ring-2 focus-visible:ring-ring/40"
     >
       <CoverImage coverKey={path.id} src={path.cover} className="h-40">
         <StatusBadge status={pathStatus(progress)} className="absolute top-3 left-3" />
       </CoverImage>
-      <div className="grid gap-1 p-4">
-        <p className="text-lg font-semibold group-hover:text-primary">{path.title}</p>
+      <div className="grid min-w-0 grid-cols-1 gap-1 p-4">
+        <p className="text-lg font-semibold [overflow-wrap:anywhere] group-hover:text-primary">{path.title}</p>
         <p className="text-sm text-muted-foreground">
           {path.topics.length} {path.topics.length === 1 ? 'topic' : 'topics'} · {path.minutes} min · {path.level}
         </p>

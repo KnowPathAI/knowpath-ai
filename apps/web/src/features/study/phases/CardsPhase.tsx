@@ -69,8 +69,8 @@ export function CardsPhase({ step, title, onDone }: { step: StudyTopic; title: s
   return (
     <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col gap-6 p-4 sm:p-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold">{title}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg font-semibold [overflow-wrap:anywhere]">{title}</h1>
           <p role="status" className="text-sm text-muted-foreground">
             {card ? `Card ${index + 1} of ${cards.length}` : `${cards.length} of ${cards.length} cards viewed`}
           </p>
