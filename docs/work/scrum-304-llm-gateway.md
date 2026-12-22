@@ -3,15 +3,16 @@
 | Thông tin | Nội dung |
 |---|---|
 | Task | [KPA S10: gateway] LLM Gateway stub (mock, Ollama, model free) — [SCRUM-304](https://bro73.atlassian.net/browse/SCRUM-304) |
-| PR | Xem mục PR |
+| PR | [#39](https://github.com/KnowPathAI/knowpath-ai/pull/39) |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Hồng Minh Dương |
-| Version hiện tại | 2 |
+| Version hiện tại | 3 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-21 | Từ Phúc Nguyên | Bản đầu |
 | 2 | 2026-12-22 | Từ Phúc Nguyên | Thay adapter tự viết bằng thư viện LiteLLM, tách lại module, siết xử lý khóa, gọi thử model thật |
+| 3 | 2026-12-22 | Từ Phúc Nguyên | Bỏ lời gọi đồng bộ `/api/show` của LiteLLM với Ollama (chặn event loop, vượt timeout) |
 
 ## Task làm gì
 
@@ -59,7 +60,7 @@ Trong `services/ai` (Python 3.12.12):
 |---|---|
 | `ruff format .`, `ruff check .` | Đạt |
 | `mypy app tests` | Đạt |
-| `pytest` | 70 test đạt, 1 bỏ qua (test gọi model thật); độ phủ nhánh của gateway 100% |
+| `pytest` | 74 test đạt, 1 bỏ qua (test gọi model thật); độ phủ nhánh của gateway 100% |
 | `pytest tests/gateway/test_live.py`, Ollama (`qwen3:0.6b`, `bge-m3`) | Đạt cả `chat`, `embed`, `rerank` |
 | `pytest tests/gateway/test_live.py`, Gemini free (`gemini-3.5-flash-lite`, `gemini-embedding-001`) | Đạt cả `chat`, `embed`, `rerank` |
 
@@ -71,14 +72,12 @@ AI hỗ trợ: Claude Code viết code, test, tài liệu và review chéo; ngư
 
 ## PR
 
-Ghi trong mô tả PR (vào `dev`).
+[#39](https://github.com/KnowPathAI/knowpath-ai/pull/39) vào `dev`.
 
 ## Còn mở
 
 | Việc | Khi nào |
 |---|---|
-| Sửa description Jira: package `app/common/gateway`, người review theo trường Reviewer | Trước khi chuyển Done |
 | Nối trace và quota thật vào hook; retry, fallback, streaming; chia batch | F37 hoặc khi module đầu tiên cần |
-| Lời gọi `/api/show` đồng bộ của LiteLLM với Ollama | Trước khi chạy Ollama ở môi trường nhiều người dùng |
 | Chốt model embedding | Trước khi module retrieval index tài liệu thật |
 | Thử với Ollama trong Docker Compose | Sau khi SCRUM-298 merge |
