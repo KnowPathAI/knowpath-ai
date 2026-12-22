@@ -1,3 +1,4 @@
+import { SourceLayout } from './SourceLayout'
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { FileUp, Files, Search } from 'lucide-react'
 import { SectionLayout } from '@/components/shared/section-layout'
@@ -18,7 +19,11 @@ const GROUPS = [
 export const sourcesRoutes: RouteObject[] = [
   {
     path: 'sources',
-    element: <SectionLayout title="Sources" groups={GROUPS} />,
+    element: (
+      <SourceLayout>
+        <SectionLayout title="Sources" groups={GROUPS} />
+      </SourceLayout>
+    ),
     children: [
       { index: true, element: <SourceLibraryPage /> },
       { path: 'upload', element: <SourceUploadPage /> },
