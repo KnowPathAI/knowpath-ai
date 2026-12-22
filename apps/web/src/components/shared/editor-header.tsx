@@ -9,18 +9,21 @@ export function EditorHeader({
   starred,
   onStar,
   actions,
+  navigation,
 }: {
   title: string
   status?: string
   starred?: boolean
   onStar?: () => void
+  navigation?: React.ReactNode
   actions?: React.ReactNode
 }) {
   return (
     <header className="flex min-h-[72px] shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-3 sm:px-6">
-      <div>
+      <div className="min-w-0 max-w-full">
+        {navigation}
         <div className="flex items-center gap-2">
-          <h1 className="text-lg font-semibold">{title}</h1>
+          {!navigation && <h1 className="text-lg font-semibold [overflow-wrap:anywhere]">{title}</h1>}
           {onStar && (
             <button
               type="button"
