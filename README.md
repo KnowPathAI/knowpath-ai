@@ -37,10 +37,32 @@ Run each service on its own (details in each folder's README):
 | `services/core` | `cd services/core && ./mvnw test` |
 | `services/ai` | `cd services/ai && pip install -e ".[dev]" && uvicorn app.main:app --reload`, then `GET /health` |
 
-Starting the full stack with `docker compose up` (PostgreSQL, OpenSearch, Redis, RabbitMQ, MinIO)
-is not available yet: `infra/docker-compose.yml` and `infra/.env.example` arrive with task S04
-(SCRUM-298). Until then `services/core` can be compiled and tested without a database, but
-starting it needs a local PostgreSQL (see `services/core/README.md`).
+## Run locally (Chạy local)
+
+Start PostgreSQL, OpenSearch, Redis, RabbitMQ and MinIO with Docker Engine/Desktop
+(Linux containers) and Compose v2.20+. Allocate 6 GB RAM and 15 GB free disk to Docker.
+Confirm `docker info` succeeds and follow the OpenSearch host setup in the
+[local infrastructure guide](infra/README.md#run-locally).
+
+```bash
+cd infra
+cp .env.example .env     # PowerShell: Copy-Item .env.example .env
+docker compose up -d --wait --wait-timeout 180
+docker compose ps
+```
+
+All five services should show `healthy`. Default endpoints: PostgreSQL `:5432`
+(`knowpath/knowpath`, database `knowpath`), OpenSearch `:9200`, Redis `:6379`,
+RabbitMQ `:5672` / management `:15672` (`knowpath/knowpath-local`, vhost `knowpath`),
+MinIO S3 `:9000` / console `:9001` (`knowpath/knowpath-local`). Ports bind to localhost.
+Ollama `:11434` is opt-in: `docker compose --profile ollama up -d --wait`.
+
+From `infra/`, `docker compose --profile ollama down` stops the stack and keeps data.
+To permanently reset **all local data and models**, run
+`docker compose --profile ollama down --volumes --remove-orphans`, then start again.
+See [infra/README.md](infra/README.md) for accounts, port overrides, application
+connections, models and troubleshooting. Apps run separately using the commands
+above; PostgreSQL defaults match core's configuration.
 
 ## Contributing
 
