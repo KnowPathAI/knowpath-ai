@@ -20,7 +20,12 @@ export function PathLayout() {
     (item) => item.id === params.get('item') && item.pathId === path.id && item.kind === params.get('mode'),
   )
   const asked = params.get('step') as StudyTopic | null
-  const step = custom?.topic ?? (asked && path.topics.includes(asked) ? asked : fallback)
+  // A generated source topic remains valid when switching tools without its item ID.
+  const availableTopics = new Set([
+    ...path.topics,
+    ...session.items.filter((item) => item.pathId === path.id).map((item) => item.topic),
+  ])
+  const step = custom?.topic ?? (asked && availableTopics.has(asked) ? asked : fallback)
   // Pin the step in the URL so finishing a quiz does not move the learner to the next step.
   if (learning && asked !== step) {
     const next = new URLSearchParams(params)

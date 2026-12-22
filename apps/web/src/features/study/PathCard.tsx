@@ -14,13 +14,13 @@ export function PathCard({ path, progress }: { path: StudyPath; progress: Progre
   return (
     <Link
       to={`/study/paths/${path.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background outline-none transition-shadow hover:shadow-card focus-visible:ring-2 focus-visible:ring-ring/40"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-background outline-none transition-shadow hover:shadow-card focus-visible:ring-2 focus-visible:ring-ring/40"
     >
       <CoverImage coverKey={path.id} src={path.cover} className="h-44">
         <StatusBadge status={pathStatus(progress)} className="absolute top-3 left-3" />
       </CoverImage>
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="grid gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 p-5">
+        <div className="grid min-w-0 grid-cols-1 gap-1 [overflow-wrap:anywhere]">
           <h2 className="text-lg font-semibold group-hover:text-primary">{path.title}</h2>
           <p className="text-sm text-muted-foreground">{path.category}</p>
         </div>

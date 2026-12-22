@@ -292,3 +292,58 @@ test('all topics are open and memory is deferred', async ({ page }) => {
   await page.goto('/study/memory')
   await expect(page.getByRole('heading', { name: 'Your study space', exact: true })).toBeVisible()
 })
+
+test('created path keeps long name and category readable in the catalog', async ({ page }) => {
+  const name = 'LongPathReference'.repeat(5)
+  const category = 'LongCategoryReference'.repeat(3)
+  await page.goto('/study/paths/new')
+  await page.getByLabel('Path name').fill(name)
+  await page.getByLabel('Category', { exact: true }).fill(category)
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Overfitting Wiki page · Concepts' }).click()
+  await page.getByRole('button', { name: 'Create path', exact: true }).click()
+  await page.getByRole('link', { name: 'Learning paths', exact: true }).last().click()
+  const heading = page.getByRole('heading', { name, exact: true })
+  const card = page.getByRole('link').filter({ has: heading })
+  for (const text of [heading, card.getByText(category, { exact: true })]) {
+    await expect(text).toBeVisible()
+    const dimensions = await text.evaluate((element) => ({
+      contentWidth: element.scrollWidth,
+      visibleWidth: element.clientWidth,
+      contentHeight: element.scrollHeight,
+      visibleHeight: element.clientHeight,
+      right: element.getBoundingClientRect().right,
+      cardRight: element.closest('a')!.getBoundingClientRect().right,
+    }))
+    expect(dimensions.contentWidth).toBeLessThanOrEqual(dimensions.visibleWidth + 1)
+    expect(dimensions.contentHeight).toBeLessThanOrEqual(dimensions.visibleHeight + 1)
+    expect(dimensions.right).toBeLessThanOrEqual(dimensions.cardRight + 1)
+  }
+  await noOverflow(page)
+})
+
+test('created deck continues to a quiz of the same topic outside the original path', async ({ page }) => {
+  await page.goto('/study/paths/basics/learn')
+  await page.getByRole('button', { name: 'New', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Flashcards', exact: true }).click()
+  await page.getByLabel('Name', { exact: true }).fill('Regularization reference deck')
+  await page.getByRole('radio', { name: /Week 4 lecture: model selection/ }).check()
+  await page.getByRole('button', { name: 'Generate', exact: true }).click()
+  await page.getByRole('link', { name: /Regularization reference deck/ }).click()
+  await expect(page.getByRole('heading', { name: 'Regularization reference deck', exact: true })).toBeVisible()
+  await expect(page.getByText('Card 1 of 3', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Finish', exact: true }).click()
+  await page.getByRole('button', { name: 'Continue to quiz', exact: true }).click()
+  await expect(page).toHaveURL(/step=regularization&mode=quiz/)
+  await expect(page.getByRole('heading', { name: 'What does regularization discourage?', exact: true })).toBeVisible()
+  await expect(page.getByText('L1, L2 and model complexity', { exact: true })).toBeVisible()
+  await page
+    .getByRole('group', { name: 'Answers' })
+    .getByRole('button')
+    .filter({ hasText: 'Excessive model complexity' })
+    .click()
+  await page.getByRole('button', { name: 'Source · Regularization', exact: true }).click()
+  await expect(page.getByRole('dialog')).toContainText('Regularization discourages excessive model complexity')
+})
