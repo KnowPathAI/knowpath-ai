@@ -7,7 +7,6 @@ import { designRoutes } from '@/features/design/routes'
 import { generationRoutes } from '@/features/generation/routes'
 import { graphRoutes } from '@/features/graph/routes'
 import { mcpRoutes } from '@/features/mcp/routes'
-import { publicRoutes } from '@/features/public/routes'
 import { qaRoutes } from '@/features/qa/routes'
 import { sourcesRoutes } from '@/features/sources/routes'
 import { studyRoutes } from '@/features/study/routes'
@@ -29,7 +28,6 @@ export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/qa" replace /> },
   { path: '/welcome', element: <LandingPage /> },
   ...authRoutes,
-  ...publicRoutes,
   ...errorRoutes,
   {
     element: <RootLayout />,

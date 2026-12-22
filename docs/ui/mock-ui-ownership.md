@@ -5,11 +5,12 @@
 | Task             | [KPA S13a-e: mock UI] SCRUM-307, SCRUM-308, SCRUM-309, SCRUM-310, SCRUM-311 |
 | Người làm docs   | Từ Phúc Nguyên                                                              |
 | Người review     | Hải Đăng                                                                    |
-| Version hiện tại | 1                                                                           |
+| Version hiện tại | 2                                                                           |
 
-| Version | Ngày       | Người làm docs | Thay đổi                                                                     |
-| ------- | ---------- | -------------- | ---------------------------------------------------------------------------- |
-| 1       | 2026-12-16 | Từ Phúc Nguyên | Bản đầu: mỗi người một thư mục, một file route, các trang trống ghi sẵn việc |
+| Version | Ngày       | Người làm docs       | Thay đổi                                                                                       |
+| ------- | ---------- | -------------------- | ---------------------------------------------------------------------------------------------- |
+| 1       | 2026-12-16 | Từ Phúc Nguyên       | Bản đầu: mỗi người một thư mục, một file route, các trang trống ghi sẵn việc                   |
+| 2       | 2026-12-20 | Nguyễn Hữu Minh Tuấn | Theo review PR #33: bỏ Wiki công khai khỏi phạm vi SCRUM-311, Workspace thành Settings hai tab |
 
 Khung `apps/web` đã chia sẵn để năm người làm song song mà không sửa chung file. Luật giao diện chung nằm ở [design-system.md](design-system.md). Hạn cả năm task: 2026-12-18; cả năm bị chặn bởi SCRUM-299 (khung UI chung).
 
@@ -28,13 +29,13 @@ Khung `apps/web` đã chia sẵn để năm người làm song song mà không s
 
 ## 2. Ai làm gì
 
-| Người  | Task                                                         | Route                                                                                             | Thư mục                                                                           | Trang trống đã tạo                                                                                                 |
-| ------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Minh   | SCRUM-307 Thư viện nguồn                                     | `/sources`, `/sources/upload`, `/sources/search`                                                  | `features/sources/`                                                               | `SourceLibraryPage`, `SourceUploadPage`, `SourceSearchPage`                                                        |
-| Nguyên | SCRUM-308 Chat citation, MCP, Admin                          | `/qa`, `/mcp`, `/admin`, `/admin/monitoring`                                                      | `features/qa/`, `features/mcp/`, `features/admin/`                                | `QaPage` (đã có), `McpTokensPage`, `ProvidersPage`, `MonitoringPage`                                               |
-| Đăng   | SCRUM-309 Wiki editor, Graph, lint                           | `/wiki`, `/wiki/edit`, `/wiki/revisions`, `/wiki/lint`, `/graph`                                  | `features/wiki/`, `features/graph/`                                               | `WikiPage` (đọc, đã có), `WikiEditorPage`, `WikiRevisionsPage`, `LintReportPage`, `GraphPage` (trống)              |
-| Khoa   | SCRUM-310 Study Space                                        | `/study`, `/study/roadmap`, `/study/quiz`, `/study/flashcards`, `/study/feynman`, `/study/memory` | `features/study/`                                                                 | `ProgressPage`, `RoadmapPage`, `QuizPage`, `FlashcardsPage`, `FeynmanPage`, `MemoryPage`                           |
-| Tuấn   | SCRUM-311 Đăng nhập, Workspace, Wiki công khai, Slide, Video | `/login`, `/register`, `/workspace`, `/studio`, `/studio/video`, `/public/:slug`                  | `features/auth/`, `features/account/`, `features/generation/`, `features/public/` | `LoginPage`, `RegisterPage` (đã có, thêm OTP), `WorkspaceMembersPage`, `SlidesPage`, `VideoPage`, `PublicWikiPage` |
+| Người  | Task                                         | Route                                                                                             | Thư mục                                                       | Trang trống đã tạo                                                                                    |
+| ------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Minh   | SCRUM-307 Thư viện nguồn                     | `/sources`, `/sources/upload`, `/sources/search`                                                  | `features/sources/`                                           | `SourceLibraryPage`, `SourceUploadPage`, `SourceSearchPage`                                           |
+| Nguyên | SCRUM-308 Chat citation, MCP, Admin          | `/qa`, `/mcp`, `/admin`, `/admin/monitoring`                                                      | `features/qa/`, `features/mcp/`, `features/admin/`            | `QaPage` (đã có), `McpTokensPage`, `ProvidersPage`, `MonitoringPage`                                  |
+| Đăng   | SCRUM-309 Wiki editor, Graph, lint           | `/wiki`, `/wiki/edit`, `/wiki/revisions`, `/wiki/lint`, `/graph`                                  | `features/wiki/`, `features/graph/`                           | `WikiPage` (đọc, đã có), `WikiEditorPage`, `WikiRevisionsPage`, `LintReportPage`, `GraphPage` (trống) |
+| Khoa   | SCRUM-310 Study Space                        | `/study`, `/study/roadmap`, `/study/quiz`, `/study/flashcards`, `/study/feynman`, `/study/memory` | `features/study/`                                             | `ProgressPage`, `RoadmapPage`, `QuizPage`, `FlashcardsPage`, `FeynmanPage`, `MemoryPage`              |
+| Tuấn   | SCRUM-311 Đăng nhập, Workspace, Slide, Video | `/login`, `/register`, `/workspace/settings/*`, `/studio`, `/studio/video`                        | `features/auth/`, `features/account/`, `features/generation/` | `LoginPage`, `RegisterPage` (đã có, thêm OTP), `WorkspaceSettingsPage`, `SlidesPage`, `VideoPage`     |
 
 Study (Khoa) và Studio (Tuấn) là hai route và hai thư mục khác nhau nên hai người không chạm vào cùng một file. Mỗi trang trống liệt kê màn hình cần làm và component có sẵn nên dùng.
 
@@ -52,23 +53,23 @@ Study (Khoa) và Studio (Tuấn) là hai route và hai thư mục khác nhau nê
 
 Kit đã có thêm các mẫu dùng chung ở `/design/collections`, `/design/files`, `/design/workflows`; API và cách tích hợp nằm ở [design-system.md mục 4.4](design-system.md#44-component-cho-các-chức-năng-mở-rộng). Feature truyền dữ liệu/callback, không đưa API và nghiệp vụ vào component.
 
-| Nhu cầu | Component có thể dùng |
-| --- | --- |
+| Nhu cầu                  | Component có thể dùng                                           |
+| ------------------------ | --------------------------------------------------------------- |
 | Upload, preview, tiến độ | `FileDropzone`, `UploadQueueItem`, `FilePreview`, `JobProgress` |
-| Tìm kiếm, lọc, danh sách | `FilterBar`, `DataTable`, `Pagination`, `SearchResultItem` |
-| Chọn nguồn/trang/model | `Combobox`, `MultiSelect`, `ResourcePicker` |
-| Xác nhận và form | `ConfirmDialog`, `UnsavedChangesDialog`, `FormField` |
-| Token, quota | `ApiKeyRow`, `SecretReveal`, `CopyButton`, `UsageMeter` |
+| Tìm kiếm, lọc, danh sách | `FilterBar`, `DataTable`, `Pagination`, `SearchResultItem`      |
+| Chọn nguồn/trang/model   | `Combobox`, `MultiSelect`, `ResourcePicker`                     |
+| Xác nhận và form         | `ConfirmDialog`, `UnsavedChangesDialog`, `FormField`            |
+| Token, quota             | `ApiKeyRow`, `SecretReveal`, `CopyButton`, `UsageMeter`         |
 
 Các phần đặc thù còn cần làm trong feature tương ứng:
 
-| Người  | Còn thiếu                                                                            |
-| ------ | ------------------------------------------------------------------------------------ |
-| Minh   | Ghép thư viện nguồn, upload và preview với dữ liệu thật; renderer đặc thù nếu định dạng chưa có trong `FilePreview` |
+| Người  | Còn thiếu                                                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Minh   | Ghép thư viện nguồn, upload và preview với dữ liệu thật; renderer đặc thù nếu định dạng chưa có trong `FilePreview`      |
 | Nguyên | Ghép phạm vi hỏi với `ResourcePicker`; cấu hình scope/hiện token một lần bằng `ApiKeyRow` và bảng token bằng `DataTable` |
-| Đăng   | Gợi ý wikilink khi gõ `[[` (cần Popover hoặc Command), khung so sánh revision (diff) |
-| Khoa   | Thẻ lật flashcard, đáp án quiz, bước lộ trình có khóa và mở khóa                     |
-| Tuấn   | Ô nhập OTP, hàng thành viên có vai trò, ảnh thu nhỏ slide, vùng phát video           |
+| Đăng   | Gợi ý wikilink khi gõ `[[` (cần Popover hoặc Command), khung so sánh revision (diff)                                     |
+| Khoa   | Thẻ lật flashcard, đáp án quiz, bước lộ trình có khóa và mở khóa                                                         |
+| Tuấn   | Ô nhập OTP, hàng thành viên có vai trò, ảnh thu nhỏ slide, vùng phát video                                               |
 
 Popover và Command lấy bằng `npx shadcn@latest add popover command` vào `components/ui/`. Người đầu tiên cần thì thêm, các người sau dùng lại.
 
