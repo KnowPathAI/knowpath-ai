@@ -35,3 +35,74 @@ Mô tả nguyên lý thuật toán bằng một ví dụ, cách tích hợp vớ
 
 - Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
 - Câu hỏi cần chốt, người trả lời và hạn phản hồi — …
+
+## Minh chứng nghiên cứu
+
+### Phần A — Sơ đồ và xác nhận phụ thuộc
+
+Tự vẽ sơ đồ trong Markdown hoặc nhúng hình. Đánh dấu dữ liệu đi qua từng module, bên kiểm quyền, luồng thành công và một nhánh lỗi. Có thể dẫn tới sơ đồ đã viết ở phần A.
+
+| Dữ liệu trao đổi | Bên gửi → bên nhận | Người xác nhận và ngày | Điểm đã thống nhất hoặc còn vướng |
+|---|---|---|---|
+| … | … | … | … |
+
+### Phần B — Mô phỏng thủ công
+
+Dùng một câu hỏi và hai đoạn nguồn có mã định danh. Viết context, prompt, câu trả lời và gắn từng nhận định với trích dẫn. Bỏ đoạn chứa bằng chứng chính rồi mô phỏng câu trả lời mới.
+
+**Ghi rõ “Mô phỏng — chưa kiểm chứng thực nghiệm”** bên cạnh kết quả giả định. Không cần viết code. Người đọc phải có thể lần theo dữ liệu để kiểm tra lập luận.
+
+| Bước | Đầu vào cụ thể | Quy tắc hoặc phép tính | Đầu ra dự kiến | Giải thích |
+|---|---|---|---|---|
+| 1 | … | … | … | … |
+| 2 | … | … | … | … |
+| Ca lỗi hoặc thay đổi đầu vào | … | … | … | … |
+
+Giải thích công nghệ và thuật toán bằng lời của mình. Dùng cùng tình huống để so sánh ít nhất hai phương án cho mỗi quyết định chính. Nêu lý do chọn cho KnowPath AI, đánh đổi, rủi ro và cách xử lý. Dẫn link tài liệu chính thức hoặc bài báo cho từng nhận định kỹ thuật quan trọng.
+
+## Bảo vệ cuối sprint
+
+Mỗi người có **15 phút** gồm 5 phút trình bày module, 5 phút giải thích thuật toán qua ví dụ và 5 phút trả lời phản biện. Dùng sơ đồ và dữ liệu để giải thích, tránh đọc nguyên văn báo cáo.
+
+### Câu hỏi gợi ý
+
+1. Khi nào chọn RAG thay vì fine-tuning?
+2. Làm sao phát hiện câu trả lời có citation nhưng nguồn không hỗ trợ nhận định?
+3. Khi nào cần agent thay vì một lượt truy xuất và trả lời?
+
+### Biên bản phản biện
+
+Ngày bảo vệ · Người đánh giá · Link Jira · Phiên bản tài liệu
+
+| Câu hỏi thực tế | Tóm tắt câu trả lời | Nhận xét của reviewer | Việc cần bổ sung và hạn |
+|---|---|---|---|
+| … | … | … | … |
+
+### Phiếu chấm
+
+| Tiêu chí | Tối đa | Điểm đạt | Minh chứng hoặc nhận xét |
+|---|---:|---:|---|
+| Nghiệp vụ, đầu vào, đầu ra và phụ thuộc | 15 | | |
+| Hiểu công nghệ và thuật toán | 25 | | |
+| So sánh và lựa chọn giải pháp | 15 | | |
+| Mô phỏng bằng dữ liệu cụ thể | 15 | | |
+| Sơ đồ và luồng xử lý | 10 | | |
+| Trả lời phản biện | 15 | | |
+| Nguồn tham khảo | 5 | | |
+| **Tổng** | **100** | | |
+
+**Kết luận của reviewer** — … / 100 · Giải thích được nguyên lý cốt lõi: … · Kết quả: …
+
+- Từ 80 điểm và giải thích được nguyên lý cốt lõi — Đạt.
+- 65–79 điểm — Bổ sung tài liệu và giải trình lại.
+- Dưới 65 điểm — Nghiên cứu lại.
+- Dù đạt từ 80 điểm, nếu chưa giải thích được nguyên lý cốt lõi thì chưa duyệt. Ghi rõ nội dung cần giải trình lại.
+
+### Checklist Evidence trên Jira
+
+- [ ] Gắn link đúng phần Markdown và phiên bản cần duyệt, điền Reviewer.
+- [ ] Phần A có sơ đồ và xác nhận phụ thuộc.
+- [ ] Phần B có ví dụ mô phỏng với dữ liệu cụ thể và ca lỗi.
+- [ ] Nguồn tham khảo truy cập được và gắn với nhận định tương ứng.
+- [ ] Sau buổi bảo vệ, cập nhật biên bản phản biện, điểm và kết luận.
+- [ ] Ghi các vấn đề còn mở, người xử lý và hạn, hoặc xác nhận không còn vấn đề.
