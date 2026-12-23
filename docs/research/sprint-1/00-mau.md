@@ -101,3 +101,15 @@ Ngày bảo vệ · Người đánh giá · Link Jira · Phiên bản tài liệ
 - [ ] Nguồn tham khảo truy cập được và gắn với nhận định tương ứng.
 - [ ] Sau buổi bảo vệ, cập nhật biên bản phản biện, điểm và kết luận.
 - [ ] Ghi các vấn đề còn mở, người xử lý và hạn, hoặc xác nhận không còn vấn đề.
+
+## Ví dụ cách ghi một phụ thuộc
+
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** Đây là ví dụ minh họa cách ghi, không quy định tên trường API.
+
+| Bên gửi → bên nhận | Dữ liệu giả định | Câu hỏi cần xác nhận | Trạng thái |
+|---|---|---|---|
+| Truy xuất → Chat | Nguồn S7, đoạn C2, trang 4, nội dung “Ngày thi là 12/05” | Sau khi nguồn đổi phiên bản, Chat mở lại đoạn nào? | Chờ Minh và Nguyên xác nhận |
+
+Với câu hỏi “Ngày thi là ngày nào?”, câu trả lời dự kiến là “12/05” kèm liên kết đến S7, trang 4. Nếu người hỏi mất quyền đọc S7, loại nguồn này khỏi phạm vi truy xuất. Nếu không còn bằng chứng nào, câu trả lời cần báo thiếu thông tin.
+
+Khi điền báo cáo, thay ví dụ bằng dữ liệu của module mình và ghi cách đối chiếu kết quả. Đừng đánh dấu đã xác nhận khi bên nhận chưa phản hồi.
