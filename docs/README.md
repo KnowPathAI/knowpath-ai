@@ -37,6 +37,7 @@ Named by topic: no Jira code, lowercase kebab-case. People find them by what the
 - [Database design](db/design.md) and [DBML for dbdiagram.io](db/knowpath.dbml) cover the ER diagrams, table ownership, Flyway migrations and local seed (S03).
 - `ui/`: mock UI flow write-ups (S13a-e)
 - `research/`: slide/video (S11) and memory/Feynman (S12) research reports
+- [Sprint 1 research](research/sprint-1/README.md) lists the module worksheets, reviewers, and assessment criteria.
 - `api/`: API contract reference (S04, Sprint 1)
 
 ## Specs (`specs/`)
