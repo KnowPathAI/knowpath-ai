@@ -35,7 +35,7 @@ Mỗi người duy trì một file, hai task dùng hai phần riêng. Bấm mã 
 
 Dùng [phiếu chấm trong mẫu](00-mau.md#phiếu-chấm) và điền kết quả vào file cá nhân. Tuần 1 gồm 11 task, trong đó có một mẫu chung và 10 task cá nhân. Phần A nộp sơ đồ và bảng phụ thuộc, phần B nộp mô phỏng thủ công và nguồn tham khảo. Có thể gửi review bản viết trước buổi bảo vệ.
 
-Dành 75 phút cho 5 người vào cuối sprint. Mỗi người có 5 phút trình bày, 5 phút mô phỏng và 5 phút phản biện. Reviewer ghi câu hỏi thực tế, điểm và kết luận vào file cá nhân. Cập nhật Evidence của task phần B sau buổi bảo vệ. Chỉ nghiệm thu phần nghiên cứu khi đạt ít nhất 80/100 và giải thích được nguyên lý cốt lõi.
+Dành 75 phút cho 5 người vào cuối sprint. Mỗi người có 5 phút trình bày, 5 phút mô phỏng và 5 phút phản biện. Reviewer A ghi nhận xét trên PR phần A. Reviewer B là người duy nhất chấm toàn bộ 100 điểm, ghi câu hỏi thực tế, điểm và kết luận vào file cá nhân theo phiếu chung. Cập nhật Evidence của task phần B sau buổi bảo vệ. Chỉ nghiệm thu phần nghiên cứu khi đạt ít nhất 80/100 và giải thích được nguyên lý cốt lõi.
 
 ## Tài liệu đối chiếu
 

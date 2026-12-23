@@ -91,6 +91,10 @@ Ngày bảo vệ · Người đánh giá · Link Jira · Phiên bản tài liệ
 
 ### Phiếu chấm
 
+**Reviewer phần B là người duy nhất chấm toàn bộ 100 điểm và ghi kết luận.** Reviewer phần A duyệt nghiệp vụ, dữ liệu, quyền và phụ thuộc trên PR phần A, để lại nhận xét cho người chấm. Không cộng thêm điểm riêng cho phần A.
+
+Sau buổi bảo vệ, reviewer B sao chép bảng dưới đây vào mục “Kết quả bảo vệ” trong file cá nhân, ghi điểm từng tiêu chí và dẫn nhận xét từ PR phần A. Không điền điểm vào mẫu chung.
+
 | Tiêu chí | Tối đa | Điểm đạt | Minh chứng hoặc nhận xét |
 |---|---:|---:|---|
 | Nghiệp vụ, đầu vào, đầu ra và phụ thuộc | 15 | | |
@@ -102,7 +106,7 @@ Ngày bảo vệ · Người đánh giá · Link Jira · Phiên bản tài liệ
 | Nguồn tham khảo | 5 | | |
 | **Tổng** | **100** | | |
 
-**Kết luận của reviewer** — … / 100 · Giải thích được nguyên lý cốt lõi: … · Kết quả: …
+**Kết luận của reviewer B** — … / 100 · Giải thích được nguyên lý cốt lõi: … · Kết quả: …
 
 - Từ 80 điểm và giải thích được nguyên lý cốt lõi — Đạt.
 - 65–79 điểm — Bổ sung tài liệu và giải trình lại.

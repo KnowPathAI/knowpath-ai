@@ -71,11 +71,11 @@ Dùng hai tài liệu có một chi tiết mâu thuẫn. Soạn một trang Wiki
 | 2 | … | … | … | … |
 | Ca lỗi hoặc thay đổi đầu vào | … | … | … | … |
 
-Giải thích công nghệ và thuật toán bằng lời của mình. Dùng cùng tình huống để so sánh ít nhất hai phương án cho mỗi quyết định chính. Nêu lý do chọn cho KnowPath AI, đánh đổi, rủi ro và cách xử lý. Dẫn link tài liệu chính thức hoặc bài báo cho từng nhận định kỹ thuật quan trọng.
+Đối chiếu [yêu cầu về lập luận và nguồn tham khảo](00-mau.md#phần-b--mô-phỏng-thủ-công) trước khi gửi.
 
 ## Bảo vệ cuối sprint
 
-Mỗi người có **15 phút** gồm 5 phút trình bày module, 5 phút giải thích thuật toán qua ví dụ và 5 phút trả lời phản biện. Dùng sơ đồ và dữ liệu để giải thích, tránh đọc nguyên văn báo cáo.
+**Nguyên (reviewer B) chấm toàn bộ 100 điểm** theo [quy trình bảo vệ](00-mau.md#bảo-vệ-cuối-sprint). Minh (reviewer A) duyệt phần A và để lại nhận xét trên PR để Nguyên đối chiếu.
 
 ### Câu hỏi gợi ý
 
@@ -85,37 +85,17 @@ Mỗi người có **15 phút** gồm 5 phút trình bày module, 5 phút giải
 
 ### Biên bản phản biện
 
-Ngày bảo vệ · Người đánh giá · Link Jira · Phiên bản tài liệu
+Ngày bảo vệ · Người chấm — Nguyên · Link Jira · Phiên bản tài liệu
 
 | Câu hỏi thực tế | Tóm tắt câu trả lời | Nhận xét của reviewer | Việc cần bổ sung và hạn |
 |---|---|---|---|
 | … | … | … | … |
 
-### Phiếu chấm
+### Kết quả bảo vệ
 
-| Tiêu chí | Tối đa | Điểm đạt | Minh chứng hoặc nhận xét |
-|---|---:|---:|---|
-| Nghiệp vụ, đầu vào, đầu ra và phụ thuộc | 15 | | |
-| Hiểu công nghệ và thuật toán | 25 | | |
-| So sánh và lựa chọn giải pháp | 15 | | |
-| Mô phỏng bằng dữ liệu cụ thể | 15 | | |
-| Sơ đồ và luồng xử lý | 10 | | |
-| Trả lời phản biện | 15 | | |
-| Nguồn tham khảo | 5 | | |
-| **Tổng** | **100** | | |
+- Nhận xét của reviewer A (link PR) — …
+- Dán [phiếu chấm chung](00-mau.md#phiếu-chấm) đã điền điểm và minh chứng vào đây sau buổi bảo vệ.
+- Giải thích được nguyên lý cốt lõi — …
+- Kết luận của reviewer B và hạn bổ sung nếu có — …
 
-**Kết luận của reviewer** — … / 100 · Giải thích được nguyên lý cốt lõi: … · Kết quả: …
-
-- Từ 80 điểm và giải thích được nguyên lý cốt lõi — Đạt.
-- 65–79 điểm — Bổ sung tài liệu và giải trình lại.
-- Dưới 65 điểm — Nghiên cứu lại.
-- Dù đạt từ 80 điểm, nếu chưa giải thích được nguyên lý cốt lõi thì chưa duyệt. Ghi rõ nội dung cần giải trình lại.
-
-### Checklist Evidence trên Jira
-
-- [ ] Gắn link đúng phần Markdown và phiên bản cần duyệt, điền Reviewer.
-- [ ] Phần A có sơ đồ và xác nhận phụ thuộc.
-- [ ] Phần B có ví dụ mô phỏng với dữ liệu cụ thể và ca lỗi.
-- [ ] Nguồn tham khảo truy cập được và gắn với nhận định tương ứng.
-- [ ] Sau buổi bảo vệ, cập nhật biên bản phản biện, điểm và kết luận.
-- [ ] Ghi các vấn đề còn mở, người xử lý và hạn, hoặc xác nhận không còn vấn đề.
+Cập nhật [minh chứng trên Jira](00-mau.md#checklist-evidence-trên-jira) cho từng phần.
