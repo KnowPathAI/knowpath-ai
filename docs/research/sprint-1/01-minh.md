@@ -2,7 +2,7 @@
 
 Minh · [S1.02 · SCRUM-315](https://bro73.atlassian.net/browse/SCRUM-315) do Nguyên duyệt · [S1.03 · SCRUM-316](https://bro73.atlassian.net/browse/SCRUM-316) do Hải Đăng duyệt · [Kế hoạch](README.md)
 
-Bảng dưới là gợi ý để đối chiếu, chưa phải đặc tả đã duyệt.
+Đối chiếu đủ mục **Việc cần làm** của [phần A](https://bro73.atlassian.net/browse/SCRUM-315) và [phần B](https://bro73.atlassian.net/browse/SCRUM-316). Các gợi ý dưới đây chỉ là điểm bắt đầu.
 
 ## Phần A — Phân tích module
 
@@ -14,6 +14,14 @@ Ghi rõ người dùng, mục tiêu, chức năng trong phạm vi và ngoài ph�
 | job | Mã nguồn và yêu cầu xử lý | Mã job, tiến độ, kết quả hoặc lỗi | Nguyên đối chiếu RabbitMQ, Khoa nhận thông báo |
 | ingestion | Job và vị trí file | Đoạn văn có vị trí gốc và vector | Nguyên cung cấp gateway, Đăng cần vị trí để trích dẫn |
 | retrieval | Truy vấn và tập nguồn được phép | Đoạn liên quan, điểm và vị trí gốc | Nguyên dùng cho chat, Tuấn xác định quyền |
+
+### Dữ liệu và quyền theo chức năng
+
+Mỗi chức năng có một dòng. Dùng dữ liệu giả định có thể theo dõi từ đầu vào đến đầu ra, ghi rõ ai được phép thực hiện và nơi kiểm tra quyền.
+
+| Module / chức năng | Dữ liệu mẫu đầu vào | Đầu ra dự kiến | Điều kiện truy cập và nơi kiểm tra | Khi bị từ chối |
+|---|---|---|---|---|
+| … | … | … | … | … |
 
 ### Tình huống cần phân tích
 
@@ -45,6 +53,14 @@ Tự vẽ sơ đồ trong Markdown hoặc nhúng hình. Đánh dấu dữ liệu
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người xác nhận và ngày | Điểm đã thống nhất hoặc còn vướng |
 |---|---|---|---|
 | … | … | … | … |
+
+#### Bất đồng cần xử lý
+
+Nếu chưa thống nhất, ghi cả hai đề xuất cho từng vấn đề. Nếu đã thống nhất hết, ghi “Không còn bất đồng” và dẫn tới xác nhận ở bảng trên.
+
+| Phụ thuộc và vấn đề | Đề xuất 1 | Đề xuất 2 | Người quyết định | Hạn xử lý | Kết quả hoặc trạng thái |
+|---|---|---|---|---|---|
+| … | … | … | … | … | … |
 
 ### Phần B — Mô phỏng thủ công
 

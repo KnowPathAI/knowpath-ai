@@ -2,7 +2,7 @@
 
 Nguyên · [S1.04 · SCRUM-317](https://bro73.atlassian.net/browse/SCRUM-317) do Minh duyệt · [S1.05 · SCRUM-318](https://bro73.atlassian.net/browse/SCRUM-318) do Khoa duyệt · [Kế hoạch](README.md)
 
-Bảng dưới là gợi ý để đối chiếu, chưa phải đặc tả đã duyệt.
+Đối chiếu đủ mục **Việc cần làm** của [phần A](https://bro73.atlassian.net/browse/SCRUM-317) và [phần B](https://bro73.atlassian.net/browse/SCRUM-318). Các gợi ý dưới đây chỉ là điểm bắt đầu.
 
 ## Phần A — Phân tích module
 
@@ -15,7 +15,17 @@ Ghi rõ người dùng, mục tiêu, chức năng trong phạm vi và ngoài ph�
 | llm-gateway | Yêu cầu chat, embedding hoặc rerank | Kết quả theo model hoặc lỗi chuẩn hóa | Các module AI dùng chung, đối chiếu SCRUM-304 |
 | admin | Cấu hình provider, hạn mức, sự kiện | Chính sách hiệu lực và nhật ký quản trị | Tuấn xác nhận vai trò hệ thống |
 
+### Dữ liệu và quyền theo chức năng
+
+Mỗi chức năng có một dòng. Dùng dữ liệu giả định có thể theo dõi từ đầu vào đến đầu ra, ghi rõ ai được phép thực hiện và nơi kiểm tra quyền.
+
+| Module / chức năng | Dữ liệu mẫu đầu vào | Đầu ra dự kiến | Điều kiện truy cập và nơi kiểm tra | Khi bị từ chối |
+|---|---|---|---|---|
+| … | … | … | … | … |
+
 ### Tình huống cần phân tích
+
+Lập bảng quyền và cách thu hồi token MCP. Ghi ai quản lý provider, quota và audit. Phân biệt cách xử lý khóa người dùng khi gọi đồng bộ với job nền không mang khóa người dùng.
 
 Mô tả một câu hỏi có nguồn và một câu không đủ bằng chứng. Chỉ rõ nơi kiểm quyền, chọn công cụ, kiểm quota, lưu hội thoại và trả trích dẫn.
 
@@ -45,6 +55,14 @@ Tự vẽ sơ đồ trong Markdown hoặc nhúng hình. Đánh dấu dữ liệu
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người xác nhận và ngày | Điểm đã thống nhất hoặc còn vướng |
 |---|---|---|---|
 | … | … | … | … |
+
+#### Bất đồng cần xử lý
+
+Nếu chưa thống nhất, ghi cả hai đề xuất cho từng vấn đề. Nếu đã thống nhất hết, ghi “Không còn bất đồng” và dẫn tới xác nhận ở bảng trên.
+
+| Phụ thuộc và vấn đề | Đề xuất 1 | Đề xuất 2 | Người quyết định | Hạn xử lý | Kết quả hoặc trạng thái |
+|---|---|---|---|---|---|
+| … | … | … | … | … | … |
 
 ### Phần B — Mô phỏng thủ công
 

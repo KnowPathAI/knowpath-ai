@@ -2,7 +2,7 @@
 
 Khoa · [S1.08 · SCRUM-321](https://bro73.atlassian.net/browse/SCRUM-321) do Nguyên duyệt · [S1.09 · SCRUM-322](https://bro73.atlassian.net/browse/SCRUM-322) do Tuấn duyệt · [Kế hoạch](README.md)
 
-Bảng dưới là gợi ý để đối chiếu, chưa phải đặc tả đã duyệt.
+Đối chiếu đủ mục **Việc cần làm** của [phần A](https://bro73.atlassian.net/browse/SCRUM-321) và [phần B](https://bro73.atlassian.net/browse/SCRUM-322). Các gợi ý dưới đây chỉ là điểm bắt đầu.
 
 ## Phần A — Phân tích module
 
@@ -14,6 +14,14 @@ Ghi rõ người dùng, mục tiêu, chức năng trong phạm vi và ngoài ph�
 | learner-memory | Sự kiện học và kết quả đã chấm | Hồ sơ có bằng chứng, mức thành thạo | Tuấn xác nhận phạm vi dữ liệu cá nhân |
 | notification | Lịch đến hạn, lời mời hoặc sự kiện job | Thông báo đúng người, trạng thái đã đọc | Minh và Tuấn xác nhận sự kiện đầu vào |
 
+### Dữ liệu và quyền theo chức năng
+
+Mỗi chức năng có một dòng. Dùng dữ liệu giả định có thể theo dõi từ đầu vào đến đầu ra, ghi rõ ai được phép thực hiện và nơi kiểm tra quyền.
+
+| Module / chức năng | Dữ liệu mẫu đầu vào | Đầu ra dự kiến | Điều kiện truy cập và nơi kiểm tra | Khi bị từ chối |
+|---|---|---|---|---|
+| … | … | … | … | … |
+
 ### Tình huống cần phân tích
 
 Theo dấu một lần trả lời sai đến lịch ôn tiếp theo. Xác định dữ liệu nào được ghi vào hồ sơ, cách sửa suy luận sai và cách tránh nhắc trùng.
@@ -22,7 +30,7 @@ Bổ sung một ví dụ dữ liệu cụ thể, sơ đồ luồng thành công,
 
 ## Phần B — Nghiên cứu và đề xuất
 
-Kế thừa SCRUM-306. So sánh FSRS và SM-2, cách chấm Feynman theo tiêu chí, cập nhật mức thành thạo và lập lịch thông báo. Đề xuất cách đo khả năng ghi nhớ.
+Kế thừa [nghiên cứu Memory và Feynman](../memory-feynman.md) và [các quyết định của SCRUM-306](../memory-feynman-decisions.md). So sánh FSRS và SM-2, cách chấm Feynman theo tiêu chí, cập nhật mức thành thạo và lập lịch thông báo. Đề xuất cách đo khả năng ghi nhớ.
 
 | Quyết định | Phương án A | Phương án B | Tiêu chí so sánh | Lựa chọn và lý do | Hạn chế |
 |---|---|---|---|---|---|
@@ -44,6 +52,14 @@ Tự vẽ sơ đồ trong Markdown hoặc nhúng hình. Đánh dấu dữ liệu
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người xác nhận và ngày | Điểm đã thống nhất hoặc còn vướng |
 |---|---|---|---|
 | … | … | … | … |
+
+#### Bất đồng cần xử lý
+
+Nếu chưa thống nhất, ghi cả hai đề xuất cho từng vấn đề. Nếu đã thống nhất hết, ghi “Không còn bất đồng” và dẫn tới xác nhận ở bảng trên.
+
+| Phụ thuộc và vấn đề | Đề xuất 1 | Đề xuất 2 | Người quyết định | Hạn xử lý | Kết quả hoặc trạng thái |
+|---|---|---|---|---|---|
+| … | … | … | … | … | … |
 
 ### Phần B — Mô phỏng thủ công
 

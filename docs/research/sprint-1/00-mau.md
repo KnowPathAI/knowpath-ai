@@ -10,6 +10,14 @@ Ghi rõ người dùng, mục tiêu, chức năng trong phạm vi và ngoài ph�
 |---|---|---|---|
 | … | … | … | … |
 
+### Dữ liệu và quyền theo chức năng
+
+Mỗi chức năng có một dòng. Dùng dữ liệu giả định có thể theo dõi từ đầu vào đến đầu ra, ghi rõ ai được phép thực hiện và nơi kiểm tra quyền.
+
+| Module / chức năng | Dữ liệu mẫu đầu vào | Đầu ra dự kiến | Điều kiện truy cập và nơi kiểm tra | Khi bị từ chối |
+|---|---|---|---|---|
+| … | … | … | … | … |
+
 ### Tình huống cần phân tích
 
 Nêu tình huống xuyên module cần thống nhất.
@@ -40,6 +48,14 @@ Tự vẽ sơ đồ trong Markdown hoặc nhúng hình. Đánh dấu dữ liệu
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người xác nhận và ngày | Điểm đã thống nhất hoặc còn vướng |
 |---|---|---|---|
 | … | … | … | … |
+
+#### Bất đồng cần xử lý
+
+Nếu chưa thống nhất, ghi cả hai đề xuất cho từng vấn đề. Nếu đã thống nhất hết, ghi “Không còn bất đồng” và dẫn tới xác nhận ở bảng trên.
+
+| Phụ thuộc và vấn đề | Đề xuất 1 | Đề xuất 2 | Người quyết định | Hạn xử lý | Kết quả hoặc trạng thái |
+|---|---|---|---|---|---|
+| … | … | … | … | … | … |
 
 ### Phần B — Mô phỏng thủ công
 

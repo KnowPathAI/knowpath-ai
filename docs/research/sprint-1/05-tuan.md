@@ -2,7 +2,7 @@
 
 Tuấn · [S1.10 · SCRUM-323](https://bro73.atlassian.net/browse/SCRUM-323) do Minh duyệt · [S1.11 · SCRUM-324](https://bro73.atlassian.net/browse/SCRUM-324) do Hải Đăng duyệt · [Kế hoạch](README.md)
 
-Bảng dưới là gợi ý để đối chiếu, chưa phải đặc tả đã duyệt.
+Đối chiếu đủ mục **Việc cần làm** của [phần A](https://bro73.atlassian.net/browse/SCRUM-323) và [phần B](https://bro73.atlassian.net/browse/SCRUM-324). Các gợi ý dưới đây chỉ là điểm bắt đầu.
 
 ## Phần A — Phân tích module
 
@@ -11,8 +11,16 @@ Ghi rõ người dùng, mục tiêu, chức năng trong phạm vi và ngoài ph�
 | Module | Đầu vào và bên cung cấp | Đầu ra và bên sử dụng | Phụ thuộc cần xác nhận |
 |---|---|---|---|
 | auth | Thông tin đăng nhập hoặc xác minh | Danh tính, phiên hoặc lỗi xác thực | Nguyên đối chiếu cơ chế xác thực dùng chung |
-| workspace | Danh tính, thành viên và hành động | Quyết định quyền, thư mục, thẻ, bản công khai | Minh và Đăng đối chiếu quyền nguồn và Wiki |
-| generation | Nguồn được phép, mục tiêu và cấu hình | Slide, video, tham chiếu và trạng thái tạo file | Minh quản lý job, Đăng cung cấp Wiki, Nguyên cung cấp gateway |
+| workspace | Danh tính, thành viên và hành động | Quyết định quyền, thư mục, thẻ, bản công khai | Minh và Đăng đối chiếu quyền nguồn và Wiki. Khoa xác nhận thông báo lời mời vào workspace |
+| generation | Nguồn được phép, mục tiêu và cấu hình | Slide, video, tham chiếu và trạng thái tạo file | Minh quản lý job, Đăng cung cấp Wiki, Nguyên cung cấp gateway. Khoa xác nhận thông báo hoàn thành job |
+
+### Dữ liệu và quyền theo chức năng
+
+Mỗi chức năng có một dòng. Dùng dữ liệu giả định có thể theo dõi từ đầu vào đến đầu ra, ghi rõ ai được phép thực hiện và nơi kiểm tra quyền.
+
+| Module / chức năng | Dữ liệu mẫu đầu vào | Đầu ra dự kiến | Điều kiện truy cập và nơi kiểm tra | Khi bị từ chối |
+|---|---|---|---|---|
+| … | … | … | … | … |
 
 ### Tình huống cần phân tích
 
@@ -22,7 +30,7 @@ Bổ sung một ví dụ dữ liệu cụ thể, sơ đồ luồng thành công,
 
 ## Phần B — Nghiên cứu và đề xuất
 
-Kế thừa SCRUM-305. So sánh cơ chế quản lý phiên và phân quyền. Đối chiếu phương án tạo PPTX, tổng hợp giọng nói, phụ đề và ghép video theo chất lượng, chi phí và thời gian xử lý.
+Kế thừa [nghiên cứu slide và video của SCRUM-305](../slide-video.md). So sánh cơ chế quản lý phiên và phân quyền. Đối chiếu phương án tạo PPTX, tổng hợp giọng nói, phụ đề và ghép video theo chất lượng, chi phí và thời gian xử lý.
 
 | Quyết định | Phương án A | Phương án B | Tiêu chí so sánh | Lựa chọn và lý do | Hạn chế |
 |---|---|---|---|---|---|
@@ -44,6 +52,14 @@ Tự vẽ sơ đồ trong Markdown hoặc nhúng hình. Đánh dấu dữ liệu
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người xác nhận và ngày | Điểm đã thống nhất hoặc còn vướng |
 |---|---|---|---|
 | … | … | … | … |
+
+#### Bất đồng cần xử lý
+
+Nếu chưa thống nhất, ghi cả hai đề xuất cho từng vấn đề. Nếu đã thống nhất hết, ghi “Không còn bất đồng” và dẫn tới xác nhận ở bảng trên.
+
+| Phụ thuộc và vấn đề | Đề xuất 1 | Đề xuất 2 | Người quyết định | Hạn xử lý | Kết quả hoặc trạng thái |
+|---|---|---|---|---|---|
+| … | … | … | … | … | … |
 
 ### Phần B — Mô phỏng thủ công
 
