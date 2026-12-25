@@ -105,6 +105,12 @@ Core ký token nội bộ một phút, aud=kpa-internal, có sub, workspace_id, 
 
 Nếu mất quyền trong lúc model đang sinh, đề xuất core kiểm lại trước khi phát nội dung và lưu M5. Khi cần bảo đảm thu hồi ngay, phải giữ phản hồi đến lần kiểm cuối. Token còn hạn, URL cũ và nội dung đã stream đều tạo khoảng trễ cần chốt với Chat.
 
+#### Xóa nguồn khỏi thư viện
+
+Đề xuất thao tác xóa trong bài này là ẩn bằng archived_at. Khi ẩn S7, loại khỏi lần truy xuất tiếp theo ngay ở core, vô hiệu cache theo W1/S7 và để AI dọn chỉ mục sau. Worker đang chạy có thể kết thúc J9 nhưng không được xóa archived_at hoặc đưa S7 vào phạm vi tìm. Chạy lại bước dọn sau khi job kết thúc để xử lý ghi muộn.
+
+Trích dẫn cũ giữ liên kết và excerpt theo thiết kế lịch sử. Đề xuất hiển thị “Nguồn đã ẩn” và chặn mở file qua [1]. Khi mất quyền, ẩn cả đoạn trích. Việc xóa vĩnh viễn bản gốc, nội dung đã lưu trong lịch sử và thời hạn giữ dữ liệu cần chính sách riêng.
+
 ## Phần B — Nghiên cứu và đề xuất
 
 So sánh cách chia đoạn cố định và theo cấu trúc. Đối chiếu BM25, tìm kiếm vector và kết hợp cả hai trên cùng bộ câu hỏi tiếng Việt. Đề xuất đo Recall@K, độ trễ và chi phí lập chỉ mục.
