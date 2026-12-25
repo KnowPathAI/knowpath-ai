@@ -95,6 +95,13 @@ Nếu top 20 đã có đoạn đúng nhưng top 3 thường lẫn thi thử vớ
 
 So sánh giữ nguyên RRF, chấm cosine qua gateway hiện có và cross-encoder trên cùng ứng viên. Chấm cosine cùng model có thể chỉ lặp tín hiệu đã dùng. Chỉ bật bước mới khi MRR cải thiện, Recall@3 không giảm và p95 còn trong ngân sách đã chốt. Nếu quá hạn, dùng thứ tự RRF. Dù xếp hạng cao, Chat vẫn phải kiểm tra đoạn có trả lời đúng thuộc tính được hỏi. Thiếu căn cứ thì báo thiếu thông tin.
 
+#### Tích hợp dự kiến
+
+1. Worker ghi vào OpenSearch văn bản để tìm từ khóa, vector, workspace, nguồn, phiên bản, chunkId và trang. Ghi phiên bản tokenizer và cấu hình chia cùng bản parse để tái lập. Dùng `KPA_LLM_EMBED_MODEL` thống nhất cho tài liệu và truy vấn.
+2. AI kiểm token như phần A. Thử Lucene HNSW cho vector và đặt [bộ lọc trong truy vấn k-NN](https://docs.opensearch.org/2.19/vector-search/filter-search-knn/efficient-knn-filtering/) để tránh lấy hết suất ứng viên từ nguồn bị cấm. Áp cùng bộ lọc cho BM25. Kiểm mapping và số chiều trên [bản OpenSearch local](../../../infra/docker-compose.yml) trước khi triển khai.
+3. Lấy tối đa 20 đoạn mỗi nhánh, gộp một lần trong AI để lưu hạng phục vụ đánh giá. Có thể chuyển sang search pipeline khi kiểm tra ra cùng thứ tự. Loại đoạn lặp theo khoảng nguồn, giữ các vị trí khác nhau nếu cần dẫn nhiều trang. Trả tối đa 3 đoạn đủ căn cứ cho Chat trong ngân sách token. Mô phỏng bên dưới dùng một đoạn để dễ kiểm tra.
+4. Nếu token sai, phạm vi rỗng hoặc bộ lọc không áp được thì dừng. Khi chỉ nhánh vector lỗi, cho phép BM25 trên cùng phạm vi. Ghi mã lần chạy, cấu hình, độ trễ, số ứng viên và loại lỗi, tránh ghi nội dung học tập.
+
 ### Nguồn và câu hỏi mở
 
 - Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
