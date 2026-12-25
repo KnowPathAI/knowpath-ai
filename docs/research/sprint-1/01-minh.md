@@ -63,6 +63,20 @@ Ví dụ giả định dùng workspaceId W1, sourceId S7, jobId J9 và attempt 1
 
 Nếu web gửi lại complete do mất phản hồi, tra mã phiên U8 gắn với người gửi và trả S7/J9 trước đó. Cần bổ sung nơi lưu ánh xạ duy nhất cho phiên này. V2 mới có chỉ mục hash, chưa bảo đảm tính duy nhất của phiên. Nếu commit thành công nhưng broker gián đoạn, đề xuất ghi lệnh chờ phát cùng giao dịch và phát lại tới khi RabbitMQ xác nhận.
 
+#### Chuyển trạng thái do core ghi
+
+| Tác nhân | Nguồn trước → sau | Job trước → sau | Điều kiện và dữ liệu ghi |
+|---|---|---|---|
+| complete hợp lệ | Chưa có → PENDING | Chưa có → PENDING | INGEST, source_id S7, attempt 1 |
+| Worker báo bắt đầu | PENDING → PARSING | PENDING → RUNNING | Ghi giờ bắt đầu đúng lượt |
+| Worker thử lại | PARSING → PARSING | RUNNING → RUNNING | Giữ nguyên attempt, chưa ghi lỗi cuối |
+| Worker xác nhận đủ đoạn | PARSING → INDEXED | RUNNING → SUCCEEDED | Ghi parsed_key và finished_at, failure_code rỗng |
+| Hết retry | PARSING → FAILED | RUNNING → FAILED | Ghi finished_at và failure_code, giới hạn xem failure_detail |
+| Người có quyền thử lại | FAILED → PENDING | FAILED → PENDING | Giữ J9, tăng attempt lên 2, xóa lỗi và giờ bắt đầu, kết thúc |
+| Ẩn S7 | Giữ trạng thái xử lý | Giữ trạng thái job | Ghi archived_at độc lập với tiến độ |
+
+Đề xuất nếu kết quả cuối tới trước sự kiện bắt đầu, core khóa lần PENDING tương ứng, áp dụng bước bắt đầu và kết thúc trong cùng giao dịch. Không tự tạo giờ bắt đầu của worker nếu thiếu bằng chứng. Sự kiện đến trễ không được đưa trạng thái cuối quay lại RUNNING.
+
 ## Phần B — Nghiên cứu và đề xuất
 
 So sánh cách chia đoạn cố định và theo cấu trúc. Đối chiếu BM25, tìm kiếm vector và kết hợp cả hai trên cùng bộ câu hỏi tiếng Việt. Đề xuất đo Recall@K, độ trễ và chi phí lập chỉ mục.
