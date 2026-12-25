@@ -102,6 +102,15 @@ So sánh giữ nguyên RRF, chấm cosine qua gateway hiện có và cross-encod
 3. Lấy tối đa 20 đoạn mỗi nhánh, gộp một lần trong AI để lưu hạng phục vụ đánh giá. Có thể chuyển sang search pipeline khi kiểm tra ra cùng thứ tự. Loại đoạn lặp theo khoảng nguồn, giữ các vị trí khác nhau nếu cần dẫn nhiều trang. Trả tối đa 3 đoạn đủ căn cứ cho Chat trong ngân sách token. Mô phỏng bên dưới dùng một đoạn để dễ kiểm tra.
 4. Nếu token sai, phạm vi rỗng hoặc bộ lọc không áp được thì dừng. Khi chỉ nhánh vector lỗi, cho phép BM25 trên cùng phạm vi. Ghi mã lần chạy, cấu hình, độ trễ, số ứng viên và loại lỗi, tránh ghi nội dung học tập.
 
+#### Kế hoạch đánh giá sau Sprint 1
+
+Đề xuất chọn 30 tài liệu có quyền sử dụng, gồm đề cương, lịch học và bài giảng dạng scan hoặc nhiều cột. Soạn 120 câu tiếng Việt, mỗi nhóm 20 câu về mã chính xác, diễn đạt lại, thiếu dấu, thông tin qua ranh giới đoạn, nhầm giữa hai phiên bản và câu không có đáp án. Hai người gắn nhãn độc lập theo nguồn, trang và khoảng chữ bằng chứng rồi xử lý bất đồng. Chia theo tài liệu thành tập phát triển và tập kiểm tra độc lập, giữ các phiên bản cùng tài liệu ở cùng phía.
+
+- Cố định tập nguồn được phép, nhãn và câu hỏi khi so BM25, vector và RRF. Thay lần lượt cách đọc, chia, model, cách gộp, rồi chấm lại. Ánh xạ đoạn trả về về khoảng bằng chứng gốc để không thưởng hai lần cho đoạn chồng nhau.
+- Recall@K cho một câu bằng số bằng chứng chuẩn khác nhau được phủ trọn trong top K chia tổng số bằng chứng chuẩn. Lấy trung bình theo câu có đáp án tại K = 1, 3, 5, 20. MRR lấy trung bình nghịch đảo hạng đúng đầu tiên, trượt tính 0. Báo riêng theo nhóm và so chênh lệch trên từng cặp câu.
+- Với câu không có đáp án, báo tỷ lệ trả lời khi thiếu căn cứ. Kiểm riêng tỷ lệ dẫn đúng trang và số đoạn trái quyền trả về. Chỉ một đoạn trái quyền cũng phải dừng triển khai. Thử thêm mất quyền giữa truy vấn, ẩn nguồn và nguồn trùng mã ở W2.
+- Cố định máy, phiên bản, số luồng và kích thước chỉ mục. Chạy cùng danh sách xáo thứ tự ba lượt mỗi cấu hình, tách cache lạnh và nóng. Tính p50 và p95 từ lúc AI nhận truy vấn đến khi trả đoạn, ghi riêng embedding, tìm kiếm, gộp và chấm lại. Báo cả timeout và độ trễ đầu cuối của Chat riêng để tránh gán thời gian sinh câu cho retrieval.
+
 ### Nguồn và câu hỏi mở
 
 - Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
