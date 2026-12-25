@@ -43,6 +43,12 @@ Bổ sung một ví dụ dữ liệu cụ thể, sơ đồ luồng thành công,
 
 Theo [hướng dẫn trích văn bản của PyMuPDF](https://pymupdf.readthedocs.io/en/latest/recipes-text.html), thứ tự lưu trong PDF có thể khác thứ tự đọc. Đề xuất giữ nguyên chuỗi gốc cùng trang và tọa độ, tạo riêng chuỗi chuẩn hóa cho tìm kiếm. Với trang hai cột, nhóm theo cột trước khi đọc từ trên xuống. Nếu không phân biệt được cột, gắn cờ kiểm tra. Chỉ OCR trang thiếu chữ, tránh ghép hai lần cùng nội dung. Nếu không còn đoạn đủ tin cậy thì báo lỗi parse.
 
+#### Cắt ở đâu để Chat còn đủ ngữ cảnh?
+
+Với S7, tạm đếm theo khoảng trắng. Cửa sổ cố định 6 từ, bước 6, chạy xuyên trang tạo ba đoạn “Lịch thi KPA101 ngày 12/05. Lịch”, “học KPA101 phòng B2. Thi thử” và “KPA101 ngày 09/05.”. Đoạn hai lẫn phòng học với thi thử, đoạn ba mất loại kỳ thi. Mốc trang phải đi theo từng phần văn bản.
+
+Nếu coi từng dòng độc lập là một mục, ta giữ được C1, C2, C3 như phần A. Trong tài liệu dài, lấy tiêu đề làm ngữ cảnh, gom các câu cùng mục trên cùng trang đến giới hạn, giữ tiêu đề bảng kèm hàng dữ liệu. Tách mục quá dài ở ranh giới câu trước khi dùng cửa sổ cứng. Phương án này cần phát hiện bố cục đúng. Khi tiêu đề không đáng tin, quay về cửa sổ theo trang và lưu khoảng ký tự gốc.
+
 ### Nguồn và câu hỏi mở
 
 - Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
