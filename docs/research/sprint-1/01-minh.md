@@ -80,6 +80,15 @@ Embedding biến câu hỏi và đoạn thành hai dãy số trong cùng không 
 
 Đề xuất chuẩn hóa Unicode NFC và chữ thường trên cả tài liệu lẫn truy vấn, giữ mã học phần và ngày có dấu gạch. Thử tách theo khoảng trắng so với ghép từ nhiều âm tiết tiếng Việt trên cùng tập nhãn. Tách trắng thuận tiện cho B2 nhưng “học phí” có thể khớp “lịch học”. Thử thêm trường bỏ dấu với trọng số thấp cho câu hỏi gõ thiếu dấu, theo dõi nhầm nghĩa. Không sửa văn bản hiển thị làm bằng chứng.
 
+#### Gộp thứ hạng
+
+Điểm BM25 phụ thuộc thống kê tập văn bản, cosine phụ thuộc góc giữa hai vector. Cộng trực tiếp có thể để một nhánh chi phối vì thang điểm lớn hơn.
+
+- Chuẩn hóa min–max từng nhánh rồi lấy trung bình giữ được khoảng cách điểm. Một ngoại lệ làm co các điểm còn lại. Khi mọi điểm bằng nhau, cần quy ước riêng cho mẫu số 0.
+- [RRF trong OpenSearch 2.19](https://docs.opensearch.org/2.19/search-plugins/search-pipelines/score-ranker-processor/) cộng `1 / (k + hạng)` theo từng danh sách có mặt đoạn đó. Hạng bắt đầu ở 1. Chọn thử k = 60, hòa điểm thì ưu tiên chunkId tăng dần. Đoạn vắng đóng góp 0.
+
+Chọn RRF làm mốc kết hợp vì dễ tính lại từng đóng góp. Đổi lại, thắng sát nút và thắng cách biệt đều được tính hạng 1. Nếu mã học phần bị đẩy xuống, thử k nhỏ hơn hoặc trọng số BM25 cao hơn trên tập phát triển. Giữ nguyên cấu hình khi đánh giá cuối.
+
 ### Nguồn và câu hỏi mở
 
 - Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
