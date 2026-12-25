@@ -59,6 +59,17 @@ Nếu coi từng dòng độc lập là một mục, ta giữ được C1, C2, C
 
 Bắt đầu với trần 256 token gồm cả tiêu đề. Chỉ lặp tối đa 32 token trong cùng mục khi cần cắt, không lặp qua hai mục độc lập. Đếm bằng tokenizer của model, dành chỗ cho tiền tố và token đặc biệt. Với S7 giữ riêng ba mục, chồng 0. So sánh từng yếu tố bằng cách giữ 256 và đổi chồng 0/32/64, sau đó giữ chồng 32 và đổi trần 128/256/384. Đo tỷ lệ bằng chứng nằm trọn trong một đoạn và số token lặp bên cạnh Recall@K.
 
+#### Biểu diễn ý nghĩa
+
+Embedding biến câu hỏi và đoạn thành hai dãy số trong cùng không gian. Sau khi chuẩn hóa độ dài về 1, cộng tích từng cặp tọa độ cho biết hướng nào gần nhau hơn. Hai câu khác từ vẫn có thể cùng hướng. Một mã phòng ngắn có thể bị chìm trong chủ đề chung của đoạn.
+
+| Model | Số chiều và giới hạn đầu vào theo model card | Chi phí vector float32 mỗi đoạn | Cách thử |
+|---|---|---|---|
+| [BGE-M3](https://huggingface.co/BAAI/bge-m3) | 1024, tối đa 8192 token | 4096 byte | Dùng dense, tách riêng nhánh BM25 |
+| [Multilingual E5 base](https://huggingface.co/intfloat/multilingual-e5-base) | 768, tối đa 512 token | 3072 byte | Thêm `query: ` và `passage: ` theo loại đầu vào |
+
+Ưu tiên BGE-M3 vì [gateway AI](../../../services/ai/README.md) đã có cấu hình tương ứng và [bài báo](https://arxiv.org/abs/2402.03216) mô tả huấn luyện đa ngôn ngữ. Chưa có bằng chứng model nào thắng trên tài liệu môn học tiếng Việt của nhóm. Thử E5 khi dung lượng hoặc thời gian tạo vector vượt ngân sách, với cùng đoạn và câu hỏi. Đổi model cần tạo lại cả chỉ mục vector và dùng đúng model phía truy vấn.
+
 ### Nguồn và câu hỏi mở
 
 - Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
