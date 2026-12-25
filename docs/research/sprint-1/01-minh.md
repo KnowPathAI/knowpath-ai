@@ -111,6 +111,19 @@ So sánh giữ nguyên RRF, chấm cosine qua gateway hiện có và cross-encod
 - Với câu không có đáp án, báo tỷ lệ trả lời khi thiếu căn cứ. Kiểm riêng tỷ lệ dẫn đúng trang và số đoạn trái quyền trả về. Chỉ một đoạn trái quyền cũng phải dừng triển khai. Thử thêm mất quyền giữa truy vấn, ẩn nguồn và nguồn trùng mã ở W2.
 - Cố định máy, phiên bản, số luồng và kích thước chỉ mục. Chạy cùng danh sách xáo thứ tự ba lượt mỗi cấu hình, tách cache lạnh và nóng. Tính p50 và p95 từ lúc AI nhận truy vấn đến khi trả đoạn, ghi riêng embedding, tìm kiếm, gộp và chấm lại. Báo cả timeout và độ trễ đầu cuối của Chat riêng để tránh gán thời gian sinh câu cho retrieval.
 
+#### Chi phí lập chỉ mục lại
+
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** Với một chuỗi liên tục 10.000 token, cửa sổ 256, chồng 32, số cửa sổ là `1 + ceil((10000 − 256) / 224) = 45`. Có 44 ranh giới nên phải nhúng 11.408 token nếu không đệm. Riêng vector BGE-M3 float32 chiếm `45 × 1024 × 4 = 184.320` byte trước đồ thị, văn bản, metadata và bản sao. Chia theo mục có thể cho số khác.
+
+| Thay đổi | Làm lại | Có thể giữ |
+|---|---|---|
+| Đổi k RRF hoặc số đoạn trả Chat | Chạy lại đánh giá truy vấn | Chỉ mục hiện tại |
+| Đổi analyzer BM25 | Lập lại trường từ khóa trên tài liệu cũ | Vector nếu đầu vào embedding không đổi |
+| Đổi model | Nhúng toàn bộ, tạo mapping và chỉ mục mới | Văn bản và vị trí gốc |
+| Đổi OCR hoặc cách chia | Parse lại nếu đổi OCR, chia lại, nhúng và index lại đoạn bị ảnh hưởng | File gốc, bản parse nếu chỉ đổi chia |
+
+Đo từ lúc phát job đến khi tìm thấy đủ đoạn. Ghi trang/phút, token thực gửi kể cả retry, giây CPU/GPU, dung lượng và đỉnh dung lượng lúc giữ hai bản. Tính phí dịch vụ bằng số token nhân đơn giá theo token. Với model local dùng giờ máy nhân giá giờ. Cộng lưu trữ và truyền dữ liệu, tránh tính hai lần cùng tài nguyên. Báo theo 1.000 trang và toàn kho. Chạy song song hai phiên bản, chuyển sau khi kiểm số đoạn, quyền và chất lượng. Nếu lỗi, quay lại cặp model và chỉ mục cũ trước khi dọn.
+
 ### Nguồn và câu hỏi mở
 
 - Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
