@@ -31,13 +31,17 @@ Bổ sung một ví dụ dữ liệu cụ thể, sơ đồ luồng thành công,
 
 ## Phần B — Nghiên cứu và đề xuất
 
-So sánh cách chia đoạn cố định và theo cấu trúc. Đối chiếu BM25, tìm kiếm vector và kết hợp cả hai trên cùng bộ câu hỏi tiếng Việt. Đề xuất đo Recall@K, độ trễ và chi phí lập chỉ mục.
+**Đề xuất thử trước** là đọc khối chữ theo trang, chia theo cấu trúc có giới hạn độ dài, chạy BM25 và vector song song rồi gộp theo thứ hạng. Giữ BM25 làm mốc so sánh. Chỉ thêm bước chấm lại nếu cải thiện được thứ tự với chi phí chấp nhận được. Đây là giả thuyết để thử trên dữ liệu tiếng Việt.
 
-| Quyết định | Phương án A | Phương án B | Tiêu chí so sánh | Lựa chọn và lý do | Hạn chế |
-|---|---|---|---|---|---|
-| … | … | … | … | … | … |
+#### Đọc PDF
 
-Mô tả nguyên lý thuật toán bằng một ví dụ, cách tích hợp với kiến trúc hiện có, rủi ro và phương án dự phòng. Ghi dữ liệu cần dùng, chỉ số và cách đánh giá. Tách kết quả đã kiểm chứng khỏi giả thuyết.
+| Phương án | Khả năng giữ vị trí | Chi phí và lỗi | Khi dùng |
+|---|---|---|---|
+| Trích chuỗi toàn trang | Có trang, khó tách hai cột | Ít bước, thứ tự chữ có thể sai | Văn bản đơn giản, dự phòng khi thiếu tọa độ |
+| Đọc khối chữ và tọa độ | Giữ trang, khung và thứ tự đọc đã hiệu chỉnh | Cần nhận diện cột, đầu trang và bảng | Mặc định cho PDF có lớp chữ |
+| OCR theo trang | Phải ánh xạ khung ảnh về trang | Tốn thêm xử lý, dễ nhầm dấu và chữ số | Trang quét không có chữ dùng được |
+
+Theo [hướng dẫn trích văn bản của PyMuPDF](https://pymupdf.readthedocs.io/en/latest/recipes-text.html), thứ tự lưu trong PDF có thể khác thứ tự đọc. Đề xuất giữ nguyên chuỗi gốc cùng trang và tọa độ, tạo riêng chuỗi chuẩn hóa cho tìm kiếm. Với trang hai cột, nhóm theo cột trước khi đọc từ trên xuống. Nếu không phân biệt được cột, gắn cờ kiểm tra. Chỉ OCR trang thiếu chữ, tránh ghép hai lần cùng nội dung. Nếu không còn đoạn đủ tin cậy thì báo lỗi parse.
 
 ### Nguồn và câu hỏi mở
 
