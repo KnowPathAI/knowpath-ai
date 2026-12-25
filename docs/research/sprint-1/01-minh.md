@@ -126,8 +126,13 @@ So sánh giữ nguyên RRF, chấm cosine qua gateway hiện có và cross-encod
 
 ### Nguồn và câu hỏi mở
 
-- Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
-- Câu hỏi cần chốt, người trả lời và hạn phản hồi — …
+Các liên kết ở từng quyết định mô tả cơ chế và giới hạn kỹ thuật. [Lucene BM25Similarity](https://lucene.apache.org/core/9_12_1/core/org/apache/lucene/search/similarities/BM25Similarity.html) là căn cứ cho IDF bên dưới. Cửa sổ 256/32, k = 60, số ứng viên và bộ câu hỏi là lựa chọn thử nghiệm của bài này. Chưa chạy benchmark trên dữ liệu KnowPath.
+
+| Câu hỏi | Người dự kiến trả lời | Hạn đề xuất | Trạng thái |
+|---|---|---|---|
+| Ngân sách p95 và số token Chat còn dành cho bằng chứng là bao nhiêu? | Nguyên và Minh | 29/12/2026 | Chờ |
+| Khi một đáp án cần hai trang, gắn nhãn từng bằng chứng thế nào? | Hải Đăng và Minh | 29/12/2026 | Chờ |
+| Kho nào được phép dùng làm tập kiểm tra và ngân sách index lại là bao nhiêu? | Minh | 30/12/2026 | Chờ |
 
 ## Minh chứng nghiên cứu
 
