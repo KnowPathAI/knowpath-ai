@@ -111,6 +111,14 @@ Nếu mất quyền trong lúc model đang sinh, đề xuất core kiểm lại 
 
 Trích dẫn cũ giữ liên kết và excerpt theo thiết kế lịch sử. Đề xuất hiển thị “Nguồn đã ẩn” và chặn mở file qua [1]. Khi mất quyền, ẩn cả đoạn trích. Việc xóa vĩnh viễn bản gốc, nội dung đã lưu trong lịch sử và thời hạn giữ dữ liệu cần chính sách riêng.
 
+#### Đối chiếu thiết kế
+
+| Căn cứ | Ràng buộc áp dụng | Điểm phải chốt |
+|---|---|---|
+| [HLD ``3–6](../../hld.md) và [thư viện](../../ui/source-library.md) | Core quản lý quyền và PostgreSQL, AI quản lý OpenSearch. Upload trực tiếp với URL ngắn hạn | HLD ghi 50 MB, UI ghi 50 MiB. Tạm lấy 50.000.000 byte để không vượt giới hạn hẹp hơn |
+| [Thiết kế DB](../../db/design.md) và [V2](../../../services/core/src/main/resources/db/migration/V2__sources_and_jobs.sql) | Khóa ghép chặn gán thư mục, thẻ và job khác workspace. Một job giữ attempt hiện tại | Ánh xạ phiên upload, lệnh chờ phát và phiên bản chỉ mục là đề xuất bổ sung |
+| [V3](../../../services/core/src/main/resources/db/migration/V3__chat_and_wiki.sql) | Trích dẫn giữ khóa đoạn, trang, excerpt và vị trí trên tin hoàn tất | Chốt cách Chat hiển thị khi file bị ẩn |
+
 ## Phần B — Nghiên cứu và đề xuất
 
 So sánh cách chia đoạn cố định và theo cấu trúc. Đối chiếu BM25, tìm kiếm vector và kết hợp cả hai trên cùng bộ câu hỏi tiếng Việt. Đề xuất đo Recall@K, độ trễ và chi phí lập chỉ mục.
