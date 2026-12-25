@@ -97,6 +97,14 @@ Core nhận sự kiện lỗi trực tiếp. DLQ phục vụ điều tra. Đề 
 3. Core cập nhật có điều kiện theo W1, J9, attempt và trạng thái PENDING hoặc RUNNING. Chỉ khi đúng một hàng thay đổi mới ghi kết quả S7 trong cùng giao dịch. Nếu sự kiện lặp hoặc lần 1 về sau khi lần 2 bắt đầu, số hàng đổi bằng 0. Nếu hai kết quả cuối trái nhau, giữ kết quả đã commit và báo vận hành đối soát.
 4. Đề xuất core lưu phiên bản chỉ mục đang dùng cho S7 và gửi kèm phạm vi đã ký. Lần 2 có bộ khóa khác. Chỉ chuyển sang bộ mới khi đủ đoạn, sau đó AI dọn bộ cũ. V2 chưa có con trỏ phiên bản, cần chốt trước triển khai.
 
+#### Phạm vi tìm và thu hồi quyền
+
+Core lấy các nguồn INDEXED chưa ẩn mà người gọi được đọc trong W1. Nếu chọn F2 thì giao với nguồn trong F2, nếu chọn danh sách thì giao với danh sách đó. Đề xuất từ chối khi truyền đồng thời hai kiểu chọn để tránh nhập nhằng. Chỉ khi bỏ cả hai bộ chọn từ đầu mới xét toàn workspace được phép.
+
+Core ký token nội bộ một phút, aud=kpa-internal, có sub, workspace_id, roles và phạm vi tìm. AI kiểm chữ ký qua JWKS, hạn và audience. Đề xuất biểu diễn phạm vi bằng các cặp nguồn và phiên bản được phép. Thiếu phạm vi thì từ chối. Tập rỗng thì dừng. Với từng nhánh BM25 và vector, lọc W1 cùng đúng cặp trước khi lấy top K. Không nhận phạm vi bổ sung từ nội dung yêu cầu.
+
+Nếu mất quyền trong lúc model đang sinh, đề xuất core kiểm lại trước khi phát nội dung và lưu M5. Khi cần bảo đảm thu hồi ngay, phải giữ phản hồi đến lần kiểm cuối. Token còn hạn, URL cũ và nội dung đã stream đều tạo khoảng trễ cần chốt với Chat.
+
 ## Phần B — Nghiên cứu và đề xuất
 
 So sánh cách chia đoạn cố định và theo cấu trúc. Đối chiếu BM25, tìm kiếm vector và kết hợp cả hai trên cùng bộ câu hỏi tiếng Việt. Đề xuất đo Recall@K, độ trễ và chi phí lập chỉ mục.
