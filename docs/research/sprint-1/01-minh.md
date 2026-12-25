@@ -70,6 +70,16 @@ Embedding biến câu hỏi và đoạn thành hai dãy số trong cùng không 
 
 Ưu tiên BGE-M3 vì [gateway AI](../../../services/ai/README.md) đã có cấu hình tương ứng và [bài báo](https://arxiv.org/abs/2402.03216) mô tả huấn luyện đa ngôn ngữ. Chưa có bằng chứng model nào thắng trên tài liệu môn học tiếng Việt của nhóm. Thử E5 khi dung lượng hoặc thời gian tạo vector vượt ngân sách, với cùng đoạn và câu hỏi. Đổi model cần tạo lại cả chỉ mục vector và dùng đúng model phía truy vấn.
 
+#### Tìm ứng viên
+
+| Cách | Tín hiệu dùng để xếp | Ca dễ sai | Dự phòng |
+|---|---|---|---|
+| BM25 | Từ khớp càng hiếm càng có giá trị. Lặp nhiều cho thêm ít điểm dần, có hiệu chỉnh độ dài | Hỏi diễn đạt khác, không chung từ | Bổ sung ứng viên vector |
+| Vector | So hướng của vector câu hỏi với vector đoạn | Gần chủ đề nhưng sai mã hoặc ngày. Tìm gần đúng có thể bỏ sót | Giữ ứng viên BM25 và đối chiếu tìm chính xác trên tập nhỏ |
+| Kết hợp | Hợp hai danh sách theo chunkId rồi thưởng cho thứ hạng cao | Cả hai cùng chọn sai hoặc phải đợi nhánh chậm | Hạ xuống BM25 có lọc khi embedding lỗi, ghi nhận lần chạy suy giảm |
+
+Đề xuất chuẩn hóa Unicode NFC và chữ thường trên cả tài liệu lẫn truy vấn, giữ mã học phần và ngày có dấu gạch. Thử tách theo khoảng trắng so với ghép từ nhiều âm tiết tiếng Việt trên cùng tập nhãn. Tách trắng thuận tiện cho B2 nhưng “học phí” có thể khớp “lịch học”. Thử thêm trường bỏ dấu với trọng số thấp cho câu hỏi gõ thiếu dấu, theo dõi nhầm nghĩa. Không sửa văn bản hiển thị làm bằng chứng.
+
 ### Nguồn và câu hỏi mở
 
 - Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
