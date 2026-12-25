@@ -188,6 +188,27 @@ Dấu / trong vector ngăn hai tọa độ. Hòa điểm BM25 thì C2 đứng tr
 
 **Độ nhạy.** Nếu đổi cách phá hòa để BM25 xếp C3 thứ 2 và C2 thứ 3, C3 và C1 cùng đạt 1/61 + 1/62. Khi đó quy tắc phá hòa cuối chọn C1. Chỉ cần bỏ nhánh BM25 thì C3 lên đầu. Đây là lý do cần xem cả loại kỳ thi trước khi trả lời.
 
+#### Cùng một bộ câu hỏi tiếng Việt
+
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** Nhãn đúng được chọn theo ý định trước khi tính hạng. Mỗi ô liệt kê từ hạng cao xuống thấp. BM25 chỉ lấy đoạn có từ khớp. Vector dùng tích vô hướng, RRF dùng k = 60 như trên.
+
+| Câu hỏi | Nhãn | Vector hỏi | BM25 | Vector | RRF |
+|---|---|---|---|---|---|
+| Q1 · lịch thi | C1 | (1 / 0) | C1 C2 C3 | C3 C1 C2 | C1 C3 C2 |
+| Q2 · Khi nào làm bài chính thức? | C1 | (0,8 / 0,6) | ∅ | C1 C3 C2 | C1 C3 C2 |
+| Q3 · B2 | C2 | (0,6 / 0,8) | C2 | C1 C2 C3 | C2 C1 C3 |
+| Q4 · học phí | ∅ | (0 / 1) | C2 | C2 C1 C3 | C2 C1 C3 |
+
+Q2 không có từ trùng nên RRF giữ thứ tự vector. Với Q3, B2 chỉ có ở C2, IDF ≈ 0,9808. Cosine của C1 là 0,8 × 0,6 + 0,6 × 0,8 = 0,96, vượt C2 đạt 0,8. Khi gộp, C2 có hai đóng góp còn C1 chỉ có 1/61. Với Q4, C2 nói về phòng học và thiếu số tiền. Cần từ chối trả lời dù hai nhánh đồng ý.
+
+| Cách | Recall@1 | Recall@2 | MRR |
+|---|---|---|---|
+| BM25 | 2/3 | 2/3 | (1 + 0 + 1)/3 = 2/3 |
+| Vector | 1/3 | 3/3 | (1/2 + 1 + 1/2)/3 = 2/3 |
+| RRF | 3/3 | 3/3 | (1 + 1 + 1)/3 = 1 |
+
+Chỉ tính Q1–Q3 vì Q4 có mẫu số bằng 0. Ba câu có đáp án dùng vector tự đặt nên kết quả chỉ minh họa cách tính. Chưa thể suy ra RRF sẽ tốt nhất trên kho tài liệu thực.
+
 ## Bảo vệ cuối sprint
 
 **Hải Đăng (reviewer B) chấm toàn bộ 100 điểm** theo [quy trình bảo vệ](00-mau.md#bảo-vệ-cuối-sprint). Nguyên (reviewer A) duyệt phần A và để lại nhận xét trên PR để Hải Đăng đối chiếu.
