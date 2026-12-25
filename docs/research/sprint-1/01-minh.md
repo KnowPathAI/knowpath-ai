@@ -199,11 +199,16 @@ flowchart LR
 
 #### Bất đồng cần xử lý
 
-Nếu chưa thống nhất, ghi cả hai đề xuất cho từng vấn đề. Nếu đã thống nhất hết, ghi “Không còn bất đồng” và dẫn tới xác nhận ở bảng trên.
+Chưa ghi nhận phản đối. Các phương án và người quyết định dưới đây là đề xuất để thảo luận.
 
-| Phụ thuộc và vấn đề | Đề xuất 1 | Đề xuất 2 | Người quyết định | Hạn xử lý | Kết quả hoặc trạng thái |
+| Vấn đề | Đề xuất 1 | Đề xuất 2 | Người quyết định dự kiến | Hạn | Trạng thái |
 |---|---|---|---|---|---|
-| … | … | … | … | … | … |
+| Quyền ẩn | OWNER và ADMIN | Thêm EDITOR với file tự tải | Tuấn và Minh | 29/12/2026 | Chờ |
+| Kích thước | 50.000.000 byte | 52.428.800 byte | Minh và Tuấn | 29/12/2026 | Chờ |
+| Kết quả Chat | Gửi excerpt, khóa và trang | Chỉ gửi khóa rồi đọc lại khi dùng | Nguyên và Minh | 29/12/2026 | Chờ |
+| Phiên bản đang dùng | Core lưu phiên bản theo nguồn | AI quản lý qua alias chỉ mục riêng | Minh và Nguyên | 29/12/2026 | Chờ |
+| Tham chiếu Wiki | Giữ trang và trích đoạn cũ | Ánh xạ lại khi đổi phiên bản | Hải Đăng và Minh | 29/12/2026 | Chờ |
+| Chống thông báo trùng | Khóa J9 và attempt theo người nhận | Dùng mã sự kiện ổn định theo kết quả cuối | Khoa và Minh | 29/12/2026 | Chờ |
 
 ### Phần B — Mô phỏng thủ công
 
