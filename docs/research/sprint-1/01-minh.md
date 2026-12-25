@@ -57,6 +57,12 @@ Ví dụ giả định dùng workspaceId W1, sourceId S7, jobId J9 và attempt 1
 4. Chat trả “KPA101 thi ngày 12/05 [1].” Khi tin hoàn tất, core lưu M5 và trích dẫn có workspace_id W1, message_id M5, position 1, source_id S7, chunk_key bằng khóa đầy đủ của C1, excerpt bằng dòng đầu, page_number 1. Để trống start_ms và end_ms. Position là số thứ tự tham chiếu trong câu trả lời. Dòng gốc nằm trong bản parse.
 5. Nhấn [1] tra M5 và position 1, kiểm lại quyền rồi mở trang 1. Nếu lập chỉ mục lại làm đổi ranh giới đoạn, vẫn dùng excerpt và trang đã lưu cùng bản gốc S7. Đề xuất tạo sourceId mới khi thay file.
 
+#### Xác minh bản gốc
+
+Đề xuất cố định phiên bản đối tượng sau upload để URL còn hạn không ghi đè dữ liệu đã kiểm. Core đọc đúng phiên bản để kiểm kích thước, loại và tính SHA-256. Lưu 32 byte vào content_sha256. Với cùng W1 và hash, cho chọn mở lại bản có quyền xem hoặc tạo nguồn riêng. Trường hợp sau có mã nguồn và job mới. Không tiết lộ file trùng ở workspace khác.
+
+Nếu web gửi lại complete do mất phản hồi, tra mã phiên U8 gắn với người gửi và trả S7/J9 trước đó. Cần bổ sung nơi lưu ánh xạ duy nhất cho phiên này. V2 mới có chỉ mục hash, chưa bảo đảm tính duy nhất của phiên. Nếu commit thành công nhưng broker gián đoạn, đề xuất ghi lệnh chờ phát cùng giao dịch và phát lại tới khi RabbitMQ xác nhận.
+
 ## Phần B — Nghiên cứu và đề xuất
 
 So sánh cách chia đoạn cố định và theo cấu trúc. Đối chiếu BM25, tìm kiếm vector và kết hợp cả hai trên cùng bộ câu hỏi tiếng Việt. Đề xuất đo Recall@K, độ trễ và chi phí lập chỉ mục.
