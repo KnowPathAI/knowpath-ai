@@ -88,6 +88,15 @@ Nếu web gửi lại complete do mất phản hồi, tra mã phiên U8 gắn v�
 
 Core nhận sự kiện lỗi trực tiếp. DLQ phục vụ điều tra. Đề xuất chờ broker xác nhận sự kiện trước khi kết thúc xử lý lệnh. Web chỉ nhận mã và gợi ý, chi tiết kỹ thuật dành cho quản trị viên. Không đưa khóa BYOK vào job, log hoặc DLQ.
 
+#### Hai worker cùng nhận J9
+
+[RabbitMQ](https://www.rabbitmq.com/docs/reliability) có thể giao lại lệnh nếu worker chết sau khi ghi nhưng trước khi xác nhận. Cần kiểm tra ở cả hai nơi ghi.
+
+1. Đề xuất cố định bản gốc, cấu hình parse, model và thứ tự đoạn cho từng lượt. Khóa C1 ví dụ `W1/S7/J9/1/v1/1` gồm workspace, nguồn, job, attempt, phiên bản cấu hình và số thứ tự. Hai lần ghi dùng cùng `_id` và thao tác `index` của [Bulk API](https://docs.opensearch.org/2.19/api-reference/document-apis/bulk/). Hai lần gửi ba đoạn vẫn chỉ có ba khóa.
+2. Nếu OCR có thể sinh kết quả khác nhau, chọn một bản parse bất biến bằng thao tác tạo có điều kiện. Worker thua cuộc đọc lại bản đã chọn. Đối chiếu danh sách khóa, số đoạn và khả năng tìm thấy sau refresh trước khi báo xong. Nếu danh sách lệch thì dừng công bố.
+3. Core cập nhật có điều kiện theo W1, J9, attempt và trạng thái PENDING hoặc RUNNING. Chỉ khi đúng một hàng thay đổi mới ghi kết quả S7 trong cùng giao dịch. Nếu sự kiện lặp hoặc lần 1 về sau khi lần 2 bắt đầu, số hàng đổi bằng 0. Nếu hai kết quả cuối trái nhau, giữ kết quả đã commit và báo vận hành đối soát.
+4. Đề xuất core lưu phiên bản chỉ mục đang dùng cho S7 và gửi kèm phạm vi đã ký. Lần 2 có bộ khóa khác. Chỉ chuyển sang bộ mới khi đủ đoạn, sau đó AI dọn bộ cũ. V2 chưa có con trỏ phiên bản, cần chốt trước triển khai.
+
 ## Phần B — Nghiên cứu và đề xuất
 
 So sánh cách chia đoạn cố định và theo cấu trúc. Đối chiếu BM25, tìm kiếm vector và kết hợp cả hai trên cùng bộ câu hỏi tiếng Việt. Đề xuất đo Recall@K, độ trễ và chi phí lập chỉ mục.
