@@ -170,6 +170,24 @@ Tách chữ thường theo khoảng trắng, bỏ dấu chấm cuối, giữ d�
 
 Dấu / trong vector ngăn hai tọa độ. Hòa điểm BM25 thì C2 đứng trước C3 theo mã. Giữ cả ba ứng viên vector, kể cả điểm 0.
 
+#### Theo dấu kết quả
+
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** Cộng trước khi làm tròn sáu chữ số.
+
+| Bước | Đầu vào cụ thể | Quy tắc hoặc phép tính | Đầu ra dự kiến | Giải thích |
+|---|---|---|---|---|
+| 1 | W1, S7, Q1 | Core kiểm quyền đọc và INDEXED, AI kiểm token | C1, C2, C3 | Chỉ S7 được chọn |
+| 2 | Ba dòng PDF | Giữ từng mục với trang, dòng và khóa | Ba đoạn 5 từ | Mỗi dòng tự đủ nghĩa |
+| 3 | Hai từ Q1 | Cộng IDF từ khớp | C1, C2, C3 | C1 chứa cả hai |
+| 4 | Vector Q1 | Tích vô hướng với từng vector đơn vị | C3, C1, C2 | Thi thử thắng nếu chỉ dùng vector |
+| 5 | C1 hạng 1 và 2 | 1/61 + 1/62 | 0,032522 · hạng 1 | Cao ở cả hai |
+| 6 | C3 hạng 3 và 1 | 1/63 + 1/61 | 0,032266 · hạng 2 | Chỉ khớp một từ |
+| 7 | C2 hạng 2 và 3 | 1/62 + 1/63 | 0,032002 · hạng 3 | Nói về lịch học |
+| 8 | Top 1 | Kiểm đúng loại lịch và còn quyền | Chat nhận S7, C1, trang 1, “Lịch thi KPA101 ngày 12/05.”, điểm 0,032522 | M5 trả ngày 12/05 kèm [1] |
+| 9 | Ẩn S7 rồi hỏi lại Q1 | Giao tập chọn {S7} với nguồn còn hiệu lực | [] cho cả hai nhánh, không có hạng 1 | Chat báo thiếu nguồn, không dùng lại M5 dù C1 còn trong chỉ mục |
+
+**Độ nhạy.** Nếu đổi cách phá hòa để BM25 xếp C3 thứ 2 và C2 thứ 3, C3 và C1 cùng đạt 1/61 + 1/62. Khi đó quy tắc phá hòa cuối chọn C1. Chỉ cần bỏ nhánh BM25 thì C3 lên đầu. Đây là lý do cần xem cả loại kỳ thi trước khi trả lời.
+
 ## Bảo vệ cuối sprint
 
 **Hải Đăng (reviewer B) chấm toàn bộ 100 điểm** theo [quy trình bảo vệ](00-mau.md#bảo-vệ-cuối-sprint). Nguyên (reviewer A) duyệt phần A và để lại nhận xét trên PR để Hải Đăng đối chiếu.
