@@ -77,6 +77,17 @@ Nếu web gửi lại complete do mất phản hồi, tra mã phiên U8 gắn v�
 
 Đề xuất nếu kết quả cuối tới trước sự kiện bắt đầu, core khóa lần PENDING tương ứng, áp dụng bước bắt đầu và kết thúc trong cùng giao dịch. Không tự tạo giờ bắt đầu của worker nếu thiếu bằng chứng. Sự kiện đến trễ không được đưa trạng thái cuối quay lại RUNNING.
 
+#### File hỏng và lỗi tạm thời
+
+| Tình huống | Bên xử lý | Điều người học thấy |
+|---|---|---|
+| Đổi đuôi file thực thi thành PDF | Core từ chối ngay khi complete, không tạo S7 | Chọn đúng định dạng |
+| PDF đúng loại nhưng hỏng bảng tham chiếu | Worker thử lại 3 lần cùng attempt. Sau lần cuối phát `event.job.failed` mang J9, attempt 1, mã đề xuất PDF_INVALID và lý do an toàn rồi chuyển thông điệp vào DLQ | Core ghi FAILED cho cả hai. Cần tải bản đã sửa thành nguồn mới |
+| MinIO tạm mất kết nối | Worker dùng cùng chính sách retry. Nếu phục hồi, tiếp tục đọc đúng phiên bản | PARSING rồi INDEXED nếu thành công. Sau FAILED có thể thử lại trên S7 |
+| Chỉ một phần lô ghi được | AI kiểm kết quả từng mục, thử lại và chưa báo hoàn tất | Chưa được tìm trên S7. Nếu hết lượt, core ghi FAILED |
+
+Core nhận sự kiện lỗi trực tiếp. DLQ phục vụ điều tra. Đề xuất chờ broker xác nhận sự kiện trước khi kết thúc xử lý lệnh. Web chỉ nhận mã và gợi ý, chi tiết kỹ thuật dành cho quản trị viên. Không đưa khóa BYOK vào job, log hoặc DLQ.
+
 ## Phần B — Nghiên cứu và đề xuất
 
 So sánh cách chia đoạn cố định và theo cấu trúc. Đối chiếu BM25, tìm kiếm vector và kết hợp cả hai trên cùng bộ câu hỏi tiếng Việt. Đề xuất đo Recall@K, độ trễ và chi phí lập chỉ mục.
