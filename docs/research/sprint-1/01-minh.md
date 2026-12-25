@@ -6,14 +6,16 @@ Minh · [S1.02 · SCRUM-315](https://bro73.atlassian.net/browse/SCRUM-315) do Ng
 
 ## Phần A — Phân tích module
 
-Ghi rõ người dùng, mục tiêu, chức năng trong phạm vi và ngoài phạm vi. Tách từng chức năng nếu một module có nhiều luồng.
+Người học cần tìm đúng lịch thi và mở lại trang chứng minh câu trả lời. Người quản lý thư viện cần biết file đang ở bước nào, khi nào có thể thử lại và khi nào nguồn ngừng được dùng. Tiêu chí thành công là bấm [1] từ Chat mở đúng PDF, đúng trang và vẫn còn quyền đọc.
 
-| Module | Đầu vào và bên cung cấp | Đầu ra và bên sử dụng | Phụ thuộc cần xác nhận |
+Phạm vi gồm PDF có lớp chữ, thư mục và thẻ, job INGEST, tìm đoạn cho Chat và ẩn nguồn. PDF scan cần nhánh OCR. Web, âm thanh, video, sinh Wiki, xóa vật lý và giao diện quản trị nằm ngoài bài này. Đây là phân tích thiết kế cho Sprint 1. Tên sự kiện thành công, quy tắc quyền chi tiết và cơ chế chống ghi trùng dưới đây là đề xuất.
+
+| Thành phần | Nhận từ đâu | Trả cho ai | Nơi lưu |
 |---|---|---|---|
-| source | File, workspace, thẻ | Mã nguồn và trạng thái | Tuấn xác nhận quyền và thư mục |
-| job | Mã nguồn và yêu cầu xử lý | Mã job, tiến độ, kết quả hoặc lỗi | Nguyên đối chiếu RabbitMQ, Khoa nhận thông báo |
-| ingestion | Job và vị trí file | Đoạn văn có vị trí gốc và vector | Nguyên cung cấp gateway, Đăng cần vị trí để trích dẫn |
-| retrieval | Truy vấn và tập nguồn được phép | Đoạn liên quan, điểm và vị trí gốc | Nguyên dùng cho chat, Tuấn xác định quyền |
+| source · core | Web gửi metadata và xác nhận upload | Web nhận nguồn, job nhận khóa file | PostgreSQL giữ metadata, MinIO giữ bản gốc |
+| job · core | source yêu cầu xử lý, worker báo tiến độ | RabbitMQ nhận lệnh, web đọc trạng thái qua core | PostgreSQL giữ trạng thái hiện tại của job |
+| ingestion · AI worker | RabbitMQ gửi lệnh, MinIO cung cấp PDF | Core nhận kết quả, retrieval đọc chỉ mục | MinIO giữ bản parse, OpenSearch giữ đoạn và vector |
+| retrieval · AI | Core cấp phạm vi, Chat đưa câu hỏi | Chat nhận đoạn có căn cứ, core lưu trích dẫn | OpenSearch phục vụ tìm kiếm, PostgreSQL giữ trích dẫn |
 
 ### Dữ liệu và quyền theo chức năng
 
