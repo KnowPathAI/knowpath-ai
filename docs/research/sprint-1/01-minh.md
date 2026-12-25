@@ -49,6 +49,16 @@ Với S7, tạm đếm theo khoảng trắng. Cửa sổ cố định 6 từ, b�
 
 Nếu coi từng dòng độc lập là một mục, ta giữ được C1, C2, C3 như phần A. Trong tài liệu dài, lấy tiêu đề làm ngữ cảnh, gom các câu cùng mục trên cùng trang đến giới hạn, giữ tiêu đề bảng kèm hàng dữ liệu. Tách mục quá dài ở ranh giới câu trước khi dùng cửa sổ cứng. Phương án này cần phát hiện bố cục đúng. Khi tiêu đề không đáng tin, quay về cửa sổ theo trang và lưu khoảng ký tự gốc.
 
+#### Kích thước và phần chồng lấn
+
+| Cấu hình thử | Bước dịch khi đầy | Lợi ích | Rủi ro |
+|---|---|---|---|
+| 128 token, chồng 0 | 128 | Mỗi đoạn ít chủ đề, dễ chỉ vị trí | Câu trả lời qua ranh giới bị tách |
+| 256 token, chồng 32 | 224 | Giữ phần cuối cho câu nối tiếp | Lặp nội dung, phải loại đoạn trùng |
+| 384 token, chồng 64 | 320 | Giữ thêm giải thích dài | Dễ lẫn nhiều ý, tốn ngữ cảnh Chat |
+
+Bắt đầu với trần 256 token gồm cả tiêu đề. Chỉ lặp tối đa 32 token trong cùng mục khi cần cắt, không lặp qua hai mục độc lập. Đếm bằng tokenizer của model, dành chỗ cho tiền tố và token đặc biệt. Với S7 giữ riêng ba mục, chồng 0. So sánh từng yếu tố bằng cách giữ 256 và đổi chồng 0/32/64, sau đó giữ chồng 32 và đổi trần 128/256/384. Đo tỷ lệ bằng chứng nằm trọn trong một đoạn và số token lặp bên cạnh Recall@K.
+
 ### Nguồn và câu hỏi mở
 
 - Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
