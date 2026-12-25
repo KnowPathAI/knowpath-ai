@@ -187,9 +187,15 @@ flowchart LR
     K -->|Đã thu hồi| N
 ```
 
-| Dữ liệu trao đổi | Bên gửi → bên nhận | Người xác nhận và ngày | Điểm đã thống nhất hoặc còn vướng |
-|---|---|---|---|
-| … | … | … | … |
+Đối chiếu theo [phân công](../../rules/module-owners.md) và mẫu từng thành viên. Hạn lấy xác nhận là 29/12/2026. Chỉ điền ngày thực tế khi có phản hồi.
+
+| Dữ liệu trao đổi | Bên gửi → bên nhận | Người cần xác nhận | Ngày xác nhận | Ca cần đối chiếu |
+|---|---|---|---|---|
+| W1, F2, T4, role | Workspace → source | [Tuấn](05-tuan.md) | Chờ | T4 thuộc W2 thì từ chối cả giao dịch. EDITOR có được ẩn S7? |
+| J9, attempt, lỗi | Core ↔ worker qua RabbitMQ | [Nguyên](02-nguyen.md) | Chờ | Sự kiện lần 1 về sau lần 2, bỏ qua ở core |
+| C1, excerpt, page_number, điểm | Retrieval → Chat | [Nguyên](02-nguyen.md) | Chờ | Chat mở đúng trang 1 và từ chối khi không còn nguồn |
+| Khóa C1, trang và phiên bản | Ingestion → Wiki | [Hải Đăng](03-hai-dang.md) | Chờ | Đổi ranh giới đoạn khi index lại |
+| Kết quả J9 | Core → thông báo | [Khoa](04-khoa.md) | Chờ | Sự kiện trùng chỉ tạo một thông báo mỗi lượt |
 
 #### Bất đồng cần xử lý
 
