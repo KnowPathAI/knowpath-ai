@@ -138,7 +138,54 @@ Mô tả nguyên lý thuật toán bằng một ví dụ, cách tích hợp vớ
 
 ### Phần A — Sơ đồ và xác nhận phụ thuộc
 
-Tự vẽ sơ đồ trong Markdown hoặc nhúng hình. Đánh dấu dữ liệu đi qua từng module, bên kiểm quyền, luồng thành công và một nhánh lỗi. Có thể dẫn tới sơ đồ đã viết ở phần A.
+```mermaid
+sequenceDiagram
+    participant W as Web
+    participant C as Core
+    participant P as PostgreSQL
+    participant M as MinIO
+    participant R as RabbitMQ
+    participant A as AI worker
+    participant O as OpenSearch
+    W->>C: W1, F2, T4 và metadata
+    C->>P: Kiểm quyền ghi và phạm vi
+    C-->>W: URL ký ngắn hạn
+    W->>M: PUT lich.pdf
+    W->>C: complete U8
+    C->>M: Kiểm file và hash
+    C->>P: Tạo S7 và J9 PENDING
+    C->>R: job.ingest W1 S7 J9 lần 1
+    R->>A: Lệnh và khóa file
+    A->>R: event.job.started
+    R->>C: J9 lần 1
+    C->>P: S7 PARSING, J9 RUNNING
+    A->>M: Đọc bản gốc
+    alt Đọc được PDF
+        A->>M: Lưu bản parse
+        A->>O: Ghi và kiểm C1 đến C3
+        A->>R: event.job.succeeded và parsed_key
+        R->>C: Kết quả J9 lần 1
+        C->>P: S7 INDEXED, J9 SUCCEEDED
+    else File hỏng sau 3 lần thử lại
+        A->>R: event.job.failed J9 lần 1 PDF_INVALID
+        A->>R: Chuyển lệnh sang DLQ sau xác nhận
+        R->>C: Sự kiện lỗi
+        C->>P: S7 và J9 FAILED
+    end
+```
+
+```mermaid
+flowchart LR
+    W[Web hỏi lịch thi] --> C{Core kiểm quyền W1}
+    C -->|Còn S7| A[AI kiểm token]
+    C -->|Không còn nguồn| N[Báo thiếu căn cứ]
+    A -->|Phạm vi hợp lệ| O[OpenSearch lọc W1 và S7]
+    O -->|C1 trang 1| H[Chat soạn câu trả lời]
+    H --> K{Core kiểm lại quyền}
+    K -->|Còn quyền| P[(PostgreSQL lưu M5 và trích dẫn)]
+    P --> U[Web hiển thị ngày 12/05 và liên kết]
+    K -->|Đã thu hồi| N
+```
 
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người xác nhận và ngày | Điểm đã thống nhất hoặc còn vướng |
 |---|---|---|---|
