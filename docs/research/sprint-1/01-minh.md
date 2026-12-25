@@ -89,6 +89,12 @@ Embedding biến câu hỏi và đoạn thành hai dãy số trong cùng không 
 
 Chọn RRF làm mốc kết hợp vì dễ tính lại từng đóng góp. Đổi lại, thắng sát nút và thắng cách biệt đều được tính hạng 1. Nếu mã học phần bị đẩy xuống, thử k nhỏ hơn hoặc trọng số BM25 cao hơn trên tập phát triển. Giữ nguyên cấu hình khi đánh giá cuối.
 
+#### Khi nào cần chấm lại?
+
+Nếu top 20 đã có đoạn đúng nhưng top 3 thường lẫn thi thử với thi thật, thử [cross-encoder](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html) trên từng cặp câu hỏi và đoạn trong top 20. Mô hình đọc chung hai văn bản nên có thể xét tương tác giữa các từ. Chi phí tăng theo số cặp. Nếu top 20 thiếu hẳn bằng chứng, sửa cách chia hoặc tìm ứng viên trước.
+
+So sánh giữ nguyên RRF, chấm cosine qua gateway hiện có và cross-encoder trên cùng ứng viên. Chấm cosine cùng model có thể chỉ lặp tín hiệu đã dùng. Chỉ bật bước mới khi MRR cải thiện, Recall@3 không giảm và p95 còn trong ngân sách đã chốt. Nếu quá hạn, dùng thứ tự RRF. Dù xếp hạng cao, Chat vẫn phải kiểm tra đoạn có trả lời đúng thuộc tính được hỏi. Thiếu căn cứ thì báo thiếu thông tin.
+
 ### Nguồn và câu hỏi mở
 
 - Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
