@@ -29,6 +29,16 @@ Quy ước giả định trong W1 dùng mã ngắn thay UUID. Đề xuất quy�
 | Đổi phân loại | Web chọn S7, F3, T5 | Core cập nhật folder_id và source_tags cho thư viện | Core kiểm quyền ghi và khóa ghép W1 | Hủy cả thay đổi nếu một thẻ sai |
 | Ẩn | Web chọn W1, S7 | Core ghi archived_at để loại S7 khỏi lần tìm mới | Core kiểm quyền ẩn | Giữ nguyên nguồn |
 
+| Chức năng | Đầu vào và nơi cấp | Đầu ra và nơi dùng | Kiểm tra | Khi bị từ chối |
+|---|---|---|---|---|
+| Phát lệnh | Core lấy J9 lần 1 của S7 | Worker nhận W1, J9, S7, attempt 1 và khóa gốc | Tài khoản core được phát lệnh vào exchange quy định | Giữ PENDING để phát lại |
+| Parse và index | Worker nhận lệnh, tải bản gốc | AI lưu C1–C3 và báo kết quả cho core | Worker kiểm khóa khớp W1/S7 và quyền dịch vụ trên kho | Báo lỗi sau retry, không công bố dữ liệu |
+| Nhận kết quả | Worker gửi J9, lần 1, khóa bản parse | Core cập nhật job và nguồn cho web | Core kiểm kênh sự kiện, nguồn gắn với job và lần đang chạy | Bỏ sự kiện cũ, cảnh báo nếu sai phạm vi |
+| Xem tiến độ | Web hỏi J9 | Core trả PARSING và RUNNING cho web | Core kiểm quyền đọc W1 và nguồn | Ẩn thông tin job |
+| Thử lại | Web gửi J9 đã FAILED | Core phát lần 2 cho worker | Core kiểm quyền ghi và nguồn còn hoạt động | Giữ lần cũ |
+| Tìm đoạn | Chat hỏi “lịch thi”, core cho phép S7 | AI trả C1 trang 1 cho Chat | AI xác thực token và lọc cả hai nhánh tìm | Token sai thì từ chối, tập rỗng trả [] |
+| Mở [1] | Web gửi mã tin M5 và vị trí 1 | Core trả liên kết trang 1 cho người học | Core kiểm quyền đọc hội thoại và file hiện tại | Không cấp URL |
+
 ### Tình huống cần phân tích
 
 Theo dấu một đoạn văn từ lúc tải file đến khi xuất hiện trong câu trả lời. Nếu cùng job được gửi hai lần, làm sao tránh nhân đôi dữ liệu?
