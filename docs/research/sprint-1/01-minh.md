@@ -19,11 +19,15 @@ Phạm vi gồm PDF có lớp chữ, thư mục và thẻ, job INGEST, tìm đo�
 
 ### Dữ liệu và quyền theo chức năng
 
-Mỗi chức năng có một dòng. Dùng dữ liệu giả định có thể theo dõi từ đầu vào đến đầu ra, ghi rõ ai được phép thực hiện và nơi kiểm tra quyền.
+Quy ước giả định trong W1 dùng mã ngắn thay UUID. Đề xuất quyền đọc cho thành viên còn hiệu lực kể cả VIEWER, quyền ghi cho EDITOR, ADMIN, OWNER và quyền ẩn cho ADMIN, OWNER. Core kiểm lại thành viên và tài nguyên ở từng thao tác. Quyền cụ thể chờ Tuấn xác nhận.
 
-| Module / chức năng | Dữ liệu mẫu đầu vào | Đầu ra dự kiến | Điều kiện truy cập và nơi kiểm tra | Khi bị từ chối |
+| Chức năng | Đầu vào và nơi cấp | Đầu ra và nơi dùng | Kiểm tra | Khi bị từ chối |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Xin upload | Web gửi W1, lich.pdf, 2048 byte | Core cấp URL PUT ngắn hạn cho web | Core kiểm quyền ghi, kích thước và loại khai báo | Từ chối trước khi cấp URL |
+| Gửi file | Web gửi byte tới khóa tạm U8 | MinIO giữ U8 cho core xác minh | MinIO kiểm chữ ký, khóa và hạn | Xin URL mới nếu hết hạn |
+| Hoàn tất | Web gửi U8, thư mục F2, thẻ T4 | Core trả sourceId S7 và jobId J9 cho web | Core kiểm lại quyền ghi, chủ phiên, kích thước thực, loại thực, F2 và T4 thuộc W1 | Không tạo job, dọn file tạm theo hạn |
+| Đổi phân loại | Web chọn S7, F3, T5 | Core cập nhật folder_id và source_tags cho thư viện | Core kiểm quyền ghi và khóa ghép W1 | Hủy cả thay đổi nếu một thẻ sai |
+| Ẩn | Web chọn W1, S7 | Core ghi archived_at để loại S7 khỏi lần tìm mới | Core kiểm quyền ẩn | Giữ nguyên nguồn |
 
 ### Tình huống cần phân tích
 
