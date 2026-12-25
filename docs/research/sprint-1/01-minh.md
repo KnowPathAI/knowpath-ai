@@ -154,17 +154,21 @@ Nếu chưa thống nhất, ghi cả hai đề xuất cho từng vấn đề. N�
 
 ### Phần B — Mô phỏng thủ công
 
-Chọn một tài liệu ngắn và một câu hỏi. Chia đoạn, đánh dấu vị trí gốc, minh họa embedding bằng vector giả định và xếp hạng các đoạn theo điểm. Chỉ ra đoạn được gửi cho Chat. Thử lại khi nguồn đã bị xóa.
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** Dùng nguyên ba dòng S7 ở phần A. Mỗi dòng là một mục riêng. Chọn top 1 cho câu Q1 “lịch thi”. Điểm sau đây được tính tay trên ba đoạn, chưa chạy model hoặc OpenSearch.
 
-**Ghi rõ “Mô phỏng — chưa kiểm chứng thực nghiệm”** bên cạnh kết quả giả định. Không cần viết code. Người đọc phải có thể lần theo dữ liệu để kiểm tra lập luận.
+#### Từ văn bản đến điểm từng nhánh
 
-| Bước | Đầu vào cụ thể | Quy tắc hoặc phép tính | Đầu ra dự kiến | Giải thích |
-|---|---|---|---|---|
-| 1 | … | … | … | … |
-| 2 | … | … | … | … |
-| Ca lỗi hoặc thay đổi đầu vào | … | … | … | … |
+Tách chữ thường theo khoảng trắng, bỏ dấu chấm cuối, giữ dấu gạch trong ngày. Mỗi đoạn dài 5 từ. Với N = 3 đoạn, df là số đoạn chứa từ, `IDF = ln(1 + (N − df + 0,5)/(df + 0,5))`. Dùng dạng BM25 minh họa nhân IDF với `tf × (k1 + 1) / (tf + k1 × (1 − b + b × độ dài / độ dài trung bình))`, k1 = 1,2 và b = 0,75. Từ có mặt đúng một lần nhận hệ số 1. Không kỳ vọng điểm tuyệt đối khớp engine.
 
-Đối chiếu [yêu cầu về lập luận và nguồn tham khảo](00-mau.md#phần-b--mô-phỏng-thủ-công) trước khi gửi.
+“lịch” có ở C1, C2. “thi” có ở C1, C3. Mỗi từ có df = 2 nên IDF = ln(1,6) ≈ 0,4700. Các vector hai chiều giả định đều có độ dài 1. Q1 = (1, 0) nên cosine bằng tọa độ đầu.
+
+| Đoạn | Vị trí | Từ khớp | BM25 và hạng | Vector giả định | Cosine và hạng |
+|---|---|---|---|---|---|
+| C1 | Trang 1 dòng 1 | lịch, thi | 0,9400 · 1 | (0,8 / 0,6) | 0,8 · 2 |
+| C2 | Trang 1 dòng 2 | lịch | 0,4700 · 2 | (0 / 1) | 0 · 3 |
+| C3 | Trang 2 dòng 1 | thi | 0,4700 · 3 | (1 / 0) | 1 · 1 |
+
+Dấu / trong vector ngăn hai tọa độ. Hòa điểm BM25 thì C2 đứng trước C3 theo mã. Giữ cả ba ứng viên vector, kể cả điểm 0.
 
 ## Bảo vệ cuối sprint
 
