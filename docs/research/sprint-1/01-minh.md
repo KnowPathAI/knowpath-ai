@@ -213,25 +213,30 @@ Chỉ tính Q1–Q3 vì Q4 có mẫu số bằng 0. Ba câu có đáp án dùng 
 
 **Hải Đăng (reviewer B) chấm toàn bộ 100 điểm** theo [quy trình bảo vệ](00-mau.md#bảo-vệ-cuối-sprint). Nguyên (reviewer A) duyệt phần A và để lại nhận xét trên PR để Hải Đăng đối chiếu.
 
-### Câu hỏi gợi ý
+### Kịch bản 15 phút
 
-1. Kích thước đoạn ảnh hưởng thế nào đến câu trả lời?
-2. Khi nào tìm kiếm vector bỏ sót kết quả mà BM25 tìm được?
-3. Khi xóa tài liệu, làm sao để kết quả tìm kiếm không trả lại đoạn cũ?
+| Thời gian | Nội dung | Minh chứng cần chỉ ra |
+|---|---|---|
+| 0–5 phút | 1 phút mục tiêu, 2 phút luồng PDF, 2 phút đánh đổi phương án | Sơ đồ, khóa chống trùng và bảng cách chia |
+| 5–10 phút | 1 phút tách C1–C3, 2 phút tính Q1, 1 phút Q4, 1 phút ẩn S7 | Tính IDF, cosine và RRF rồi chỉ ra lúc phải dừng |
+| 10–15 phút | Phản biện, ghi câu hỏi thực tế và điểm cần bổ sung | Mở lại dòng gốc, chỉ ra giới hạn của dữ liệu giả định |
+
+### Ba câu hỏi chuẩn bị
+
+1. **Kích thước đoạn ảnh hưởng thế nào đến câu trả lời?** Với cửa sổ 6 từ, ngày 09/05 mất cụm “thi thử” đi kèm. Giữ trọn mục giúp tránh gán nhầm ngày. Đoạn quá dài có thể gộp cả hai kỳ thi. Cần so tỷ lệ phủ trọn bằng chứng và Recall@K khi đổi kích thước.
+2. **Khi nào vector bỏ sót kết quả mà BM25 tìm được?** Với Q3 và top 1, C1 có cosine 0,96 nhưng thiếu B2. BM25 tìm đúng C2 nhờ mã hiếm. Tăng K lên 2 cũng lấy lại C2 ở nhánh vector, đổi lại Chat phải xem thêm ứng viên.
+3. **Làm sao ngăn nguồn đã xóa xuất hiện lại?** Core loại S7 trước khi ký phạm vi, AI áp lọc cho cả hai nhánh. Tập rỗng thì dừng. Core kiểm lại trước khi trả lời. Job đến muộn không được xóa archived_at.
 
 ### Biên bản phản biện
 
-Ngày bảo vệ · Người chấm — Hải Đăng · Link Jira · Phiên bản tài liệu
+Chưa bảo vệ. Người chấm dự kiến là Hải Đăng. [SCRUM-315](https://bro73.atlassian.net/browse/SCRUM-315) và [SCRUM-316](https://bro73.atlassian.net/browse/SCRUM-316) dùng chung biên bản. Ngày và mã commit trình bày sẽ ghi tại buổi bảo vệ.
 
 | Câu hỏi thực tế | Tóm tắt câu trả lời | Nhận xét của reviewer | Việc cần bổ sung và hạn |
 |---|---|---|---|
-| … | … | … | … |
+| Chờ buổi bảo vệ | — | — | — |
 
 ### Kết quả bảo vệ
 
-- Nhận xét của reviewer A (link PR) — …
-- Dán [phiếu chấm chung](00-mau.md#phiếu-chấm) đã điền điểm và minh chứng vào đây sau buổi bảo vệ.
-- Giải thích được nguyên lý cốt lõi — …
-- Kết luận của reviewer B và hạn bổ sung nếu có — …
+Chưa có nhận xét PR phần A, điểm hoặc kết luận. Sau buổi bảo vệ, Hải Đăng ghi [phiếu chấm](00-mau.md#phiếu-chấm) tại đây, kèm minh chứng và kết luận về khả năng giải thích nguyên lý. Từ 80/100 và giải thích được nguyên lý cốt lõi mới đạt. Nếu từ 80 nhưng chưa giải thích được thì cần giải trình lại. Từ 65 đến 79 cần bổ sung và giải trình lại. Dưới 65 cần nghiên cứu lại.
 
-Cập nhật [minh chứng trên Jira](00-mau.md#checklist-evidence-trên-jira) cho từng phần.
+[Checklist minh chứng Jira](00-mau.md#checklist-evidence-trên-jira) dùng khi chuyển sang bước review và sau buổi bảo vệ.
