@@ -41,9 +41,21 @@ Quy ước giả định trong W1 dùng mã ngắn thay UUID. Đề xuất quy�
 
 ### Tình huống cần phân tích
 
-Theo dấu một đoạn văn từ lúc tải file đến khi xuất hiện trong câu trả lời. Nếu cùng job được gửi hai lần, làm sao tránh nhân đôi dữ liệu?
+#### Từ lich.pdf đến tin nhắn M5
 
-Bổ sung một ví dụ dữ liệu cụ thể, sơ đồ luồng thành công, một ca lỗi và bên chịu trách nhiệm xử lý. Với mỗi phụ thuộc, ghi người xác nhận và điểm còn bất đồng.
+Ví dụ giả định dùng workspaceId W1, sourceId S7, jobId J9 và attempt 1. C1, C2, C3 là bí danh của chunkId đầy đủ. Số dòng tính từ 1 trên từng trang của bản parse. Các dòng dưới đây là toàn bộ nội dung PDF ví dụ.
+
+| Trang | Dòng | chunkId | Văn bản nguyên gốc |
+|---|---|---|---|
+| 1 | 1 | C1 | Lịch thi KPA101 ngày 12/05. |
+| 1 | 2 | C2 | Lịch học KPA101 phòng B2. |
+| 2 | 1 | C3 | Thi thử KPA101 ngày 09/05. |
+
+1. Người học đưa lich.pdf vào F2, gắn T4. Web tải lên MinIO. Sau khi xác minh, core tạo S7 và J9 trong một giao dịch rồi phát lệnh xử lý.
+2. Worker đọc bản gốc, tách ba dòng theo vị trí, lưu văn bản đã parse, lập chỉ mục ba đoạn và báo xong. Core ghi parsed_key, chuyển S7 sang INDEXED và J9 sang SUCCEEDED.
+3. Người học hỏi “lịch thi”. Core giới hạn W1/S7. Retrieval gửi Chat đoạn C1 với văn bản nguyên gốc, trang 1, dòng 1 và điểm xếp hạng. C3 nói về thi thử nên không dùng làm ngày thi chính thức.
+4. Chat trả “KPA101 thi ngày 12/05 [1].” Khi tin hoàn tất, core lưu M5 và trích dẫn có workspace_id W1, message_id M5, position 1, source_id S7, chunk_key bằng khóa đầy đủ của C1, excerpt bằng dòng đầu, page_number 1. Để trống start_ms và end_ms. Position là số thứ tự tham chiếu trong câu trả lời. Dòng gốc nằm trong bản parse.
+5. Nhấn [1] tra M5 và position 1, kiểm lại quyền rồi mở trang 1. Nếu lập chỉ mục lại làm đổi ranh giới đoạn, vẫn dùng excerpt và trang đã lưu cùng bản gốc S7. Đề xuất tạo sourceId mới khi thay file.
 
 ## Phần B — Nghiên cứu và đề xuất
 
