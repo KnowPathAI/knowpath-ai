@@ -20,7 +20,7 @@ Với cùng hai nguồn và một trang đã được người dùng sửa, ch�
 
 ## Phương án đã thử
 
-“Đã thử” trong task này là đối chiếu tài liệu và suy diễn trên dữ liệu mô phỏng; chưa chạy model, benchmark hay hệ thống tham khảo. Dùng khuôn 3.5 của work-doc-guide vì đây là task nghiên cứu giải pháp, không phải phần A phân tích nghiệp vụ.
+“Đã thử” trong task này là đối chiếu tài liệu và suy diễn trên dữ liệu mô phỏng; chưa chạy model, benchmark hay hệ thống tham khảo. Dùng khuôn 3.5 của [work-doc-guide](../rules/work-doc-guide.md) vì đây là task nghiên cứu giải pháp, không phải phần A phân tích nghiệp vụ.
 
 | Nhóm nghiên cứu | Phương án được đối chiếu | Cách xem xét và căn cứ |
 |---|---|---|
@@ -46,6 +46,20 @@ Các phép tính là dữ liệu dựng sẵn: fixture link có precision=2/3, r
 | Rule/alias cho phần đã biết, model đề xuất phần chưa biết | Tăng khả năng giải thích, chấp nhận còn mention chưa ghép; chưa có căn cứ chọn checkpoint/ngưỡng tự động |
 | Giữ PostgreSQL cho Page Graph, parse lại link toàn trang khi lưu revision | Khớp HLD và transaction hiện có; chưa chứng minh nhanh hơn graph database khi truy vấn sâu |
 | Tái dùng UI và tách lint xác định khỏi lint ngữ nghĩa | Không đổi engine hoặc nhận xét semantic khi chưa có phép đo; phải hiển thị lỗi/phần chưa kiểm và cần review |
+
+Các kiểm tra tài liệu đã thực hiện, tách khỏi chất lượng nghiệp vụ chưa đo:
+
+| Kiểm tra | Cách thực hiện / kết quả | Giới hạn |
+|---|---|---|
+| Căn cứ nghiên cứu | Đọc tài liệu chính thức/bài báo của từng nhóm phương án, đối chiếu HLD/DB/Flyway và luồng UI; gắn link với nhận định trong research doc | Không tái hiện benchmark của nguồn hoặc chứng minh chọn model cuối cùng |
+| Markdown và phạm vi sửa | Script Node qua stdin dùng `unified`, `remark-parse`, `remark-gfm` kiểm đường dẫn, anchor và độ rộng bảng; xác nhận tám quyết định D1–D8, đúng bốn mục của khuôn work doc 3.5, không có link PR trong work doc | Script kiểm cấu trúc, không thay review nội dung |
+| Nội dung cần giữ | Script đối chiếu `origin/dev` xác nhận chỉ phần B và minh chứng B trong file cá nhân thay đổi; phần A, minh chứng A và bảo vệ giữ nguyên, gồm ba câu hỏi gợi ý | Phần A hoàn chỉnh còn ở nhánh riêng; chưa coi A đã được duyệt |
+| Sơ đồ | Playwright/Chromium headless với Mermaid 11.4.1 parse và render SVG thành công cả ba sơ đồ | Không chạy flow backend hoặc graph engine sản phẩm |
+| Phép tính minh họa | Script Python đọc sáu dòng K1–K6, kiểm loại TP/FP/FN/TN; tính bằng phân số và xác nhận FDR=1/2, FPR=1/4, link precision=2/3, F1=4/5 | Chỉ kiểm số học trên fixture giả định, không phải test độ đúng LLM |
+| Whitespace/encoding | `git diff --check origin/dev` qua; hai file UTF-8 không BOM và LF | Không chạy formatter toàn file để tránh sửa phần giữ nguyên |
+| Khả năng ghép A/B | `git merge-tree --write-tree --messages HEAD origin/dangnh/docs-wiki-revisions-graph-lint` ở bản mô phỏng B đã hoàn thiện auto-merge được | Chỉ dựng tree kiểm tra, không merge nhánh hoặc PR thật; cần kiểm lại nếu A/B đổi |
+
+Chưa chạy test/build ứng dụng hoặc pilot. CI của commit gửi review sẽ được kiểm trên GitHub và ghi kết quả vào Verification của PR, không giả định trước. Không có kết nối Jira để kiểm field Reviewer, ghi Evidence hoặc chuyển trạng thái.
 
 Codex hỗ trợ soạn nghiên cứu, đối chiếu nguồn và kiểm cấu trúc tài liệu; căn cứ được so với HLD/schema/UI và nguồn chính thức, Hải Đăng cần đọc lại trước khi tự xác nhận khai báo AI assistance.
 
