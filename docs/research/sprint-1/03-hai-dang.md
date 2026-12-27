@@ -103,9 +103,159 @@ Mọi thao tác web/chat/MCP đều vào core. Tầng service core kiểm danh t
 
 ### Tình huống cần phân tích
 
-Mô tả khi nguồn thay đổi sau khi người dùng đã sửa Wiki. Đề xuất cách giữ bản sửa, phát hiện liên kết hỏng và cho phép quay lại phiên bản trước. Liệt kê component giao diện chung cần phối hợp.
+Các trạng thái D3/“chờ xác nhận” dưới đây biểu diễn đề xuất chưa áp dụng, không phải bảng draft hoặc enum job mới. V2 chỉ có PENDING/RUNNING/SUCCEEDED/FAILED. Chỗ lưu đề xuất phía server và cách giữ qua tải lại trang cần chốt; trước khi có kho này không cam kết khôi phục bản nháp sau reload/đóng tab.
 
-Bổ sung một ví dụ dữ liệu cụ thể, sơ đồ luồng thành công, một ca lỗi và bên chịu trách nhiệm xử lý. Với mỗi phụ thuộc, ghi người xác nhận và điểm còn bất đồng.
+#### Luồng tạo trang từ hai nguồn
+
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** Luồng đề xuất bám ranh giới HLD; tên dữ liệu/sự kiện bên trong sơ đồ chưa phải API contract.
+
+```mermaid
+flowchart TD
+    A[U1 chọn W1 và S1a S2a trên web hoặc chat] --> B{Core service kiểm quyền ghi và đọc nguồn}
+    B -->|Không đạt| E1[Core từ chối; không gửi nội dung cho AI; chưa tạo trang]
+    B -->|Đạt| C{Source service: cả hai nguồn INDEXED?}
+    C -->|Không| E2[Core báo nguồn chưa sẵn sàng; giữ nguồn; chưa tạo revision]
+    C -->|Có| D[Core gửi chunk và locator được phép qua AiEngineClient hoặc job]
+    D --> F[AI wiki_agent gọi LLM Gateway; trả Markdown và citation/link đề xuất]
+    F --> G{Core kiểm đầu ra, source identity và scope}
+    G -->|Sai hoặc AI lỗi| E3[Core báo thất bại; không lưu trang từ đầu ra lỗi]
+    G -->|Đạt| H[Web hoặc chat cho U1 xem nội dung và hai tỷ lệ mâu thuẫn]
+    H --> I{U1 chấp nhận lưu đề xuất?}
+    I -->|Không| E4[Giữ ngoài Wiki; chưa có r1]
+    I -->|Có| J{Core kiểm lại quyền và nguồn còn đúng}
+    J -->|Thay đổi| E5[Giữ đề xuất để xem lại; không áp dụng xác nhận cũ]
+    J -->|Đúng| K[Core transaction: P1 r1 AI, citations, links, audit; publication liên quan về PENDING nếu có]
+    K --> L[Core tính Page Graph từ PostgreSQL; lưu hoặc yêu cầu lint đúng r1]
+    K --> M[Core yêu cầu WIKI_INDEX; AI cập nhật OpenSearch, trả event; core ghi trạng thái job]
+    L --> N[Web đọc P1/r1, graph và cảnh báo; search hiển thị trạng thái riêng]
+    M --> N
+```
+
+Core chỉ đưa chunk đã được phép vào ngữ cảnh. AI trả dữ liệu đề xuất, không ghi PostgreSQL hoặc gọi ngược nghiệp vụ core. Tạo thất bại ở transaction thì rollback toàn bộ trang/revision/citation/link; lỗi index sau commit không rollback mất trang đã lưu. Nếu dùng job, core kiểm job/attempt và phạm vi hiện hành trước nhận kết quả; bản không phù hợp không được áp dụng.
+
+#### Luồng sửa, xem diff và khôi phục
+
+```mermaid
+flowchart TD
+    A[U1 mở P1/r1 qua core; web giữ base 1] --> B[Editor thêm ghi chú cá nhân; Save changes]
+    B --> C{Core kiểm quyền và khóa P1; current bằng base?}
+    C -->|Không| E1[Core báo xung đột; web giữ bản sửa; current không bị thay]
+    E1 --> D[U1 xem diff base - bản sửa - current và hợp nhất]
+    D --> B
+    C -->|Có| F[Core transaction: nối r2 USER và citation/link, audit]
+    F --> G[History: U1 hoặc U2 chọn r1 và r2]
+    G --> H{Core kiểm quyền đọc và hai version tồn tại?}
+    H -->|Không| E2[Báo lỗi đọc; không đổi version đang lưu]
+    H -->|Có| I[Web hiển thị diff Markdown, nguồn, link, tác giả, thời gian; không ghi]
+    I --> J[Muốn restore: chọn r2; ví dụ lúc này current r3]
+    J --> K[Core trả nội dung r2 và diff với r3; web hỏi xác nhận restore]
+    K --> L{U1 xác nhận tạo revision mới?}
+    L -->|Hủy| E3[Giữ r3 và toàn bộ lịch sử]
+    L -->|Có| M{Core kiểm lại quyền; khóa P1; current vẫn r3?}
+    M -->|Không| E4[Không restore; giữ current mới; yêu cầu xem diff và xác nhận lại]
+    M -->|Có| N[Core thêm r4 ROLLBACK restored_version 2; giữ r1 r2 r3; dựng citation/link r4]
+    N --> O[Kiểm lint r4; tính lại graph; yêu cầu index; bản công khai liên quan về PENDING]
+```
+
+Sửa tay thông thường lưu bằng hành động Save changes sau kiểm base. Bắt buộc có xác nhận riêng khi áp dụng đề xuất AI lên phần đã sửa tay, thay toàn trang, restore hoặc bỏ bản nháp chưa lưu. Nếu nội dung/quyền/base/nguồn thay đổi sau khi xem preview thì xác nhận cũ hết giá trị; hộp thoại “đồng ý ghi đè” không được dùng để bỏ qua xung đột. Diff phải ghi rõ cặp version; không âm thầm so với current mới.
+
+#### Nguồn đổi sau khi người dùng sửa Wiki
+
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** D3 là đề xuất trên base r2; ghi chú U1 không được tự bỏ chỉ vì nguồn mới khác nội dung cũ.
+
+| Bước / bên xử lý | Đầu vào và hành động | Đầu ra, trạng thái sau bước |
+|---|---|---|
+| 1. Minh → core/source | Nhận S1a/S2a INDEXED và đoạn nguồn như bảng mẫu | Core/wiki đủ ngữ cảnh tạo P1/r1; C-DEF, C-A, C-B được định danh đến đoạn cụ thể |
+| 2. U1 → core/wiki | U1 chấp nhận đề xuất r1 có hai tỷ lệ và mở finding CONTRADICTION | P1/r1 AI được lưu; link P1→P2, P1→P3; không chọn 80/20 như sự thật duy nhất |
+| 3. U1 → core/wiki | Sửa r1, thêm ghi chú “kiểm tra leakage…” rồi Save changes với base 1 | r2 USER giữ C-DEF/C-A/C-B và link; r1 vẫn xem được; finding r1 không tự chuyển thành kết quả kiểm r2 |
+| 4. Minh → core/job → AI | S1 đổi thành S1b, tỷ lệ mới 75/25; WIKI_UPDATE gửi base r2, bản nguồn và chunk được phép | AI trả D3 thay C-A bằng C-A2. D3 phải giữ phần ghi chú và C-B; r2 tiếp tục current trong lúc U1 chưa đồng ý |
+| 5. core/wiki → U1 | So ba phía: base r2 đã gửi AI, current đọc lại, D3; đồng thời đối chiếu nội dung nguồn cũ/mới | Nếu current vẫn r2, U1 xem “80/20 → 75/25”, ghi chú được giữ; nếu AI muốn xóa ghi chú thì đánh dấu xung đột cần chọn từng phần |
+| 6. U1 → core/wiki | U1 chọn giữ ghi chú, chấp nhận đổi đoạn tỷ lệ; core kiểm quyền/base/nguồn lần cuối | Thêm r3 AI có tác giả người yêu cầu theo hợp đồng cần chốt; giữ C-DEF, C-A2, C-B. Cảnh báo mâu thuẫn 75/25 với 70/30 vẫn mở nếu cùng phạm vi |
+| 7. U1 → core/wiki | Một thao tác lưu trữ trang P3 `validation` làm đích link không còn hoạt động | Markdown P1 vẫn có `[[validation]]`; graph loại P3 và cạnh tới P3; core tạo/yêu cầu kiểm MISSING_PAGE trên r3. P1→P2 còn hợp lệ |
+| 8. U1 → core/wiki | Muốn quay về nội dung r2, xem diff với r3 và xác nhận base 3 | Thêm r4 ROLLBACK, restored_version 2; ghi chú còn, tỷ lệ trở về 80/20 và 70/30. Không xóa r3, không hoàn nguyên S1b và không tự bỏ lưu trữ P3 |
+| 9. core → lint/index → người đọc | Kiểm lại r4 với trạng thái nguồn/trang hiện tại | MISSING_PAGE cho P3 còn; OUTDATED do S1a cũ; CONTRADICTION cần xem lại. Citation lịch sử chỉ mở đúng đoạn S1a nếu còn lưu và đủ quyền; không coi restore là sửa hết lỗi |
+| 10. Khoa / Tuấn → core/wiki | Đang dùng P1/r2 khi r3/r4 xuất hiện | Bài học hoặc slide cũ vẫn tham chiếu r2; lần sinh mới phải chọn/ghim revision rõ ràng. Cách xác định “được duyệt” chờ xác nhận, chưa tự chuyển mọi đầu ra sang r4 |
+
+Nếu U1 đã tạo r3 USER trong khi D3 còn chạy, D3 không được lưu thành r4 chỉ nhờ tăng version. Core giữ current r3, báo base r2 đã cũ và yêu cầu hợp nhất/xem lại. Kết quả của attempt cũ hoặc job lặp không tạo thêm revision. Nếu nguồn tiếp tục đổi trong lúc xem D3, cũng phải dựng lại ngữ cảnh và xác nhận; page base trùng thôi chưa đủ.
+
+Đề xuất bảo vệ bản sửa bằng cách giữ revision đã lưu bất biến và giữ đề xuất chưa được chấp nhận ngoài `wiki_revisions`. Nếu chưa có kho proposal/draft bền vững, UI phải nói rõ draft chỉ còn trong phiên; cách lưu và khôi phục đề xuất qua reload cần chốt trước triển khai. Không dùng `wiki_pages_current` làm kho bản nháp vì mỗi revision mới sẽ thành nội dung hiện tại.
+
+#### Node, edge, wikilink và backlink
+
+Page Graph trong phạm vi này biểu diễn trang và liên kết điều hướng, không xác nhận quan hệ ngữ nghĩa đúng/sai. Node P2 mang loại `concept` khác với một bảng entity/claim riêng. Nguồn S1/S2 được mở qua citation, không tự biến thành node trang `source` khi chưa có trang Wiki tương ứng.
+
+| Thành phần | Định danh / dữ liệu mẫu | Quy tắc tạo, đọc và cập nhật | Người dùng / nơi xử lý |
+|---|---|---|---|
+| Node | `(W1,P1)`, label Overfitting, kind concept, current version 2 | Từ `wiki_pages_current`; ID độc lập slug/title; bỏ trang archived hoặc không được đọc | Core tính; web Graph mở đúng trang và version hiển thị |
+| Edge | `(W1,P1,2,P2)` tương ứng P1→P2 | `wiki_links` có chiều theo trang nguồn/version; chọn revision hiện tại, hai đầu còn hoạt động và cùng scope. Hai lần nhắc P2 cùng r2 không tạo hai cạnh | Core tính; web có thể gộp đường vẽ nhưng không làm mất hướng trong dữ liệu |
+| Wikilink hợp lệ | Token `[[generalization]]` trong P1/r2 resolve thành P2 | Resolve trong W1; lưu đích ID cùng revision. Khi sửa nội dung phải parse lại; quy tắc alias/đổi slug chưa được chốt | Editor gợi ý; core quyết định hợp lệ, frontend không tự bảo đảm quyền |
+| Wikilink hỏng | `[[validation]]` khi P3 archived; hoặc `[[regularization]]` chưa có trang | Giữ nguyên Markdown và cảnh báo. Archived target vẫn có FK lịch sử nhưng không có cạnh graph hiện tại; target không tồn tại thì không thêm `wiki_links` với ID bịa | Người biên soạn đổi đích hoặc tạo trang có nguồn; core tính lại sau thao tác |
+| Backlink | P2 được P1/r2 liên kết tới | Truy vấn ngược các link của revision hiện tại; không tính cả P1/r1, r2, r3 thành ba backlinks; không trả nhãn trang ngoài quyền | Web Links/P2 và local graph; không có bảng backlink riêng |
+| Lớp phủ học tập | U2, P1, điểm mastery nếu có | Core nhận từ learning, kiểm dữ liệu cá nhân; không cộng thành nội dung Wiki công khai | Khoa xác nhận; web graph cá nhân |
+
+Ví dụ graph ở r2 và sau khi P3 bị lưu trữ:
+
+```mermaid
+flowchart LR
+    subgraph Before[Truoc luu tru P3 - P1 r2]
+        A["P1 Overfitting"] -->|wikilink| B["P2 Generalization"]
+        A -->|wikilink| C["P3 Validation"]
+    end
+    subgraph After[Sau luu tru P3 - P1 r3]
+        D["P1 Overfitting"] -->|wikilink hop le| E["P2 Generalization"]
+        D -.->|token con trong Markdown - khong phai canh graph| F["MISSING_PAGE: validation"]
+    end
+```
+
+Khi tạo/sửa/restore, core nối revision/citation/link trong cùng transaction và vô hiệu kết quả graph cũ phía client; graph đọc lại từ DB. Khi archive/đổi quyền, áp dụng lọc ngay lúc đọc, kể cả trước khi client refresh; không lộ label/đoạn nguồn qua graph cache cũ. Nếu chọn dùng cache ở LLD, key và invalidation phải phản ánh workspace, tập version và scope; chưa coi đây là cache đã triển khai.
+
+Job WIKI_INDEX thuộc AI/OpenSearch, có thể chậm hoặc lỗi dù Wiki/graph từ DB đã đúng. Đề xuất hiển thị “Wiki r3 đã lưu, tìm kiếm chưa cập nhật” và gắn version cho kết quả index, bỏ kết quả r2 đến sau r3; trạng thái đồng bộ theo trang còn cần contract. Không đưa graph build worker hay PublishedSnapshot từ tài liệu tham khảo vào HLD mà chưa chốt thay đổi kiến trúc.
+
+#### Điều kiện cảnh báo lint và xử lý finding
+
+Mức độ và thời điểm ở bảng là đề xuất, không phải cột severity/gate có sẵn. Chạy cấu trúc trên revision mục tiêu khi lưu và khi đích bị archive; chạy ngữ nghĩa theo yêu cầu hoặc job LINT sau nguồn đổi. Nếu AI chỉ đọc một phần nội dung thì báo rõ phạm vi, không kết luận cả trang đã được kiểm.
+
+| Rule / tình huống | Điều kiện và ví dụ | Mức đề xuất / loại V3 | Xử lý, bên chịu trách nhiệm và điều kiện hết cảnh báo |
+|---|---|---|---|
+| Liên kết hỏng | Token trong Markdown không resolve được trang hoạt động trong W1; P3 archived, P1 vẫn nhắc validation | Warning / MISSING_PAGE | Core/wiki kiểm toàn token, không chỉ FK đã lưu; U1 sửa hoặc tạo đích. Kiểm lại đúng revision và trạng thái đích trước khi resolved |
+| Trang cô lập | Định nghĩa đề xuất: node hoạt động có số cạnh vào + ra bằng 0 trong toàn Page Graph W1 được core kiểm tra | Info / ORPHAN | Không suy từ một màn local/filter; kiểm toàn scope hợp lệ, không tiết lộ trang bị ẩn. U1 thêm link có ý nghĩa; kiểm lại degree. Khác với orphan “không có link vào” trong repo tham chiếu; chờ chốt định nghĩa |
+| Thiếu nguồn | Claim thực tế không có citation, citation không hỗ trợ câu, hoặc nguồn/chunk gốc không còn đọc lại được; ghi chú cá nhân được gắn nhãn riêng | Warning / chưa có kind tương ứng | Cần quyết định mở rộng schema với Minh; tạm biểu diễn trong báo cáo phân tích/UI đề xuất, không lưu bằng loại giả. Người biên soạn bổ sung/đính chính, xác minh đoạn nguồn |
+| Mâu thuẫn | Hai phát biểu cùng bài A, cùng điều kiện nhưng 80/20 khác 70/30; sau cập nhật thành 75/25 khác 70/30 | Warning / CONTRADICTION | AI chỉ nêu nghi vấn và C-A/C-B hoặc C-A2/C-B; U1 đối chiếu phạm vi/thời kỳ/thẩm quyền. Chưa đủ bằng chứng thì giữ cả hai và nhãn chưa chốt; không tự chọn số mới hơn |
+| Lỗi thời do nguồn đổi | Revision giữ tỷ lệ 80/20 nhưng nguồn mới đã thay bằng 75/25; phải xác minh quan hệ bản nguồn | Warning / OUTDATED | Minh cung cấp thông tin nguồn đổi; core/wiki xác định trang bị ảnh hưởng. Cập nhật sau xác nhận hoặc giữ bản lịch sử có nhãn; chạy lại trên revision mới |
+| Sai phạm vi/không có quyền | Link/citation khác workspace hoặc người dùng bị thu hồi quyền | Từ chối hành động / không phải finding nội dung có thể bỏ qua | Core kiểm service và scope trước AI/đọc/ghi; không đưa excerpt/label trái quyền vào báo cáo. FK chỉ bổ sung toàn vẹn, không thay quyền |
+
+Finding gắn `page_id,version`; sửa trang không tự đóng finding của bản cũ hay coi kết quả lint r2 là của r3. Nút Fix chỉ đưa tới editor/đề xuất; sau sửa cần kiểm lại. Với schema hiện tại, trạng thái lưu chỉ suy từ `resolved_at` rỗng/có giá trị; trạng thái UI “đang kiểm”, “chưa hoàn tất”, “cần xem lại” chưa có bảng run/finding lifecycle riêng. Dismiss/Waive/fingerprint/rule version trong file tổng hợp là phần mở rộng, không tự ghi như đã hỗ trợ. Tạo stub có thể làm link resolve nhưng vẫn thiếu bằng chứng, nên không đồng nghĩa đạt chất lượng.
+
+#### Nhánh lỗi và trách nhiệm xử lý
+
+| Lỗi / điểm phát hiện | Bên xử lý | Trạng thái dữ liệu và phản hồi cho người dùng | Cách tiếp tục |
+|---|---|---|---|
+| Không đủ quyền hoặc bị thu hồi khi AI đang chạy | Core service; Nguyên/Tuấn chốt contract quyền | Không áp dụng kết quả, không trả nội dung ngoài quyền; revision hiện tại không đổi | Yêu cầu chủ workspace xem quyền; không retry ghi với quyền cũ |
+| Base r2 đã thành r3 khi lưu D3/restore | Core/wiki dưới khóa trang; web giữ bản sửa nếu còn quyền | Xung đột; không thêm revision từ proposal cũ; current r3 giữ nguyên | Xem diff ba phía, chọn phần giữ, gửi lại base mới và xác nhận lại |
+| Nguồn bị sửa/chưa INDEXED hoặc chunk lịch sử bị thay | Core/source và retrieval của Minh | Không dùng chunk mới giả làm citation cũ; dừng áp dụng đề xuất thiếu bằng chứng | Chờ nguồn sẵn sàng hoặc chọn lại nguồn; xác nhận lại sau dựng ngữ cảnh |
+| LLM timeout, hết quota, output thiếu citation/sai scope | AI gateway báo lỗi; core/wiki/job nhận và hiển thị | Trang cũ và bản sửa tay giữ nguyên; lint chưa hoàn tất, không được hiển thị PASS | Đồng bộ: theo HLD không tự retry sinh nội dung; người dùng bấm lại. Job: worker retry theo HLD |
+| Job nền hết retry | AI worker và core/job của Minh | Worker phát event.job.failed rồi DLQ; core ghi FAILED đúng job/attempt; không coi DLQ là cơ chế cập nhật DB | Người dùng retry theo V2 tăng attempt trên cùng job, bỏ lỗi/thời điểm hoàn tất cũ; kết quả attempt cũ bị bỏ qua |
+| Transaction lưu r3 lỗi | Core/wiki | Rollback revision/citation/link và trạng thái công khai liên quan; r2 còn; web giữ nội dung chưa lưu | Báo lỗi problem+json có code và X-Request-Id theo quy tắc; retry sau kiểm lại base |
+| WIKI_INDEX lỗi sau lưu r3 | AI worker / core/job | r3 và graph DB vẫn tồn tại; search chưa cập nhật, job FAILED; không báo đã đồng bộ | Retry index có kiểm version/idempotency, không sinh r4 chỉ để index lại |
+| Lưu trữ đích P3 / link không tồn tại | Core/wiki; U1 sửa nội dung | Không có cạnh hợp lệ tới P3, có MISSING_PAGE; không sửa/xóa Markdown yên lặng | Chọn đích hợp lệ hoặc tạo trang; kiểm lại link và finding |
+| Mất kết nối SSE | Web nối lại, core trả trạng thái job từ DB | Không suy thất bại hay hoàn tất chỉ từ mất stream; không gửi ghi lặp | Đọc trạng thái job/attempt hiện tại rồi tiếp tục hiển thị |
+
+HLD mô tả retry thủ công tạo attempt mới; V2 mô tả cụ thể tăng attempt trên cùng bản ghi jobs. Phân tích dùng V2 để tránh bịa bản ghi job mới. Tên mã lỗi xung đột/nguồn đổi và payload xử lý xác nhận phải chốt ở API contract với Minh/Nguyên; không coi nhãn trong bảng là mã API đã tồn tại.
+
+#### Component giao diện chung cần phối hợp
+
+| Luồng / trạng thái | Component hiện có theo S05/S13c | Phối hợp và nội dung cần chốt |
+|---|---|---|
+| Điều hướng, đọc và sửa | WikiTree, MarkdownReader, EditorColumns, EditorHeader, ResponsiveSidebar; editor thuộc feature Wiki | Đăng ghép feature Wiki; Minh thống nhất cách mở nguồn; giữ draft khi Save lỗi, hiển thị version rõ |
+| Citation và backlink | CitationChip, SidePanel, FilePreview | Minh cung cấp đoạn/locator có quyền; Nguyên dùng cùng cách mở citation từ chat; mobile dùng panel/dialog responsive |
+| History, diff, restore | ConfirmDialog, DataTable; màn history/diff thuộc feature Wiki | Đăng chốt UI so sánh hai revision và restore thành revision mới; thêm phần nguồn/link vào diff nếu feature hiện tại chưa hỗ trợ |
+| Rời editor, áp dụng AI | UnsavedChangesDialog, ConfirmDialog, Dialog, Button | Giữ/sửa tiếp/bỏ draft rõ ràng; preview ghi đè và xung đột thuộc nghiệp vụ Wiki, không tự thêm component chung trong task tài liệu |
+| Graph và chi tiết | Canvas feature graph, layoutGraph, SidePanel; GraphCanvas trong catalog S05 là tham chiếu | Đăng/Khoa thống nhất node, hai chiều, lớp phủ mastery và dữ liệu riêng từng người; không dựa chỉ vào màu |
+| Lint và tìm trang/nguồn | DataTable, FilterBar, Badge, Alert, ResourcePicker | Đăng/Minh thống nhất MISSING_PAGE và nguồn thiếu; Nguyên thống nhất lỗi gateway; kết quả AI là nghi vấn cần review |
+| Tác vụ và trạng thái nội dung | JobProgress, ProcessStatusBadge, ContentState, Skeleton, EmptyState, ErrorState, toast | Minh/Nguyên cung cấp trạng thái thật; phân biệt chưa chạy, lỗi, không có finding và search chưa cập nhật |
+| Chọn revision cho học tập/Studio | ResourcePicker, Dialog, CitationChip | Khoa/Tuấn và Đăng chốt version, nhãn chất lượng và khi nguồn không còn; không tự lấy latest mỗi lần render |
+
+Tên component kế thừa [design system](../../ui/design-system.md); cần đối chiếu khả năng props khi triển khai. Task này không sửa UI/token, không cam kết mock đã có diff citation, merge ba phía hay trạng thái proposal bền vững. Giao diện triển khai dùng nhãn tiếng Anh, bàn phím/focus, icon kèm chữ, loading/empty/error; backend vẫn kiểm quyền khi nút bị ẩn.
 
 ## Phần B — Nghiên cứu và đề xuất
 
