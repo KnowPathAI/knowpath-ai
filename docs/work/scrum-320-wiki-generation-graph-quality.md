@@ -36,6 +36,10 @@ Nguồn kỹ thuật và giới hạn của từng nhận định nằm trong [b
 
 [Bảng D1–D8](../research/sprint-1/03-hai-dang.md#bảng-quyết-định-nghiên-cứu) so hai phương án theo cùng tiêu chí, có lựa chọn đề xuất, giới hạn và fallback. [Kế hoạch đánh giá](../research/sprint-1/03-hai-dang.md#dữ-liệu-và-kế-hoạch-đánh-giá-sau-này) tách entity/link/citation quality, lint FDR/FPR, giữ sửa tay và độ trễ graph/index. Chưa có số đo hiệu năng hoặc chất lượng model; kết luận chỉ dựa trên phân tích kiến trúc và tình huống nhỏ.
 
+[Minh chứng B](../research/sprint-1/03-hai-dang.md#phần-b--mô-phỏng-thủ-công) có hai nguồn mâu thuẫn, trang Wiki với C-DEF/C-A/C-B, danh sách thực thể/quan hệ, ba sơ đồ và bảng bước r1–r4. Khi S1 đổi, ghi chú U1 được giữ; khi P3 archived, graph hoạt động giảm từ 3 node/2 cạnh thành 2 node/1 cạnh; restore r2 thành r4 không tự phục hồi nguồn/P3.
+
+Các phép tính là dữ liệu dựng sẵn: fixture link có precision=2/3, recall=1, F1=0,8 dù cả ba đích tồn tại; fixture sáu cặp CONTRADICTION có TP=1, FP=1, FN=1, TN=3 nên FDR=50%, FPR=25%. Đây là minh họa cách tính, không phải số đo mô hình hoặc nhãn đã được reviewer xác nhận. Không có số liệu token, latency, chi phí hay chất lượng sản phẩm trong task này.
+
 | Lựa chọn đề xuất | Lý do và đánh đổi |
 |---|---|
 | Cập nhật từng phần và review theo base; sinh toàn trang là fallback | Thu hẹp vùng có thể đụng sửa tay, nhưng cần nhận diện vùng và phát hiện thay đổi liên quan |

@@ -66,6 +66,8 @@ Với D1, chia nội dung thành các vùng logic “định nghĩa”, “bài 
 
 Trước khi lưu, so ba phía: B là bản gửi AI, C là current đọc lại, D là proposal. So với B: vùng nào chỉ D đổi thì có thể đề xuất nhận; vùng chỉ C đổi thì giữ C; cả C và D đổi thì đánh dấu xung đột, kể cả model nói “tương đương”. Người dùng xem kết quả và xác nhận; core khóa trang, kiểm quyền/base/bản nguồn rồi mới nối revision. Đây là vận dụng ý tưởng [three-way merge của Git](https://git-scm.com/docs/git-merge), không gọi Git để quản lý dữ liệu Wiki và không bảo đảm phát hiện mọi mâu thuẫn ngữ nghĩa. [Khóa hàng PostgreSQL](https://www.postgresql.org/docs/16/explicit-locking.html) hỗ trợ tuần tự hóa ghi; kiểm base vẫn là logic service cần triển khai.
 
+Vùng được đánh dấu giữ sửa tay có quy tắc bảo vệ riêng: dù C=B, nếu D xóa/sửa ghi chú U1 thì không tự nhận thay đổi đó. Preview phải nêu tác động và để U1 chọn giữ hoặc xác nhận thay rõ ràng. Không nhầm “không có sửa đồng thời” với “được phép xóa bản sửa đã có từ trước”.
+
 | Cùng đầu vào S1b + P1/r2 | Sinh lại toàn trang | Cập nhật từng phần được đề xuất |
 |---|---|---|
 | Phạm vi AI xử lý | Toàn P1: định nghĩa, tỷ lệ và ghi chú | Mục bài A, nguồn S1b/S2a và ngữ cảnh cần thiết |
@@ -192,17 +194,158 @@ Nếu chưa thống nhất, ghi cả hai đề xuất cho từng vấn đề. N�
 
 ### Phần B — Mô phỏng thủ công
 
-Dùng hai tài liệu có một chi tiết mâu thuẫn. Soạn một trang Wiki có trích dẫn, liệt kê thực thể và quan hệ, vẽ đồ thị và ghi cảnh báo lint. Mô phỏng cập nhật nguồn sau khi người dùng sửa trang.
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** Toàn bộ nguồn, trang, entity, kết quả AI, finding và số tính minh họa trong mục này là giả định. Không gọi model hoặc chạy pipeline sản phẩm. Bí danh W1/U1/S1/P1/E1/Q1 không phải UUID, schema mới hay seed đã nạp.
 
-**Ghi rõ “Mô phỏng — chưa kiểm chứng thực nghiệm”** bên cạnh kết quả giả định. Không cần viết code. Người đọc phải có thể lần theo dữ liệu để kiểm tra lập luận.
+#### Hai tài liệu đầu vào và trang Wiki có trích dẫn
+
+Kế thừa nguyên bộ mẫu của phần A tại commit đã dẫn, gồm workspace W1 “Nhập môn ML”, người sửa U1, P1 `overfitting`, P2 `generalization`, P3 `validation`. P2/P3 có trang hoạt động trước khi tạo P1. Để đặt nghi vấn mâu thuẫn, giả định hai hướng dẫn cùng bài thực hành A và chưa có bằng chứng khác kỳ/đối tượng áp dụng.
+
+| Nguồn giả định | Định danh đoạn và vị trí | Nội dung nguyên văn dùng trong mô phỏng |
+|---|---|---|
+| S1a — `ml-notes.pdf`, INDEXED | `s1-a-p4-c2`, trang 4, mục 2.1 | “Overfitting là mô hình khớp quá mức dữ liệu huấn luyện, làm giảm khả năng tổng quát hóa.” |
+| S1a — cùng tài liệu | `s1-a-p5-c1`, trang 5 | “Trong bài thực hành A, tách 80% để huấn luyện và 20% để kiểm định.” |
+| S2a — `lab-a.md`, INDEXED | `s2-a-l8-c1`, mục “Chia dữ liệu”, dòng 8–9 | “Trong bài thực hành A, tách 70% để huấn luyện và 30% để kiểm định.” |
+| S1b — bản cập nhật S1 | `s1-b-p5-c1`, trang 5 | “Bài thực hành A dùng 75% để huấn luyện, 25% để kiểm định; thay hướng dẫn 80/20 trước đây.” |
+
+P1/r1 do AI đề xuất và U1 chấp nhận lưu có nội dung mẫu:
+
+> # Overfitting
+>
+> Overfitting là mô hình khớp quá mức dữ liệu huấn luyện, làm giảm khả năng tổng quát hóa. [C-DEF] Xem [[generalization]].
+>
+> ## Bài thực hành A
+>
+> S1 hướng dẫn chia 80% huấn luyện, 20% kiểm định [C-A]; S2 hướng dẫn 70% huấn luyện, 30% kiểm định [C-B]. Chưa chốt tỷ lệ áp dụng vì hai nguồn đang khác nhau. Xem [[validation]].
+
+| Citation | Câu/claim được dẫn | Đoạn nguồn hỗ trợ | Trạng thái qua các revision |
+|---|---|---|---|
+| C-DEF | Định nghĩa và tác động đến tổng quát hóa | S1a / `s1-a-p4-c2`, trang 4 | Giữ trong r1–r4 nếu đoạn này không đổi và còn được phép đọc |
+| C-A | Q1: bài A có hướng dẫn 80/20 từ S1a | S1a / `s1-a-p5-c1`, trang 5 | Có ở r1/r2; r3 thay bằng C-A2; r4 khôi phục nội dung r2 nhưng phải báo nguồn cũ |
+| C-B | Q2: bài A có hướng dẫn 70/30 từ S2a | S2a / `s2-a-l8-c1`, dòng 8–9 | Giữ ở r1–r4; không bỏ chỉ vì S1 đổi |
+| C-A2 | Q3: S1b đổi hướng dẫn bài A thành 75/25 | S1b / `s1-b-p5-c1`, trang 5 | Chỉ đưa vào r3 sau review; không sửa citation lịch sử của r1/r2 |
+
+“Chưa chốt tỷ lệ” là cách trình bày khác biệt nguồn, không phải một tỷ lệ mới tự suy ra. Muốn mở lại C-A phải có cơ chế giữ chunk/locator S1a; khi thiếu cơ chế hoặc mất quyền, core báo giới hạn, không mở C-A2 giả làm C-A. Bảng lưu trữ hiện tại và khoảng trống đã được nêu trong phần B, không giả định có bảng SourceRevision.
+
+#### Thực thể, claim và quan hệ trong cùng bộ mẫu
+
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** Tập alias dưới đây là dữ liệu gán sẵn để minh họa resolver, không phải kết quả model khám phá hoặc sự xác nhận của chủ module.
+
+| Mention / vị trí | Entity logic và loại | Trang tương ứng / quyết định ghép | Căn cứ và giới hạn |
+|---|---|---|---|
+| “Overfitting” trong S1a trang 4 | E1, concept | P1 `overfitting`; nhãn trùng sau chuẩn hóa | Match từ điển trực tiếp; mention không tự tạo entity trùng |
+| “khả năng tổng quát hóa” trong S1a trang 4 | E2, concept | P2 `generalization`; alias Anh–Việt được gán sẵn | Không ghép chỉ nhờ tên gần E1; cần bảng alias/ngữ cảnh |
+| “kiểm định” trong S1a trang 5 và S2a dòng 8–9 | E3, concept | P3 `validation`; gán sẵn theo ngữ cảnh chia dữ liệu | Không merge với “huấn luyện”; cùng xuất hiện không có nghĩa cùng entity |
+| “bài thực hành A” trong S1a/S2a | E4, exercise | Cùng W1 và cùng bài A theo giả định; chưa có trang riêng | E4 là đối tượng trong báo cáo nghiên cứu, không tự thêm node Page Graph |
+| Các số 80/20, 70/30, 75/25 | Giá trị của Q1/Q2/Q3, không phải ba entity mới | Không tạo trang hoặc merge số liệu | Phải giữ nguồn, vai trò phần trăm và phạm vi; số khác nhau không tự đủ chứng minh mâu thuẫn |
+| “leakage” trong ghi chú cá nhân U1 ở r2 | Mention chưa ghép, do người dùng thêm | Không tạo entity/quan hệ có căn cứ nguồn chỉ từ ghi chú | Giữ nguyên ghi chú; nếu chuyển thành claim kiến thức phải bổ sung bằng chứng |
+
+| Quan hệ | Chủ thể → đích và bằng chứng | Lớp / cách lưu đề xuất |
+|---|---|---|
+| L1, L2 | P1→P2 từ `[[generalization]]`; P1→P3 từ `[[validation]]` | Page Graph: `wiki_links` gắn revision, core resolve và lọc quyền/trạng thái |
+| H1 | E1 → “làm giảm” → E2, C-DEF | Quan hệ ngữ nghĩa ứng viên; cần chấp nhận và schema riêng, không lưu “làm giảm” vào wiki_links |
+| H2, H3 | E4 có hướng dẫn tỷ lệ Q1 do S1a nêu, Q2 do S2a nêu | Hai claim có provenance trong báo cáo; không nhập thành một giá trị duy nhất |
+| H4 | Q1 ↔ Q2 có dấu hiệu khác nhau cùng phạm vi; sau cập nhật là Q3 ↔ Q2 | Nghi vấn CONTRADICTION cần review; chưa phải typed edge đã được lưu |
+
+Page Graph của r1/r2 có đúng ba node P1/P2/P3 và hai cạnh, không thêm node entity logic hoặc file nguồn:
+
+```mermaid
+flowchart LR
+    P1["P1 Overfitting - r2"] -->|wikilink| P2["P2 Generalization"]
+    P1 -->|wikilink| P3["P3 Validation"]
+```
+
+Quan hệ ngữ nghĩa được vẽ riêng để giải thích bằng chứng, **chưa phải graph production hoặc schema đã có**:
+
+```mermaid
+flowchart LR
+    E1["E1 Overfitting"] -.->|"lam giam - C-DEF - ung vien"| E2["E2 Tong quat hoa"]
+    E4["E4 Bai thuc hanh A"] -.->|"S1a / C-A"| Q1["Q1 80/20"]
+    E4 -.->|"S2a / C-B"| Q2["Q2 70/30"]
+    Q1 -.->|"nghi mau thuan - can review"| Q2
+```
+
+#### Các bước từ nguồn đến cập nhật và khôi phục
 
 | Bước | Đầu vào cụ thể | Quy tắc hoặc phép tính | Đầu ra dự kiến | Giải thích |
 |---|---|---|---|---|
-| 1 | … | … | … | … |
-| 2 | … | … | … | … |
-| Ca lỗi hoặc thay đổi đầu vào | … | … | … | … |
+| 1. Lấy ngữ cảnh | W1/U1, S1a/S2a INDEXED và các chunk ở bảng nguồn | Core kiểm quyền; chỉ gửi đoạn và locator được phép; kiểm identity nguồn | AI nhận ba đoạn thuộc hai tài liệu, chưa có P1/r1 | Chưa đủ nguồn/quyền thì dừng, không sinh nội dung từ trí nhớ model để lấp chỗ trống |
+| 2. Nhận diện mention | Định nghĩa, tỷ lệ và tên bài A trong ba đoạn | Rule/alias gán sẵn tạo E1–E4; kiểm span nguyên văn; đối chiếu type/scope | Danh sách thực thể/claim như bảng trên | Mô phỏng không chứng minh rule/model đạt recall hoặc precision thực tế |
+| 3. Đối chiếu claim | Q1=(A,train=80,validation=20); Q2=(A,70,30) | Mỗi cặp cộng 100%; giả định cùng phạm vi A; chênh tỷ lệ train=10 điểm phần trăm | Nghi vấn CONTRADICTION kèm C-A/C-B; không tự chọn bên đúng | Cùng tổng 100% chỉ hợp lệ số học, không làm hai hướng dẫn thống nhất |
+| 4. Đề xuất và lưu lần đầu | Ba đoạn, E1–E4, P2/P3 tồn tại, proposal P1 | U1 xem nội dung/citation và chấp nhận; core kiểm lại rồi ghi revision/link/citation trong transaction | P1/r1 AI, L1/L2; graph có 3 node, 2 cạnh; finding CONTRADICTION gắn r1 | Graph không chứa H1–H4 như cạnh production |
+| 5. Người dùng sửa | r1; U1 thêm “Ghi chú cá nhân: kiểm tra leakage trước khi tăng độ phức tạp.” | Save base 1; khóa trang và so base=current | r2 USER, nguyên câu nguồn/citation/link cộng ghi chú; r1 còn nguyên | Đánh giá lại lint r2; không chuyển kết quả cũ sang r2 như đã chạy |
+| 6. Nguồn đổi | S1b nêu 75/25, thay hướng dẫn S1a; base r2 có ghi chú | Vùng bị ảnh hưởng là “Bài thực hành A”; D1 chọn cập nhật vùng đó, giữ C-B và ghi chú | Proposal D3: Q1→Q3, C-A→C-A2; current vẫn r2 | Nguồn mới không tự ghi đè Wiki đã được người dùng sửa |
+| 7. So và chấp nhận | B=r2 gửi AI; C=r2 hiện tại; D=D3 | Bản hiện tại không đổi; preview cho U1; core kiểm lại quyền/source/base dưới khóa | Sau U1 đồng ý: r3 AI; 75/25 so với 70/30; chênh train=5 điểm phần trăm | Nghi vấn vẫn còn vì 5≠0; không dùng ngưỡng chênh lệch để tự hết mâu thuẫn |
+| 8. Reconcile/index | Toàn Markdown r3, token P2/P3, tập cạnh r2 | E_old=E_new={P2,P3}: thêm/bỏ đều rỗng; lưu hai link cho r3; yêu cầu WIKI_INDEX | Graph vẫn 3 node/2 cạnh; search cập nhật riêng theo job/version | Nội dung đổi không nhất thiết làm graph đổi; index lỗi không xóa r3 |
+| 9. Đích bị lưu trữ | P3 archived, P1/r3 còn token `[[validation]]` | Core lọc node/edge không hoạt động và kiểm lại token ở trang trỏ tới | Graph hoạt động 2 node/1 cạnh P1→P2; MISSING_PAGE trên r3 | Không xóa token hoặc làm đích giả để báo link hợp lệ; P1/P2 không cô lập vì còn cạnh |
+| 10. Restore | U1 chọn r2 khi current r3; xem diff và xác nhận | Core kiểm base 3, thêm version tiếp theo với origin ROLLBACK/restored_version=2 | r4 chứa nội dung r2 và ghi chú; r1–r3 giữ nguyên; P3 vẫn archived | C-A trở lại bản cũ nên cần OUTDATED; MISSING_PAGE vẫn còn; không rollback nguồn hoặc archive đích |
+| Ca lỗi: sửa đồng thời | D3 dựa r2 nhưng U1 đã lưu r3 USER trong lúc AI chạy | Base D3≠current; so ba phía, không áp dụng D3 chỉ bằng tăng version | Giữ r3 USER, proposal phải hợp nhất/xem lại; chưa tạo r4 từ kết quả cũ | Đây là nhánh độc lập với r3 AI ở dòng 7; không ghép hai lịch sử thành một |
+| Ca lỗi: gateway hoặc chunk cũ mất | AI timeout hoặc C-A không còn đọc lại đúng S1a | Không coi danh sách finding rỗng là PASS; không dùng C-A2 để mở citation cũ | Current giữ nguyên, báo kiểm chưa đủ/thiếu bằng chứng | Retry theo loại đồng bộ/job trong HLD; không tự báo proposal thành công |
+| Đổi kết quả: khác phạm vi | Biến thể riêng S2 nêu tỷ lệ 70/30 cho “bài thực hành B”, không phải A | Điều kiện cùng đối tượng áp dụng không còn; không so tỷ lệ của A với B như một claim | Không phát CONTRADICTION cho đúng cặp Q1/Q2 biến thể này chỉ vì 80≠70 | Các finding link/nguồn khác giữ theo dữ liệu của chúng; không suy cả trang không lỗi |
 
-Đối chiếu [yêu cầu về lập luận và nguồn tham khảo](00-mau.md#phần-b--mô-phỏng-thủ-công) trước khi gửi.
+Luồng áp dụng đề xuất trong mô phỏng:
+
+```mermaid
+flowchart TD
+    A["S1b + S2a + base r2 + ghi chu U1"] --> B["Core kiem quyen va nguon; gui context cho AI"]
+    B --> C["AI de xuat doi muc bai A; giu ghi chu va C-B"]
+    C --> D{Dau ra va bang chung hop le?}
+    D -->|Khong| X["Bao loi/chua kiem du; current khong doi"]
+    D -->|Co| E["Web hien diff; U1 chon phan giu va xac nhan"]
+    E --> F{Core kiem lai quyen, source identity va base}
+    F -->|Base cu hoac nguon doi| Y["Khong ap dung; giu current; merge va xac nhan lai"]
+    F -->|Dat| G["Transaction noi revision + citation + link"]
+    G --> H["Core doc graph tu DB; lint dung revision"]
+    G --> I["AI index qua job; core nhan event dung attempt"]
+    I -->|Index loi| J["Wiki da luu; search chua cap nhat"]
+    H --> K["Web hien version va finding; khong tu dong dong nghi van"]
+```
+
+#### Cảnh báo và điều kiện kiểm lại
+
+| Thời điểm / finding giả định | Bằng chứng | Hành động và kết quả cần phân biệt |
+|---|---|---|
+| r1/r2: CONTRADICTION | C-A nêu 80/20, C-B nêu 70/30, cùng phạm vi theo giả định | Mở nguồn để xác minh; chưa được đánh dấu sự thật sai tuyệt đối, không tự sửa số |
+| r3: CONTRADICTION | C-A2 nêu 75/25, C-B vẫn 70/30 | Kiểm lại đúng r3, khác biệt vẫn còn; không đóng finding r2 chỉ vì đã có proposal |
+| r3 sau archive: MISSING_PAGE | Token validation còn, target P3 archived | U1 chọn đích khác hoặc tạo trang có nguồn; tạo stub chỉ sửa tồn tại đích, chưa chứng minh đủ nội dung |
+| r4: OUTDATED và MISSING_PAGE | Nội dung trở về S1a trong khi S1b đã thay hướng dẫn; P3 vẫn archived | Giữ lịch sử và nhãn phiên bản, kiểm lại nguồn/link; không báo restore đã xử lý tất cả cảnh báo |
+| Biến thể bỏ C-B khỏi r3 | Claim 70/30 còn nhưng không có citation gắn với nó | Rule phát hiện thiếu tham chiếu nếu có claim map; LLM kiểm mức hỗ trợ. V3 chưa có kind thiếu nguồn nên đây là kết quả báo cáo đề xuất, không bịa bản ghi DB |
+
+#### Phép tính minh họa chỉ số
+
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** Các số dưới đây tính bằng tay từ nhãn và dự đoán được dựng sẵn để giải thích chỉ số. Đây không phải kết quả LLM, gold đã được reviewer ký hoặc benchmark.
+
+Ví dụ liên kết dùng một fixture đánh giá riêng: bổ sung trang P4 `optimizer` đang hoạt động nhưng không liên quan đến câu đang xét. Gold của P1 là {P2,P3}; một đầu ra giả định dự đoán {P2,P3,P4}. Khi đó TP=2, FP=1, FN=0: precision=2/3≈66,7%, recall=2/2=100%, F1=4/5=80%. Cả ba đích đều tồn tại nên link validity=3/3=100%; không được dùng con số này thay cho precision liên kết có ích. Bỏ link P4 trong một đầu ra khác thì precision/recall đều 100% trên fixture nhỏ đó, chưa chứng minh sản phẩm đạt 100%.
+
+Với lint, xét riêng rule CONTRADICTION trên sáu cặp được dựng độc lập; “có lỗi” ở đây nghĩa là cần báo nghi vấn cùng phạm vi theo gold mô phỏng:
+
+| Cặp giả định / cùng rule | Gold có nghi vấn cần báo | Dự đoán giả định có cảnh báo | Loại đếm |
+|---|---|---|---|
+| K1: bài A cùng điều kiện, 80/20 và 70/30 | Có | Có | TP |
+| K2: bài A cùng điều kiện, 75/25 và 70/30 | Có | Không | FN |
+| K3: 80/20 cho bài A, 70/30 cho bài B | Không | Có | FP |
+| K4: hai nguồn cùng nêu 80/20 cho bài A | Không | Không | TN |
+| K5: ghi chú cá nhân không khẳng định tỷ lệ so với hướng dẫn bài A | Không | Không | TN |
+| K6: hai tỷ lệ khác nhau nhưng có bằng chứng áp dụng cho hai giai đoạn không chồng nhau | Không | Không | TN |
+
+TP=1, FP=1, FN=1, TN=3; tổng sáu cặp. Precision=1/2=50%, recall=1/2=50%, F1=50%. **FDR=1/(1+1)=50%**: một nửa cảnh báo phát ra là sai trên fixture. **FPR=1/(1+3)=25%**: một phần tư mẫu không lỗi bị báo. Không thể tính FPR nếu chỉ thu hai cảnh báo mà không gán nhãn các cặp không cảnh báo. Với tập không có cảnh báo, mẫu số FDR bằng 0 thì ghi N/A, không báo 0% sai.
+
+#### Đối chiếu nghiệm thu và chuẩn bị bảo vệ
+
+| Yêu cầu SCRUM-320 | Minh chứng / giới hạn |
+|---|---|
+| Mỗi quyết định chính có hai phương án, cùng tiêu chí, lựa chọn/giới hạn/fallback | Bảng D1–D8 và các mục nguyên lý; lựa chọn là đề xuất chờ review A/B |
+| Hai nguồn mâu thuẫn → Wiki/citation/entity/relation/graph/lint; nguồn đổi sau sửa tay | Bộ nguồn, nội dung P1, bảng thực thể/quan hệ, ba sơ đồ và bảng bước r1–r4 |
+| Thay đầu vào làm đổi kết quả có giải thích | Biến thể bài A→B không còn đủ căn cứ báo cùng cặp mâu thuẫn; archive P3 làm graph từ 3 node/2 cạnh thành 2 node/1 cạnh |
+| Chỉ số và số liệu không giả làm kết quả thực | Kế hoạch gán nhãn/đánh giá; fixture link 2/3 và lint FDR/FPR 50%/25% có nhãn mô phỏng ngay cạnh |
+| Nguồn gốc nhận định và cách tích hợp | Bảng nguồn chính thức/bài báo; bảng core/AI/web/job, dữ liệu cần bổ sung và câu hỏi chưa chốt |
+| Review, Evidence và work doc | [Work doc SCRUM-320](../../work/scrum-320-wiki-generation-graph-quality.md); PR riêng vào dev, Refs: SCRUM-320, nhờ Nguyên review; chưa kiểm/cập nhật được Jira |
+| Bảo vệ và điểm cuối sprint | Kế hoạch dưới đây; giữ ba câu hỏi và mẫu biên bản/kết quả hiện có bên dưới, chưa điền phản hồi hoặc điểm thay reviewer |
+
+Kế hoạch 15 phút: 0–5 phút trình bày D1–D8 và vì sao khớp HLD; 5–10 phút theo bảng r1–r4, chỉ ra base conflict, graph sau archive và phép tính FDR/FPR; 10–15 phút trả lời ba câu hỏi ở mục bảo vệ. Chuẩn bị lập luận cho PostgreSQL so với graph database, cách giữ hai phát biểu khác nhau có nguồn, và merge bảo vệ sửa tay. Đây là kế hoạch, chưa phải biên bản buổi bảo vệ.
+
+Sau buổi bảo vệ, ghi câu hỏi thực tế, câu trả lời, nhận xét và việc bổ sung vào **Biên bản phản biện**. Nguyên chấm đủ rubric 100 điểm theo [mẫu chung](00-mau.md#phiếu-chấm), dẫn nhận xét Minh về A và điền kết luận vào **Kết quả bảo vệ**; không tự chấm trong task này. Từ 80/100 và giải thích được nguyên lý cốt lõi mới đạt; 65–79 cần bổ sung/giải trình lại; dưới 65 nghiên cứu lại. Chưa có điểm hoặc chưa bảo vệ thì chưa kết luận đạt.
+
+Evidence sau khi có PR gồm link PR SCRUM-320 và link đúng commit/phần B + minh chứng B. Cập nhật thêm biên bản, điểm, kết luận và việc còn mở sau bảo vệ. Không dùng PR mẫu hoặc xác nhận mô phỏng làm bằng chứng nghiệm thu thực tế.
 
 ## Bảo vệ cuối sprint
 
