@@ -84,7 +84,7 @@ Mọi thao tác web/chat/MCP đều vào core. Tầng service core kiểm danh t
 | Wikilink/backlink và graph | core/wiki: revision hiện tại P1/P2/P3 và `wiki_links`; learning: mastery của U2 | Node/trang, cạnh có chiều, backlinks; core tính khi cần, web Graph/Links và Khoa sử dụng | Core lọc trang/đích theo W1 và quyền hiện hành; learning kiểm chủ dữ liệu cá nhân | Đích mất/archived: không hiện node/cạnh đó, giữ Markdown và cảnh báo; lỗi tải: báo lỗi có retry |
 | Lint cấu trúc | core: P1/r2, tập trang hiện tại, wikilink đã parse | MISSING_PAGE/ORPHAN theo version trong `wiki_lint_findings`; web Lint dẫn editor | Core kiểm quyền chạy theo đề xuất nhóm ghi, quyền đọc finding theo trang/nguồn | Không hoàn tất quét: hiển thị lỗi/phạm vi chưa kiểm, không báo “không lỗi” |
 | Lint nguồn/ngữ nghĩa | core gửi nội dung P1/r2, C-A/C-B và đoạn nguồn được phép cho ai/wiki_agent qua gateway | AI trả nghi vấn CONTRADICTION/OUTDATED và thiếu nguồn; core kiểm version rồi lưu loại được schema hỗ trợ; web cho người dùng review | Core kiểm scope; Nguyên cung cấp model/quota; kết quả chỉ đúng phạm vi đã đọc | Gateway timeout/hết quota: trạng thái kiểm tra chưa hoàn tất, không đóng finding cũ và không kết luận đã nhất quán |
-| Đọc cho học tập/sinh nội dung | Khoa/Tuấn: W1/P1/version được chọn, mục tiêu và scope người dùng; core/wiki cung cấp revision | Khoa lưu quiz/thẻ gắn revision; Tuấn lưu `slide_references`; AI sinh theo nội dung đã ghim | Core kiểm quyền tại lúc lấy ngữ cảnh, nhận kết quả và tải đầu ra; Khoa kiểm riêng dữ liệu người học | Trang archived/không được đọc: không tự thay bằng r mới; báo bên gọi chọn nguồn hợp lệ khác |
+| Đọc cho học tập/sinh nội dung | Khoa/Tuấn: W1/P1/version được chọn, mục tiêu và scope người dùng; core/wiki cung cấp revision | Khoa lưu quiz/thẻ gắn revision; Tuấn lưu `slide_references`; AI sinh theo nội dung đã ghim | Core kiểm quyền đọc Wiki lúc lấy ngữ cảnh/nhận kết quả; module gọi kiểm riêng quyền tạo bài/slide và tải đầu ra, chờ Khoa/Tuấn chốt, không suy quyền tạo từ quyền đọc; learning kiểm chủ dữ liệu cá nhân | Trang archived/không được đọc: không tự thay bằng r mới; báo bên gọi chọn nguồn hợp lệ khác |
 
 ### Đối chiếu dữ liệu với HLD và thiết kế database
 
@@ -276,19 +276,49 @@ Mô tả nguyên lý thuật toán bằng một ví dụ, cách tích hợp vớ
 
 ### Phần A — Sơ đồ và xác nhận phụ thuộc
 
-Tự vẽ sơ đồ trong Markdown hoặc nhúng hình. Đánh dấu dữ liệu đi qua từng module, bên kiểm quyền, luồng thành công và một nhánh lỗi. Có thể dẫn tới sơ đồ đã viết ở phần A.
+Minh chứng nội dung: [bộ dữ liệu và citation](#bộ-dữ-liệu-mẫu-và-truy-nguyên-trích-dẫn), [bảng chức năng/quyền](#dữ-liệu-và-quyền-theo-chức-năng), [đối chiếu HLD/DB](#đối-chiếu-dữ-liệu-với-hld-và-thiết-kế-database), [luồng tạo](#luồng-tạo-trang-từ-hai-nguồn), [sửa/diff/restore](#luồng-sửa-xem-diff-và-khôi-phục), [nguồn đổi sau sửa tay](#nguồn-đổi-sau-khi-người-dùng-sửa-wiki), [graph](#node-edge-wikilink-và-backlink), [lint](#điều-kiện-cảnh-báo-lint-và-xử-lý-finding), [nhánh lỗi](#nhánh-lỗi-và-trách-nhiệm-xử-lý), [component phối hợp](#component-giao-diện-chung-cần-phối-hợp). [Work doc SCRUM-319](../../work/scrum-319-wiki-revisions-graph-lint.md).
+
+Ngày lập danh sách: 27/12/2026. **Chưa có phản hồi xác nhận được cung cấp** từ các bên dưới đây. Tên trong cột người xác nhận là người cần phản hồi, không phải chữ ký đã nhận. Chỉ điền ngày xác nhận thực tế cùng link comment PR/Jira hoặc biên bản khi có bằng chứng; hạn yêu cầu là 29/12/2026.
 
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người xác nhận và ngày | Điểm đã thống nhất hoặc còn vướng |
 |---|---|---|---|
-| … | … | … | … |
+| Source ID, identity bản nguồn, chunk_key, excerpt, trang/dòng và quyền; ví dụ S1a/C-A → S1b/C-A2 | Minh (source/ingestion/retrieval) → core/wiki và ai/wiki_agent | Minh — chưa xác nhận; ngày xác nhận chưa có; hạn 29/12/2026 | Chờ xác nhận mã nguồn tài liệu và contract đoạn nguồn, giữ chunk cũ, cơ chế phát hiện nguồn đổi; chưa chứng minh truy nguyên bản cũ khi reindex |
+| Base version, attempt, ngữ cảnh nguồn và kết quả WIKI_UPDATE/WIKI_INDEX/LINT | core/wiki/job ↔ AI worker; kết quả quay qua event, không gọi ngược nghiệp vụ core | Minh + Nguyên — chưa xác nhận; ngày chưa có; hạn 29/12/2026 | HLD/V2 đã mô tả ranh giới; contract payload, kiểm base trước ghi và proposal chưa lưu cần đối chiếu |
+| Model/quota, input đã lọc, proposal hoặc lỗi; job nền không dùng BYOK | core → ai/wiki_agent → gateway của Nguyên; response/event → core | Nguyên — chưa xác nhận; ngày chưa có; hạn 29/12/2026 | Chờ chuẩn hóa lỗi/chi phí, nhận biết đầu ra không hoàn tất và giới hạn phạm vi lint; không xem gateway fallback là bảo đảm thành công |
+| M1 từ chat, thao tác ghi MCP, base version và sự xác nhận của người dùng | core/chat hoặc core/mcp của Nguyên → core/wiki | Nguyên + Hải Đăng — chưa xác nhận; ngày chưa có; hạn 29/12/2026 | Chờ quy tắc xác nhận ghi lên phần sửa tay, scope đọc/ghi, origin/author/source_message_id và xử lý thu hồi token |
+| W1/P1/version, Markdown, citation, chất lượng; mastery riêng U2 | core/wiki → core/learning của Khoa; learning → lớp phủ graph | Khoa — chưa xác nhận; ngày chưa có; hạn 29/12/2026 | Chờ chọn/ghim revision dùng cho quiz/thẻ/Feynman; “đã duyệt” chưa có cờ trong V3; không tự đổi revision của bài cũ |
+| W1/P1/version, nguồn/citation, chất lượng và quyền tải đầu ra | core/wiki → core/generation của Tuấn | Tuấn — chưa xác nhận; ngày chưa có; hạn 29/12/2026 | V6 có slide_references gắn version; chờ chính sách khi Wiki đổi hoặc quyền bị thu hồi lúc tạo/tải slide/video |
+| Membership W1 và hành động đọc/ghi; bản công khai về PENDING sau save/restore | core/workspace của Tuấn → wiki/chat/mcp; wiki → workspace service | Tuấn + Nguyên — chưa xác nhận; ngày chưa có; hạn 29/12/2026 | Chờ ma trận vai trò theo hành động; chưa thêm Reviewer/Publisher; ranh giới kiểm duyệt công khai không đồng nhất với duyệt revision nội bộ |
+| CitationChip/SidePanel, ResourcePicker, ConfirmDialog, trạng thái job và nhãn version | Đăng (UI chung/Wiki) ↔ Minh, Nguyên, Khoa, Tuấn | Hải Đăng và từng bên tích hợp — chưa xác nhận; ngày chưa có; hạn 29/12/2026 | Chờ locator nguồn, UX merge/restore và chọn revision chung. Mock UI không phải xác nhận contract backend |
 
 #### Bất đồng cần xử lý
 
-Nếu chưa thống nhất, ghi cả hai đề xuất cho từng vấn đề. Nếu đã thống nhất hết, ghi “Không còn bất đồng” và dẫn tới xác nhận ở bảng trên.
+Các phương án dưới đây do bản phân tích đặt ra để đối chiếu; chưa có bằng chứng các bên đã tranh luận hay đồng ý. Đây là danh sách **câu hỏi chưa chốt**, không phải bất đồng đã được xác nhận. Hải Đăng cập nhật theo phản hồi trước hạn; nếu chưa chốt ngày 29/12 thì ghi việc tồn đọng và báo Minh trong review A, không đổi trạng thái thành “đã thống nhất”.
 
 | Phụ thuộc và vấn đề | Đề xuất 1 | Đề xuất 2 | Người quyết định | Hạn xử lý | Kết quả hoặc trạng thái |
 |---|---|---|---|---|---|
-| … | … | … | … | … | … |
+| Giữ nguồn/chunk cũ khi S1 được cập nhật | Giữ ID bản nguồn và chunk bất biến để citation r1/r2 mở đúng S1a | Dùng bản ghi nguồn mới cho S1b, giữ bản S1a và liên hệ thay thế; chưa có quan hệ thay thế trong V2 | Minh, đối chiếu cùng Đăng | 29/12/2026 | Chưa chốt; cần chọn cách lưu locator/excerpt và thời hạn lưu. Không bảo đảm provenance lịch sử trước khi có contract |
+| Nguồn đổi sau sửa tay; proposal và đồng thời | Tạo proposal ngoài revision, người dùng review diff rồi core kiểm base để nối revision | Chỉ cập nhật phần không xung đột tự động, phần đụng bản sửa cần xác nhận | Hải Đăng + Nguyên; Minh duyệt ảnh hưởng dữ liệu/job | 29/12/2026 | Đề xuất dùng cách 1 cho tình huống bắt buộc; chưa chốt kho proposal bền vững, chưa cho tự động ghi đè |
+| Revision “đã duyệt” cho học tập | Bên gọi chọn/ghim một revision, hiển thị finding và yêu cầu người có trách nhiệm xác nhận sử dụng | Bổ sung mô hình duyệt revision trước khi cho learning dùng | Khoa, cùng Hải Đăng; Minh duyệt nếu đổi schema | 29/12/2026 | Chưa chốt; schema hiện tại chỉ có current/latest, chưa đủ xác định approved; không đánh dấu mọi latest là đã duyệt |
+| Revision cho sinh nội dung | Ghim version lúc bắt đầu, giữ slide_references; sinh lại là lượt riêng khi người dùng chọn | Trước sinh luôn yêu cầu lấy latest đủ điều kiện và kiểm lại nếu thay đổi trước hoàn tất | Tuấn, cùng Hải Đăng | 29/12/2026 | Chưa chốt; không sửa tham chiếu đầu ra cũ yên lặng, luôn kiểm quyền tải hiện hành |
+| Quyền thao tác từ Wiki/chat/MCP | Dùng role workspace hiện có: OWNER/ADMIN/EDITOR ghi, VIEWER đọc; MCP thêm scope | Thêm quyền theo hành động và workflow duyệt riêng trước khi ghi | Tuấn + Nguyên, Minh review A | 29/12/2026 | Chưa chốt ma trận; phân tích dùng cách 1 có nhãn đề xuất, không xem role mới trong file tổng hợp là policy |
+| Định nghĩa ORPHAN | Không có cạnh vào và ra trong Page Graph W1 | Không có cạnh vào; báo no-outlinks thành rule khác | Hải Đăng, Minh review A | 29/12/2026 | Đề xuất cách 1 và công bố định nghĩa; chưa thống nhất, cần tránh lấy graph đang lọc làm toàn scope |
+| Thiếu nguồn và vòng đời lint | Thêm loại finding và metadata run/revision phù hợp bằng migration mới ở task triển khai | Giữ V3; trả báo cáo thiếu nguồn chưa lưu, chỉ lưu bốn kind hiện có | Minh + Hải Đăng; Nguyên đối chiếu semantic lint | 29/12/2026 | Chưa chốt; phần A chỉ ra giới hạn, không gán thiếu nguồn thành CONTRADICTION cho hợp schema |
+
+#### Đối chiếu điều kiện duyệt và bàn giao
+
+| Điều kiện SCRUM-319 | Minh chứng / cách kiểm trên tài liệu | Trạng thái 27/12/2026 |
+|---|---|---|
+| Người dùng, mục tiêu, phạm vi và phần chưa xử lý | Đọc phần phạm vi và đối chiếu với task; phần B/SCRUM-320 không được chỉnh | Đã mô tả trong bản phân tích |
+| Mỗi chức năng có đầu vào, bên cung cấp, đầu ra, bên dùng, quyền và nơi lưu | Theo các dòng trong bảng chức năng và đối chiếu bảng HLD/DB | Đã mô tả; ma trận quyền mới còn chờ bên liên quan |
+| Một bộ dữ liệu đi xuyên hai nguồn → Wiki/citation/revision/graph/lint | Lần C-DEF/C-A/C-B từ bảng nguồn qua r1/r2, đổi C-A2 ở r3 và quay lại nội dung r2 bằng r4 | Mô phỏng, chưa phải kết quả chạy ứng dụng |
+| Sơ đồ thành công, nhánh lỗi, bên xử lý và trạng thái sau lỗi | Sơ đồ tạo; sơ đồ sửa/diff/restore; bảng nhánh lỗi | Đã mô tả; cả ba sơ đồ đã parse và render SVG bằng Mermaid 11.4.1 qua Chromium headless; chưa chạy luồng sản phẩm |
+| Giữ bản sửa, phát hiện link hỏng, quay lại revision cũ | Bảng 10 bước: ghi chú U1 được giữ, P3 archived sinh MISSING_PAGE, r4 không xóa r3 | Mô phỏng; restore không tự hoàn nguyên nguồn hay trang đích |
+| Tên/ngày xác nhận và hai phương án khi chưa chốt | Bảng phụ thuộc và câu hỏi chưa chốt ngay trên | Chưa đạt xác nhận thực tế; cần phản hồi và bằng chứng trước 29/12/2026 |
+| Gửi review A trước 30/12/2026 | Một PR tài liệu vào dev, Refs: SCRUM-319, work doc, request Minh | Kết quả gửi và kiểm tra GitHub ghi ở PR/Evidence; nội dung dòng này không thay bằng chứng đã gửi |
+| Evidence/Reviewer và In Review | Evidence phải gồm link PR và link đúng phần A của phiên bản cần duyệt; đối chiếu Reviewer Jira với @mingsensei | Chưa kiểm Jira; chỉ chuyển In Review sau khi kiểm điều kiện và cập nhật field thật |
+
+Mẫu bàn giao Evidence sau khi có PR: link PR của SCRUM-319, kèm link `docs/research/sprint-1/03-hai-dang.md` tại commit được review với anchor `#phần-a--phân-tích-module` và `#phần-a--sơ-đồ-và-xác-nhận-phụ-thuộc`. Không dùng PR mẫu #45 làm bằng chứng hoàn thành SCRUM-319. Reviewer A phản hồi trong một ngày làm việc; không tự ghi nhận approve, merge hoặc Done.
 
 ### Phần B — Mô phỏng thủ công
 

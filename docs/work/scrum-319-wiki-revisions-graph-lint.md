@@ -24,7 +24,7 @@ Nguồn đầu vào: `Tong_hop_luong_nghiep_vu_Wiki_Phien_ban_Do_thi_Lint_Resear
 
 ## Kết luận và số liệu
 
-[Phần A](../research/sprint-1/03-hai-dang.md#phần-a--phân-tích-module) ghi bộ dữ liệu hai nguồn, bảng đầu vào/đầu ra và điều kiện truy cập, kèm đối chiếu dữ liệu hiện có với đề xuất. Không có số liệu hiệu năng hoặc kết quả chạy sản phẩm trong task tài liệu này.
+[Phần A](../research/sprint-1/03-hai-dang.md#phần-a--phân-tích-module) ghi bộ dữ liệu hai nguồn, bảng đầu vào/đầu ra và điều kiện truy cập, kèm đối chiếu dữ liệu hiện có với đề xuất. Có sơ đồ tạo, sửa/diff/restore, bảng tình huống nguồn đổi sau sửa tay và quy tắc graph/lint. [Minh chứng A](../research/sprint-1/03-hai-dang.md#phần-a--sơ-đồ-và-xác-nhận-phụ-thuộc) liệt kê người cần xác nhận và hai phương án cho các câu hỏi còn mở. Không có số liệu hiệu năng hoặc kết quả chạy sản phẩm trong task tài liệu này.
 
 ## Đề xuất
 
