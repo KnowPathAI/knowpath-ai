@@ -31,9 +31,14 @@ const pr = event.pull_request;
 const who = (login) => (userMap[login] ? `<@${userMap[login]}>` : nameOf(login));
 const prLink = `[#${pr.number} ${pr.title}](<${pr.html_url}>)`;
 
+// Chỉ lấy mã ở dòng khai báo "Refs:" / "Task:" trong description, không quét cả description
+// (task phụ thuộc được nhắc tới sẽ bị tính nhầm). Không có dòng đó thì xem title, rồi tên nhánh.
 function jiraKeys() {
-  const text = `${pr.title}\n${pr.head.ref}\n${pr.body ?? ''}`;
-  return [...new Set(text.match(new RegExp(`\\b${JIRA_KEY_PATTERN}\\b`, 'g')) ?? [])].slice(0, 3);
+  const find = (text) => [...new Set((String(text).match(new RegExp(`\\b${JIRA_KEY_PATTERN}\\b`, 'gi')) ?? []).map((k) => k.toUpperCase()))];
+  const body = (pr.body ?? '').replace(/<!--[\s\S]*?-->/g, '');
+  const declared = body.match(/^[ \t]*(?:[-*][ \t]+)?(?:\*\*)?(?:Refs|Task)(?:\*\*)?[ \t]*:.*$/gim) ?? [];
+  const keys = [declared.join('\n'), pr.title, pr.head.ref].map(find).find((list) => list.length) ?? [];
+  return keys.slice(0, 3);
 }
 
 function reviewRequestMessage(logins) {
