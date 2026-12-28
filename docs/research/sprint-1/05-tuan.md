@@ -37,7 +37,7 @@ Tuấn · [S1.10 · SCRUM-323](https://bro73.atlassian.net/browse/SCRUM-323) do 
 |---|---|---|---|
 | auth | Email, mật khẩu, OTP hoặc tài khoản Google, do người dùng cung cấp | Access token, refresh token hoặc lỗi. Mọi module trong core dùng danh tính này | Nguyên: ✅ N3, ❓ N4 |
 | workspace | Danh tính từ auth, vai trò và hành động | Cho phép hoặc 403, thư mục, thẻ, bản công khai. source, wiki, chat, generation sử dụng | Minh: ✅ M1. Khoa: ✅ K1. Nguyên: ❓ N5 |
-| generation | Trang Wiki và phiên bản từ wiki, quyền từ workspace, cấu hình từ người dùng | Slide, PPTX, PDF, MP4, VTT và trạng thái job cho web | Minh: ✅ M2, ❓ M3. Hải Đăng: ✅ H1, ✅ H2, ❓ H3. Nguyên: ✅ N1, ⚠️ N2. Khoa: ✅ K3 |
+| generation | Trang Wiki và phiên bản từ wiki, quyền từ workspace, cấu hình từ người dùng | Slide, PPTX, PDF, MP4, VTT và trạng thái job cho web | Minh: ✅ M2, ✅ M3. Hải Đăng: ✅ H1, ✅ H2, ❓ H3. Nguyên: ✅ N1, ⚠️ N2. Khoa: ✅ K3 |
 
 ### Dữ liệu mẫu dùng xuyên suốt
 
@@ -131,11 +131,11 @@ Thu hồi phiên khác với gỡ khỏi workspace. Core đọc vai trò từ da
 
 | Bước | Đầu vào | Xử lý và kiểm quyền | Lưu ở đâu | Khi lỗi | Trạng thái |
 |---|---|---|---|---|---|
-| 1. Nguồn → Wiki | S1 | Module source, wiki. Ngoài phạm vi của Tuấn | S3, PostgreSQL | Minh và Hải Đăng xử lý | ❓ M3, ❓ H3 |
+| 1. Nguồn → Wiki | S1 | Module source, wiki. Ngoài phạm vi của Tuấn | S3, PostgreSQL | Minh và Hải Đăng xử lý | ✅ M3, ❓ H3 |
 | 2. Chọn trang | P1, 8 slide | Core kiểm quyền của An, khóa P1 ở phiên bản 3 | `jobs` | 403, không tạo job | ✅ H1, ✅ H2 |
-| 3. Outline | Nội dung P1 bản 3 | Worker gọi LLM Gateway | Bộ nhớ worker | Thử lại, hết lượt thì job FAILED | ✅ N1 |
+| 3. Outline | Nội dung P1 bản 3 | Worker gọi LLM Gateway | Bộ nhớ worker | Timeout, 429, 503: thử lại có giới hạn trong cùng attempt, hết lượt thì FAILED. Sai key, sai model: FAILED ngay | ✅ N1 |
 | 4. Slide và lời thoại | Outline | Mỗi slide có ghi chú và ít nhất một trích dẫn khớp với P1 | `slide_decks`, `slide_references`, PPTX và PDF ở S3 | Trích dẫn không khớp thì viết lại, vẫn sai thì FAILED | ❓ H3 |
-| 5. Giọng đọc | Lời thoại từng slide | Core kiểm quyền khi An yêu cầu video. Worker gọi TTS qua Gateway ✔️ T5 | File tạm của worker | Thử lại, hết lượt thì FAILED | ⚠️ N2 |
+| 5. Giọng đọc | Lời thoại từng slide | Core kiểm quyền khi An yêu cầu video. Worker gọi TTS qua Gateway ✔️ T5 | File tạm của worker | Timeout, 429, 503: thử lại có giới hạn trong cùng attempt, hết lượt thì FAILED. Sai key, sai model: FAILED ngay | ✅ N1, ⚠️ N2 |
 | 6. Phụ đề | Mốc thời gian từng từ | Cộng dồn thời lượng các slide trước | VTT ở S3 | Theo bước 5 | 📝 |
 | 7. Video | Ảnh slide, âm thanh | Hình mỗi slide dài bằng âm thanh của slide đó | MP4 ở S3, `generated_files` | FAILED, người dùng thử lại | 📝 |
 | 8. Tải file | Yêu cầu tải | Core kiểm quyền lại, cấp link 5 phút | Không lưu link | 403 | ✔️ C1 |
@@ -154,8 +154,18 @@ stateDiagram-v2
     SUCCEEDED --> [*]
 ```
 
-- ✅ Bốn trạng thái và cột `attempt` đã có trong database. Worker thử lại 3 lần rồi mới phát `event.job.failed`. Kết quả trùng hoặc thuộc lượt cũ bị bỏ qua.
+- ✅ Bốn trạng thái và cột `attempt` đã có trong database. Kết quả trùng hoặc thuộc lượt cũ bị bỏ qua.
+- ✅ N1, lỗi tạm thời (timeout, 429, 503): worker tự thử lại trong cùng `attempt`, chạy tối đa 3 lần, hết lượt mới phát `event.job.failed`.
+- ✅ N1, lỗi cấu hình (sai key, sai model): worker không thử lại, phát `event.job.failed` ngay.
+- Trong cả hai trường hợp, core ghi FAILED đúng một lần cho mỗi `attempt`. `attempt` chỉ tăng khi người có quyền (OWNER, ADMIN, EDITOR) yêu cầu chạy lại.
 - ✅ M2: các cột tiến độ, thời điểm gửi job và lần cuối worker báo còn sống. Hai nhánh "chờ quá lâu" và "worker ngừng báo" phụ thuộc các cột này.
+
+**Hai ca lỗi của J2**
+
+| Ca | Worker xử lý | Core ghi | `attempt` |
+|---|---|---|---|
+| TTS trả 503 ở lần gọi đầu, lần sau thành công | Chờ rồi thử lại, chạy tiếp đến hết | SUCCEEDED, không có FAILED | Vẫn là 1 |
+| Sai model ngay lần gọi đầu | Không thử lại, phát `event.job.failed` | FAILED một lần | 1. Sửa cấu hình rồi An chạy lại thì thành 2 |
 
 ### Thay đổi database
 
@@ -240,7 +250,7 @@ Sơ đồ: [đăng ký và phiên](#luồng-đăng-ký-tạo-và-thu-hồi-phiê
 |---|---|---|---|
 | Vai trò, quyết định cho phép hoặc 403 | workspace → source | Minh, 28/12/2026 | M1 đã thống nhất |
 | Job, tiến độ, kết quả hoặc lỗi | job ↔ generation | Minh, 28/12/2026 | M2 đã thống nhất |
-| Trạng thái lưu trữ của nguồn | source → generation | Minh — ❓ chốt khi làm LLD | M3 |
+| Trạng thái lưu trữ của nguồn | source → generation | Minh, 28/12/2026 | M3 đã thống nhất |
 | `page_id`, `version`, tiêu đề, markdown | wiki → generation | Hải Đăng, 28/12/2026 | H1, H2 đã thống nhất |
 | Trích dẫn của trang Wiki | wiki → generation | Hải Đăng — ❓ chốt khi làm LLD | H3 |
 | Yêu cầu sinh nội dung, kết quả hoặc lỗi | generation ↔ llm-gateway | Nguyên, 28/12/2026 | N1 đã thống nhất. N2 còn vướng |
@@ -257,6 +267,7 @@ Hạn trả lời 29/12/2026. Khi có câu trả lời, ghi kết quả, ngày v
 |---|---|---|---|---|---|
 | M1 | Minh | [SCRUM-315](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10201) | Vai trò nào được tải lên, sửa, lưu trữ nguồn? | OWNER, ADMIN, EDITOR. VIEWER chỉ xem | ✅ Minh trả lời 28/12/2026, [trả lời](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10208): đồng ý quyền tải lên, sửa và xem. Đề xuất chỉ OWNER, ADMIN được ẩn. [Tuấn đồng ý](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211) 28/12/2026 |
 | M2 | Minh | [SCRUM-315](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10201) | Dùng chung bảng `jobs` và thêm bốn cột: phần trăm, bước đang chạy, thời điểm gửi, lần cuối worker báo | Dùng chung cho cả ingest | ✅ Minh đồng ý 28/12/2026, [trả lời](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10208). Cả 4 cột được để trống khi chưa có số liệu. Tăng `attempt` thì đặt lại 4 cột, bỏ qua event của lượt cũ |
+| M3 | Minh | [SCRUM-315](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10215) | Nguồn bị lưu trữ (ẩn) sau khi đã tạo slide thì sao? | Giữ slide và trích dẫn, báo "Nguồn đã lưu trữ" | ✅ [Minh trả lời](https://github.com/KnowPathAI/knowpath-ai/pull/52#pullrequestreview-6531608506) 28/12/2026: giữ tham chiếu cũ, hiện "Nguồn đã lưu trữ", chặn mở bản gốc đã ẩn, vẫn kiểm quyền khi tải đầu ra. Tuấn đồng ý 28/12/2026 |
 | H1 | Hải Đăng | [SCRUM-319](https://bro73.atlassian.net/browse/SCRUM-319?focusedCommentId=10202) | Khóa phiên bản trang lúc bấm tạo slide | Trang sửa sau đó không làm đổi slide | ✅ [Hải Đăng đồng ý](https://bro73.atlassian.net/browse/SCRUM-319?focusedCommentId=10212) 28/12/2026. Muốn dùng bản mới thì tạo lượt mới |
 | H2 | Hải Đăng | [SCRUM-319](https://bro73.atlassian.net/browse/SCRUM-319?focusedCommentId=10202) | "Trang đã duyệt" nghĩa là gì khi database không có trạng thái này? | Dùng bản mới nhất của trang chưa lưu trữ | ✅ [Hải Đăng đồng ý](https://bro73.atlassian.net/browse/SCRUM-319?focusedCommentId=10212) 28/12/2026. Không có trạng thái duyệt riêng. Trang đã lưu trữ thì từ chối tạo job |
 | N1 | Nguyên | [SCRUM-317](https://bro73.atlassian.net/browse/SCRUM-317?focusedCommentId=10203) | Gateway trả lỗi gì khi mọi provider đều lỗi? Lỗi nào nên thử lại? | Lỗi tạm thời thử lại, lỗi cấu hình dừng ngay | ✅ Nguyên đồng ý, 28/12/2026, [trả lời](https://bro73.atlassian.net/browse/SCRUM-317?focusedCommentId=10205). Lỗi tạm thời (timeout, 429, 503) thử lại có giới hạn, hết lượt thì job lỗi. Lỗi cấu hình (sai key, sai model) dừng ngay |
@@ -282,7 +293,6 @@ Các câu này không ảnh hưởng đến luồng chính nên chưa cần tr�
 
 | Mã | Người trả lời | Nội dung | Đề xuất của Tuấn |
 |---|---|---|---|
-| M3 | Minh | Nguồn bị lưu trữ sau khi đã tạo slide thì sao? | Giữ slide và trích dẫn, báo "nguồn đã lưu trữ" |
 | H3 | Hải Đăng | Markdown có đánh dấu câu nào dùng trích dẫn nào không? | Nếu chưa, slide trích dẫn đến trang Wiki và phiên bản |
 | N4 | Nguyên | Giới hạn số job mỗi người và số lần đăng nhập sai. Bên nào làm? | Chưa có đề xuất số |
 | N5 | Nguyên | Bản công khai FLAGGED hoặc HIDDEN trả gì cho khách? Ai chuyển sang PUBLIC sau khi quét? | Mọi trạng thái chưa PUBLIC trả 403, REVOKED trả 410 |

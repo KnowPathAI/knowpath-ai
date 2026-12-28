@@ -5,11 +5,12 @@
 | Task | [SCRUM-323](https://bro73.atlassian.net/browse/SCRUM-323) |
 | Người làm docs | Nguyễn Hữu Minh Tuấn |
 | Người review | Dương Hồng Minh |
-| Version hiện tại | 1 |
+| Version hiện tại | 2 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 28/12/2026 | Nguyễn Hữu Minh Tuấn | Phân tích auth, workspace và generation |
+| 2 | 28/12/2026 | Nguyễn Hữu Minh Tuấn | Tách lỗi tạm thời và lỗi cấu hình, chốt K3 và M3 |
 
 ## Kết quả
 
@@ -30,4 +31,4 @@ Dựng thử ba sơ đồ bằng Mermaid CLI. Kiểm tra số cột của các b
 ## Còn mở
 
 - Nguyên chưa chốt model đọc tiếng Việt (N2).
-- Bốn câu hỏi chốt khi làm LLD: M3, H3, N4, N5.
+- Ba câu hỏi chốt khi làm LLD: H3, N4, N5.
