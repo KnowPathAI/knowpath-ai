@@ -5,11 +5,12 @@
 | Task | [SCRUM-315](https://bro73.atlassian.net/browse/SCRUM-315) |
 | Người làm docs | Dương Hồng Minh |
 | Người review | Từ Phúc Nguyên |
-| Version hiện tại | 1 |
+| Version hiện tại | 2 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 25/12/2026 | Dương Hồng Minh | Phân tích vòng đời PDF và luồng trích dẫn |
+| 2 | 28/12/2026 | Dương Hồng Minh | Ghi nhận M1, M2 và K3, tách các điểm cần xác nhận thêm |
 
 ## Kết quả và cách làm
 
@@ -27,6 +28,10 @@
 
 Đối chiếu thủ công các trạng thái, khóa ghép, trường lỗi và vị trí trích dẫn với migration. `git diff --cached --check` không báo lỗi ở các phần đã viết. Chưa chạy luồng dịch vụ. Giữ phạm vi Markdown theo Jira, không sửa code, schema hay mô tả task.
 
+Đối chiếu [M1 và M2 với Tuấn](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211) và [K3 với Khoa, Tuấn](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10213) ngày 28/12/2026. Chỉ OWNER và ADMIN được ẩn nguồn. Tiến độ chưa đo được khác 0%. Nếu J9 thất bại rồi chạy lại thành công, mỗi lượt có tối đa một thông báo cho người tạo còn quyền.
+
+Đã kiểm số cột bảng, đường dẫn nội bộ, phạm vi phần B và so với V2, V7. Thử ghép hai nhánh tài liệu bằng `git merge-tree` không có xung đột. Các trường tiến độ và khóa chống trùng chưa có trong hai migration trên dev.
+
 ## Còn mở
 
-Chưa chốt quyền, ngưỡng byte, phiên bản chỉ mục, hợp đồng Chat, Wiki và thông báo. Xem bảng phương án hạn 29/12/2026. Chưa có xác nhận hoặc review.
+Cần đối chiếu thư mục, thẻ, ngưỡng byte, phiên bản chỉ mục, sự kiện worker, kết quả Chat và cách giữ bằng chứng Wiki. K3 đã thống nhất điều kiện gửi. Cách lưu khóa chống trùng còn chờ Khoa xác nhận. Hạn đối chiếu 29/12/2026.
