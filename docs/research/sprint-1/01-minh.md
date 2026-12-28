@@ -8,7 +8,7 @@ Minh · [S1.02 · SCRUM-315](https://bro73.atlassian.net/browse/SCRUM-315) do Ng
 
 Người học cần tìm đúng lịch thi và mở lại trang chứng minh câu trả lời. Người quản lý thư viện cần biết file đang ở bước nào, khi nào có thể thử lại và khi nào nguồn ngừng được dùng. Tiêu chí thành công là bấm [1] từ Chat mở đúng PDF, đúng trang và vẫn còn quyền đọc.
 
-Phạm vi gồm PDF có lớp chữ, thư mục và thẻ, job INGEST, tìm đoạn cho Chat và ẩn nguồn. PDF scan cần nhánh OCR. Web, âm thanh, video, sinh Wiki, xóa vật lý và giao diện quản trị nằm ngoài bài này. Đây là phân tích thiết kế cho Sprint 1. Tên sự kiện thành công, quy tắc quyền chi tiết và cơ chế chống ghi trùng dưới đây là đề xuất.
+Phạm vi gồm PDF có lớp chữ, thư mục và thẻ, job INGEST, tìm đoạn cho Chat và ẩn nguồn. PDF scan cần nhánh OCR. Web, âm thanh, video, sinh Wiki, xóa vật lý và giao diện quản trị nằm ngoài bài này. Đây là phân tích thiết kế cho Sprint 1. Tên sự kiện thành công và cách chống ghi trùng là đề xuất. Bảng xác nhận phía dưới ghi riêng các quyết định đã thống nhất.
 
 | Thành phần | Nhận từ đâu | Trả cho ai | Nơi lưu |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Phạm vi gồm PDF có lớp chữ, thư mục và thẻ, job INGEST, tìm đo�
 
 ### Dữ liệu và quyền theo chức năng
 
-Quy ước giả định trong W1 dùng mã ngắn thay UUID. Đề xuất quyền đọc cho thành viên còn hiệu lực kể cả VIEWER, quyền ghi cho EDITOR, ADMIN, OWNER và quyền ẩn cho ADMIN, OWNER. Core kiểm lại thành viên và tài nguyên ở từng thao tác. Quyền cụ thể chờ Tuấn xác nhận.
+Trong ví dụ W1, các mã ngắn thay cho UUID. Theo [xác nhận M1 của Tuấn ngày 28/12/2026](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211), VIEWER chỉ được xem. EDITOR, ADMIN và OWNER được tải lên và sửa nguồn. Chỉ ADMIN và OWNER được ẩn nguồn vì thao tác này loại nguồn khỏi kết quả tìm kiếm của cả workspace. Core kiểm tra tư cách thành viên và quyền trên tài nguyên ở từng thao tác.
 
 | Chức năng | Đầu vào và nơi cấp | Đầu ra và nơi dùng | Kiểm tra | Khi bị từ chối |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ Quy ước giả định trong W1 dùng mã ngắn thay UUID. Đề xuất quy�
 | Gửi file | Web gửi byte tới khóa tạm U8 | MinIO giữ U8 cho core xác minh | MinIO kiểm chữ ký, khóa và hạn | Xin URL mới nếu hết hạn |
 | Hoàn tất | Web gửi U8, thư mục F2, thẻ T4 | Core trả sourceId S7 và jobId J9 cho web | Core kiểm lại quyền ghi, chủ phiên, kích thước thực, loại thực, F2 và T4 thuộc W1 | Không tạo job, dọn file tạm theo hạn |
 | Đổi phân loại | Web chọn S7, F3, T5 | Core cập nhật folder_id và source_tags cho thư viện | Core kiểm quyền ghi và khóa ghép W1 | Hủy cả thay đổi nếu một thẻ sai |
-| Ẩn | Web chọn W1, S7 | Core ghi archived_at để loại S7 khỏi lần tìm mới | Core kiểm quyền ẩn | Giữ nguyên nguồn |
+| Ẩn | Web chọn W1, S7 | Core ghi archived_at để loại S7 khỏi lần tìm mới | Chỉ OWNER và ADMIN | EDITOR nhận 403 kể cả khi tự tải S7 lên. Nguồn giữ nguyên |
 
 | Chức năng | Đầu vào và nơi cấp | Đầu ra và nơi dùng | Kiểm tra | Khi bị từ chối |
 |---|---|---|---|---|
@@ -191,7 +191,8 @@ flowchart LR
 
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người cần xác nhận | Ngày xác nhận | Ca cần đối chiếu |
 |---|---|---|---|---|
-| W1, F2, T4, role | Workspace → source | [Tuấn](05-tuan.md) | Chờ | T4 thuộc W2 thì từ chối cả giao dịch. EDITOR có được ẩn S7? |
+| W1, vai trò, S7 | Workspace → source | [Tuấn](05-tuan.md) | [28/12/2026 · M1](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211) | EDITOR được sửa nhưng không được ẩn S7 |
+| W1, F2, T4 | Workspace → source | [Tuấn](05-tuan.md) | Chờ | T4 thuộc W2 thì từ chối cả giao dịch |
 | J9, attempt, lỗi | Core ↔ worker qua RabbitMQ | [Nguyên](02-nguyen.md) | Chờ | Sự kiện lần 1 về sau lần 2, bỏ qua ở core |
 | C1, excerpt, page_number, điểm | Retrieval → Chat | [Nguyên](02-nguyen.md) | Chờ | Chat mở đúng trang 1 và từ chối khi không còn nguồn |
 | Khóa C1, trang và phiên bản | Ingestion → Wiki | [Hải Đăng](03-hai-dang.md) | Chờ | Đổi ranh giới đoạn khi index lại |
@@ -199,11 +200,11 @@ flowchart LR
 
 #### Bất đồng cần xử lý
 
-Chưa ghi nhận phản đối. Các phương án và người quyết định dưới đây là đề xuất để thảo luận.
+Các dòng đã chốt ghi rõ phương án được chọn. Các dòng còn chờ cần đối chiếu trước khi triển khai.
 
 | Vấn đề | Đề xuất 1 | Đề xuất 2 | Người quyết định dự kiến | Hạn | Trạng thái |
 |---|---|---|---|---|---|
-| Quyền ẩn | OWNER và ADMIN | Thêm EDITOR với file tự tải | Tuấn và Minh | 29/12/2026 | Chờ |
+| Quyền ẩn | Chỉ OWNER và ADMIN | Thêm EDITOR như [đề xuất ban đầu](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10201) | Tuấn và Minh | 29/12/2026 | [Chốt phương án 1 ngày 28/12/2026](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211) |
 | Kích thước | 50.000.000 byte | 52.428.800 byte | Minh và Tuấn | 29/12/2026 | Chờ |
 | Kết quả Chat | Gửi excerpt, khóa và trang | Chỉ gửi khóa rồi đọc lại khi dùng | Nguyên và Minh | 29/12/2026 | Chờ |
 | Phiên bản đang dùng | Core lưu phiên bản theo nguồn | AI quản lý qua alias chỉ mục riêng | Minh và Nguyên | 29/12/2026 | Chờ |
