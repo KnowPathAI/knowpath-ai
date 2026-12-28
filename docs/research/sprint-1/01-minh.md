@@ -77,6 +77,25 @@ Nếu web gửi lại complete do mất phản hồi, tra mã phiên U8 gắn v�
 
 Đề xuất nếu kết quả cuối tới trước sự kiện bắt đầu, core khóa lần PENDING tương ứng, áp dụng bước bắt đầu và kết thúc trong cùng giao dịch. Không tự tạo giờ bắt đầu của worker nếu thiếu bằng chứng. Sự kiện đến trễ không được đưa trạng thái cuối quay lại RUNNING.
 
+#### Tiến độ và thông báo theo lượt chạy
+
+**M2.** INGEST, SLIDES và VIDEO dùng chung bảng jobs. [Tuấn và Minh thống nhất ngày 28/12/2026](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10214) bổ sung bốn trường có thể để trống qua migration mới. V2 trên dev chưa có các trường này.
+
+| Trường | Ví dụ với J9 |
+|---|---|
+| `progress_percent` | Chưa tính được thì để NULL. Giá trị 0 nghĩa là đã đo và chưa hoàn thành phần nào |
+| `progress_stage` | Khi chưa tính được phần trăm, vẫn có thể báo bước đọc PDF |
+| `dispatched_at` | Thời điểm Core đã gửi lệnh cho lượt hiện tại |
+| `heartbeat_at` | Lần gần nhất worker báo còn hoạt động |
+
+Worker báo tiến độ qua sự kiện, Core ghi theo workspace, job và attempt hiện tại. Đề xuất đặt lại cả bốn trường khi J9 chuyển sang lượt 2. Bản tin tiến độ của lượt 1 về muộn không được ghi đè lượt 2.
+
+**K3.** [Khoa](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10206), [Tuấn](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10209) và [Minh](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10213) thống nhất ngày 28/12/2026 về thông báo kết quả cho người tạo job, tối đa một lần mỗi lượt. Notification hỏi Workspace ngay trước khi gửi và bỏ qua nếu người tạo đã mất quyền. Khi mở kết quả, dịch vụ cấp quyền truy cập kiểm tra lại.
+
+Đề xuất sau khi Core ghi thành công SUCCEEDED hoặc FAILED, Job gửi sang Notification các trường `workspace_id`, `job_id`, `requested_by`, `attempt`, `status` và `kind`. Đây là dữ liệu Core tổng hợp từ jobs, khác với sự kiện worker gửi về. Ví dụ J9 lượt 1 báo FAILED hai lần chỉ tạo một thông báo. Lượt 2 SUCCEEDED có thể tạo thông báo mới nếu người nhận còn quyền.
+
+[Bảng notifications trong V7](../../../services/core/src/main/resources/db/migration/V7__notifications_and_admin.sql) chưa có job_id và attempt. Đề xuất thêm hai trường bằng migration mới và đặt khóa duy nhất theo workspace_id, user_id, job_id và attempt cho thông báo job. Cách lưu khóa còn chờ Khoa xác nhận.
+
 #### File hỏng và lỗi tạm thời
 
 | Tình huống | Bên xử lý | Điều người học thấy |
@@ -196,7 +215,8 @@ flowchart LR
 | J9, attempt, lỗi | Core ↔ worker qua RabbitMQ | [Nguyên](02-nguyen.md) | Chờ | Sự kiện lần 1 về sau lần 2, bỏ qua ở core |
 | C1, excerpt, page_number, điểm | Retrieval → Chat | [Nguyên](02-nguyen.md) | Chờ | Chat mở đúng trang 1 và từ chối khi không còn nguồn |
 | Khóa C1, trang và phiên bản | Ingestion → Wiki | [Hải Đăng](03-hai-dang.md) | Chờ | Đổi ranh giới đoạn khi index lại |
-| Kết quả J9 | Core → thông báo | [Khoa](04-khoa.md) | Chờ | Sự kiện trùng chỉ tạo một thông báo mỗi lượt |
+| Tiến độ J9 | Job → giao diện | [Tuấn](05-tuan.md) | [28/12/2026 · M2](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211) | NULL khác 0% |
+| Kết quả J9 | Core → thông báo | [Khoa](04-khoa.md), [Tuấn](05-tuan.md) | [28/12/2026 · K3](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10213) | Mỗi lượt tối đa một thông báo, kiểm quyền trước khi gửi. Cách lưu khóa còn mở |
 
 #### Bất đồng cần xử lý
 
