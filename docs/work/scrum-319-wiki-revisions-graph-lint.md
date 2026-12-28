@@ -5,7 +5,7 @@
 | Task | [SCRUM-319](https://bro73.atlassian.net/browse/SCRUM-319) |
 | Tài liệu phân tích | [Phần A](../research/sprint-1/03-hai-dang.md#phần-a--phân-tích-module), theo mô tả Jira và mẫu SCRUM-314 |
 | Người làm docs | Hải Đăng |
-| Người review | Hồng Minh Dương (Minh, `@mingsensei` theo chủ module; chờ đối chiếu field Jira) |
+| Người review | Hồng Minh Dương (Minh, `@mingsensei` theo chủ module; đã đối chiếu trường Reviewer trên Jira) |
 | Version hiện tại | 2 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
@@ -26,7 +26,7 @@ Tài liệu bàn giao là [phần A của 03-hai-dang.md](../research/sprint-1/0
 | [Sơ đồ tạo](../research/sprint-1/03-hai-dang.md#luồng-tạo-trang-từ-hai-nguồn), [sửa/diff/restore](../research/sprint-1/03-hai-dang.md#luồng-sửa-xem-diff-và-khôi-phục) | Hai flowchart thể hiện kiểm quyền, kiểm đầu vào/base, xác nhận của người dùng, transaction và nhánh lỗi; sơ đồ thứ ba minh họa graph trước/sau lưu trữ đích |
 | [Nguồn đổi sau bản sửa tay](../research/sprint-1/03-hai-dang.md#nguồn-đổi-sau-khi-người-dùng-sửa-wiki) | Theo P1/r1 AI → r2 USER → đề xuất D3 khi S1 đổi → r3 sau xác nhận → r4 khôi phục nội dung r2; giữ ghi chú và lịch sử, kiểm lại cảnh báo |
 | [Graph](../research/sprint-1/03-hai-dang.md#node-edge-wikilink-và-backlink), [lint](../research/sprint-1/03-hai-dang.md#điều-kiện-cảnh-báo-lint-và-xử-lý-finding), [nhánh lỗi](../research/sprint-1/03-hai-dang.md#nhánh-lỗi-và-trách-nhiệm-xử-lý) | Bảng node/edge/wikilink/backlink, điều kiện cảnh báo và bên xử lý; phân biệt lỗi lưu Wiki với lỗi index sau commit |
-| [Component phối hợp](../research/sprint-1/03-hai-dang.md#component-giao-diện-chung-cần-phối-hợp) và [minh chứng A](../research/sprint-1/03-hai-dang.md#phần-a--sơ-đồ-và-xác-nhận-phụ-thuộc) | Liệt kê component S05/S13c cần phối hợp; ghi người cần xác nhận, ngày chưa có, hai phương án và hạn xử lý |
+| [Component phối hợp](../research/sprint-1/03-hai-dang.md#component-giao-diện-chung-cần-phối-hợp) và [minh chứng A](../research/sprint-1/03-hai-dang.md#phần-a--sơ-đồ-và-xác-nhận-phụ-thuộc) | Liệt kê component S05/S13c cần phối hợp; ghi ngày và liên kết xác nhận H1/H2, tách các câu hỏi còn mở |
 
 Các kết quả nghiệp vụ là **mô phỏng — chưa kiểm chứng thực nghiệm**. Việc đã có sơ đồ và bảng dữ liệu chưa chứng minh backend thực thi đúng hoặc các chủ module đã thống nhất.
 
@@ -55,7 +55,7 @@ Codex hỗ trợ soạn phần A, work doc và kiểm tra cấu trúc tài liệ
 
 ## Chỗ khác đề cương hoặc Jira
 
-Jira yêu cầu chốt cách Khoa/Tuấn đọc trang đã duyệt và truy nguyên đoạn nguồn. Đối chiếu V3 cho thấy revision chưa có cờ approved, citation Wiki chưa giữ đầy đủ bản nguồn/locator/excerpt. Phần A giữ nguyên yêu cầu nghiệp vụ, nêu khoảng trống và giao người xác nhận; chưa đổi yêu cầu thành “đọc latest là đã duyệt”.
+[H1/H2, Nguyễn Hữu Minh Tuấn và Hải Đăng, 28/12/2026](https://bro73.atlassian.net/browse/SCRUM-319?focusedCommentId=10212) đã chốt quy tắc cho slide. Đối chiếu thủ công trên tài liệu với P1/r3 → r4 cho thấy job đang chạy và slide cũ đều giữ r3. Luồng tạo slide không cần bước duyệt riêng. Cách lưu lịch sử nguồn vẫn cần thống nhất với Minh.
 
 Chưa có bản đề cương gốc được cung cấp trong task để đối chiếu trực tiếp. Các ranh giới kiến trúc được đối chiếu với HLD trong repo; không kết luận đã kiểm toàn bộ sự phù hợp với đề cương.
 
@@ -63,7 +63,7 @@ Chưa có bản đề cương gốc được cung cấp trong task để đối 
 
 Không thay phạm vi SCRUM-319: cập nhật phần A và minh chứng A của file cá nhân, thêm work doc cùng task. Bảng dữ liệu, ba sơ đồ, tình huống r1–r4 và câu hỏi phụ thuộc cụ thể hóa các đầu ra Jira đã yêu cầu; không thêm code, prototype, benchmark hoặc Word.
 
-Phần B, minh chứng B và bảo vệ cuối sprint giữ nguyên. Chưa sửa description Jira; chưa có kết nối để kiểm tra hoặc cập nhật Jira. Lần bổ sung này chỉ sửa work doc cho đúng khuôn, không đổi nội dung phân tích.
+Phần B, minh chứng B và bảo vệ cuối sprint giữ nguyên.
 
 ## Kiểm tra đã chạy
 
@@ -72,11 +72,11 @@ Phần B, minh chứng B và bảo vệ cuối sprint giữ nguyên. Chưa sửa
 | Căn cứ lưu trữ và ranh giới service | Đối chiếu HLD, thiết kế DB, Flyway V2–V6 và component UI. Ghi được khoảng trống về nguồn phiên bản hóa, proposal, approved revision và loại finding thiếu nguồn trong phần A | Đọc tĩnh tài liệu/schema, chưa chạy luồng nghiệp vụ |
 | Link, anchor và bảng Markdown | Script Node qua stdin dùng `unified`, `remark-parse`, `remark-gfm` kiểm hai file của task; sau lần bổ sung work doc, 52 link/anchor và 24 bảng qua kiểm tra. Đủ tám mục theo đúng thứ tự khuôn 3.3, không có link PR trong work doc | Dùng dependency đã có; không thêm validator vào source hoặc thay CI |
 | Ba sơ đồ Mermaid | Script Node qua stdin dùng Playwright/Chromium headless, Mermaid 11.4.1; cả ba sơ đồ parse và render SVG thành công | Chỉ xác minh sơ đồ, không phải kiểm thử chức năng sản phẩm |
-| Phạm vi chỉnh sửa | Script so với `origin/dev` xác nhận file cá nhân chỉ đổi phần A và minh chứng A; phần B và bảo vệ giữ nguyên. Lần bổ sung chỉ thay work doc | Không coi nội dung chưa xác nhận là đã nghiệm thu |
+| Phạm vi chỉnh sửa | Script so với `origin/dev` xác nhận file cá nhân chỉ đổi phần A và minh chứng A; phần B và bảo vệ giữ nguyên. Lần sửa theo review cập nhật cả phân tích và work doc | Không coi nội dung chưa xác nhận là đã nghiệm thu |
 | Whitespace và định dạng file | `git diff --check origin/dev` qua; hai file UTF-8 không BOM, xuống dòng LF | Không chạy formatter toàn file để tránh làm đổi phần được yêu cầu giữ nguyên |
 | Commit và CI của bản trước bổ sung | Hook conventional-commit qua ba commit; GitHub Actions `changes`, `gitleaks`, `up-to-date` đều success; `core`, `ai`, `web` skipped đúng phạm vi Markdown | Commit và CI sau lần bổ sung phải kiểm lại; không dùng CI cũ làm bằng chứng cho commit mới |
 
-Chưa chạy test/build ứng dụng, thuật toán sinh Wiki, lint ngữ nghĩa hoặc hệ thống tham khảo. Không có số liệu hiệu năng, độ đúng hay tỷ lệ cảnh báo sai trong task này. Chưa kiểm field Reviewer/Evidence và trạng thái thật trên Jira.
+Chưa chạy test/build ứng dụng, thuật toán sinh Wiki, lint ngữ nghĩa hoặc hệ thống tham khảo. Không có số liệu hiệu năng, độ đúng hay tỷ lệ cảnh báo sai trong task này. Đã đối chiếu Reviewer và liên kết PR #46 trong Evidence trên Jira.
 
 ## Sửa ngoài tài liệu
 
@@ -84,14 +84,14 @@ Không sửa mã nguồn, migration, cấu hình, dependency, UI hoặc tài li�
 
 ## Còn mở
 
-Theo [bảng phụ thuộc và hai phương án](../research/sprint-1/03-hai-dang.md#phần-a--sơ-đồ-và-xác-nhận-phụ-thuộc), chưa có bằng chứng xác nhận thực tế từ các bên sau:
+Các mục còn mở trong [bảng phụ thuộc](../research/sprint-1/03-hai-dang.md#phần-a--sơ-đồ-và-xác-nhận-phụ-thuộc) gồm
 
 | Việc cần chốt của SCRUM-319 | Người xử lý | Hạn / điều kiện hoàn tất |
 |---|---|---|
 | Mã nguồn tài liệu, chunk/bản nguồn bất biến, locator, đọc citation cũ và nhận biết nguồn đổi; loại finding thiếu nguồn | Minh, phối hợp Hải Đăng | 29/12/2026; có phản hồi và link xác nhận trong bảng phụ thuộc |
 | Gateway/quota/lỗi, payload job/attempt/base, thao tác ghi và xác nhận từ chat/MCP; cách giữ proposal | Nguyên, Hải Đăng; Minh đối chiếu dữ liệu/job | 29/12/2026; chốt các phương án còn mở, không tự ghi đè bản sửa tay |
-| Revision dùng cho quiz/thẻ/Feynman, ý nghĩa “đã duyệt” và mastery cá nhân trên graph | Khoa, phối hợp Hải Đăng | 29/12/2026; ghi rõ version được chọn và cách xử lý khi Wiki đổi |
-| Revision cho slide/video, quyền theo hành động và quyền tải đầu ra khi membership đổi | Tuấn, phối hợp Nguyên/Hải Đăng | 29/12/2026; xác nhận contract sử dụng revision và kiểm quyền |
+| [Hải Đăng trả lời Khoa ngày 28/12/2026](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10223) về ghim revision cho Quiz và bài luyện tập. Còn chờ xác nhận tích hợp, thẻ, tiêu chí chọn trang và mastery cá nhân | Khoa, phối hợp Hải Đăng | 29/12/2026; ghi rõ version được chọn và cách xử lý khi Wiki đổi |
+| Quyền thao tác và quyền tải slide/video khi membership thay đổi | Tuấn, phối hợp Nguyên/Hải Đăng | 29/12/2026, chốt cách kiểm quyền khi tạo và tải |
 | Định nghĩa ORPHAN, component phối hợp và các giới hạn UI còn thiếu | Hải Đăng, Minh review A và các bên tích hợp | 29/12/2026; cập nhật kết luận theo bằng chứng phản hồi |
 | Đọc lại tài liệu, đối chiếu field Reviewer, điền Evidence và chuyển Jira theo điều kiện | Hải Đăng | Trước gửi In Review; cần kết nối Jira, link PR và đúng phần tài liệu. Minh đã được yêu cầu review trên GitHub; hạn gửi review A 30/12/2026 |
 
