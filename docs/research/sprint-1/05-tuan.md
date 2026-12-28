@@ -155,16 +155,18 @@ stateDiagram-v2
 ```
 
 - ✅ Bốn trạng thái và cột `attempt` đã có trong database. Kết quả trùng hoặc thuộc lượt cũ bị bỏ qua.
-- ✅ N1, lỗi tạm thời (timeout, 429, 503): worker tự thử lại trong cùng `attempt`, chạy tối đa 3 lần, hết lượt mới phát `event.job.failed`.
+- ✅ N1, lỗi tạm thời (timeout, 429, 503): worker gọi lần đầu rồi thử lại tối đa 3 lần trong cùng `attempt` (tối đa 4 lần gọi, theo [HLD](../../hld.md)), hết lượt mới phát `event.job.failed`.
 - ✅ N1, lỗi cấu hình (sai key, sai model): worker không thử lại, phát `event.job.failed` ngay.
 - Trong cả hai trường hợp, core ghi FAILED đúng một lần cho mỗi `attempt`. `attempt` chỉ tăng khi người có quyền (OWNER, ADMIN, EDITOR) yêu cầu chạy lại.
 - ✅ M2: các cột tiến độ, thời điểm gửi job và lần cuối worker báo còn sống. Hai nhánh "chờ quá lâu" và "worker ngừng báo" phụ thuộc các cột này.
 
-**Hai ca lỗi của J2**
+**Các ca lỗi của J2**
 
 | Ca | Worker xử lý | Core ghi | `attempt` |
 |---|---|---|---|
 | TTS trả 503 ở lần gọi đầu, lần sau thành công | Chờ rồi thử lại, chạy tiếp đến hết | SUCCEEDED, không có FAILED | Vẫn là 1 |
+| TTS trả 503 → 503 → 503 → 200 | Gọi lần đầu và thử lại 3 lần, thành công ở lần gọi thứ 4 | SUCCEEDED, không có FAILED | Vẫn là 1 |
+| TTS trả 503 cả 4 lần gọi | Hết lượt thử lại, phát `event.job.failed` một lần | FAILED một lần | 1 |
 | Sai model ngay lần gọi đầu | Không thử lại, phát `event.job.failed` | FAILED một lần | 1. Sửa cấu hình rồi An chạy lại thì thành 2 |
 
 ### Thay đổi database
