@@ -30,5 +30,4 @@ Dựng thử ba sơ đồ bằng Mermaid CLI. Kiểm tra số cột của các b
 ## Còn mở
 
 - Nguyên chưa chốt model đọc tiếng Việt (N2).
-- Minh chưa xác nhận sự kiện job gửi cho notification (K3).
 - Bốn câu hỏi chốt khi làm LLD: M3, H3, N4, N5.

@@ -6,7 +6,7 @@ Tuấn · [S1.10 · SCRUM-323](https://bro73.atlassian.net/browse/SCRUM-323) do 
 
 ## Phần A — Phân tích module
 
-**Cách đọc trạng thái.** Mọi nội dung chưa được người liên quan trả lời đều mang nhãn ⏳ kèm mã, ví dụ ⏳ K3. Câu hỏi đầy đủ theo mã nằm ở [Danh sách chờ xác nhận](#danh-sách-chờ-xác-nhận).
+**Cách đọc trạng thái.** Mọi nội dung chưa được người liên quan trả lời đều mang nhãn ⏳ kèm mã. Câu hỏi đầy đủ theo mã nằm ở [Danh sách chờ xác nhận](#danh-sách-chờ-xác-nhận).
 
 | Nhãn | Ý nghĩa |
 |---|---|
@@ -37,7 +37,7 @@ Tuấn · [S1.10 · SCRUM-323](https://bro73.atlassian.net/browse/SCRUM-323) do 
 |---|---|---|---|
 | auth | Email, mật khẩu, OTP hoặc tài khoản Google, do người dùng cung cấp | Access token, refresh token hoặc lỗi. Mọi module trong core dùng danh tính này | Nguyên: ✅ N3, ❓ N4 |
 | workspace | Danh tính từ auth, vai trò và hành động | Cho phép hoặc 403, thư mục, thẻ, bản công khai. source, wiki, chat, generation sử dụng | Minh: ✅ M1. Khoa: ✅ K1. Nguyên: ❓ N5 |
-| generation | Trang Wiki và phiên bản từ wiki, quyền từ workspace, cấu hình từ người dùng | Slide, PPTX, PDF, MP4, VTT và trạng thái job cho web | Minh: ✅ M2, ❓ M3. Hải Đăng: ✅ H1, ✅ H2, ❓ H3. Nguyên: ✅ N1, ⚠️ N2. Khoa: ⏳ K3 |
+| generation | Trang Wiki và phiên bản từ wiki, quyền từ workspace, cấu hình từ người dùng | Slide, PPTX, PDF, MP4, VTT và trạng thái job cho web | Minh: ✅ M2, ❓ M3. Hải Đăng: ✅ H1, ✅ H2, ❓ H3. Nguyên: ✅ N1, ⚠️ N2. Khoa: ✅ K3 |
 
 ### Dữ liệu mẫu dùng xuyên suốt
 
@@ -213,7 +213,7 @@ sequenceDiagram
 | Job đang chạy | Chạy tiếp | Slide và video thuộc workspace, không thuộc người tạo |
 | An xin link mới | 403 | Core kiểm quyền mỗi lần cấp link |
 | Link An đã nhận trước khi bị gỡ | Còn dùng được tối đa 5 phút | Link S3 đã ký không thu hồi riêng lẻ được. Đây là rủi ro còn lại |
-| Thông báo cho An khi J2 xong | Không gửi | ⏳ K3 |
+| Thông báo cho An khi J2 xong | Không gửi | ✅ K3 |
 
 ## Phần B — Nghiên cứu và đề xuất
 
@@ -247,7 +247,7 @@ Sơ đồ: [đăng ký và phiên](#luồng-đăng-ký-tạo-và-thu-hồi-phiê
 | Danh tính, phiên và giới hạn | auth → các module trong core | Nguyên, 28/12/2026 | N3 đã thống nhất. N4 chốt khi làm LLD |
 | Kết quả kiểm duyệt bản công khai | admin → workspace | Nguyên — ❓ chốt khi làm LLD | N5 |
 | Thông tin lời mời | workspace → notification | Khoa, 28/12/2026 | K1 đã thống nhất |
-| Kết quả job slide, video | job → notification | Khoa, 28/12/2026 | K3: Tuấn và Khoa đã thống nhất, chờ Minh xác nhận sự kiện job |
+| Kết quả job slide, video | job → notification | Khoa, Minh, 28/12/2026 | K3 đã thống nhất |
 
 #### Danh sách chờ xác nhận
 
@@ -263,7 +263,7 @@ Hạn trả lời 29/12/2026. Khi có câu trả lời, ghi kết quả, ngày v
 | N2 | Nguyên | [SCRUM-317](https://bro73.atlassian.net/browse/SCRUM-317?focusedCommentId=10203) | TTS đi trong LLM Gateway (Tuấn viết, Nguyên review). Model đọc tiếng Việt: so sánh thêm model mã nguồn mở với Azure trước khi chốt | TTS trong Gateway, Azure cho production, ZeroTTS hoặc VieNeu-TTS là provider thử nghiệm | ⚠️ Nguyên đề xuất khác, 28/12/2026, [trả lời](https://bro73.atlassian.net/browse/SCRUM-317?focusedCommentId=10205). Vị trí TTS đã thống nhất, model còn mở. Xem [Bất đồng](#bất-đồng-cần-xử-lý) |
 | N3 | Nguyên | [SCRUM-317](https://bro73.atlassian.net/browse/SCRUM-317?focusedCommentId=10203) | Trình duyệt giữ refresh token ở đâu? Có chấp nhận access token còn dùng được sau khi thu hồi phiên không? | Cookie HttpOnly. Chấp nhận tối đa 15 phút | ✅ Nguyên đồng ý, 28/12/2026, [trả lời](https://bro73.atlassian.net/browse/SCRUM-317?focusedCommentId=10205) |
 | K1 | Khoa | [SCRUM-321](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10204) | Mời người chưa có tài khoản, trong khi `notifications` bắt buộc có `user_id`. Cần thêm dữ liệu gì? Bên nào thử lại khi gửi email lỗi? | Luôn gửi email, thêm thông báo trong app nếu đã có tài khoản. Dữ liệu gửi sang: email, workspace, người mời, vai trò, link, hạn dùng | ✅ Khoa trả lời 28/12/2026, [trả lời](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10206): workspace quản lý lời mời, notification gửi và thử lại email. Thêm `invitation_id`. Trước khi thử lại, notification hỏi workspace xem lời mời còn hiệu lực không. [Tuấn đồng ý](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10209) 28/12/2026: khi gửi lại, workspace tạo link mới cho cùng lời mời, link cũ hết tác dụng |
-| K3 | Khoa | [SCRUM-321](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10204) | Ai nhận thông báo khi job xong hoặc lỗi? Bên nào kiểm tra người nhận còn là thành viên? | Người tạo job, mỗi lượt một lần. Không gửi nếu đã bị gỡ | ⏳ Khoa trả lời 28/12/2026, [trả lời](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10206): job gửi `workspace_id`, người tạo, `job_id`, `attempt`, trạng thái. Notification hỏi workspace ngay trước khi gửi, mất quyền thì bỏ qua. [Tuấn đồng ý](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10209) 28/12/2026, đề nghị thêm loại job và `deck_id`. **Chờ Minh xác nhận sự kiện job** |
+| K3 | Khoa | [SCRUM-321](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10204) | Ai nhận thông báo khi job xong hoặc lỗi? Bên nào kiểm tra người nhận còn là thành viên? | Người tạo job, mỗi lượt một lần. Không gửi nếu đã bị gỡ | ✅ Khoa trả lời 28/12/2026, [trả lời](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10206): job gửi `workspace_id`, người tạo, `job_id`, `attempt`, trạng thái. Notification hỏi workspace ngay trước khi gửi, mất quyền thì bỏ qua. [Tuấn đồng ý](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10209) 28/12/2026, đề nghị thêm loại job và `deck_id`. [Minh đồng ý](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10213) 28/12/2026: core gửi sự kiện sau khi đã ghi SUCCEEDED hoặc FAILED. Job lỗi trước khi có file thì dùng `job_id` thay cho `deck_id`. Hiện sự kiện từ worker chưa đủ các trường này. Minh đề xuất notification lưu `job_id` và `attempt` để tránh báo trùng, Khoa quyết định khi làm LLD |
 
 #### Đã chốt trong phạm vi của Tuấn
 
