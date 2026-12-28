@@ -67,7 +67,7 @@ Gitleaks luôn quét lịch sử tới `HEAD`; `up-to-date` là gate tổng hợ
 | Commit | `type(scope): description`, `type` ∈ feat/fix/docs/refactor/test/chore, scope bắt buộc (`core`, `ai`, `web`, `infra`, `docs`, `repo`, `evals`, `prompts`), mỗi commit một scope. Jira ghi ở body: `Refs: SCRUM-XXX` |
 | Branch | `<tên>/<type>-<chủ-đề>`, ví dụ `nguyentp/feat-scaffold-monorepo` |
 | Luồng nhánh | Nhánh làm việc → PR vào `dev` → khi chốt đợt, PR `dev` → `main` |
-| Merge vào `dev` | Chỉ squash merge (ruleset `protect-dev` chặn cách khác). Tiêu đề PR thành tiêu đề commit, mô tả PR thành nội dung commit, nên tiêu đề PR phải đúng `type(scope): description` |
+| Merge vào `dev` | Chỉ squash merge (ruleset `protect-dev` chặn cách khác). Tiêu đề PR thành tiêu đề commit, mô tả PR thành nội dung commit, nên tiêu đề PR phải đúng `type(scope): description`. PR đụng nhiều scope thì dùng scope rộng nhất chung (thường `repo`) |
 | Merge vào `main` | Chỉ merge commit (ruleset `main-merge-commit-only`), chỉ dùng cho PR `dev` → `main`. Squash ở đây làm `main` có commit mà `dev` không có, lần chốt đợt sau bị conflict |
 | Test | Code nghiệp vụ mới phải có test; sửa bug phải có test tái hiện. Mục tiêu coverage code mới từ **70%**, chỉ báo cáo, không chặn PR |
 | Review phần chung | `common/` (core và ai) và file này do Nguyên review (`docs/rules/module-owners.md`) |
@@ -81,6 +81,8 @@ Gitleaks luôn quét lịch sử tới `HEAD`; `up-to-date` là gate tổng hợ
 ```
 com.kpa.core
   common/                  cross-cutting: security, error, dto dùng chung. Không chứa nghiệp vụ
+  ai/                      AiEngineClient, đường duy nhất để module gọi `services/ai` (Sprint 1)
+  mcp/                     cổng MCP (Sprint 1)
   modules/<domain>/        mỗi domain một package, tự chứa các tầng bên dưới
     <Domain>Controller     HTTP: nhận request, validate, gọi service, trả DTO
     <Domain>Service        nghiệp vụ, transaction

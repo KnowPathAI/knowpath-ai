@@ -1,14 +1,18 @@
 import { Navigate, type RouteObject } from 'react-router-dom'
-import { Activity, Server } from 'lucide-react'
+import { Activity, ScrollText, Server, Users } from 'lucide-react'
 import { SectionLayout } from '@/components/shared/section-layout'
+import { ActivityLogPage } from './pages/ActivityLogPage'
 import { MonitoringPage } from './pages/MonitoringPage'
 import { ProvidersPage } from './pages/ProvidersPage'
+import { UsersPage } from './pages/UsersPage'
 
 const GROUPS = [
   {
     items: [
-      { to: '/admin', label: 'Providers and quota', icon: Server, end: true },
+      { to: '/admin', label: 'Models and quota', icon: Server, end: true },
+      { to: '/admin/users', label: 'Users', icon: Users },
       { to: '/admin/monitoring', label: 'Monitoring', icon: Activity },
+      { to: '/admin/activity', label: 'Activity log', icon: ScrollText },
     ],
   },
 ]
@@ -19,7 +23,9 @@ export const adminRoutes: RouteObject[] = [
     element: <SectionLayout title="Admin" groups={GROUPS} />,
     children: [
       { index: true, element: <ProvidersPage /> },
+      { path: 'users', element: <UsersPage /> },
       { path: 'monitoring', element: <MonitoringPage /> },
+      { path: 'activity', element: <ActivityLogPage /> },
       { path: '*', element: <Navigate to="/admin" replace /> },
     ],
   },

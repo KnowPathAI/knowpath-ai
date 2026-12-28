@@ -5,7 +5,7 @@
 | Task | [KPA S07: rules] https://bro73.atlassian.net/browse/SCRUM-301 |
 | Người làm docs | Từ Phúc Nguyên |
 | Người review | Dương Hồng Minh, Hải Đăng |
-| Version hiện tại | 4 |
+| Version hiện tại | 5 |
 
 | Version | Người làm docs | Thay đổi |
 |---|---|---|
@@ -13,6 +13,7 @@
 | 2 | Từ Phúc Nguyên | Chuyển hướng dẫn chi tiết về work doc sang `work-doc-guide.md` |
 | 3 | Từ Phúc Nguyên | Thêm quy trình Jira: trạng thái, Evidence, Reviewer và ưu tiên Reviewer theo loại task, duyệt, Done, task nhiều PR, hạn, thông báo Discord |
 | 4 | Từ Phúc Nguyên | Reviewer được phép nhiều người (ít nhất 1); Jira đã chặn chuyển In Review khi thiếu Reviewer hoặc Evidence |
+| 5 | Từ Phúc Nguyên | Work doc gọn, link tới spec; quyết định lâu dài vào module doc; Evidence chỉ cần link PR; agent soạn work doc |
 
 Quy tắc code nằm ở [coding-rules.md](coding-rules.md). File này ghi cách nhóm làm một task, từ
 Jira đến PR và tài liệu.
@@ -22,8 +23,9 @@ Jira đến PR và tài liệu.
 | Mục | Quy tắc |
 |---|---|
 | Có work doc | Mỗi task Jira có một work doc `docs/work/<jira-key>-<slug>.md` (chữ thường), tạo trong cùng PR của task |
-| Nội dung | Theo khuôn của loại task trong [work-doc-guide.md](work-doc-guide.md); tối thiểu: task làm gì, quyết định riêng và lý do, link PR, việc còn mở |
-| Quyết định lâu dài | Chuyển vào knowledge doc tương ứng; work doc chỉ link tới |
+| Nội dung | Theo khuôn của loại task trong [work-doc-guide.md](work-doc-guide.md). Task có spec thì work doc gọn: task làm gì, link spec, kết quả, việc còn mở. Không chép quyết định và kết quả kiểm tra, không ghi link PR |
+| Quyết định | Ghi trong spec ([ai-workflow.md](ai-workflow.md) mục 4). Quyết định lâu dài chuyển vào module doc `docs/specs/<module>/README.md` trong cùng PR, hoặc knowledge doc tương ứng |
+| Kết quả kiểm tra | Ghi ở mục Verification của PR; tiêu chí trong spec được tick khi đã đạt |
 | Đổi phạm vi | Làm khác mô tả Jira thì sửa description Jira cho khớp và ghi lý do vào work doc |
 
 ## 2. PR và commit
@@ -48,7 +50,7 @@ Jira đến PR và tài liệu.
 |---|---|---|
 | To Do | Chưa bắt đầu | PM khi tạo task |
 | In Progress | Đang làm, hoặc đang sửa theo góp ý review | Người làm |
-| In Review | Đã xong, chờ duyệt. Phải có **Evidence** và **Reviewer** | Người làm |
+| In Review | Đã xong, chờ duyệt. Phải có **Evidence** và **Reviewer** | Người làm (hoặc agent thay, khi người làm bảo) |
 | Done | Đã duyệt; task có PR thì mọi PR đã merge | Xem mục 5.6 |
 | Cancelled | Hủy, không làm nữa. Comment lý do trên task | PM |
 
@@ -67,7 +69,7 @@ Chỉ chuyển khi đủ cả ba:
 
 | Mục | Quy tắc |
 |---|---|
-| Evidence | Field **Evidence** trên Jira có bằng chứng đã xong: link **mọi** PR của task, link tài liệu (repo hoặc Drive), ảnh chụp hoặc kết quả test khi cần. Không có Evidence thì không chuyển In Review |
+| Evidence | Field **Evidence** trên Jira có link **mọi** PR của task; PR đã chứa tài liệu và kết quả kiểm tra. Task không có PR (tài liệu Drive, nghiên cứu) thì ghi link tài liệu. Không có Evidence thì không chuyển In Review |
 | Reviewer | Field **Reviewer** trên Jira gồm **ít nhất một** người chịu trách nhiệm duyệt task (Jira chặn chuyển In Review khi để trống). Cần nhiều người xem trước khi merge thì thêm vào field. Chọn theo mục 5.3 |
 | Reviewer trên GitHub | Mọi Reviewer của Jira phải được request review trên **mọi** PR của task. Có thể nhờ thêm người khác review code, nhưng người duyệt task vẫn là Reviewer trên Jira |
 
@@ -81,10 +83,10 @@ phần chính của task (phần chiếm nhiều thay đổi nhất).
 | Loại task | Dấu hiệu | Thứ tự ưu tiên Reviewer |
 |---|---|---|
 | Coding (dev) | Code tính năng ở `services/core`, `services/ai` (phần không phải AI), API, database | 1. Khoa (Phạm Đăng Khoa) → 2. Tuấn (Nguyễn Hữu Minh Tuấn) → 3. Nguyên (Từ Phúc Nguyên) |
-| AI | Prompt, pipeline AI, RAG, agent, LLM Gateway, eval (`prompts/`, `evals/`, module AI trong `services/ai`) | 1. Nguyên (Từ Phúc Nguyên) → 2. Minh (Hồng Minh Dương) |
-| Document | Tài liệu trong `docs/` hoặc trên Drive: HLD, LLD, báo cáo, nghiên cứu, quy tắc | 1. Minh (Hồng Minh Dương) → 2. Nguyên (Từ Phúc Nguyên) |
+| AI | Prompt, pipeline AI, RAG, agent, LLM Gateway, eval (`prompts/`, `evals/`, module AI trong `services/ai`) | 1. Nguyên (Từ Phúc Nguyên) → 2. Minh (Dương Hồng Minh) |
+| Document | Tài liệu trong `docs/` hoặc trên Drive: HLD, LLD, báo cáo, nghiên cứu, quy tắc | 1. Minh (Dương Hồng Minh) → 2. Nguyên (Từ Phúc Nguyên) |
 | DevOps | `infra/`, Docker, CI/CD (`.github/`), môi trường, secret | 1. Nguyên (Từ Phúc Nguyên) → 2. Đăng (Hải Đăng) |
-| UI | `apps/web`: giao diện, component, mock UI, design system | 1. Đăng (Hải Đăng) → 2. Minh (Hồng Minh Dương) |
+| UI | `apps/web`: giao diện, component, mock UI, design system | 1. Đăng (Hải Đăng) → 2. Minh (Dương Hồng Minh) |
 
 | Trường hợp | Quy tắc |
 |---|---|
@@ -108,7 +110,7 @@ Reviewer duyệt trong vòng 1 ngày làm việc kể từ khi được báo. Kh
 | Mục | Quy tắc |
 |---|---|
 | Điều kiện một PR "xanh" | Mọi Reviewer được gán đã approve, check bắt buộc pass, nhánh đã cập nhật với `dev` (nếu GitHub báo *out-of-date* thì bấm **Update branch** hoặc `git merge origin/dev`) |
-| Task có nhiều PR | Chỉ merge khi **tất cả** PR của task đều xanh. Một PR chưa xanh thì chưa merge PR nào của task, để `dev` không chứa task làm dở |
+| Task cần nhiều PR | Tách thành **subtask** trên Jira, mỗi subtask một PR, có Reviewer và Evidence riêng, được duyệt và merge riêng. Task cha có Evidence ghi link mọi PR và Done khi mọi subtask Done (mục 5.6) |
 | Thứ tự | PR phụ thuộc nhau thì merge theo thứ tự phụ thuộc, ghi thứ tự trong mô tả PR |
 | Không bỏ qua luật | Không dùng quyền admin để merge khi PR chưa xanh |
 
@@ -116,7 +118,7 @@ Reviewer duyệt trong vòng 1 ngày làm việc kể từ khi được báo. Kh
 
 | Loại task | Khi nào Done | Ai chuyển |
 |---|---|---|
-| Có PR | PR cuối cùng của task đã merge vào `dev` | Người làm, ngay sau khi merge |
+| Có PR | PR cuối cùng của task đã merge vào `dev`; task có subtask thì mọi subtask đã Done | Người làm, ngay sau khi merge |
 | Không có PR | Reviewer duyệt trên Jira (mục 5.4) | Reviewer |
 
 Task Done thì không mở lại; phát sinh việc mới thì tạo task mới và link tới task cũ.

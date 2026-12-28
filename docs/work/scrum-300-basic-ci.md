@@ -6,12 +6,13 @@
 | PR | [#28](https://github.com/KnowPathAI/knowpath-ai/pull/28); [#29](https://github.com/KnowPathAI/knowpath-ai/pull/29) là PR thử lỗi, đã đóng không merge |
 | Người làm docs | dangnh |
 | Người review | Từ Phúc Nguyên (@donan2k5) |
-| Version hiện tại | 2 |
+| Version hiện tại | 3 |
 
 | Version | Ngày | Người làm docs | Thay đổi |
 |---|---|---|---|
 | 1 | 2026-12-16 | dangnh | CI cho ba service, gitleaks, gate bắt buộc, kiểm thử thành công và secret giả bị chặn |
 | 2 | 2026-12-18 | dangnh | Sửa review #28: bỏ IT ở unit build, timeout changes 5 phút; kiểm chứng lớp IT cố ý lỗi trong bản sao tạm, làm rõ giới hạn nghiệm thu Failsafe |
+| 3 | 2026-12-22 | Từ Phúc Nguyên | Bỏ trigger `push`: PR đã phải cập nhật theo nhánh đích trước khi merge nên không chạy lại sau merge |
 
 ## Mục tiêu
 
@@ -23,7 +24,7 @@ không thêm bước deploy. Giữ thời gian CI dưới 10 phút và kiểm ch
 
 | File | Nội dung |
 |---|---|
-| `.github/workflows/ci.yml` | PR vào dev/main, push nhánh được bảo vệ, lịch đêm trên dev và chạy thủ công; ba service song song, cache, gitleaks, gate tổng hợp |
+| `.github/workflows/ci.yml` | PR vào dev/main, lịch đêm trên dev và chạy thủ công (không chạy lại khi merge); ba service song song, cache, gitleaks, gate tổng hợp |
 | `.github/workflows/pr-check.yml` | Bỏ placeholder chỉ in thông báo để tránh trùng context required check |
 | `.github/scripts/ci-changes.mjs` | Chọn service theo Git diff; hỗ trợ xóa/rename, thay đổi chung chạy cả ba |
 | `.github/scripts/check-ci.mjs` | Bắt buộc change detection/gitleaks thành công; kiểm tra kết quả success/skipped đúng service được chọn |
