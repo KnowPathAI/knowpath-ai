@@ -229,18 +229,263 @@ sequenceDiagram
 
 ## Phần B — Nghiên cứu và đề xuất
 
-Kế thừa [nghiên cứu slide và video của SCRUM-305](../slide-video.md). So sánh cơ chế quản lý phiên và phân quyền. Đối chiếu phương án tạo PPTX, tổng hợp giọng nói, phụ đề và ghép video theo chất lượng, chi phí và thời gian xử lý.
+Kế thừa [nghiên cứu slide và video của SCRUM-305](../slide-video.md). Phần này bổ sung quản lý phiên, phân quyền và đối chiếu lại các lựa chọn với nguồn chính thức. Mã nguồn dạng [S1] dẫn tới bảng [Nguồn](#nguồn-và-câu-hỏi-mở). Nhãn ⏳ dẫn tới [Danh sách chờ xác nhận](#danh-sách-chờ-xác-nhận).
+
+**Đã đo và chưa đo.** Số ghi "đo ở spike" lấy từ [bench.md](../../../spikes/slide-video/bench.md), chạy ngày 16/12/2026 trên máy cá nhân. Các số còn lại là phép tính hoặc giả định.
+
+### Tóm tắt lựa chọn
 
 | Quyết định | Phương án A | Phương án B | Tiêu chí so sánh | Lựa chọn và lý do | Hạn chế |
 |---|---|---|---|---|---|
-| … | … | … | … | … | … |
+| Quản lý phiên | Phiên lưu phía máy chủ, cookie chứa mã ngẫu nhiên | JWT ngắn hạn kèm refresh token xoay vòng | Thu hồi, tải database, dùng chung cho nhiều client | **B.** HLD đã chọn JWT 15 phút. Refresh token vẫn lưu phía máy chủ nên thu hồi được | Access token đã cấp còn dùng được tối đa 15 phút |
+| Nơi giữ refresh token | `localStorage` | Cookie HttpOnly, Secure, SameSite | Chống đánh cắp qua XSS, dễ triển khai | **B** ✅ N3. JavaScript không đọc được cookie HttpOnly [S3], [S5] | Phải chống CSRF, API refresh phải đổi cách trả token |
+| Mô hình quyền | RBAC, bốn vai trò theo workspace | ABAC hoặc ReBAC, theo thuộc tính hoặc quan hệ | Dễ hiểu, dễ kiểm thử, độ chi tiết | **A.** Bốn vai trò đủ cho phạm vi hiện tại, database đã có | Không cấp quyền riêng cho từng thư mục |
+| Nơi lấy vai trò | Ghi vai trò workspace vào JWT | Đọc database ở mỗi request | Tốc độ, độ trễ khi thu hồi | **B.** Thu hồi có hiệu lực ngay ở request sau | Thêm một truy vấn mỗi request |
+| Tạo PPTX | python-pptx | PptxGenJS, Marp | Sửa được, có ghi chú, runtime | **A.** Chữ sửa được, cùng Python với `services/ai` | Phải tự dàn trang và chống tràn chữ |
+| Giọng đọc | Azure AI Speech | ZeroTTS, VieNeu-TTS v3 Turbo, Google, Piper | Tiếng Việt, mốc từng từ, tốc độ đọc, chi phí, giấy phép, dữ liệu | **A cho production** ⚠️ N2. Có tài liệu xác nhận mốc từng từ và tốc độ. Model mã nguồn mở thử sau | Thêm nhà cung cấp ngoài AWS. Chưa nghe thử giọng nào |
+| Đồng bộ phụ đề | Mốc từng từ do TTS trả về | Căn lại bằng WhisperX | Độ khớp, thời gian xử lý | **A.** Không cần thêm bước nhận dạng | Mốc từ không có dấu câu, phải lấy lại từ lời thoại |
+| Ghép video | FFmpeg CLI | MoviePy, Remotion | Tốc độ, độ lệch, phụ thuộc | **A.** Lệch tối đa 0,032 s, đo ở spike | Lệnh dài, phải sinh bằng code |
 
-Mô tả nguyên lý thuật toán bằng một ví dụ, cách tích hợp với kiến trúc hiện có, rủi ro và phương án dự phòng. Ghi dữ liệu cần dùng, chỉ số và cách đánh giá. Tách kết quả đã kiểm chứng khỏi giả thuyết.
+### 1. Quản lý phiên
+
+**Nguyên lý.** Máy chủ kiểm access token bằng JWT, dựa vào key và `exp` để xác định hợp lệ, không tra database. Sau khi đăng xuất xong, access token còn dùng được 15 phút. Refresh token bị chặn bằng cách kiểm tra trường `revoked_at` và kiểm tra phiên đang hoạt động trong database. Chấp nhận khe hở này vì tiết kiệm chi phí.
+
+| Tiêu chí | Phiên phía máy chủ | JWT và refresh token xoay vòng |
+|---|---|---|
+| Thu hồi | Ngay lập tức | Chặn làm mới ngay, access token cũ sống nốt tối đa 15 phút |
+| Tra cứu phiên | Mỗi request | Chỉ khi làm mới |
+| Nhiều client | Phù hợp nhất với trình duyệt | Web, MCP và service nội bộ cùng dùng một kiểu token |
+| Lộ token | Kẻ xấu dùng được tới khi phiên bị xóa | Access token hết hạn nhanh. Refresh token dùng lại có thể bị phát hiện |
+
+**Phản biện.** OWASP khuyên ứng dụng web truyền thống nên ưu tiên phiên phía máy chủ, vì phiên không trạng thái khó thu hồi, đăng xuất và đổi quyền [S4]. KnowPath giảm nhược điểm đó bằng ba cách: access token chỉ sống 15 phút, refresh token được lưu và thu hồi trong `user_sessions`, vai trò trong workspace không nằm trong token.
+
+**Refresh token xoay vòng.** Mỗi lần làm mới, máy chủ cấp token mới và vô hiệu token cũ. Nếu token cũ xuất hiện lần nữa, có thể token đã bị đánh cắp. Theo cơ chế xoay vòng trong RFC 9700, máy chủ thu hồi luôn refresh token đang hoạt động trong trường hợp này [S2]. RFC này viết cho OAuth 2.0, ở đây áp dụng tương tự cho phiên của core.
+
+**Việc cần bổ sung.** Bảng `user_sessions` chưa có cột nối các token thuộc cùng một lần đăng nhập. Muốn thu hồi đúng chuỗi token khi phát hiện dùng lại thì cần thêm cột, hoặc thu hồi mọi phiên của người dùng.
+
+**Dự phòng.** Nếu 15 phút là quá dài, rút ngắn hạn access token hoặc thêm danh sách chặn trong Redis.
+
+### 2. Phân quyền
+
+**Nguyên lý.** RBAC là cách phân quyền theo vai trò: mỗi người được gán một vai trò, mỗi vai trò có sẵn một nhóm quyền. Ví dụ trong WS1, An là EDITOR nên được tạo slide, còn Bình là VIEWER nên chỉ xem và tải, không được tạo. Máy chủ không cần nhớ quyền của từng người, chỉ cần biết vai trò rồi tra xem vai trò đó được làm gì. ABAC thì xét thêm thuộc tính của người, tài liệu và hoàn cảnh. ReBAC xét quan hệ giữa người và tài nguyên, ví dụ "An sửa được trang này vì An là người sửa của thư mục chứa nó".
+
+| Tiêu chí | RBAC | ABAC hoặc ReBAC |
+|---|---|---|
+| Số quy tắc cần kiểm thử | Ít, theo vai trò và hành động | Nhiều hơn, theo tổ hợp thuộc tính hoặc quan hệ |
+| Quyền riêng từng tài liệu | Không, trừ khi thêm vai trò | Có |
+| Phù hợp hiện tại | Có, bốn vai trò đã nằm trong database | Cần thêm dữ liệu và bộ đánh giá quy tắc |
+
+**Phản biện.** OWASP khuyên nên ưu tiên ABAC và ReBAC hơn RBAC, vì chúng cho phép cấp quyền riêng cho từng tài liệu [S6]. KnowPath vẫn chọn RBAC vì quyền hiện chỉ khác nhau theo workspace, chưa có nhu cầu chia sẻ riêng từng thư mục hay từng trang. Bốn vai trò đã có sẵn trong database nên ít quy tắc hơn, dễ hiểu và dễ kiểm thử. Khi cần chia sẻ riêng một thư mục cho một người, đó là lúc xem lại quyết định này.
+
+**Quy tắc áp dụng**, theo OWASP [S6]: mặc định từ chối, kiểm quyền ở mọi request. Core thực hiện theo thứ tự:
+
+1. Kiểm chữ ký và hạn token để biết người gọi là ai.
+2. Đọc vai trò của người đó trong workspace từ database. Không có thì trả 403.
+3. So vai trò với hành động.
+4. Truy vấn dữ liệu luôn lọc theo `workspace_id`.
+
+Bước 4 ngăn trường hợp người dùng có quyền ở workspace của mình nhưng gửi mã tài liệu của workspace khác.
+
+**Quyền với file.** Link S3 đã ký là quyền trao cho bất kỳ ai cầm link, tới khi hết hạn. Nếu đang tải mà link hết hạn, lượt tải đó vẫn chạy tiếp [S8]. Vì vậy core chỉ cấp link sau khi kiểm quyền và để link sống 5 phút ✔️ C1.
+
+### 3. Tạo PPTX
+
+**Nguyên lý.** python-pptx tạo file PPTX bằng code: tiêu đề, các ý và ghi chú người nói của mỗi slide được ghi thành chữ thật, nên mở bằng PowerPoint vẫn sửa được [S9]. Thư viện này chỉ ghi file chứ không hiển thị slide, nên không biết chữ có tràn khung hay không. Vì vậy worker giới hạn độ dài từ đầu: tiêu đề tối đa 60 ký tự, tối đa 6 ý, mỗi ý tối đa 90 ký tự. Marp mặc định xuất slide thành ảnh nền nên không sửa được chữ, vì vậy không chọn [S11].
+
+| Tiêu chí | python-pptx | PptxGenJS | Marp |
+|---|---|---|---|
+| Chữ sửa được trong PowerPoint | Có | Có | Mặc định là ảnh nền dựng sẵn. Chế độ sửa được còn thử nghiệm và không hỗ trợ ghi chú [S11] |
+| Ghi chú người nói | Có [S9] | Có [S10] | Có ở chế độ mặc định |
+| Runtime | Python, đã có trong worker | Node.js hoặc trình duyệt, phải thêm | Node.js, chế độ sửa được cần thêm trình duyệt và LibreOffice |
+| Thời gian | 0,25 s cho 3 slide, đo ở spike | Chưa thử | Chưa thử |
+| Chi phí | Miễn phí | Miễn phí | Miễn phí |
+
+**Chống tràn chữ.** python-pptx ghi file chứ không hiển thị slide, nên không biết chắc chữ có tràn hay không. Worker giới hạn từ đầu: tiêu đề tối đa 60 ký tự, 6 ý, mỗi ý 90 ký tự.
+
+**Dự phòng.** PptxGenJS, vì cũng tạo chữ sửa được và có ghi chú.
+
+### 4. Giọng đọc (TTS)
+
+**Nguyên lý.** TTS (Text-to-Speech) chuyển lời thoại của từng slide thành file âm thanh. Để phụ đề hiện đúng nhịp, cần biết thêm từng từ được đọc lúc nào. Azure AI Speech trả mốc này qua sự kiện `WordBoundary` [S13], còn tài liệu của ZeroTTS, VieNeu-TTS và KorvaTTS không nêu, nên nếu dùng phải bù bằng cách đọc từng câu riêng, dùng WhisperX hoặc chia theo độ dài chữ. Vì vậy production dùng Azure, còn Gateway thiết kế để đổi được nhà cung cấp và trả danh sách từ rỗng khi dịch vụ không có mốc.
+
+**Vị trí trong kiến trúc.** Nguyên đề xuất TTS nằm trong LLM Gateway ([comment trên SCRUM-317](https://bro73.atlassian.net/browse/SCRUM-317?focusedCommentId=10205)). Tuấn đồng ý ngày 28/12/2026 và sẽ tự viết phần này, Nguyên review. Gateway hiện có ba thao tác `chat`, `embed`, `rerank` và gọi vendor qua LiteLLM. TTS sẽ là thao tác thứ tư (tạm gọi là `speak`): nhận văn bản, giọng, tốc độ, trả về âm thanh và danh sách từ kèm thời điểm. Theo đọc code, Azure SDK và edge-tts không đi qua LiteLLM nên đây là một nhánh provider riêng, cần Nguyên xác nhận cách thêm ⏳ N2.
+
+#### 4a. Dịch vụ đám mây và Piper
+
+| Tiêu chí | Azure AI Speech | Google Chirp 3 HD | Amazon Polly | Piper |
+|---|---|---|---|---|
+| Tiếng Việt | HoaiMy, NamMinh [S12] | Có vi-VN [S15] | **Không** [S17] | Có vi_VN [S18] |
+| Mốc từng từ | Có. Sự kiện WordBoundary cho biết vị trí thời gian của từng từ [S13] | Chưa xác minh | Có, nhưng không có giọng Việt | Chưa xác minh |
+| Miễn phí mỗi tháng | 0,5 triệu ký tự [S14] | 1 triệu ký tự [S16] | Không xét | Không tính theo ký tự, tốn máy chủ |
+| Giá sau miễn phí | Chưa xác minh, trang giá không hiện số khi tra | 30 USD cho 1 triệu ký tự [S16] | Không xét | Không có |
+| Dữ liệu gửi ra ngoài | Có. Microsoft nêu không lưu văn bản khi tổng hợp thời gian thực [S19] | Có | Có | Không |
+| Giấy phép cần lưu ý | Dịch vụ | Dịch vụ | Dịch vụ | Bản đang phát triển dùng GPL-3.0 [S18] |
+
+#### 4b. Model mã nguồn mở theo gợi ý của Nguyên
+
+Mọi số tốc độ dưới đây do chính dự án công bố, trên máy của họ. Chưa có bên thứ ba kiểm chứng và chưa chạy thử trong KnowPath.
+
+| Tiêu chí | ZeroTTS | VieNeu-TTS v3 Turbo | KorvaTTS |
+|---|---|---|---|
+| Giấy phép mã và trọng số | MIT [S26] | Apache-2.0, giữ nguyên thông báo giấy phép và ghi nguồn [S27] | Apache-2.0 [S28] |
+| Dùng thương mại | Được, theo MIT | Được, theo Apache-2.0 | Được, theo Apache-2.0 |
+| Mốc thời gian từng từ | **Không nêu** | **Không nêu** | **Không nêu** |
+| Giọng tiếng Việt có sẵn | 8 giọng | 23 hoặc 25 giọng, hai trang ghi khác nhau, chia theo Bắc, Trung, Nam | 10 giọng |
+| Nhân bản giọng | Có, từ 3–30 giây | Có, từ 3–8 giây | Có trong kế hoạch, chưa có trong bản phát hành |
+| Chạy bằng | CPU, không cần GPU | CPU hoặc GPU | CPU, GPU tùy chọn |
+| Kích thước | 202 triệu tham số | 0,1 tỷ tham số | Không nêu |
+| Tốc độ trên CPU | RTF 0,5, tức khoảng 2 lần thời gian thực | RTF khoảng 0,5 | "Dưới 1", không có số |
+| Điều chỉnh tốc độ đọc | **Không nêu** | **Không nêu** cho bản này | Có, từ 0,5 đến 2,0 |
+| Định dạng đầu ra | 48 kHz, lưu WAV | 48 kHz | 44,1 kHz WAV |
+| Độ dài văn bản | Phải chia đoạn, mô hình luyện trên câu ngắn | Không nêu, tự chia khi dài | Không nêu |
+| So sánh với Azure | Không có. Chỉ so với XTTS-v2 và viXTTS, do chính dự án chạy | Không có | Không có |
+| Độ trưởng thành | Phát hành 19/08/2026, 376 sao GitHub | Bản 3.9.2 ngày 26/12/2026, 4,1 nghìn sao, hơn 3,3 triệu lượt tải tháng qua, phân loại Beta | Bản 0.1.3 ngày 01/09/2026, mới bắt đầu |
+
+Với tốc độ 0,5, video 10 slide ở spike có 182,5 s lời đọc, phép tính ước lượng: 182,5 × 0,5 ≈ 91 s cho bước giọng đọc, nếu chạy một luồng và máy tương đương máy của dự án. Con số này nằm trong giới hạn 5 phút, nhưng lớn hơn nhiều so với 4,79 s của edge-tts khi dịch vụ ổn định ở spike. **Mô phỏng — chưa kiểm chứng thực nghiệm.**
+
+#### 4c. Hệ quả cho phụ đề và tốc độ đọc
+
+Phụ đề hiện cần thời điểm từng từ. Nếu chọn model mã nguồn mở thì phải bù thiếu hụt bằng một trong ba cách:
+
+| Cách bù | Cách làm | Ưu | Nhược |
+|---|---|---|---|
+| 1. Đọc từng câu riêng | Tách lời thoại thành câu, tạo âm thanh từng câu, đo thời lượng từng file rồi cộng dồn | Không cần thêm model, mốc theo câu khá sát | Câu nối kém tự nhiên hơn, mất mốc từng từ nên dòng phụ đề dài phải ngắt theo độ dài chữ |
+| 2. Căn lại bằng WhisperX | Nhận dạng âm thanh rồi căn theo âm vị [S22] | Có mốc từng từ | Thêm một model, thêm thời gian chạy |
+| 3. Chia theo độ dài chữ | Đường dự phòng hiện có trong code | Không tốn thêm gì | Lệch trong câu dài |
+
+Tốc độ đọc 0,9 / 1 / 1,1 là yêu cầu đã chốt cho video. Azure nhận tốc độ qua SSML và code hiện tại đã truyền vào. ZeroTTS và VieNeu-TTS v3 Turbo không nêu tham số tốc độ, nên có thể phải đổi tốc độ bằng cách xử lý âm thanh sau, chưa kiểm chứng.
+
+#### 4d. Đánh giá và lựa chọn
+
+| Tiêu chí | Azure AI Speech | ZeroTTS | VieNeu-TTS v3 Turbo |
+|---|---|---|---|
+| Tài liệu xác nhận mốc từng từ | **Có** | Không | Không |
+| Tài liệu xác nhận tốc độ đọc | Qua SSML, code hiện tại đã dùng | Không | Không |
+| Chi phí | Miễn phí đến 0,5 triệu ký tự mỗi tháng, sau đó chưa xác minh | Không tính theo ký tự, phải có máy chạy. Chưa tính | Như ZeroTTS |
+| Dữ liệu rời khỏi hệ thống | Có | Không | Không |
+| Vận hành | Gọi dịch vụ ngoài | Thêm model vào worker, tăng kích thước image | Như ZeroTTS |
+| Đã nghe thử giọng | Chưa | Chưa | Chưa |
+
+**Đề xuất 📝, chờ Nguyên đồng ý ⏳ N2:**
+1. **Production dùng Azure AI Speech**, vì là phương án duy nhất có tài liệu xác nhận cả mốc từng từ lẫn điều chỉnh tốc độ.
+2. **Thiết kế `speak` để thay được nhà cung cấp**, trả `words` rỗng khi dịch vụ không có mốc. Code phụ đề hiện đã xử lý trường hợp này.
+3. **Thử ZeroTTS hoặc VieNeu-TTS v3 Turbo như một provider thử nghiệm** khi có thời gian, sau khi nghe thử giọng và kiểm tra cách bù mốc thời gian (4c).
+4. **Chưa kết luận chất lượng giọng.** Tài liệu của các dự án chỉ nêu giấy phép và tốc độ, không nêu chất lượng so với Azure.
+
+Muốn thêm model nào vào worker thì cần thêm thư viện mới. Theo quy tắc của nhóm, việc này phải được hỏi và chốt trước khi viết code.
+
+**Môi trường phát triển** vẫn dùng edge-tts, một client không chính thức gọi dịch vụ đọc của Microsoft Edge và không cần khóa [S20]. Ở spike, client này lỗi theo đợt nên không dùng cho production.
+
+**Phương án dự phòng.** Đổi sang Google Chirp 3 HD nếu không được dùng Azure, hoặc Piper nếu nội dung không được gửi ra ngoài.
+
+### 5. Đồng bộ phụ đề
+
+**Nguyên lý.** Phụ đề WebVTT gồm nhiều đoạn, mỗi đoạn có thời điểm bắt đầu và kết thúc [S21]. Giọng đọc (TTS) chỉ cho biết mỗi từ được đọc lúc nào *trong slide*, nên muốn có thời điểm *trong video* thì cộng thêm tổng thời lượng các slide trước. Ví dụ slide 1 dài 12,0 giây và lời thoại slide 2 dài 15,8 giây thì slide 3 bắt đầu ở giây 27,8. Nếu TTS không trả về mốc từng từ thì dự phòng là chia thời lượng theo số ký tự, cách này dễ làm nhưng lệch ở câu dài.
+
+> thời điểm trong video = tổng thời lượng các slide trước + thời điểm trong slide
+
+Sau đó gộp từ thành dòng, ngắt khi dòng vượt 42 ký tự, dài quá 5 giây, hoặc gặp dấu câu và dòng đã có ít nhất 15 ký tự.
+
+| Tiêu chí | Mốc từ TTS | WhisperX | Chia theo độ dài chữ |
+|---|---|---|---|
+| Cách làm | TTS biết sẵn lúc đọc từng từ | Nhận dạng lại âm thanh rồi căn theo âm vị [S22] | Chia thời lượng theo số ký tự |
+| Bước xử lý thêm | Không | Chạy thêm mô hình nhận dạng | Không |
+| Rủi ro | Phụ thuộc nhà cung cấp | Có thể nhận dạng sai chữ, dù đã có sẵn lời thoại đúng | Lệch trong câu dài |
+
+Whisper gốc không cho sẵn mốc từng từ và mốc theo câu dễ lệch, theo bài báo WhisperX [S22]. **Dự phòng** là chia theo độ dài chữ, dùng khi TTS không trả mốc từ. Nếu dùng model mã nguồn mở thì xem thêm mục 4c.
+
+### 6. Ghép video
+
+**Nguyên lý.** Mỗi slide là một đoạn gồm một ảnh và một file âm thanh, thời lượng ảnh đặt bằng đúng thời lượng âm thanh của slide đó, rồi nối các đoạn lại thành video. Thời lượng âm thanh phải đo từ file thật, không ước lượng theo số ký tự, vì sai số nhỏ ở mỗi slide sẽ cộng dồn và vượt giới hạn 0,5 giây. Nếu ảnh và âm thanh trong một đoạn dài khác nhau thì bộ lọc nối của FFmpeg lấy luồng dài hơn và chèn khoảng lặng, làm các slide sau lệch so với lời thoại [S23]. Vì vậy đặt thời lượng ảnh theo âm thanh từ đầu là cách tránh lệch đơn giản nhất.
+
+| Tiêu chí | FFmpeg CLI | MoviePy | Remotion |
+|---|---|---|---|
+| Tốc độ | 12,49 s cho 10 slide, đo ở spike | Tài liệu dự án nêu chậm hơn dùng FFmpeg trực tiếp [S24] | Chưa thử |
+| Phụ thuộc thêm | Không | Thư viện Python | Node.js và Chrome [S25] |
+| Giấy phép | Tùy bản build, cần kiểm tra bản dùng khi triển khai | MIT | Miễn phí cho cá nhân và công ty tới 3 người, trên mức đó phải mua [S25] |
+| Phù hợp | Ảnh tĩnh và giọng đọc | Chỉnh sửa bằng Python | Hiệu ứng chuyển động |
+
+**Dự phòng.** MoviePy, vì cùng Python và không cần Node.js.
+
+### Tác động tổng hợp
+
+| Lựa chọn | Quyền riêng tư | Chất lượng | Chi phí | Thời gian render |
+|---|---|---|---|---|
+| JWT, refresh token trong cookie HttpOnly | Giảm nguy cơ lộ token qua XSS | Ít phải đăng nhập lại | Không đáng kể | Không ảnh hưởng |
+| RBAC, đọc vai trò từ database | Thu hồi có hiệu lực ngay | Không ảnh hưởng | Một truy vấn mỗi request | Không ảnh hưởng |
+| python-pptx | Xử lý nội bộ | Sửa được, bố cục đơn giản | Miễn phí | 0,27 s, 10 slide |
+| Azure AI Speech | Lời thoại rời khỏi hệ thống | Chưa nghe thử trong dự án | Miễn phí tới 0,5 triệu ký tự mỗi tháng | Chưa đo. edge-tts mất 4,79 s, 10 slide |
+| ZeroTTS hoặc VieNeu-TTS | Chạy trong hệ thống | Chưa nghe thử, chưa có so sánh với Azure | Cần máy chạy, chưa tính | Ước tính khoảng 91 s cho 10 slide, theo số của dự án |
+| Mốc từ TTS | Không gửi thêm dữ liệu | Khớp giọng đọc | Không thêm | Không thêm bước |
+| FFmpeg | Xử lý nội bộ | H.264, lệch tối đa 0,032 s | Miễn phí | 12,49 s, 10 slide |
+
+Tổng thời gian đo ở spike là 19,68 s cho 10 slide, chưa gồm thời gian LLM viết nội dung. Deck này lặp lại 3 slide mẫu nên chưa đại diện cho nội dung thật.
+
+### Tích hợp với kiến trúc
+
+- **core** kiểm quyền, khóa phiên bản Wiki, tạo job, lưu kết quả và cấp link tải.
+- **RabbitMQ** chuyển `job.generation.*` sang worker và `event.*` về core.
+- **Worker** gọi LLM và TTS, tạo file rồi lưu vào S3. Worker không nối PostgreSQL và không gọi ngược core.
+- **web** hiển thị trạng thái và phát video kèm phụ đề.
+
+### Rủi ro và phương án dự phòng
+
+| Rủi ro | Cách xử lý |
+|---|---|
+| LLM bịa trích dẫn | So câu trích với nội dung trang. Không khớp thì viết lại, vẫn sai thì job FAILED |
+| TTS lỗi theo đợt | Lỗi tạm thời thì thử lại, giãn thời gian chờ, hết lượt thì job FAILED và người dùng chạy lại được. Sai key hoặc sai model thì FAILED ngay ✅ N1 |
+| Link tải bị chia sẻ | Link sống 5 phút, core kiểm quyền mỗi lần cấp |
+| Không được dùng Azure | Chuyển sang nhà cung cấp khác qua cùng một interface TTS |
+
+### Dữ liệu, chỉ số và cách đánh giá
+
+| Chỉ số | Mục tiêu | Dữ liệu và cách đo | Hiện trạng |
+|---|---|---|---|
+| Trích dẫn đúng nguồn | ≥ 85% | Chọn deck từ nhiều trang Wiki, hai người chấm từng trích dẫn | Chưa đo. So khớp chữ chỉ chứng minh câu có trong trang, không chứng minh nó hỗ trợ đúng ý của slide |
+| Lệch hình và tiếng | ≤ 0,5 s mỗi slide | So mốc chuyển cảnh với tổng thời lượng âm thanh | 0,032 s, đo ở spike |
+| Thời gian render | ≤ 5 phút, 10 slide | Đo từ lúc worker nhận job tới lúc lưu xong | 19,68 s ở spike, chưa gồm lưu S3 |
+| Chữ không tràn | 0 slide lỗi | Mở PPTX bằng PowerPoint, dùng tiêu đề và ý dài tối đa | Mới kiểm 3 slide mẫu |
+| Truy cập trái quyền | 0 trường hợp | Thử từng vai trò, người ngoài và người vừa bị gỡ với từng hành động | Kế hoạch kiểm thử |
 
 ### Nguồn và câu hỏi mở
 
-- Tài liệu gốc, đường dẫn và nhận định được hỗ trợ — …
-- Câu hỏi cần chốt, người trả lời và hạn phản hồi — …
+Truy cập ngày 24/12/2026, riêng S26 đến S28 ngày 28/12/2026.
+
+| Mã | Nguồn | Nhận định được hỗ trợ |
+|---|---|---|
+| S1 | [RFC 7519, mục 4.1.4](https://www.rfc-editor.org/rfc/rfc7519#section-4.1.4) | Không chấp nhận JWT từ thời điểm `exp` |
+| S2 | [RFC 9700, mục 4.14.2](https://www.rfc-editor.org/rfc/rfc9700#section-4.14.2) | Xoay vòng refresh token và phát hiện dùng lại |
+| S3 | [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) | Phải hủy phiên phía máy chủ khi đăng xuất. Cookie cần HttpOnly, Secure, SameSite |
+| S4 | [OWASP JSON Web Token](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html) | Phiên không trạng thái khó thu hồi. Web truyền thống nên ưu tiên phiên phía máy chủ |
+| S5 | [OWASP HTML5 Security](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage) | Không lưu mã phiên trong `localStorage` |
+| S6 | [OWASP Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) | Từ chối mặc định, kiểm quyền mọi request, ưu tiên ABAC và ReBAC |
+| S7 | [NIST RBAC](https://csrc.nist.gov/projects/role-based-access-control) | Định nghĩa vai trò và quyền. Trang đã lưu trữ |
+| S8 | [AWS S3 presigned URL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html) | Ai có link đều dùng được. Lượt tải đang chạy vẫn tiếp tục khi link hết hạn |
+| S9 | [python-pptx, notes](https://python-pptx.readthedocs.io/en/latest/user/notes.html) | Tạo ghi chú người nói |
+| S10 | [PptxGenJS, speaker notes](https://gitbrent.github.io/PptxGenJS/docs/speaker-notes.html) | Có hỗ trợ ghi chú |
+| S11 | [Marp CLI](https://github.com/marp-team/marp-cli) | PPTX mặc định dùng ảnh dựng sẵn. Chế độ sửa được còn thử nghiệm |
+| S12 | [Azure, ngôn ngữ hỗ trợ](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts) | Giọng vi-VN HoaiMyNeural và NamMinhNeural, kiểm lại trên trang gốc ngày 28/12/2026 |
+| S13 | [Azure, tổng hợp giọng nói](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-speech-synthesis) | WordBoundary báo thời điểm bắt đầu của từng từ so với đầu âm thanh. Độ dài từng từ chỉ thấy trong mã mẫu, không có trong bảng mô tả |
+| S14 | [Azure, bảng giá](https://azure.microsoft.com/en-us/pricing/details/speech/) | Miễn phí 0,5 triệu ký tự mỗi tháng |
+| S15 | [Google Chirp 3 HD](https://docs.cloud.google.com/text-to-speech/docs/chirp3-hd) | Hỗ trợ vi-VN |
+| S16 | [Google, bảng giá](https://cloud.google.com/text-to-speech/pricing) | 30 USD mỗi triệu ký tự, miễn phí 1 triệu ký tự |
+| S17 | [Amazon Polly, ngôn ngữ](https://docs.aws.amazon.com/polly/latest/dg/supported-languages.html) | Danh sách không có tiếng Việt |
+| S18 | [Piper](https://github.com/OHF-Voice/piper1-gpl), [giọng tiếng Việt](https://huggingface.co/rhasspy/piper-voices/tree/main/vi) | Chạy cục bộ, GPL-3.0, có vi_VN |
+| S19 | [Azure, dữ liệu và quyền riêng tư](https://learn.microsoft.com/en-us/legal/cognitive-services/speech-service/text-to-speech/data-privacy-security) | Không lưu văn bản khi tổng hợp thời gian thực |
+| S20 | [edge-tts](https://github.com/rany2/edge-tts) | Dùng dịch vụ của Microsoft Edge, không cần khóa |
+| S21 | [W3C WebVTT](https://www.w3.org/TR/webvtt1/) | Mỗi cue có thời điểm bắt đầu và kết thúc |
+| S22 | [WhisperX, arXiv 2303.00747](https://arxiv.org/abs/2303.00747) | Whisper không có sẵn mốc từng từ, cần căn âm vị |
+| S23 | [FFmpeg, concat](https://ffmpeg.org/ffmpeg-filters.html#concat-filter) | Cách nối các đoạn hình và tiếng |
+| S24 | [MoviePy](https://github.com/Zulko/moviepy) | Chậm hơn dùng FFmpeg trực tiếp |
+| S25 | [Remotion SSR](https://www.remotion.dev/docs/ssr), [giấy phép](https://www.remotion.dev/docs/license/pricing.md) | Cần Node.js và Chrome, giới hạn miễn phí |
+| S26 | [ZeroTTS, GitHub](https://github.com/zeroweight-ai/ZeroTTS), [Hugging Face](https://huggingface.co/zeroweight-ai/ZeroTTS), [bài giới thiệu](https://zeroweight.ai/blog/zero-tts) | Giấy phép MIT, 8 giọng, CPU, RTF 0,5 do dự án đo, không nêu mốc từng từ |
+| S27 | [VieNeu-TTS, GitHub](https://github.com/pnnbao97/VieNeu-TTS), [v3 Turbo trên Hugging Face](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo), [PyPI](https://pypi.org/project/vieneu/) | Giấy phép Apache-2.0, giọng chia theo vùng, RTF khoảng 0,5 do dự án đo, không nêu mốc từng từ |
+| S28 | [KorvaTTS, PyPI](https://pypi.org/project/korvatts/) | Apache-2.0, 10 giọng, có tham số tốc độ, không nêu mốc từng từ |
+
+| Câu hỏi cần chốt | Người trả lời | Hạn |
+|---|---|---|
+| ⚠️ N2: Azure cho production và model mã nguồn mở là provider thử nghiệm. Cách thêm `speak` vào Gateway | Nguyên | 29/12/2026 |
+| Nghe thử giọng ZeroTTS và VieNeu-TTS, giá Azure sau mức miễn phí, giấy phép Piper và bản build FFmpeg | Tuấn | Trước khi chốt LLD |
 
 ## Minh chứng nghiên cứu
 
@@ -305,21 +550,86 @@ Các câu này không ảnh hưởng đến luồng chính nên chưa cần tr�
 |---|---|---|---|---|---|
 | M1: quyền lưu trữ (ẩn) nguồn | Tuấn: OWNER, ADMIN, EDITOR | Minh: chỉ OWNER, ADMIN, vì ẩn một nguồn làm cả workspace mất nguồn đó khi tìm kiếm | Tuấn và Minh | 28/12/2026 | ✔️ Thống nhất: chỉ OWNER, ADMIN. [Tuấn đồng ý](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211) 28/12/2026 |
 | N2: vị trí của TTS | Tuấn: ngoài LLM Gateway | Nguyên: trong LLM Gateway | Nguyên | 28/12/2026 | ✔️ Thống nhất: trong Gateway. Tuấn đồng ý 28/12/2026 |
-| N2: model đọc tiếng Việt | Tuấn: Azure AI Speech cho production, vì có tài liệu xác nhận mốc từng từ và tốc độ | Nguyên: so sánh thêm model mã nguồn mở rồi mới chốt | Nguyên, Tuấn | 29/12/2026 | ⏳ So sánh thuộc phần B, SCRUM-324. [Đã gửi Nguyên](https://bro73.atlassian.net/browse/SCRUM-317?focusedCommentId=10210) 28/12/2026, chờ trả lời |
+| N2: model đọc tiếng Việt | Tuấn: Azure AI Speech cho production, vì có tài liệu xác nhận mốc từng từ và tốc độ | Nguyên: so sánh thêm model mã nguồn mở rồi mới chốt | Nguyên, Tuấn | 29/12/2026 | ⏳ Đã có so sánh ở [phần B mục 4](#4-giọng-đọc-tts). [Đã gửi Nguyên](https://bro73.atlassian.net/browse/SCRUM-317?focusedCommentId=10210) 28/12/2026, chờ trả lời |
 
 ### Phần B — Mô phỏng thủ công
 
-Lập bảng quyền cho hai thành viên cùng workspace. Chọn một tài liệu, mô phỏng kiểm quyền, lập outline, viết nội dung một slide, lời thoại và mốc thời gian video. Thử thu hồi quyền trước khi tải video.
+**Mô phỏng — chưa kiểm chứng thực nghiệm.** Dữ liệu người dùng, nội dung trang, thời lượng và mốc giờ đều là giả định. Dùng lại dữ liệu mẫu của [phần A](#dữ-liệu-mẫu-dùng-xuyên-suốt).
 
-**Ghi rõ “Mô phỏng — chưa kiểm chứng thực nghiệm”** bên cạnh kết quả giả định. Không cần viết code. Người đọc phải có thể lần theo dữ liệu để kiểm tra lập luận.
+#### Bảng quyền của hai thành viên
+
+| Hành động trong WS1 | An, EDITOR | Bình, VIEWER |
+|---|---|---|
+| Đọc trang P1 | Cho phép | Cho phép |
+| Tạo slide từ P1 | Cho phép | 403 |
+| Tạo video từ D1 | Cho phép | 403 |
+| Tải slide, video | Cho phép | Cho phép |
+| Tải video sau khi bị gỡ khỏi WS1 | 403 | 403 |
+
+#### Tài liệu đầu vào
+
+Trang P1 phiên bản 3, "Bắt tay ba bước TCP":
+
+> Bên gửi mở kết nối bằng gói **SYN**. Bên nhận trả lời bằng gói **SYN-ACK**. Bên gửi xác nhận bằng gói ACK, sau đó hai bên truyền dữ liệu.
+
+#### Từ tài liệu đến video
 
 | Bước | Đầu vào cụ thể | Quy tắc hoặc phép tính | Đầu ra dự kiến | Giải thích |
 |---|---|---|---|---|
-| 1 | … | … | … | … |
-| 2 | … | … | … | … |
-| Ca lỗi hoặc thay đổi đầu vào | … | … | … | … |
+| 1. Kiểm quyền | An và Bình cùng yêu cầu tạo slide từ P1 | Vai trò phải là OWNER, ADMIN hoặc EDITOR | An được tạo J1, Bình nhận 403 | Từ chối trước khi tạo job nên không tốn chi phí LLM |
+| 2. Khóa phiên bản | P1 đang ở phiên bản 3 | Lưu cặp trang và phiên bản vào job | P1, phiên bản 3 | P1 lên phiên bản 4 thì slide vẫn theo bản 3 ✅ H1 |
+| 3. Outline | Nội dung P1, 8 slide | Mỗi slide một ý chính | 1. Giới thiệu. 2. Ba bước bắt tay. 3. Khi mất gói. 4–8. Các ý còn lại | Theo dõi tiếp slide 2 |
+| 4. Slide 2 | Ý "Ba bước bắt tay" | Tiêu đề ≤ 60 ký tự, ≤ 6 ý, mỗi ý ≤ 90 ký tự | Xem nội dung slide bên dưới | Đủ ngắn để không tràn khung |
+| 5. Kiểm trích dẫn | "Bên nhận trả lời bằng gói SYN-ACK" | Bỏ định dạng, đưa về chữ thường, dài ≥ 20 ký tự và có trong P1 | 33 ký tự, tìm thấy: hợp lệ | Dấu in đậm trong P1 không làm sai kết quả |
+| 6. Lời thoại | 166 ký tự | Tốc độ ở spike: 273 ký tự ÷ 18,25 s ≈ 15 ký tự/s. 166 ÷ 15 ≈ 11,1 | Dài 11,1 s | Khi chạy thật, đo từ file âm thanh |
+| 7. Mốc thời gian | Slide 1 dài 12,0 s | 12,0 + 11,1 = 23,1 | Slide 2 từ 12,0 s đến 23,1 s | Slide 3 bắt đầu tại 23,1 s |
+| 8. Tải file | Bình xin link MP4 | Bình còn là thành viên WS1 | Link sống 5 phút | VIEWER được tải, không được tạo |
 
-Đối chiếu [yêu cầu về lập luận và nguồn tham khảo](00-mau.md#phần-b--mô-phỏng-thủ-công) trước khi gửi.
+**Nội dung slide 2**
+
+| Phần | Nội dung |
+|---|---|
+| Tiêu đề | Ba bước bắt tay TCP |
+| Các ý | SYN: bên gửi mở kết nối · SYN-ACK: bên nhận trả lời · ACK: bên gửi xác nhận |
+| Trích dẫn | "Bên nhận trả lời bằng gói SYN-ACK", P1, phiên bản 3 |
+| Lời thoại | Để mở kết nối, bên gửi phát gói SYN. Bên nhận trả lời bằng gói SYN-ACK. Cuối cùng, bên gửi xác nhận bằng gói ACK. Sau ba bước này, hai bên mới bắt đầu truyền dữ liệu. |
+
+**Phụ đề slide 2.** Ở đây chưa có âm thanh thật, nên thời lượng 11,1 s được chia theo số ký tự của từng đoạn cộng một dấu cách ngăn cách, là đường dự phòng ở mục 5.
+
+| Bắt đầu | Kết thúc | Phụ đề |
+|---|---|---|
+| 00:12,000 | 00:14,459 | Để mở kết nối, bên gửi phát gói SYN. |
+| 00:14,459 | 00:16,786 | Bên nhận trả lời bằng gói SYN-ACK. |
+| 00:16,786 | 00:19,577 | Cuối cùng, bên gửi xác nhận bằng gói ACK. |
+| 00:19,577 | 00:20,707 | Sau ba bước này, |
+| 00:20,707 | 00:23,100 | hai bên mới bắt đầu truyền dữ liệu. |
+
+#### Thay đổi đầu vào
+
+| Thay đổi | Quy tắc hoặc phép tính | Kết quả | Giải thích |
+|---|---|---|---|
+| Thêm vào lời thoại: "Nếu gói SYN-ACK bị mất, bên gửi chờ hết thời gian rồi gửi lại gói SYN." | 237 ký tự ÷ 15 = 15,8 s. 12,0 + 15,8 = 27,8 | Slide 3 bắt đầu tại 27,8 s, muộn hơn 4,7 s | Hình giữ lâu hơn, phụ đề các slide sau dời theo. Không cần đọc nhanh hơn |
+| Nếu cố định mỗi slide 10 s, thay vì theo lời thoại | Hình slide 3 hiện tại 20,0 s, lời slide 3 bắt đầu tại 23,1 s | Lệch 3,1 s, vượt mức 0,5 s | Sai lệch cộng dồn, nên không chọn cách này |
+| Trích dẫn thành "Bên nhận từ chối bằng gói SYN-ACK" | Đủ 20 ký tự nhưng không có trong P1 | Bị loại, slide phải viết lại | Câu nghe hợp lý vẫn bị chặn nếu nguồn không có |
+
+#### Thử thu hồi quyền trước khi tải video
+
+An đăng nhập lúc 09:55, nên access token hết hạn lúc 10:10.
+
+| Giờ | Sự kiện | Kiểm tra | Kết quả |
+|---|---|---|---|
+| 10:00 | An tạo video từ D1 | An là EDITOR | Tạo J2 |
+| 10:01 | An xin link PPTX của D1 | An là thành viên | Link sống đến 10:06 |
+| 10:02 | Chi gỡ An khỏi WS1 | Chi là OWNER | Xóa An khỏi danh sách thành viên |
+| 10:03 | J2 xong | Không kiểm quyền người tạo | MP4 lưu trong WS1 |
+| 10:04 | An xin link MP4 | Token còn hạn, nhưng An không còn là thành viên | **403** |
+| 10:04 | Bình xin link MP4 | Bình là VIEWER | Nhận link |
+| 10:05 | An mở lại link PPTX lấy lúc 10:01 | S3 chỉ kiểm chữ ký và hạn của link | **Vẫn tải được** |
+| 10:07 | An mở lại link đó | Link đã hết hạn | S3 từ chối |
+
+**So sánh hai phương án.** Nếu vai trò nằm trong JWT, An vẫn được coi là EDITOR đến 10:10, tức thêm 8 phút sau khi bị gỡ. Đọc vai trò từ database thì An mất quyền ngay ở request tiếp theo.
+
+**Rủi ro còn lại.** Link đã cấp dùng được tối đa 5 phút, và lượt tải đã bắt đầu có thể chạy tới khi xong [S8]. Rút ngắn hạn link giảm rủi ro nhưng dễ làm hỏng lượt tải phải nối lại khi mạng yếu.
 
 ## Bảo vệ cuối sprint
 
@@ -327,9 +637,12 @@ Lập bảng quyền cho hai thành viên cùng workspace. Chọn một tài li�
 
 ### Câu hỏi gợi ý
 
-1. Khi nào chọn phiên lưu phía máy chủ hoặc token JWT?
-2. Ở bước nào cần kiểm tra quyền để ngăn truy cập chéo workspace?
-3. Nếu lời thoại dài hơn thời lượng slide, bạn điều chỉnh âm thanh, hình và phụ đề thế nào?
+1. **Khi nào chọn phiên lưu phía máy chủ hoặc token JWT?**
+   Chọn phiên phía máy chủ khi chỉ có một ứng dụng web và cần thu hồi ngay. Chọn JWT khi nhiều client hoặc service cần tự xác minh danh tính. KnowPath kết hợp: access token là JWT 15 phút, refresh token lưu phía máy chủ để thu hồi.
+2. **Ở bước nào cần kiểm tra quyền để ngăn truy cập chéo workspace?**
+   Ở mọi request vào core, trước khi đọc dữ liệu hoặc tạo job, và lần nữa khi cấp link tải. Truy vấn phải lọc theo `workspace_id`, vì mã tài liệu hợp lệ chưa chắc thuộc workspace người dùng được phép.
+3. **Nếu lời thoại dài hơn thời lượng slide, bạn điều chỉnh âm thanh, hình và phụ đề thế nào?**
+   Giữ nguyên âm thanh, kéo dài hình bằng thời lượng âm thanh, rồi dời mốc các slide sau. Trong mô phỏng, lời thoại từ 11,1 s lên 15,8 s làm slide 3 lùi 4,7 s.
 
 ### Biên bản phản biện
 
