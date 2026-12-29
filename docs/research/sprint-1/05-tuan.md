@@ -180,7 +180,7 @@ Phần lớn bảng cần dùng đã có ở migration V1, V2, V6 và V7 ✅. Mi
 | workspace | `workspaces`, `workspace_members`, `workspace_invitations` | `workspaces`: thêm mô tả và khóa file logo | Mock UI có hai trường này, bảng hiện chỉ có tên | ✔️ T4 |
 | workspace | `folders`, `tags`, `wiki_publications`, `publication_pages` | Không | Đủ cho phạm vi hiện tại | ❓ N5 |
 | generation, job | `jobs` | Thêm `progress_percent`, `progress_stage`, `dispatched_at`, `heartbeat_at` | Hiển thị tiến độ, gửi lại job khi RabbitMQ tắt, phát hiện worker chết | ✅ M2. Cả bốn cột được để trống. Migration nằm trên nhánh code của Tuấn, chưa merge |
-| generation | `slide_decks`, `slide_references`, `generated_files` | Không | Nội dung slide và câu trích nằm trong cột `slides` | 📝 |
+| generation | `slide_decks`, `slide_references`, `generated_files` | Không đổi cấu trúc. Đổi quy ước `object_key`: thêm `{job_id}/{attempt}` vào đường dẫn S3 | Nội dung slide và câu trích nằm trong cột `slides`. Khóa duy nhất `(workspace_id, job_id, format)` vẫn đúng vì mỗi job chỉ có một lượt được chấp nhận | 📝 |
 
 ### Tình huống cần phân tích
 
@@ -216,8 +216,38 @@ sequenceDiagram
         An->>Core: Thử lại J2
         Core-->>An: 403
         Chi->>Core: Thử lại J2
-        Core->>MQ: J2, attempt 2
+        Core->>Core: Ghi Chi vào requested_by, ghi audit_events lượt 1 của An
+        Core->>MQ: J2, attempt 2, người yêu cầu là Chi
+        MQ->>Worker: Nhận J2 attempt 2
+        Worker->>S3: Lưu MP4, VTT của attempt 2
+        Worker->>MQ: event.generation.done
+        MQ->>Core: J2 SUCCEEDED, lưu generated_files
+        Core->>Core: Hỏi workspace, Chi còn là thành viên thì gửi thông báo
+        Core-->>Chi: Thông báo kết quả attempt 2
     end
+```
+
+**Nhánh worker cũ báo muộn.** Worker của attempt 1 chưa chết hẳn, chỉ ngừng báo quá lâu. Core đã ghi FAILED cho attempt 1, Chi chạy attempt 2 và attempt 2 đã SUCCEEDED. Sau đó worker cũ mới upload xong.
+
+```mermaid
+sequenceDiagram
+    actor Chi
+    participant Core
+    participant W1 as worker attempt 1
+    participant W2 as worker attempt 2
+    participant S3
+
+    Core->>Core: Attempt 1 ngừng báo, ghi FAILED
+    Chi->>Core: Thử lại J2
+    Core->>W2: J2, attempt 2
+    W2->>S3: Lưu decks/WS1/D1/J2/2/lecture.mp4, lecture.vtt
+    W2->>Core: event.generation.done, attempt 2
+    Core->>Core: Attempt 2 là lượt đang chạy, SUCCEEDED, lưu generated_files
+    W1->>S3: Lưu decks/WS1/D1/J2/1/lecture.mp4, lecture.vtt
+    W1->>Core: event.generation.done, attempt 1
+    Core->>Core: Attempt 1 là lượt cũ, bỏ qua, không ghi generated_files
+    Chi->>Core: Xin link tải
+    Core-->>Chi: Link tới file của attempt 2
 ```
 
 | Vấn đề | Đề xuất | Lý do |
@@ -226,6 +256,11 @@ sequenceDiagram
 | An xin link mới | 403 | Core kiểm quyền mỗi lần cấp link |
 | Link An đã nhận trước khi bị gỡ | Còn dùng được tối đa 5 phút | Link S3 đã ký không thu hồi riêng lẻ được. Đây là rủi ro còn lại |
 | Thông báo cho An khi J2 xong | Không gửi | ✅ K3 |
+| Người yêu cầu của attempt 2 | Khi Chi thử lại, core ghi đè `jobs.requested_by` thành Chi và ghi một dòng `audit_events` về người yêu cầu attempt 1 (An). Không thêm cột | `jobs` chỉ có một hàng cho mỗi job. Hạn mức theo `requested_by` ([design.md](../../db/design.md)) và thông báo K3 gửi cho người tạo của lượt đang chạy, nên Chi phải là người đó thì mới nhận kết quả |
+| Hạn mức của attempt 1 và attempt 2 | Chưa chốt: attempt 1 đã tính cho An, attempt 2 tính cho Chi hay trừ lại | Hạn mức thuộc Nguyên. Xem câu hỏi cần chốt ở Phần B |
+| Chi cũng bị gỡ trước khi attempt 2 xong | Job chạy tiếp, không gửi thông báo | Cùng quy tắc K3: bỏ qua nếu người nhận mất quyền |
+| Worker của attempt cũ upload sau khi attempt mới đã xong | Khóa S3 có `job_id` và `attempt`: `decks/{workspace}/{deck_id}/{job_id}/{attempt}/lecture.mp4`. Core chỉ ghi `generated_files` khi event thuộc `attempt` đang chạy | Worker upload trước khi phát event, nên chỉ riêng việc core bỏ qua event cũ (M2) chưa ngăn được việc ghi đè file. Tách khóa thì file attempt 1 không chạm file attempt 2. Khóa này thay quy ước `decks/{workspace}/{deck_id}/...` ở [slide-video.md](../slide-video.md), áp dụng cho PPTX, PDF, MP4 và VTT |
+| File mồ côi của attempt cũ trên S3 | Dọn bằng lifecycle rule của bucket theo tiền tố `decks/`. Chưa chốt thời hạn | Không có hàng `generated_files` trỏ tới file đó, người dùng không tải được |
 
 ## Phần B — Nghiên cứu và đề xuất
 
@@ -485,6 +520,7 @@ Truy cập ngày 24/12/2026, riêng S26 đến S28 ngày 28/12/2026.
 | Câu hỏi cần chốt | Người trả lời | Hạn |
 |---|---|---|
 | ⚠️ N2: Azure cho production và model mã nguồn mở là provider thử nghiệm. Cách thêm `speak` vào Gateway | Nguyên | 29/12/2026 |
+| Hạn mức của job chạy lại sau khi đổi người yêu cầu (J2, Chi thay An): tính lại hay giữ lượt 1 cho An | Nguyên | Trước khi chốt LLD |
 | Nghe thử giọng ZeroTTS và VieNeu-TTS, giá Azure sau mức miễn phí, giấy phép Piper và bản build FFmpeg | Tuấn | Trước khi chốt LLD |
 
 ## Minh chứng nghiên cứu
