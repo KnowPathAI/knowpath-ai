@@ -16,7 +16,7 @@
 
 Với cùng hai nguồn và một trang đã được người dùng sửa, chọn cách sinh/cập nhật Wiki, trích xuất/ghép thực thể, lưu/hiển thị quan hệ và kiểm tra chất lượng nào phù hợp kiến trúc KnowPath AI; dùng dữ liệu và chỉ số nào để kiểm chứng lựa chọn sau này?
 
-Đầu ra là phần B và minh chứng B trong file nghiên cứu cá nhân; giữ nguyên phần A, minh chứng A và nội dung bảo vệ. Phần A chưa merge nên nghiên cứu tham chiếu bản A tại commit cố định và giữ trạng thái đề xuất chờ đối chiếu, không tự xác nhận các phụ thuộc.
+Phần A đã vào `dev` tại `e024048`. Phần B giữ mô phỏng một trang và bổ sung sáu câu hỏi chưa chốt về cập nhật tự động, MCP, ghi nhiều trang, index và nhật ký, node nguồn và thao tác trang. Đăng, Minh và Nguyên cùng bàn nơi lưu đoạn nguồn cũ, locator và bản đề xuất. Việc mời Nguyên đối chiếu nhãn ngữ nghĩa còn chờ xác nhận.
 
 ## Phương án đã thử
 
@@ -57,7 +57,7 @@ Các kiểm tra tài liệu đã thực hiện, tách khỏi chất lượng ngh
 | Sơ đồ | Playwright/Chromium headless với Mermaid 11.4.1 parse và render SVG thành công cả ba sơ đồ | Không chạy flow backend hoặc graph engine sản phẩm |
 | Phép tính minh họa | Script Python đọc sáu dòng K1–K6, kiểm loại TP/FP/FN/TN; tính bằng phân số và xác nhận FDR=1/2, FPR=1/4, link precision=2/3, F1=4/5 | Chỉ kiểm số học trên fixture giả định, không phải test độ đúng LLM |
 | Whitespace/encoding | `git diff --check origin/dev` qua; hai file UTF-8 không BOM và LF | Không chạy formatter toàn file để tránh sửa phần giữ nguyên |
-| Khả năng ghép A/B | `git merge-tree --write-tree --messages HEAD origin/dangnh/docs-wiki-revisions-graph-lint` ở bản mô phỏng B đã hoàn thiện auto-merge được | Chỉ dựng tree kiểm tra, không merge nhánh hoặc PR thật; cần kiểm lại nếu A/B đổi |
+| Khả năng ghép A/B | Đã đồng bộ nhánh với `origin/dev` tại `e024048`, không có xung đột | Các lựa chọn thiết kế của B vẫn chờ nhóm chốt |
 
 Chưa chạy test/build ứng dụng hoặc pilot. CI của commit gửi review sẽ được kiểm trên GitHub và ghi kết quả vào Verification của PR, không giả định trước. Không có kết nối Jira để kiểm field Reviewer, ghi Evidence hoặc chuyển trạng thái.
 

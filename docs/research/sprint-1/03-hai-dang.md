@@ -263,7 +263,7 @@ Ngày cập nhật: 27/12/2026 · Người viết: Hải Đăng · Reviewer B: T
 
 ### Căn cứ, phụ thuộc và mức kiểm chứng
 
-Phần A/SCRUM-319 đang ở [PR #46](https://github.com/KnowPathAI/knowpath-ai/pull/46), chưa merge tại lúc lập bản B. Dữ liệu và luồng kế thừa từ [phần A tại commit 71e5f0b](https://github.com/KnowPathAI/knowpath-ai/blob/71e5f0bd0b52c4f223236c35343f25bcf0d3db5d/docs/research/sprint-1/03-hai-dang.md#phần-a--phân-tích-module). Nhánh B tạo từ `dev`, giữ nguyên phần A và minh chứng A hiện có trên `dev`; không đưa commit của A vào PR này. Sau khi A được review, cần đối chiếu lại các đề xuất B trước khi chốt và merge.
+Phần A đã vào `dev` qua [PR #46](https://github.com/KnowPathAI/knowpath-ai/pull/46) tại `e024048`. Phần B dựa trên phần A trong cùng tài liệu. Các phụ thuộc còn mở vẫn cần nhóm xác nhận.
 
 | Loại thông tin | Cách hiểu trong phần B |
 |---|---|
@@ -359,9 +359,26 @@ LLM phải trả vị trí, đoạn bằng chứng và lý do cho mỗi nghi v�
 
 Căn cứ: [HLD mục 1, 4–6](../../hld.md), [thiết kế DB](../../db/design.md), [V2](../../../services/core/src/main/resources/db/migration/V2__sources_and_jobs.sql), [V3](../../../services/core/src/main/resources/db/migration/V3__chat_and_wiki.sql) và [V6](../../../services/core/src/main/resources/db/migration/V6__publication_and_generation.sql). Đây là nghiên cứu hợp đồng, không bổ sung endpoint, bảng hay migration trong task này.
 
+### Sáu câu hỏi về cập nhật Wiki và đồ thị
+
+Mô phỏng r1–r4 xét một trang có bước xem diff và xác nhận. **Cả sáu lựa chọn dưới đây đều chưa chốt.** Với mọi kênh ghi, Core cần kiểm quyền, phiên bản nguồn và revision gốc trước khi lưu thay đổi thành revision mới.
+
+| Vấn đề | Phương án đối chiếu | Đề xuất để thảo luận | Người cần chốt |
+|---|---|---|---|
+| 1. Có nguồn mới | Luôn duyệt diff để kiểm soát nội dung, dễ tồn đọng khi nhiều nguồn đến cùng lúc | Tự áp dụng nếu xác định được vùng máy sinh và thay đổi không chạm phần sửa tay. Nếu vùng không rõ hoặc chồng lấn, giữ bản hiện hành và đưa diff cho người dùng. Nếu base hay nguồn đã đổi, tính lại trước khi xét tiếp | Đăng, Nguyên |
+| 2. Ghi qua MCP | Hỏi xác nhận riêng cho mỗi lần gọi | Dùng quy tắc mục 1, bỏ lần hỏi riêng cho MCP. Kiểm cả scope và quyền workspace, từ chối nếu thiếu quyền. Ghi tác nhân và kênh vào lịch sử để truy vết thay đổi tự động | Đăng, Nguyên |
+| 3. Nhiều trang | Ghi cả lô trong một giao dịch để tránh liên kết dở dang, nhưng một lỗi chặn cả lô | Chọn trang đang trích nguồn và trang khớp thực thể đã định danh. Xét thêm hàng xóm một bước qua wikilink nếu phát biểu liên quan thay đổi. Chỉ tạo trang khi đủ bằng chứng và chưa có đích tương ứng. Ghi riêng từng trang, báo kết quả từng mục và thử lại phần lỗi | Đăng |
+| 4. Index và nhật ký | Dựng khi đọc để luôn theo dữ liệu hiện hành, đổi lại phải tổng hợp mỗi lần | Sau khi ghi thành công, Core cập nhật trang index trong Wiki của workspace từ các trang đang hoạt động. Dùng lịch sử revision trong PostgreSQL làm nhật ký theo thời gian gồm trang, tác nhân và tóm tắt. Loại revision của index khỏi tác vụ làm mới để tránh lặp. Nếu lỗi, dựng lại index từ trạng thái đã ghi | Đăng |
+| 5. Node nguồn | Chỉ hiện trang để dễ đọc, mở citation riêng khi cần kiểm chứng | Thêm node theo ID nguồn và cạnh từ trang đến nguồn theo citation của revision hiện hành. Gộp citation cùng cặp, giữ locator để mở từng đoạn. Ẩn nguồn và cạnh khi thiếu quyền. Tách cạnh này khỏi wikilink khi tính ORPHAN để tránh che trang thiếu liên kết | Đăng, Minh |
+| 6. Lọc và quản lý trang | Dùng đường dẫn làm đích, phải dò lại cạnh khi đổi tên hay chuyển thư mục | Lưu ID ổn định, tên, folder ID, tập tag và trạng thái. Lọc folder/tag chỉ đổi phần hiển thị. Đổi tên thì tìm backlink theo ID, tự sửa wikilink bằng revision và giữ nhãn tùy chỉnh. Di chuyển đổi folder, giữ cạnh theo ID và kiểm lại quyền. Khi xóa mềm, ẩn node và cạnh, giữ lịch sử và báo link hỏng cho trang trỏ tới | Đăng |
+
+**Ca thử cho mục 3.** Nếu P1 sửa được còn P2 có đoạn sửa tay, chỉ ghi phần độc lập của P1. Nếu P1 cần liên kết tới P2 chưa tạo thành công, hoãn phần phụ thuộc đó. Index và nhật ký chỉ phản ánh phần đã ghi. Khi thử lại, kiểm kết quả theo mã lô, trang và phiên bản đầu vào để tránh tạo revision trùng. Nếu hai trang phải nhất quán ngay, cân nhắc ghi chung trong một giao dịch.
+
+**Đăng, Minh và Nguyên cùng chốt nơi lưu.** Có thể giữ bản chụp đoạn nguồn cũ và locator theo revision để đọc lại độc lập, hoặc tham chiếu phiên bản nguồn bất biến để giảm lưu trùng. Cách sau cần quy định thời gian giữ nguồn khi chia lại chunk hoặc xóa nguồn. Với bản đề xuất, cần chọn giữa lưu theo lần chạy job và kho riêng theo trang cùng base revision để duyệt sau khi job kết thúc.
+
 ### Dữ liệu và kế hoạch đánh giá sau này
 
-Đề xuất chuẩn bị bộ gán nhãn theo workspace/revision gồm: mention có span/type, cặp cùng/khác thực thể, wikilink đúng đích và có ích, claim–citation support và các vị trí có/không có lỗi theo từng rule. Có ca tiếng Việt có dấu, alias Anh–Việt, tên trùng khác nghĩa, archived target, nguồn đổi, nguồn khác phạm vi và dữ liệu không đủ bằng chứng. Minh cùng Đăng chuẩn bị nguồn/nhãn cấu trúc; Nguyên đối chiếu nhãn ngữ nghĩa. Hai người gán độc lập, lưu bất đồng và chỉ dùng nhãn đã phân xử làm gold.
+Đề xuất chuẩn bị bộ gán nhãn theo workspace/revision gồm: mention có span/type, cặp cùng/khác thực thể, wikilink đúng đích và có ích, claim–citation support và các vị trí có/không có lỗi theo từng rule. Có ca tiếng Việt có dấu, alias Anh–Việt, tên trùng khác nghĩa, archived target, nguồn đổi, nguồn khác phạm vi và dữ liệu không đủ bằng chứng. Minh cùng Đăng chuẩn bị nguồn/nhãn cấu trúc; việc mời Nguyên đối chiếu nhãn ngữ nghĩa là đề xuất đang chờ xác nhận, chưa phân công. Hai người gán độc lập, lưu bất đồng và chỉ dùng nhãn đã phân xử làm gold.
 
 Tách train/dev/test theo cụm tài liệu/chủ đề và các bản cập nhật liên quan để tránh cùng nguồn cũ/mới rơi hai phía. Ngưỡng matching chọn trên dev, không điều chỉnh theo test. Giữ cùng nguồn, model/prompt/rule version, giới hạn context và phần cứng khi so các phương án; chia nhóm theo định dạng/ngôn ngữ và kích thước graph. Cỡ mẫu/ngân sách và tiêu chí đạt cần Nguyên/Minh chốt sau pilot, chưa có SLO sản xuất.
 
@@ -399,7 +416,7 @@ Các nguồn sau được truy cập ngày 27/12/2026. Không sao chép benchmar
 
 | Câu hỏi cần chốt | Người trả lời / quyết định | Hạn và trạng thái |
 |---|---|---|
-| Phần A sau review có đổi scope/quyền, định nghĩa ORPHAN hoặc cách đọc revision “đã duyệt” không | Minh, Khoa, Tuấn; Đăng cập nhật B theo A, Nguyên review giải pháp | Đối chiếu phụ thuộc 29/12/2026; chưa có phản hồi xác nhận được cung cấp |
+| Các phụ thuộc còn mở trong phần A có làm đổi scope/quyền, định nghĩa ORPHAN hoặc cách đọc revision “đã duyệt” không | Minh, Khoa, Tuấn; Đăng cập nhật B theo A, Nguyên review giải pháp | Đối chiếu phụ thuộc 29/12/2026; chưa có phản hồi xác nhận được cung cấp |
 | Source identity/locator/chunk lịch sử và kho proposal/vùng nội dung lưu ở đâu | Minh + Nguyên + Đăng | 29/12/2026; chưa chốt, cần trước thiết kế chi tiết/triển khai |
 | D1–D8 và fallback nào được chấp nhận; model/schema/rule nào dùng ở pilot | Nguyên review B; Minh đối chiếu nguồn/DB; Đăng phụ trách Wiki | Gửi review trước 30/12/2026; lựa chọn hiện là đề xuất |
 | Gold, người phân xử, ngân sách/cỡ mẫu, ngưỡng matching và tiêu chí đánh giá | Nguyên + Minh + Đăng | Đề nghị chốt kế hoạch trước pilot; chưa có số đo hoặc ngưỡng sản xuất |
