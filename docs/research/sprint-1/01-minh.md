@@ -130,6 +130,8 @@ Nếu mất quyền trong lúc model đang sinh, đề xuất core kiểm lại 
 
 Trích dẫn cũ giữ liên kết và excerpt theo thiết kế lịch sử. Đề xuất hiển thị “Nguồn đã ẩn” và chặn mở file qua [1]. Khi mất quyền, ẩn cả đoạn trích. Việc xóa vĩnh viễn bản gốc, nội dung đã lưu trong lịch sử và thời hạn giữ dữ liệu cần chính sách riêng.
 
+**Sản phẩm đã tạo trước khi ẩn nguồn (M3).** Ví dụ, slide và video đã tạo từ S7 vẫn giữ tham chiếu lịch sử sau khi S7 bị ẩn. Khi xem trích dẫn, người dùng thấy nhãn “Nguồn đã ẩn” và không thể mở file gốc. Core kiểm lại quyền trên sản phẩm mỗi lần cấp link tải. Nếu người dùng đã mất quyền thì ẩn cả đoạn trích và từ chối cấp link mới. Quy tắc này chỉ mô tả việc truy cập sản phẩm có sẵn.
+
 #### Đối chiếu thiết kế
 
 | Căn cứ | Ràng buộc áp dụng | Điểm phải chốt |
@@ -211,6 +213,7 @@ flowchart LR
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người cần xác nhận | Ngày xác nhận | Ca cần đối chiếu |
 |---|---|---|---|---|
 | W1, vai trò, S7 | Workspace → source | [Tuấn](05-tuan.md) | [28/12/2026 · M1](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211) | EDITOR được sửa nhưng không được ẩn S7 |
+| S7 đã ẩn, slide và video có sẵn | Source → Generation | [Tuấn](05-tuan.md) và Minh | [28/12/2026 · M3](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10221) | [Tuấn xác nhận M3](https://github.com/KnowPathAI/knowpath-ai/blob/40b6820d8db8110cea7c478643bcc84c47598fb3/docs/research/sprint-1/05-tuan.md#danh-sách-chờ-xác-nhận). Giữ sản phẩm, chặn mở S7 và kiểm quyền cấp link tải |
 | W1, F2, T4 | Workspace → source | [Tuấn](05-tuan.md) | Chờ | T4 thuộc W2 thì từ chối cả giao dịch |
 | J9, attempt, lỗi | Core ↔ worker qua RabbitMQ | [Nguyên](02-nguyen.md) | Chờ | Sự kiện lần 1 về sau lần 2, bỏ qua ở core |
 | C1, excerpt, page_number, điểm | Retrieval → Chat | [Nguyên](02-nguyen.md) | Chờ | Chat mở đúng trang 1 và từ chối khi không còn nguồn |
