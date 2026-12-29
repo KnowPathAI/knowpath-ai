@@ -156,6 +156,8 @@ Nếu chưa thống nhất, ghi cả hai đề xuất cho từng vấn đề. N�
 
 **Mô phỏng — chưa kiểm chứng thực nghiệm.** Dùng nguyên ba dòng S7 ở phần A. Mỗi dòng là một mục riêng. Chọn top 1 cho câu Q1 “lịch thi”. Điểm sau đây được tính tay trên ba đoạn, chưa chạy model hoặc OpenSearch.
 
+**Quy ước gắn nhãn Q1.** Giả định người hỏi muốn ngày thi chính thức của KPA101. Chỉ C1 (12/05) đúng vì C3 là thi thử (09/05) và C2 nói về phòng học. Giữ nguyên truy vấn “lịch thi” cho cả hai nhánh. Ý định này chỉ dùng để chấm kết quả.
+
 #### Từ văn bản đến điểm từng nhánh
 
 Tách chữ thường theo khoảng trắng, bỏ dấu chấm cuối, giữ dấu gạch trong ngày. Mỗi đoạn dài 5 từ. Với N = 3 đoạn, df là số đoạn chứa từ, `IDF = ln(1 + (N − df + 0,5)/(df + 0,5))`. Dùng dạng BM25 minh họa nhân IDF với `tf × (k1 + 1) / (tf + k1 × (1 − b + b × độ dài / độ dài trung bình))`, k1 = 1,2 và b = 0,75. Từ có mặt đúng một lần nhận hệ số 1. Không kỳ vọng điểm tuyệt đối khớp engine.
