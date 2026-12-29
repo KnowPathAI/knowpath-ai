@@ -8,7 +8,7 @@ Minh · [S1.02 · SCRUM-315](https://bro73.atlassian.net/browse/SCRUM-315) do Ng
 
 Người học cần tìm đúng lịch thi và mở lại trang chứng minh câu trả lời. Người quản lý thư viện cần biết file đang ở bước nào, khi nào có thể thử lại và khi nào nguồn ngừng được dùng. Tiêu chí thành công là bấm [1] từ Chat mở đúng PDF, đúng trang và vẫn còn quyền đọc.
 
-Phạm vi gồm PDF có lớp chữ, thư mục và thẻ, job INGEST, tìm đoạn cho Chat và ẩn nguồn. PDF scan cần nhánh OCR. Web, âm thanh, video, sinh Wiki, xóa vật lý và giao diện quản trị nằm ngoài bài này. Đây là phân tích thiết kế cho Sprint 1. Tên sự kiện thành công và cách chống ghi trùng là đề xuất. Bảng xác nhận phía dưới ghi riêng các quyết định đã thống nhất.
+PDF là ví dụ xuyên suốt. Phạm vi gồm tài liệu, OCR, phân loại, xử lý nguồn và truy xuất. URL, media, xóa vật lý và tìm kiếm kết hợp được phác thảo để đối chiếu. Sinh Wiki và giao diện quản trị thuộc module khác. Đây là phân tích thiết kế cho Sprint 1. Tên sự kiện thành công và cách chống ghi trùng là đề xuất. Bảng xác nhận phía dưới ghi riêng các quyết định đã thống nhất.
 
 | Thành phần | Nhận từ đâu | Trả cho ai | Nơi lưu |
 |---|---|---|---|
@@ -40,6 +40,44 @@ Trong ví dụ W1, các mã ngắn thay cho UUID. Theo [xác nhận M1 của Tu�
 | Mở [1] | Web gửi mã tin M5 và vị trí 1 | Core trả liên kết trang 1 cho người học | Core kiểm quyền đọc hội thoại và file hiện tại | Không cấp URL |
 
 ### Tình huống cần phân tích
+
+#### Từ tài liệu gốc đến vị trí bằng chứng
+
+Đối chiếu đề tài `SP27_TamTTT_KnowPathAI.docx` với luồng PDF bên dưới. Các dòng sau mô tả thiết kế, chưa có kết quả chạy dịch vụ. Core kiểm quyền ghi, workspace, loại và giới hạn dung lượng trước khi nhận file, rồi kiểm lại lúc hoàn tất. Worker đọc đúng bản được giao. Bản parse lưu văn bản, vị trí và phiên bản trong kho của AI. Core chỉ cho phép tìm khi nguồn đã INDEXED và người dùng còn quyền đọc.
+
+| Đầu vào mẫu | Worker tạo gì | Bấm trích dẫn sẽ mở gì | Ca lỗi cần phân biệt |
+|---|---|---|---|
+| PDF có chữ, trang 1 | Khối chữ theo thứ tự đọc, số trang, vùng trên trang | Trang 1 với vùng chứa ngày thi | Hai cột đọc lẫn thì kiểm lại thứ tự khối |
+| DOCX, mục 2 có bảng | Đường dẫn tiêu đề, chỉ số đoạn hoặc hàng và ô trong bảng | Bản xem trước đúng phiên bản ở mục 2, hàng 3, ô 1 | Không tự gán trang theo máy người soạn vì bố cục có thể đổi |
+| PPTX, slide 4 | Thứ tự slide, mã đối tượng chữ và vùng hình | Slide 4 và đối tượng chứa câu trích | Nếu không đọc được hình thì không suy nội dung từ tên slide |
+| Markdown, mục Lịch thi | Cây tiêu đề, khoảng dòng 18–20 và khối mã tách riêng | Bản đã lưu tại dòng 18–20 | Hai tiêu đề trùng tên cần thêm đường dẫn và dòng |
+| PDF scan hoặc ảnh nhúng trong tài liệu | OCR vùng ảnh thiếu lớp chữ, giữ vị trí ảnh trong trang, đoạn hoặc slide và độ tin cậy | Vùng ảnh gốc để người học kiểm tra chữ nhận dạng | Loại chữ OCR lặp với lớp văn bản. Nếu không có nội dung đủ đọc, báo lỗi thay vì tạo đoạn rỗng |
+
+V3 lưu được khóa đoạn, trang và mốc thời gian. Mã đối tượng, đường dẫn mục, vùng ảnh, phiên bản và khoảng dòng cần ánh xạ bền từ khóa đoạn sang bản parse hoặc bổ sung bằng migration mới. Nếu không tra được vị trí cũ, báo không còn bằng chứng gốc. Không tự mở bản mới hay giả định trang 1.
+
+#### Đề xuất cho web, âm thanh và video
+
+| Luồng | Đầu vào và kiểm tra | Đầu ra và nơi dùng | Lỗi và việc cần chốt |
+|---|---|---|---|
+| Nhập URL thành nguồn WEB | Người có quyền ghi gửi URL công khai. Core giới hạn giao thức, đích, chuyển hướng, kích thước và thời gian tải | Lấy bản chụp nội dung, bỏ điều hướng, giữ URL, thời điểm, tiêu đề và vị trí khối. Trích dẫn mở bản đã dùng | Không lấy được trang thì báo lỗi nhập. V2 bắt buộc content_sha256, WEB không có original_key. Đề xuất tải vào vùng tạm trước khi tạo nguồn, tính dấu nội dung và thống nhất nơi lưu bản chụp với Nguyên |
+| AUDIO, VIDEO | Người có quyền ghi gửi file theo luồng upload. Worker đọc thời lượng, tách âm thanh bằng FFmpeg, dùng Whisper tạo transcript | Mỗi đoạn có văn bản và khoảng thời gian theo file gốc. Ví dụ 65.000 đến 72.500 ms mở tại 01:05 và đánh dấu đến 01:12,5 | Thiếu tiếng hoặc mốc sai thì không bịa thời gian. Minh và Tuấn chốt định dạng phát được, Minh và Nguyên chốt cách mở bằng chứng |
+
+Khi bấm [1], Core kiểm quyền với cả tin nhắn và nguồn. Đối với trang, mở đúng page_number. Đối với media, để page_number trống, kiểm tra 0 ≤ start_ms < end_ms ≤ thời lượng rồi cấp quyền phát và tua tới start_ms. Cả hai mốc phải đi cùng nhau. Nhập một URL vào thư viện khác với bật tìm web cho một câu hỏi.
+
+#### Thư viện và tìm kiếm khi đang gõ
+
+| Thao tác | Dữ liệu vào → ra | Quyền, giới hạn và phối hợp |
+|---|---|---|
+| Xem trước | S7 → trang, đoạn hoặc transcript có dấu vị trí | Core kiểm quyền mỗi lần mở. Nếu còn PARSING thì hiển thị tiến độ, không trả nội dung parse dở |
+| Tự gắn thẻ | Tiêu đề và đoạn đã xử lý → danh sách thẻ gợi ý trong W1 | Đề xuất AI gợi ý, người có quyền ghi xác nhận, Core ghi source_tags sau khi kiểm lại từng thẻ. Tuấn và Minh chốt có cho phép tự áp dụng không |
+| Xóa hẳn sau khi ẩn | S7 đã ẩn → yêu cầu dọn bản gốc, bản parse, chỉ mục và cache | Đề xuất chỉ OWNER yêu cầu, cần xác nhận và kiểm tra tham chiếu Chat, Wiki, slide trước khi dọn. Giữ trạng thái ẩn khi dọn lỗi, có thể thử lại. Chưa chốt thời gian lưu và cách xử lý khóa ngoại, không tự xóa hàng sources |
+| Gợi ý từ khóa | Web gửi cụm đang gõ và phạm vi → Core trả kết quả nguồn và Wiki, loại, tiêu đề, đoạn khớp, vị trí | Đề xuất đợi 250 ms sau lần gõ cuối, bỏ kết quả về muộn. Lọc quyền trước khi xếp hạng và kiểm lại lúc mở. Không lộ tiêu đề hoặc số lượng mục bị ẩn |
+
+Theo [phân công](../../rules/module-owners.md), Minh phụ trách nguồn và truy xuất, gồm phần tìm theo từ trên nguồn. Hải Đăng phụ trách Wiki và trạng thái revision. Đề xuất Minh phụ trách truy vấn kết hợp, Hải Đăng cung cấp điều kiện lọc trang và revision hiện hành. Chưa chốt người sở hữu giao diện tìm chung. Tìm nhanh trả danh sách để điều hướng, không gọi mô hình sinh câu trả lời.
+
+#### Truy xuất theo đề tài
+
+Worker giữ mục cha theo cấu trúc tài liệu. Mỗi đoạn con có mã cha, khóa đoạn, phiên bản nguồn và vị trí riêng. BM25 và vector tìm trên đoạn con trong cùng phạm vi, RRF gộp thứ hạng, cross-encoder chấm lại từng cặp câu hỏi và ứng viên trước khi chọn bằng chứng. Trả đoạn con và tiêu đề cha đã kiểm quyền. Không tự đọc thêm trang hoặc các đoạn bên cạnh. Phần B so sánh các bước bằng cùng tập câu hỏi.
 
 #### Từ lich.pdf đến tin nhắn M5
 
