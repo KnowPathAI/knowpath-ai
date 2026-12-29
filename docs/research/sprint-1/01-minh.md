@@ -31,7 +31,7 @@ Bổ sung một ví dụ dữ liệu cụ thể, sơ đồ luồng thành công,
 
 ## Phần B — Nghiên cứu và đề xuất
 
-**Đề xuất thử trước** là đọc khối chữ theo trang, chia theo cấu trúc có giới hạn độ dài, chạy BM25 và vector song song rồi gộp theo thứ hạng. Giữ BM25 làm mốc so sánh. Chỉ thêm bước chấm lại nếu cải thiện được thứ tự với chi phí chấp nhận được. Đây là giả thuyết để thử trên dữ liệu tiếng Việt.
+**Luồng theo đề xuất dự án** là chia theo cấu trúc cha–con (parent–child), tìm đoạn con bằng BM25 và vector đặc song song, gộp hạng bằng RRF rồi chấm lại bằng cross-encoder. Dùng BM25 riêng làm mốc so sánh. Các tham số bên dưới cần thử trên dữ liệu tiếng Việt.
 
 #### Đọc PDF
 
@@ -48,6 +48,8 @@ Theo [hướng dẫn trích văn bản của PyMuPDF](https://pymupdf.readthedoc
 Với S7, tạm đếm theo khoảng trắng. Cửa sổ cố định 6 từ, bước 6, chạy xuyên trang tạo ba đoạn “Lịch thi KPA101 ngày 12/05. Lịch”, “học KPA101 phòng B2. Thi thử” và “KPA101 ngày 09/05.”. Đoạn hai lẫn phòng học với thi thử, đoạn ba mất loại kỳ thi. Mốc trang phải đi theo từng phần văn bản.
 
 Nếu coi từng dòng độc lập là một mục, ta giữ được C1, C2, C3 như phần A. Trong tài liệu dài, lấy tiêu đề làm ngữ cảnh, gom các câu cùng mục trên cùng trang đến giới hạn, giữ tiêu đề bảng kèm hàng dữ liệu. Tách mục quá dài ở ranh giới câu trước khi dùng cửa sổ cứng. Phương án này cần phát hiện bố cục đúng. Khi tiêu đề không đáng tin, quay về cửa sổ theo trang và lưu khoảng ký tự gốc.
+
+Mục cha giữ tiêu đề và ranh giới trong một phiên bản nguồn. Mỗi đoạn con lưu khóa cha, khóa đoạn, trang và khoảng ký tự gốc. Với S7, ba mục P1, P2, P3 lần lượt chứa C1, C2, C3, không thêm từ vào ba dòng. Một mục dài có thể chứa nhiều đoạn con. Cả hai nhánh tìm trên cùng tập đoạn con. Chỉ lấy thêm tiêu đề cha cùng phiên bản và phạm vi khi có, không tự kéo cả trang hay đoạn bên cạnh vào Chat. Trích dẫn trỏ về phần văn bản con làm bằng chứng.
 
 #### Kích thước và phần chồng lấn
 
@@ -89,18 +91,18 @@ Embedding biến câu hỏi và đoạn thành hai dãy số trong cùng không 
 
 Chọn RRF làm mốc kết hợp vì dễ tính lại từng đóng góp. Đổi lại, thắng sát nút và thắng cách biệt đều được tính hạng 1. Nếu mã học phần bị đẩy xuống, thử k nhỏ hơn hoặc trọng số BM25 cao hơn trên tập phát triển. Giữ nguyên cấu hình khi đánh giá cuối.
 
-#### Khi nào cần chấm lại?
+#### Chấm lại sau RRF để làm gì?
 
-Nếu top 20 đã có đoạn đúng nhưng top 3 thường lẫn thi thử với thi thật, thử [cross-encoder](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html) trên từng cặp câu hỏi và đoạn trong top 20. Mô hình đọc chung hai văn bản nên có thể xét tương tác giữa các từ. Chi phí tăng theo số cặp. Nếu top 20 thiếu hẳn bằng chứng, sửa cách chia hoặc tìm ứng viên trước.
+Sau RRF, dùng [cross-encoder](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html) trên từng cặp câu hỏi và đoạn trong top 20. Mô hình đọc chung hai văn bản nên có thể xét tương tác giữa các từ. Chi phí tăng theo số cặp. Nếu top 20 thiếu hẳn bằng chứng, sửa cách chia hoặc tìm ứng viên trước.
 
-So sánh giữ nguyên RRF, chấm cosine qua gateway hiện có và cross-encoder trên cùng ứng viên. Chấm cosine cùng model có thể chỉ lặp tín hiệu đã dùng. Chỉ bật bước mới khi MRR cải thiện, Recall@3 không giảm và p95 còn trong ngân sách đã chốt. Nếu quá hạn, dùng thứ tự RRF. Dù xếp hạng cao, Chat vẫn phải kiểm tra đoạn có trả lời đúng thuộc tính được hỏi. Thiếu căn cứ thì báo thiếu thông tin.
+Để đo riêng tác dụng của cross-encoder, đối chiếu với thứ tự RRF trên cùng ứng viên. So MRR, Recall@3 và p95. Khi chấm lại quá hạn, đề xuất trả thứ tự RRF kèm cờ suy giảm và thống kê riêng lượt này. Dù xếp hạng cao, Chat vẫn phải kiểm tra đoạn có trả lời đúng thuộc tính được hỏi. Thiếu căn cứ thì báo thiếu thông tin.
 
 #### Tích hợp dự kiến
 
-1. Worker ghi vào OpenSearch văn bản để tìm từ khóa, vector, workspace, nguồn, phiên bản, chunkId và trang. Ghi phiên bản tokenizer và cấu hình chia cùng bản parse để tái lập. Dùng `KPA_LLM_EMBED_MODEL` thống nhất cho tài liệu và truy vấn.
-2. AI kiểm token như phần A. Thử Lucene HNSW cho vector và đặt [bộ lọc trong truy vấn k-NN](https://docs.opensearch.org/2.19/vector-search/filter-search-knn/efficient-knn-filtering/) để tránh lấy hết suất ứng viên từ nguồn bị cấm. Áp cùng bộ lọc cho BM25. Kiểm mapping và số chiều trên [bản OpenSearch local](../../../infra/docker-compose.yml) trước khi triển khai.
-3. Lấy tối đa 20 đoạn mỗi nhánh, gộp một lần trong AI để lưu hạng phục vụ đánh giá. Có thể chuyển sang search pipeline khi kiểm tra ra cùng thứ tự. Loại đoạn lặp theo khoảng nguồn, giữ các vị trí khác nhau nếu cần dẫn nhiều trang. Trả tối đa 3 đoạn đủ căn cứ cho Chat trong ngân sách token. Mô phỏng bên dưới dùng một đoạn để dễ kiểm tra.
-4. Nếu token sai, phạm vi rỗng hoặc bộ lọc không áp được thì dừng. Khi chỉ nhánh vector lỗi, cho phép BM25 trên cùng phạm vi. Ghi mã lần chạy, cấu hình, độ trễ, số ứng viên và loại lỗi, tránh ghi nội dung học tập.
+1. Worker ghi vào OpenSearch văn bản để tìm từ khóa, vector, workspace, nguồn, phiên bản, khóa cha, chunkId, trang và khoảng ký tự của đoạn con. Ghi phiên bản tokenizer và cấu hình chia cùng bản parse để tái lập. Dùng `KPA_LLM_EMBED_MODEL` thống nhất cho tài liệu và truy vấn.
+2. Với Chat, AI kiểm token do Core ký. Với Research chạy nền, AI nhận phạm vi từ job tin cậy do Core tạo, không dùng lại token ngắn hạn. Lọc theo workspace và đúng từng cặp nguồn, phiên bản được phép. Thử Lucene HNSW cho vector và đặt [bộ lọc trong truy vấn k-NN](https://docs.opensearch.org/2.19/vector-search/filter-search-knn/efficient-knn-filtering/) để tránh lấy hết suất ứng viên từ nguồn bị cấm. Áp cùng bộ lọc cho BM25. Kiểm mapping và số chiều trên [bản OpenSearch local](../../../infra/docker-compose.yml) trước khi triển khai.
+3. Lấy tối đa 20 đoạn mỗi nhánh, gộp theo khóa đoạn bằng RRF. Chấm lại tối đa 20 đoạn đứng đầu bằng cross-encoder, lưu riêng hạng và điểm từng bước. Loại trùng theo khoảng văn bản cùng phiên bản, giữ các vị trí khác nhau nếu cần dẫn nhiều trang. Trả tối đa 3 đoạn đủ căn cứ trong ngân sách token. Ví dụ Q1 chỉ lấy một đoạn.
+4. Nếu token Chat sai, thiếu phạm vi, tập được phép rỗng hoặc bộ lọc không áp được thì dừng. Không tự mở rộng ra toàn workspace. Khi chỉ nhánh vector lỗi, cho phép BM25 trên cùng phạm vi. Ghi mã lần chạy, cấu hình, độ trễ, số ứng viên và loại lỗi, tránh ghi nội dung học tập.
 
 #### Kế hoạch đánh giá sau Sprint 1
 
@@ -185,10 +187,11 @@ Dấu / trong vector ngăn hai tọa độ. Hòa điểm BM25 thì C2 đứng tr
 | 5 | C1 hạng 1 và 2 | 1/61 + 1/62 | 0,032522 · hạng 1 | Cao ở cả hai |
 | 6 | C3 hạng 3 và 1 | 1/63 + 1/61 | 0,032266 · hạng 2 | Chỉ khớp một từ |
 | 7 | C2 hạng 2 và 3 | 1/62 + 1/63 | 0,032002 · hạng 3 | Nói về lịch học |
-| 8 | Top 1 | Kiểm đúng loại lịch và còn quyền | Chat nhận S7, C1, trang 1, “Lịch thi KPA101 ngày 12/05.”, điểm 0,032522 | M5 trả ngày 12/05 kèm [1] |
-| 9 | Ẩn S7 rồi hỏi lại Q1 | Giao tập chọn {S7} với nguồn còn hiệu lực | [] cho cả hai nhánh, không có hạng 1 | Chat báo thiếu nguồn, không dùng lại M5 dù C1 còn trong chỉ mục |
+| 8 | Các ứng viên sau RRF | Cross-encoder đọc Q1 cùng từng đoạn | Giả định C1 đạt 0,91, C3 đạt 0,37 và C2 đạt 0,08 | Minh họa thứ tự sau chấm lại, chưa chạy model |
+| 9 | Top 1 | Kiểm căn cứ và quyền trước khi phát và lưu | S7, C1, trang 1, “Lịch thi KPA101 ngày 12/05.”, RRF 0,032522, điểm chấm lại giả định 0,91 | M5 trả ngày 12/05 kèm [1] theo ý định giả định |
+| 10 | Ẩn S7 rồi hỏi lại Q1 | Giao tập chọn {S7} với nguồn còn hiệu lực | [] cho cả hai nhánh, không có hạng 1 | Chat yêu cầu chọn lại nguồn, không dùng lại M5 dù C1 còn trong chỉ mục |
 
-**Độ nhạy.** Nếu đổi cách phá hòa để BM25 xếp C3 thứ 2 và C2 thứ 3, C3 và C1 cùng đạt 1/61 + 1/62. Khi đó quy tắc phá hòa cuối chọn C1. Chỉ cần bỏ nhánh BM25 thì C3 lên đầu. Đây là lý do cần xem cả loại kỳ thi trước khi trả lời.
+**Độ nhạy.** Nếu đổi cách phá hòa để BM25 xếp C3 thứ 2 và C2 thứ 3, C3 và C1 cùng đạt 1/61 + 1/62. Khi đó quy tắc phá hòa cuối chọn C1. Chỉ cần bỏ nhánh BM25 thì C3 lên đầu. Đây là lý do cần xem cả loại kỳ thi trước khi trả lời. Trong thực tế, nếu chưa rõ người hỏi muốn kỳ thi nào, Chat nên hỏi lại. Các chỉ số dưới đây chỉ đánh giá hai nhánh và RRF, không dùng điểm chấm lại giả định.
 
 #### Cùng một bộ câu hỏi tiếng Việt
 
