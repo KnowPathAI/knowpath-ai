@@ -36,7 +36,7 @@ Trong ví dụ W1, các mã ngắn thay cho UUID. Theo [xác nhận M1 của Tu�
 | Nhận kết quả | Worker gửi J9, lần 1, khóa bản parse | Core cập nhật job và nguồn cho web | Core kiểm kênh sự kiện, nguồn gắn với job và lần đang chạy | Bỏ sự kiện cũ, cảnh báo nếu sai phạm vi |
 | Xem tiến độ | Web hỏi J9 | Core trả PARSING và RUNNING cho web | Core kiểm quyền đọc W1 và nguồn | Ẩn thông tin job |
 | Thử lại | Web gửi J9 đã FAILED | Core phát lần 2 cho worker | Core kiểm quyền ghi và nguồn còn hoạt động | Giữ lần cũ |
-| Tìm đoạn | Chat hỏi “lịch thi”, core cho phép S7 | AI trả C1 trang 1 cho Chat | AI xác thực token và lọc cả hai nhánh tìm | Token sai thì từ chối, tập rỗng trả [] |
+| Tìm đoạn | Chat hỏi “lịch thi”, core cho phép S7 | AI trả C1 trang 1 cho Chat | AI xác thực token và lọc cả hai nhánh tìm | Token sai thì từ chối, mất hết nguồn đã chọn thì yêu cầu chọn lại |
 | Mở [1] | Web gửi mã tin M5 và vị trí 1 | Core trả liên kết trang 1 cho người học | Core kiểm quyền đọc hội thoại và file hiện tại | Không cấp URL |
 
 ### Tình huống cần phân tích
@@ -55,7 +55,8 @@ Ví dụ giả định dùng workspaceId W1, sourceId S7, jobId J9 và attempt 1
 2. Worker đọc bản gốc, tách ba dòng theo vị trí, lưu văn bản đã parse, lập chỉ mục ba đoạn và báo xong. Core ghi parsed_key, chuyển S7 sang INDEXED và J9 sang SUCCEEDED.
 3. Người học hỏi “lịch thi”. Core giới hạn W1/S7. Retrieval gửi Chat đoạn C1 với văn bản nguyên gốc, trang 1, dòng 1 và điểm xếp hạng. C3 nói về thi thử nên không dùng làm ngày thi chính thức.
 4. Chat trả “KPA101 thi ngày 12/05 [1].” Khi tin hoàn tất, core lưu M5 và trích dẫn có workspace_id W1, message_id M5, position 1, source_id S7, chunk_key bằng khóa đầy đủ của C1, excerpt bằng dòng đầu, page_number 1. Để trống start_ms và end_ms. Position là số thứ tự tham chiếu trong câu trả lời. Dòng gốc nằm trong bản parse.
-5. Nhấn [1] tra M5 và position 1, kiểm lại quyền rồi mở trang 1. Nếu lập chỉ mục lại làm đổi ranh giới đoạn, vẫn dùng excerpt và trang đã lưu cùng bản gốc S7. Đề xuất tạo sourceId mới khi thay file.
+5. Nhấn [1] tra M5 và position 1, kiểm lại quyền rồi mở trang 1. Nếu lập chỉ mục lại làm đổi ranh giới đoạn, chỉ dùng excerpt và trang đã lưu khi còn đúng bản gốc S7 và còn quyền. Đề xuất tạo sourceId mới khi thay file.
+6. Nếu người dùng bấm dừng khi mới thấy “12/05 [1]”, UI giữ phần chữ với trạng thái đã dừng và vô hiệu hóa [1]. Không tạo citation có thể mở hoặc dùng tin này làm căn cứ lượt sau. Core chỉ ghi M5 hoàn tất và các citation đã kiểm tra trong cùng giao dịch. V3 chưa có trạng thái tin dở, cần thống nhất migration với Chat để lưu phần chữ dở và trạng thái riêng.
 
 #### Xác minh bản gốc
 
@@ -114,21 +115,37 @@ Core nhận sự kiện lỗi trực tiếp. DLQ phục vụ điều tra. Đề 
 1. Đề xuất cố định bản gốc, cấu hình parse, model và thứ tự đoạn cho từng lượt. Khóa C1 ví dụ `W1/S7/J9/1/v1/1` gồm workspace, nguồn, job, attempt, phiên bản cấu hình và số thứ tự. Hai lần ghi dùng cùng `_id` và thao tác `index` của [Bulk API](https://docs.opensearch.org/2.19/api-reference/document-apis/bulk/). Hai lần gửi ba đoạn vẫn chỉ có ba khóa.
 2. Nếu OCR có thể sinh kết quả khác nhau, chọn một bản parse bất biến bằng thao tác tạo có điều kiện. Worker thua cuộc đọc lại bản đã chọn. Đối chiếu danh sách khóa, số đoạn và khả năng tìm thấy sau refresh trước khi báo xong. Nếu danh sách lệch thì dừng công bố.
 3. Core cập nhật có điều kiện theo W1, J9, attempt và trạng thái PENDING hoặc RUNNING. Chỉ khi đúng một hàng thay đổi mới ghi kết quả S7 trong cùng giao dịch. Nếu sự kiện lặp hoặc lần 1 về sau khi lần 2 bắt đầu, số hàng đổi bằng 0. Nếu hai kết quả cuối trái nhau, giữ kết quả đã commit và báo vận hành đối soát.
-4. Đề xuất core lưu phiên bản chỉ mục đang dùng cho S7 và gửi kèm phạm vi đã ký. Lần 2 có bộ khóa khác. Chỉ chuyển sang bộ mới khi đủ đoạn, sau đó AI dọn bộ cũ. V2 chưa có con trỏ phiên bản, cần chốt trước triển khai.
+4. Theo N3, Core lưu phiên bản chỉ mục đang dùng cho S7 và gửi kèm phạm vi đã ký. Lần 2 có bộ khóa khác. Chỉ chuyển sang bộ mới khi đủ đoạn, sau đó AI dọn bộ cũ. V2 chưa có con trỏ phiên bản. Cần migration mới để lưu phiên bản theo workspace và nguồn, chỉ chuyển sau khi kiểm đủ các đoạn của lượt hiện tại.
 
 #### Phạm vi tìm và thu hồi quyền
 
-Core lấy các nguồn INDEXED chưa ẩn mà người gọi được đọc trong W1. Nếu chọn F2 thì giao với nguồn trong F2, nếu chọn danh sách thì giao với danh sách đó. Đề xuất từ chối khi truyền đồng thời hai kiểu chọn để tránh nhập nhằng. Chỉ khi bỏ cả hai bộ chọn từ đầu mới xét toàn workspace được phép.
+**Chat tương tác.** Web chốt lựa chọn cùng tin nhắn. Khi thực thi, Core mở rộng từng thư mục trong W1 xuống các thư mục con, hợp với các file chọn riêng rồi loại trùng. Sau đó giao với tập nguồn trong W1 mà người hỏi còn được đọc, đã INDEXED và chưa ẩn. Không dùng lịch sử Chat để mở rộng tập này.
 
-Core ký token nội bộ một phút, aud=kpa-internal, có sub, workspace_id, roles và phạm vi tìm. AI kiểm chữ ký qua JWKS, hạn và audience. Đề xuất biểu diễn phạm vi bằng các cặp nguồn và phiên bản được phép. Thiếu phạm vi thì từ chối. Tập rỗng thì dừng. Với từng nhánh BM25 và vector, lọc W1 cùng đúng cặp trước khi lấy top K. Không nhận phạm vi bổ sung từ nội dung yêu cầu.
+| Lựa chọn lúc gửi | Phạm vi khi thực thi | Kết quả mong đợi |
+|---|---|---|
+| Không giới hạn từ đầu | Mọi nguồn đủ điều kiện trong W1 | Nếu chưa có nguồn, báo cần thêm tài liệu |
+| Chỉ S7 hoặc danh sách S7, S8 | Chỉ các file được chọn còn hợp lệ | S8 bị ẩn thì chỉ tìm S7 |
+| F2 và F3, kèm S7 | Gồm file trong hai cây thư mục và S7 | Nếu S7 cũng ở F2/con thì tính một lần |
+| S7 là nguồn duy nhất đã chọn, sau đó bị ẩn | Tập chọn còn lại rỗng | Yêu cầu chọn lại nguồn, không gọi tìm kiếm và không chuyển sang cả W1 |
+| S7 hợp lệ nhưng hỏi học phí | Đã tìm trong S7, không có bằng chứng phù hợp | Báo tài liệu chưa cho biết học phí, giữ nguyên lựa chọn |
 
-Nếu mất quyền trong lúc model đang sinh, đề xuất core kiểm lại trước khi phát nội dung và lưu M5. Khi cần bảo đảm thu hồi ngay, phải giữ phản hồi đến lần kiểm cuối. Token còn hạn, URL cũ và nội dung đã stream đều tạo khoảng trễ cần chốt với Chat.
+Core kiểm tra workspace của các mã đầu vào, từ chối mã ngoài W1. Lựa chọn rỗng do lọc khác với chủ động chọn toàn workspace. Với câu hỏi cần nguồn, không tự chuyển sang tìm web.
+
+**Cùng cấu trúc, hai đường cấp phạm vi.** Đề xuất dùng `{workspace_id: W1, sources: [(S7, v1)]}` làm ví dụ logic. Core giữ phiên bản đang dùng cho từng nguồn theo N3. Retrieval lọc theo W1 và từng cặp chính xác trước khi lấy top K ở cả BM25 và vector. Không tách danh sách ID và phiên bản thành hai bộ lọc độc lập. Không tin phạm vi do prompt hay web tự khai.
+
+- Chat dùng token nội bộ một phút do Core ký, có sub, workspace_id, roles và aud=kpa-internal. AI kiểm chữ ký qua JWKS, hạn, audience và phạm vi. Claim danh sách cặp chưa được triển khai. Thiếu claim thì từ chối. Đo số byte sau ký với workspace lớn, so với giới hạn header của từng tầng. Nếu vượt giới hạn thì báo lỗi, không cắt bớt hay bỏ bộ lọc. Định dạng gọn cần thống nhất với Nguyên.
+- Research chạy nền. Core tính danh sách rồi ghi vào lệnh job qua hàng đợi tin cậy, không kèm token Chat, BYOK hay khóa người dùng. Worker dùng đúng danh sách này. Thiếu danh sách thì job lỗi, danh sách rỗng thì dừng nhánh nguồn, không tìm cả workspace. Tìm web độc lập chỉ khi người dùng đã chọn và chính sách cho phép.
+- Khi chạy lại, Core tính lại phạm vi theo quyền và phiên bản hiện tại. Worker không tự đổi sang bản mới. Trước khi lưu báo cáo, Core kiểm lại quyền và nguồn đã dùng. Nếu mất quyền thì không lưu. V2 chưa có loại job Research, cần migration mới và hợp đồng lệnh riêng.
+
+**Dữ liệu trả Chat.** Với Q1, Retrieval trả S7, phiên bản v1, khóa C1, đoạn trích, điểm và vị trí. Vị trí là trang và khối đối với PDF, hoặc cặp start_ms, end_ms đối với media. Core kiểm quyền trước khi phát nội dung và trước khi lưu. AI không gọi ngược Core.
+
+Nếu bị thu hồi quyền trong lúc sinh, Core dừng phát tiếp và không lưu câu hoàn tất hay trích dẫn mới. Phần đã stream không thể thu hồi. Minh và Nguyên cần chốt có chấp nhận khoảng trễ giữa hai lần kiểm hay phải giữ toàn bộ phản hồi tới lần kiểm cuối. Cách sau tăng thời gian chờ chữ đầu tiên.
 
 #### Xóa nguồn khỏi thư viện
 
 Đề xuất thao tác xóa trong bài này là ẩn bằng archived_at. Khi ẩn S7, loại khỏi lần truy xuất tiếp theo ngay ở core, vô hiệu cache theo W1/S7 và để AI dọn chỉ mục sau. Worker đang chạy có thể kết thúc J9 nhưng không được xóa archived_at hoặc đưa S7 vào phạm vi tìm. Chạy lại bước dọn sau khi job kết thúc để xử lý ghi muộn.
 
-Trích dẫn cũ giữ liên kết và excerpt theo thiết kế lịch sử. Đề xuất hiển thị “Nguồn đã ẩn” và chặn mở file qua [1]. Khi mất quyền, ẩn cả đoạn trích. Việc xóa vĩnh viễn bản gốc, nội dung đã lưu trong lịch sử và thời hạn giữ dữ liệu cần chính sách riêng.
+Theo Chat-Q49, khi nguồn bị ẩn, bị xóa hoặc không còn đọc được, Chat giữ nội dung tin nhắn lịch sử mà người dùng còn quyền xem. Web làm mờ [1], Core không trả excerpt hay cấp link mở file, kể cả khi còn bản cache. Dữ liệu lưu trước đó tuân theo chính sách lưu giữ riêng.
 
 **Sản phẩm đã tạo trước khi ẩn nguồn (M3).** Ví dụ, slide và video đã tạo từ S7 vẫn giữ tham chiếu lịch sử sau khi S7 bị ẩn. Khi xem trích dẫn, người dùng thấy nhãn “Nguồn đã ẩn” và không thể mở file gốc. Core kiểm lại quyền trên sản phẩm mỗi lần cấp link tải. Nếu người dùng đã mất quyền thì ẩn cả đoạn trích và từ chối cấp link mới. Quy tắc này chỉ mô tả việc truy cập sản phẩm có sẵn.
 
@@ -136,9 +153,9 @@ Trích dẫn cũ giữ liên kết và excerpt theo thiết kế lịch sử. Đ
 
 | Căn cứ | Ràng buộc áp dụng | Điểm phải chốt |
 |---|---|---|
-| [HLD ``3–6](../../hld.md) và [thư viện](../../ui/source-library.md) | Core quản lý quyền và PostgreSQL, AI quản lý OpenSearch. Upload trực tiếp với URL ngắn hạn | HLD ghi 50 MB, UI ghi 50 MiB. Tạm lấy 50.000.000 byte để không vượt giới hạn hẹp hơn |
+| [HLD §3–6](../../hld.md) và [thư viện](../../ui/source-library.md) | Core quản lý quyền và PostgreSQL, AI quản lý OpenSearch. Upload trực tiếp với URL ngắn hạn | HLD ghi 50 MB, UI ghi 50 MiB. Tạm lấy 50.000.000 byte để không vượt giới hạn hẹp hơn |
 | [Thiết kế DB](../../db/design.md) và [V2](../../../services/core/src/main/resources/db/migration/V2__sources_and_jobs.sql) | Khóa ghép chặn gán thư mục, thẻ và job khác workspace. Một job giữ attempt hiện tại | Ánh xạ phiên upload, lệnh chờ phát và phiên bản chỉ mục là đề xuất bổ sung |
-| [V3](../../../services/core/src/main/resources/db/migration/V3__chat_and_wiki.sql) | Trích dẫn giữ khóa đoạn, trang, excerpt và vị trí trên tin hoàn tất | Chốt cách Chat hiển thị khi file bị ẩn |
+| [V3](../../../services/core/src/main/resources/db/migration/V3__chat_and_wiki.sql) | Trích dẫn giữ khóa đoạn, trang, excerpt và vị trí trên tin hoàn tất | Bổ sung trạng thái cho tin bị dừng. Nguồn ẩn không hiện excerpt theo Q49 |
 
 ## Phần B — Nghiên cứu và đề xuất
 
@@ -199,13 +216,17 @@ sequenceDiagram
 flowchart LR
     W[Web hỏi lịch thi] --> C{Core kiểm quyền W1}
     C -->|Còn S7| A[AI kiểm token]
-    C -->|Không còn nguồn| N[Báo thiếu căn cứ]
+    C -->|Mất hết nguồn đã chọn| R[Yêu cầu chọn lại nguồn]
     A -->|Phạm vi hợp lệ| O[OpenSearch lọc W1 và S7]
+    O -->|Không có đoạn phù hợp| N[Báo thiếu bằng chứng]
     O -->|C1 trang 1| H[Chat soạn câu trả lời]
     H --> K{Core kiểm lại quyền}
-    K -->|Còn quyền| P[(PostgreSQL lưu M5 và trích dẫn)]
+    K -->|Còn quyền| S[Phát nội dung]
+    S --> L{Hoàn tất và còn quyền khi lưu}
+    L -->|Có| P[(PostgreSQL lưu M5 và trích dẫn)]
+    L -->|Không| X[Dừng và vô hiệu hóa trích dẫn]
     P --> U[Web hiển thị ngày 12/05 và liên kết]
-    K -->|Đã thu hồi| N
+    K -->|Đã thu hồi| X
 ```
 
 Đối chiếu theo [phân công](../../rules/module-owners.md) và mẫu từng thành viên. Hạn lấy xác nhận là 29/12/2026. Chỉ điền ngày thực tế khi có phản hồi.
