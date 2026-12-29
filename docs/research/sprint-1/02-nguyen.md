@@ -92,7 +92,7 @@ Danh sách đầy đủ và trạng thái quyền ở [spec mục 5.5](../../spe
 | `search_wiki`, `read_page`, `ask` | Đọc | Vai trò tối thiểu chờ Tuấn; Wiki read khác nguồn của Chat; không cấp đọc lịch sử chat |
 | `add_source` | Ghi | OWNER/ADMIN/EDITOR theo M1; contract còn mở |
 | `write_page` | Ghi, luồng B | Không cần xác nhận trước revision (D5); vai trò tối thiểu còn mở |
-| `create_quiz` | Ghi | Làm theo F36 (D8); vai trò tối thiểu chờ Khoa/Tuấn |
+| `create_quiz` | Đọc | Làm theo F36 (D8); VIEWER tạo quiz cá nhân, [Tuấn xác nhận](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10219) |
 | Xóa nguồn | Xóa riêng | OWNER/ADMIN nếu dùng lưu trữ theo M1; Minh xác nhận mapping |
 
 - Bảng trên là quyền nghiệp vụ đã trao đổi, không phải enum schema đã triển khai. DB hiện `READ`/`READ_WRITE`, chưa tách Xóa và chưa có đầy đủ mô hình OAuth grant/code/refresh.

@@ -61,7 +61,7 @@ Mã `Q…` là số câu hỏi khi phỏng vấn chủ module. Mã `D…` tra �
 - Kết nối bằng OAuth: đăng nhập trên KnowPathAI, chọn một workspace, tick quyền (Q22, Q25). Access token 1 giờ; refresh hết hạn sau 7 ngày không dùng hoặc 30 ngày từ lần cấp quyền (Q23, Q26).
 - Có thêm token thủ công, người tạo chọn hạn, không tự refresh (Q70, Q78).
 - Quyền Xóa tách khỏi Ghi; Ghi và Xóa đều kèm Đọc (D8); không cấp vượt quyền thành viên (Q27, Q29).
-- Làm `create_quiz`, cần quyền Ghi (D8).
+- Làm `create_quiz`, chỉ cần quyền Đọc (D8): quiz là dữ liệu học của riêng người gọi, VIEWER tạo được như trên web. Token chỉ đọc vì vậy tạo được quiz cá nhân và tốn quota của người đó.
 - Token thủ công bắt buộc có hạn, mặc định 90 ngày, không có lựa chọn không hết hạn (D9).
 - Chủ token thu hồi quyền của mình; OWNER/ADMIN workspace thu hồi kết nối vào workspace đó (Q24).
 - `ask` không tạo chat trên web (Q71).
@@ -160,7 +160,7 @@ DB hiện chỉ có `mcp_tokens` với scope `READ`/`READ_WRITE`, chưa có bả
 | `ask` | Đọc | Chưa chốt (Tuấn) |
 | `add_source` | Ghi | OWNER, ADMIN, EDITOR (M1) |
 | `write_page` | Ghi | Chưa chốt; Hải Đăng đề xuất EDITOR trở lên |
-| `create_quiz` | Ghi | Chưa chốt (Khoa, Tuấn) |
+| `create_quiz` | Đọc | VIEWER, quiz cá nhân (Tuấn xác nhận ở SCRUM-321) |
 | Xóa nguồn | Xóa | OWNER, ADMIN nếu xóa là lưu trữ; Minh xác nhận |
 
 Ghi và Xóa đều kèm Đọc. Người mất quyền trong lúc tác vụ chạy thì không lưu kết quả.

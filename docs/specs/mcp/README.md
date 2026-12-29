@@ -20,7 +20,7 @@ Expose workspace operations to external applications through the core gateway. C
 | External app sends instructions/sources to KnowPathAI AI Wiki; core saves without a separate human confirmation | Approved write flow B; awaiting Wiki owner agreement | Proposal that a user confirms; directly accepting external Markdown | SCRUM-317 |
 | Accepted work continues after connection revocation; new calls/refresh fail; results are not saved if the user lost permission or was suspended | Approved policy | Cancel every accepted operation on revocation | SCRUM-317 |
 | No duplicate web chat is created by MCP ask | The external application owns its conversation | Importing MCP conversation into private web history | SCRUM-317 |
-| `create_quiz` is provided and needs Write; manual tokens always expire, 90 days by default | Registered feature list; limit leaked-token lifetime | Skipping the quiz tool; never-expiring tokens | SCRUM-317 |
+| `create_quiz` is provided and needs only Read, because a quiz is the caller's own learning data and a VIEWER may create one; manual tokens always expire, 90 days by default | Registered feature list; limit leaked-token lifetime | Skipping the quiz tool; never-expiring tokens | SCRUM-317 |
 
 ## 3. Invariants
 
