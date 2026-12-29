@@ -188,45 +188,74 @@ sequenceDiagram
     participant R as ai/retrieval
     participant W as Web Search
     participant G as LLM Gateway
-    U->>C: câu hỏi, nguồn/model, Research nếu chọn, đồng ý web
-    C->>C: kiểm người dùng, quyền và phạm vi hiện tại
-    alt không được phép
+    U->>C: câu hỏi, nguồn/model, bật nút Web nếu muốn
+    C->>C: kiểm người dùng, quyền, phạm vi và quota
+    alt không được phép hoặc hết quota
         C-->>U: lỗi, không gọi ai
     else được phép
-        C->>C: lưu tin và nguồn/model tại lúc gửi, xếp hàng cùng chat
-        C->>Q: token nội bộ, câu hỏi, lịch sử/summary, scope tin cậy
-        Q->>Q: hiểu câu nối tiếp, lập truy vấn
-        loop tối đa 3 lượt chat thường hoặc 50 lượt Research, dừng sớm khi đủ
+        C->>C: lưu tin và nguồn/model lúc gửi, xếp hàng cùng chat
+        C->>Q: token nội bộ, câu hỏi, lịch sử/summary, phạm vi được ký
+        Q->>Q: hiểu câu nối tiếp, lập truy vấn, chọn công cụ
+        loop tối đa 3 lượt tìm, dừng sớm khi đủ
             opt có nguồn workspace được phép và sẵn sàng
-                Q->>R: truy vấn, scope được cấp
+                Q->>R: truy vấn, phạm vi được cấp
                 R-->>Q: passages, score, nguồn/phiên bản, locator
             end
-            opt admin cho web và người dùng đã đồng ý
+            opt workspace cho web và người dùng đã bật
                 Q->>W: truy vấn web
                 W-->>Q: bằng chứng web và URL
             end
-            Q-->>C: tiến độ hoạt động ngắn gọn
+            Q-->>C: tiến độ ngắn gọn
             C-->>U: tiến độ
         end
-        Q->>G: câu hỏi, lịch sử cần thiết, bằng chứng và cấu hình khóa
-        alt BYOK lỗi hoặc lỗi không còn phương án được phép
+        Note over Q: Thiếu bằng chứng thì nói rõ phần không tìm thấy, không bịa
+        Q->>G: câu hỏi, lịch sử cần thiết, bằng chứng, cấu hình khóa
+        alt BYOK lỗi hoặc không còn phương án được phép
             G-->>Q: mã lỗi, có thể đã có phần stream
-            Q-->>C: lỗi/chưa hoàn tất và phần đã hiển thị
+            Q-->>C: lỗi và phần đã hiển thị
             C->>C: lưu trạng thái lỗi và phần dở
             C-->>U: giữ phần dở, cho thử lại
         else sinh câu trả lời
-            Note over Q,G: Hệ thống chỉ fallback trước nội dung đầu; không nối provider sau phần stream
-            G-->>Q: câu trả lời/báo cáo được stream
-            Q-->>C: nội dung, citation, usage; nêu phần thiếu nếu có
+            Note over Q,G: Chỉ fallback trước nội dung đầu, không nối provider sau khi đã stream
+            G-->>Q: câu trả lời được stream
+            Q-->>C: nội dung, citation, usage
             C-->>U: stream qua SSE
             C->>C: lưu kết quả, citation và usage
-            opt Research
-                C->>C: điều phối xuất PDF từ đúng báo cáo đã lưu
-                C-->>U: báo cáo trong chat và nút tải PDF có kiểm quyền
-            end
         end
     end
 ```
+
+Luồng Research chạy nền, chỉ dùng khóa hệ thống:
+
+```mermaid
+sequenceDiagram
+    actor U as Người dùng
+    participant C as core
+    participant R as RabbitMQ
+    participant A as AI worker
+    U->>C: yêu cầu Research, phạm vi, bật Web nếu muốn
+    C->>C: kiểm quyền, phạm vi, quota, lưu job
+    C->>R: lệnh job, không chứa khóa người dùng
+    C-->>U: mã job và trạng thái đã nhận
+    R->>A: lệnh job
+    loop tối đa 50 lượt tìm, dừng sớm khi đủ
+        A->>R: sự kiện tiến độ
+        R->>C: tiến độ
+    end
+    alt thành công
+        A->>R: báo cáo và citation
+        R->>C: kết quả đúng workspace, job, attempt
+        C->>C: lưu báo cáo vào chat và usage
+        C-->>U: báo cáo, tải PDF có kiểm quyền
+    else lỗi
+        A->>R: sự kiện lỗi
+        R->>C: mã lỗi
+        C->>C: job FAILED, giữ trạng thái
+        C-->>U: thông báo lỗi
+    end
+```
+
+Cách worker lấy bằng chứng và xuất PDF là thiết kế còn mở.
 
 Luồng ghi Wiki qua MCP và thu hồi trong lúc chạy:
 
@@ -267,14 +296,14 @@ flowchart TD
     A[OWNER hoặc ADMIN workspace gửi publish] --> B[Lấy nội dung Wiki mới nhất]
     B --> C[AI quét và ghi trạng thái đúng phiên bản]
     C --> D[Admin xem bản mới nhất, kết quả quét hoặc lỗi quét]
-    D --> E{Từ chối hay đồng ý?}
+    D --> E{Từ chối hay đồng ý, kể cả bản bị gắn cờ?}
     E -->|Từ chối| F[Ghi lý do, không công khai bản mới]
     E -->|Đồng ý| G{Nội dung vẫn là bản admin vừa xem?}
     G -->|Đã thay đổi| B
     G -->|Đúng bản mới nhất| H[Publish đúng nội dung đã được admin duyệt]
 ```
 
-AI quét lỗi vẫn chuyển admin tự kiểm tra; không có nhánh tự publish khi quét đạt. Cách giữ bản công khai đã duyệt trong khi workspace sửa tiếp cần thiết kế snapshot/revision; không để trang public tự đọc bản sửa chưa duyệt.
+AI quét lỗi vẫn chuyển admin tự kiểm tra; không có nhánh tự publish khi quét đạt. Trong khi workspace sửa tiếp, khách vẫn thấy bản đã duyệt (cần thiết kế snapshot/revision); không để trang public tự đọc bản sửa chưa duyệt.
 
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người xác nhận và ngày | Điểm đã thống nhất hoặc còn vướng |
 |---|---|---|---|

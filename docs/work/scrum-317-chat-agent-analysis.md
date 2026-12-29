@@ -15,7 +15,7 @@
 
 ## Kết quả
 
-[Phần A](../research/sprint-1/02-nguyen.md#phần-a--phân-tích-module) có phạm vi, chức năng, dữ liệu/quyền, ranh giới module và khoảng trống so với code/schema. [Minh chứng A](../research/sprint-1/02-nguyen.md#phần-a--sơ-đồ-và-xác-nhận-phụ-thuộc) có ba sơ đồ, bảng phụ thuộc và trạng thái xác nhận. [Module doc](../specs/chat/README.md) giữ các quyết định lâu dài.
+[Phần A](../research/sprint-1/02-nguyen.md#phần-a--phân-tích-module) có phạm vi, chức năng, dữ liệu/quyền, ranh giới module và khoảng trống so với code/schema. [Minh chứng A](../research/sprint-1/02-nguyen.md#phần-a--sơ-đồ-và-xác-nhận-phụ-thuộc) có bốn sơ đồ, bảng phụ thuộc và trạng thái xác nhận. [Module doc](../specs/chat/README.md) giữ các quyết định lâu dài.
 
 ## Cách làm
 

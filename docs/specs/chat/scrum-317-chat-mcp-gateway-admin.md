@@ -256,4 +256,6 @@ Kiểm ngày 29/12/2026 sau khi rút gọn spec. Không thay thế chạy dịch
 
 - `git diff --check`, liên kết nội bộ/anchor và số cột bảng của các file trong task: đạt.
 - `node --test .github/scripts/ci.test.mjs`: 22/22 đạt.
-- Chưa chạy: gitleaks (máy không có sẵn, CI quét khi mở PR), render Mermaid, test runtime và benchmark.
+- Bốn sơ đồ Mermaid trong `02-nguyen.md` qua `mermaid.parse` (bản 11): đạt.
+- gitleaks chạy trong CI của PR #56: đạt.
+- Chưa chạy: test runtime và benchmark.
