@@ -56,6 +56,8 @@ Menu bên trái có bốn mục. Trang đầu có ba tab.
 
 **Monitoring (`/admin/monitoring`)**: chọn 24h, 7d hoặc 30d. Gồm số liệu chính (câu hỏi, độ trễ p95, token, chi phí), biểu đồ độ trễ và token, bảng sức khỏe dịch vụ, bảng job nền, kết quả đánh giá AI từ CI so với mục tiêu.
 
+**Yêu cầu đã chốt Q44 (29/12/2026):** evaluation AI chỉ phục vụ đội phát triển/testing, không hiển thị trên Admin sản phẩm. Mục eval CI được mô tả ở trên là trạng thái mock cũ, cần bỏ khi đồng bộ giao diện theo [spec SCRUM-317](../specs/chat/scrum-317-chat-mcp-gateway-admin.md); chưa sửa code mock trong task phân tích. Q72 giữ báo câu trả lời/citation sai: bên xử lý chỉ xem câu hỏi, câu trả lời/citation và lý do người dùng chủ động gửi, không được mở cả cuộc chat.
+
 **Activity log (`/admin/activity`, F38)**: bảng ai làm gì và lúc nào (đăng nhập, đăng nhập thất bại, tạo, sửa, xóa, khóa, đổi hạn mức, đổi provider, thu hồi token). Tìm theo email, lọc theo khoảng thời gian (24h, 7d, 30d) và hành động, "Clear filters", nút tải lại, phân trang 10 dòng. Bấm mũi tên ở đầu dòng để mở chi tiết: loại và tên đối tượng, người làm, vai trò, kết quả, thời gian xử lý, IP, trình duyệt, mã yêu cầu, lỗi nếu có, và mục "What changed" (giá trị trước và sau). Đăng nhập để màu trung tính, thay đổi dữ liệu có màu, thao tác nguy hiểm màu đỏ. Thời điểm "bây giờ" của mock cố định ở `AUDIT_NOW`.
 
 ## 4. Việc còn mở
