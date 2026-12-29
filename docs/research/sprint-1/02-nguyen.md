@@ -245,7 +245,7 @@ sequenceDiagram
     alt thành công
         A->>R: báo cáo và citation
         R->>C: kết quả đúng workspace, job, attempt
-        C->>C: kiểm lại quyền, mất quyền thì không lưu; đạt thì lưu báo cáo và usage
+        C->>C: kiểm lại quyền, mất quyền thì không lưu, đạt thì lưu báo cáo và usage
         C-->>U: báo cáo, tải PDF có kiểm quyền
     else lỗi
         A->>R: sự kiện lỗi
