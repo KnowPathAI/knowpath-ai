@@ -267,16 +267,17 @@ flowchart LR
     K -->|Đã thu hồi| X
 ```
 
-Đối chiếu theo [phân công](../../rules/module-owners.md) và mẫu từng thành viên. Hạn lấy xác nhận là 29/12/2026. Chỉ điền ngày thực tế khi có phản hồi.
+Đối chiếu theo [phân công](../../rules/module-owners.md) và mẫu từng thành viên. Đã [gửi câu hỏi ngày 29/12](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10225). Các mục chưa có trả lời được hẹn đối chiếu lại ngày 30/12/2026, không đổi hạn Jira. Xem [quyết định module nguồn](../../specs/source/README.md).
 
 | Dữ liệu trao đổi | Bên gửi → bên nhận | Người cần xác nhận | Ngày xác nhận | Ca cần đối chiếu |
 |---|---|---|---|---|
 | W1, vai trò, S7 | Workspace → source | [Tuấn](05-tuan.md) | [28/12/2026 · M1](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211) | EDITOR được sửa nhưng không được ẩn S7 |
 | S7 đã ẩn, slide và video có sẵn | Source → Generation | [Tuấn](05-tuan.md) và Minh | [28/12/2026 · M3](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10221) | [Tuấn xác nhận M3](https://github.com/KnowPathAI/knowpath-ai/blob/40b6820d8db8110cea7c478643bcc84c47598fb3/docs/research/sprint-1/05-tuan.md#danh-sách-chờ-xác-nhận). Giữ sản phẩm, chặn mở S7 và kiểm quyền cấp link tải |
-| W1, F2, T4 | Workspace → source | [Tuấn](05-tuan.md) | Chờ | T4 thuộc W2 thì từ chối cả giao dịch |
-| J9, attempt, lỗi | Core ↔ worker qua RabbitMQ | [Nguyên](02-nguyen.md) | Chờ | Sự kiện lần 1 về sau lần 2, bỏ qua ở core |
-| C1, excerpt, page_number, điểm | Retrieval → Chat | [Nguyên](02-nguyen.md) | Chờ | Chat mở đúng trang 1 và từ chối khi không còn nguồn |
-| Khóa C1, trang và phiên bản | Ingestion → Wiki | [Hải Đăng](03-hai-dang.md) | Chờ | Đổi ranh giới đoạn khi index lại |
+| W1, F2, T4 | Workspace → source | [Tuấn](05-tuan.md) | Chờ đến 30/12/2026 | T4 thuộc W2 thì từ chối cả giao dịch |
+| J9, attempt, lỗi | Core ↔ worker qua RabbitMQ | [Nguyên](02-nguyen.md) | [29/12/2026 · N1](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10227) | Core kiểm workspace, job, attempt, bỏ qua sự kiện trùng và kết quả đến muộn của lượt cũ |
+| S7, C1, excerpt, vị trí, điểm | Retrieval → Chat | [Nguyên](02-nguyen.md) | [29/12/2026 · N2](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10227) | Core kiểm trước khi phát và lưu. Vị trí mở rộng sang mốc video. Phần đã phát không thu lại được, chờ chốt độ trễ |
+| S7, phiên bản chỉ mục | Core → Retrieval | [Nguyên](02-nguyen.md) | [29/12/2026 · N3](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10227) | Core chọn và ký cặp nguồn, phiên bản cho Chat. Cần migration mới và đo kích thước token |
+| Khóa C1, trang và phiên bản | Ingestion → Wiki | [Hải Đăng](03-hai-dang.md) | Chờ đến 30/12/2026 | Đổi ranh giới đoạn khi index lại |
 | Tiến độ J9 | Job → giao diện | [Tuấn](05-tuan.md) | [28/12/2026 · M2](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211) | NULL khác 0% |
 | Kết quả J9 | Core → thông báo | [Khoa](04-khoa.md), [Tuấn](05-tuan.md) | [28/12/2026 · K3](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10213) | Mỗi lượt tối đa một thông báo, kiểm quyền trước khi gửi. Cách lưu khóa còn mở |
 
@@ -287,11 +288,13 @@ Các dòng đã chốt ghi rõ phương án được chọn. Các dòng còn ch�
 | Vấn đề | Đề xuất 1 | Đề xuất 2 | Người quyết định dự kiến | Hạn | Trạng thái |
 |---|---|---|---|---|---|
 | Quyền ẩn | Chỉ OWNER và ADMIN | Thêm EDITOR như [đề xuất ban đầu](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10201) | Tuấn và Minh | 29/12/2026 | [Chốt phương án 1 ngày 28/12/2026](https://bro73.atlassian.net/browse/SCRUM-315?focusedCommentId=10211) |
-| Kích thước | 50.000.000 byte | 52.428.800 byte | Minh và Tuấn | 29/12/2026 | Chờ |
-| Kết quả Chat | Gửi excerpt, khóa và trang | Chỉ gửi khóa rồi đọc lại khi dùng | Nguyên và Minh | 29/12/2026 | Chờ |
-| Phiên bản đang dùng | Core lưu phiên bản theo nguồn | AI quản lý qua alias chỉ mục riêng | Minh và Nguyên | 29/12/2026 | Chờ |
-| Tham chiếu Wiki | Giữ trang và trích đoạn cũ | Ánh xạ lại khi đổi phiên bản | Hải Đăng và Minh | 29/12/2026 | Chờ |
-| Chống thông báo trùng | Khóa J9 và attempt theo người nhận | Dùng mã sự kiện ổn định theo kết quả cuối | Khoa và Minh | 29/12/2026 | Chờ |
+| Kích thước | 50.000.000 byte | 52.428.800 byte | Minh và Tuấn | 30/12/2026 | Chờ |
+| Kết quả Chat | Trả đủ trường theo N2 | Chỉ gửi khóa rồi đọc lại khi dùng | Nguyên và Minh | 29/12/2026 | Chốt phương án 1 theo N2 |
+| Phiên bản đang dùng | Core lưu phiên bản theo nguồn | AI quản lý qua alias chỉ mục riêng | Minh và Nguyên | 29/12/2026 | Chốt phương án 1 theo N3 |
+| Luồng trả lời khi quyền đổi | Kiểm tra trước mỗi đợt phát và chấp nhận phần đã gửi | Giữ đến khi kiểm tra lần cuối | Nguyên và Minh | 30/12/2026 | Chờ |
+| Thư mục và thẻ khác workspace | Từ chối toàn bộ | Bỏ riêng thẻ sai và yêu cầu xác nhận lại | Minh và Tuấn | 30/12/2026 | Chờ, đang mô phỏng phương án 1 |
+| Tham chiếu Wiki | Giữ trang và trích đoạn cũ | Ánh xạ lại khi đổi phiên bản | Hải Đăng và Minh | 30/12/2026 | Chờ |
+| Chống thông báo trùng | Khóa J9 và attempt theo người nhận | Dùng mã sự kiện ổn định theo kết quả cuối | Khoa và Minh | 30/12/2026 | Chờ |
 
 ### Phần B — Mô phỏng thủ công
 
