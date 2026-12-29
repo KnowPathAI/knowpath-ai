@@ -115,7 +115,12 @@ Nguyên chốt ngày 29/12/2026, Minh chưa xác nhận.
 | Nguyên: LLM Gateway | Lớp gọi model dùng chung |
 | Core | Quyền, phạm vi, lưu hội thoại; `ai` không đọc PostgreSQL hay gọi ngược core |
 
-Phạm vi nằm trong token do core ký (HLD); code chưa có claim này. Vector và BM25 lọc trước top K. Đề xuất (D1): thiếu claim thì từ chối; tập rỗng thì trả rỗng; phạm vi trong body bị bỏ qua.
+Phạm vi do core cấp, theo hai đường; vector và BM25 đều lọc theo cặp nguồn, phiên bản trước top K:
+
+- **Chat:** phạm vi nằm trong token nội bộ do core ký (HLD). Đề xuất (D1): thiếu claim thì từ chối; tập rỗng thì trả rỗng; phạm vi trong body của request web bị bỏ qua.
+- **Research:** chạy nền lâu hơn hạn token, nên core ghi danh sách cặp nguồn, phiên bản vào lệnh job qua hàng đợi tin cậy, không kèm token chat hay khóa người dùng. Thiếu danh sách thì job lỗi; danh sách rỗng thì dừng tìm tài liệu, không mở rộng ra toàn workspace. Tìm web theo quyền web riêng. Khi chạy lại, core tính lại danh sách; trước khi lưu báo cáo, core kiểm lại quyền và mất quyền thì không lưu (D4).
+
+Cả claim lẫn lệnh job đều chưa có trong code.
 
 Code hiện có: `qa` và `retrieval` mới có khung. Gateway có `chat`, `embed`, `rerank` (cosine trên embedding, chưa phải cross-encoder); chưa có stream, tool calling, TTS, fallback, quota thật. Xem [bảng khoảng trống](../../research/sprint-1/02-nguyen.md#x04-và-khoảng-trống-so-với-thiết-kế-hiện-tại).
 
@@ -247,7 +252,8 @@ Việc thiết kế còn lại:
 - [ ] Khi tạo truy vấn web thì không chứa khóa, token hay passage, kiểm bằng ghi lại request giả.
 - [ ] Khi token MCP sai audience, sai workspace, hết hạn, đã thu hồi, hoặc token web gửi tới MCP thì bị từ chối, kiểm bằng test từng ca.
 - [ ] Khi `redirect_uri` hoặc PKCE verifier sai, hoặc refresh token cũ bị dùng lại thì không cấp token, kiểm bằng test OAuth.
-- [ ] Khi token thiếu claim phạm vi thì từ chối; phạm vi rỗng thì trả rỗng, kiểm bằng test vector và BM25.
+- [ ] Khi token chat thiếu claim phạm vi thì từ chối; phạm vi rỗng thì trả rỗng, kiểm bằng test vector và BM25.
+- [ ] Khi job Research chạy quá hạn token thì vẫn chỉ tìm trong danh sách được cấp; thiếu danh sách thì job lỗi, danh sách rỗng thì không tìm tài liệu; mất quyền trước khi lưu thì không lưu báo cáo, kiểm bằng ca trên giấy và test khi có code.
 - [ ] Khi mọi nguồn đã chọn hết hiệu lực thì yêu cầu chọn lại, kiểm bằng test ẩn hết nguồn.
 
 ### 7.1. Kiểm tra bàn giao

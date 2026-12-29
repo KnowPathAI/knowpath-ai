@@ -29,7 +29,7 @@ Nguyên · [S1.04 · SCRUM-317](https://bro73.atlassian.net/browse/SCRUM-317) do
 
 ### Dữ liệu và quyền theo chức năng
 
-`core` kiểm quyền. Theo [HLD](../../hld.md), AI sẽ dùng scope trong token core ký; code `TokenIssuer.issueInternalToken` hiện mới có workspace/roles, chưa có claim phạm vi nguồn. Minh-N3 đề xuất cặp nguồn/phiên bản; format, kiểm quyền đầu ra và lựa chọn alias còn D1. Không dùng body/prompt cấp quyền hoặc tự đọc PostgreSQL. [Ma trận Tuấn](05-tuan.md#ma-trận-vai-trò): OWNER/ADMIN/EDITOR tải/sửa nguồn, OWNER/ADMIN ẩn/lưu trữ theo M1; không suy quyền chat/báo sai/Wiki từ generation. Xem spec 5.2/5.9.
+`core` kiểm quyền. Theo [HLD](../../hld.md), chat sẽ dùng scope trong token core ký, còn Research chạy nền nhận danh sách nguồn, phiên bản trong lệnh job; code `TokenIssuer.issueInternalToken` hiện mới có workspace/roles, chưa có claim phạm vi nguồn. Minh-N3 đề xuất cặp nguồn/phiên bản; format, kiểm quyền đầu ra và lựa chọn alias còn D1. Không dùng body/prompt cấp quyền hoặc tự đọc PostgreSQL. [Ma trận Tuấn](05-tuan.md#ma-trận-vai-trò): OWNER/ADMIN/EDITOR tải/sửa nguồn, OWNER/ADMIN ẩn/lưu trữ theo M1; không suy quyền chat/báo sai/Wiki từ generation. Xem spec 5.2/5.9.
 
 | Module / chức năng | Dữ liệu mẫu đầu vào | Đầu ra dự kiến | Điều kiện truy cập và nơi kiểm tra | Khi bị từ chối |
 |---|---|---|---|---|
@@ -115,7 +115,7 @@ Danh sách đầy đủ và trạng thái quyền ở [spec mục 5.5](../../spe
 
 #### X04 và khoảng trống so với thiết kế hiện tại
 
-X04 theo HLD: trình duyệt chỉ gọi core; token nội bộ `aud=kpa-internal` sống 1 phút, AI kiểm chữ ký/audience. JWT web là loại khác. Scope nguồn là yêu cầu sẽ có trong token, chưa có trong code; không mô tả như đã triển khai. JWKS chỉ lấy khóa công khai, không cho AI gọi ngược nghiệp vụ; job/event qua RabbitMQ, không đưa BYOK vào payload.
+X04 theo HLD: trình duyệt chỉ gọi core; token nội bộ `aud=kpa-internal` sống 1 phút, AI kiểm chữ ký/audience. JWT web là loại khác. Scope nguồn của chat là yêu cầu sẽ có trong token; Research nhận scope qua lệnh job vì chạy lâu hơn hạn token. Cả hai chưa có trong code; không mô tả như đã triển khai. JWKS chỉ lấy khóa công khai, không cho AI gọi ngược nghiệp vụ; job/event qua RabbitMQ, không đưa BYOK vào payload.
 
 Các khoảng trống cần giải quyết lúc thiết kế/triển khai. Thay đổi schema phải dùng migration mới; không sửa migration đã merge. Chưa sửa code/schema trong SCRUM-317:
 
@@ -234,18 +234,18 @@ sequenceDiagram
     participant R as RabbitMQ
     participant A as AI worker
     U->>C: yêu cầu Research, phạm vi, bật Web nếu muốn
-    C->>C: kiểm quyền, phạm vi, quota, lưu job
-    C->>R: lệnh job, không chứa khóa người dùng
+    C->>C: kiểm quyền, tính cặp nguồn và phiên bản được đọc, quota, lưu job
+    C->>R: lệnh job kèm danh sách cặp, không chứa token chat hay khóa người dùng
     C-->>U: mã job và trạng thái đã nhận
     R->>A: lệnh job
-    loop tối đa 50 lượt tìm, dừng sớm khi đủ
+    loop tối đa 50 lượt tìm, chỉ trong danh sách được cấp, dừng sớm khi đủ
         A->>R: sự kiện tiến độ
         R->>C: tiến độ
     end
     alt thành công
         A->>R: báo cáo và citation
         R->>C: kết quả đúng workspace, job, attempt
-        C->>C: lưu báo cáo vào chat và usage
+        C->>C: kiểm lại quyền, mất quyền thì không lưu; đạt thì lưu báo cáo và usage
         C-->>U: báo cáo, tải PDF có kiểm quyền
     else lỗi
         A->>R: sự kiện lỗi
@@ -255,7 +255,7 @@ sequenceDiagram
     end
 ```
 
-Cách worker lấy bằng chứng và xuất PDF là thiết kế còn mở.
+Thiếu danh sách nguồn thì job lỗi; danh sách rỗng thì không tìm tài liệu và không mở rộng ra toàn workspace, tìm web vẫn theo quyền web riêng. Chạy lại thì core tính lại danh sách. Hợp đồng lệnh job và cách xuất PDF là thiết kế còn mở.
 
 Luồng ghi Wiki qua MCP và thu hồi trong lúc chạy:
 

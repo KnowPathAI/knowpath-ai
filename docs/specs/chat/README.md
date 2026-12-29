@@ -29,7 +29,7 @@ Cited question answering over workspace sources. Minh owns ingestion and retriev
 
 ## 3. Invariants
 
-- Core checks permission; AI takes scope from the signed token, never from the request body or prompt. The scope claim does not exist yet.
+- Core checks permission; AI never takes scope from the web request body or the prompt. Chat takes it from the signed internal token. Research runs in the background, so Core sends the allowed (source, version) pairs in the trusted job command instead. Neither the claim nor the job contract exists yet.
 - An empty selection after filtering never means the whole workspace.
 - No automatic reading of neighbouring passages or whole pages.
 - Reading a chat and processing a report are different permissions.
