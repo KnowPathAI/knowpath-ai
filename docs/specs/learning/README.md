@@ -37,9 +37,19 @@ Study Space provides paths, a library of flashcards/quizzes/Feynman exercises, a
 
 API-backed generation, persistence and future path-completion semantics remain outside these review fixes. See the existing [Study Space limitations](../../ui/study-space.md#dữ-liệu-và-giới-hạn).
 
+### Quyết định nghiệp vụ đã xác nhận trong SCRUM-321
+
+- VIEWER có thể tạo Quiz cá nhân từ trang Wiki có quyền đọc. Core kiểm quyền trước khi cung cấp dữ liệu cho AI. Chỉ chủ hồ sơ còn là thành viên workspace được xem và sửa hồ sơ qua Learning. Workspace kiểm membership ở mỗi yêu cầu. [Xác nhận của Tuấn](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10219)
+- Learning khóa `page_id` và `version` của nguồn Wiki khi tạo Quiz hoặc bài luyện tập, rồi dùng đúng phiên bản khi sinh và chấm. Mỗi câu Quiz cần dẫn về đoạn nguồn. Cách chọn và kiểm tra đoạn gốc còn mở. [Xác nhận revision của Hải Đăng](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10223) · [Phân tích luồng](../../research/sprint-1/04-khoa.md#phần-a--phân-tích-module)
+- Quiz sai có thể gợi ý ôn. Lịch FSRS đổi khi người học thực hiện một lượt ôn và gửi đánh giá hợp lệ. Phương án nhắc trong app nhận diện một lần nhắc theo người nhận, workspace, thẻ và hạn ôn gốc. [Xác nhận của Minh](https://bro73.atlassian.net/browse/SCRUM-321?focusedCommentId=10220)
+- Khi xét hoàn thành bước học, cần bằng chứng từ nhiều câu Quiz khác nhau. Một câu đúng vẫn có điểm và phản hồi. Các lần làm lại cùng bộ câu được giữ trong lịch sử luyện tập, không cộng dồn thành bằng chứng mới. Số câu tối thiểu và cách chọn điểm mastery được chốt trong LLD. [Phạm vi và tiêu chí SCRUM-321](scrum-321-learning-module-analysis.md#4-yêu-cầu-đã-chốt)
+
+Các quy tắc trên là kết quả phân tích. Xem [câu hỏi còn mở trong spec](scrum-321-learning-module-analysis.md#6-câu-hỏi-còn-mở) để biết các phần cần làm rõ trước khi triển khai.
+
 ## 6. Change log
 
 | Date | Task | Change |
 |---|---|---|
 | 2026-12-22 | SCRUM-310 | Record catalog readability and generated-topic continuity invariants, with end-to-end regressions |
 | 2026-12-22 | SCRUM-310 | Extend long-name readability to Home More paths and generated flashcard deck headings |
+| 2026-12-29 | SCRUM-321 | Ghi các quyết định đã đối chiếu về quyền, nguồn Quiz và lịch ôn |
