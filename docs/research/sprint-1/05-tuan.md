@@ -262,6 +262,14 @@ sequenceDiagram
 | Worker của attempt cũ upload sau khi attempt mới đã xong | Khóa S3 có `job_id` và `attempt`: `decks/{workspace}/{deck_id}/{job_id}/{attempt}/lecture.mp4`. Core chỉ ghi `generated_files` khi event thuộc `attempt` đang chạy | Worker upload trước khi phát event, nên chỉ riêng việc core bỏ qua event cũ (M2) chưa ngăn được việc ghi đè file. Tách khóa thì file attempt 1 không chạm file attempt 2. Khóa này thay quy ước `decks/{workspace}/{deck_id}/...` ở [slide-video.md](../slide-video.md), áp dụng cho PPTX, PDF, MP4 và VTT |
 | File mồ côi của attempt cũ trên S3 | Dọn bằng lifecycle rule của bucket theo tiền tố `decks/`. Chưa chốt thời hạn | Không có hàng `generated_files` trỏ tới file đó, người dùng không tải được |
 
+**Việc cần nhớ khi làm task code F34, F35.** Các điểm này chưa là yêu cầu của task nào. Ghi lại để đưa vào spec `docs/specs/generation/` khi bắt đầu code.
+
+1. Spec ghi quy ước khóa S3 `{job_id}/{attempt}` cho PPTX, PDF, MP4 và VTT.
+2. Message job và event từ worker mang `job_id` và `attempt`. Phối hợp với Minh (worker framework) và Khoa (K3).
+3. Core chỉ ghi `generated_files` khi event thuộc `attempt` đang chạy. Có test cho ca worker cũ báo muộn: Chi vẫn tải đúng file của attempt 2.
+4. Thử lại thì core ghi đè `requested_by` và ghi `audit_events` cho người yêu cầu lượt trước. Có test cho ca An bị gỡ, Chi chạy lại và nhận thông báo.
+5. Cấu hình lifecycle rule dọn file mồ côi trên S3 khi làm hạ tầng. Chờ Nguyên trả lời về hạn mức của job chạy lại.
+
 ## Phần B — Nghiên cứu và đề xuất
 
 Kế thừa [nghiên cứu slide và video của SCRUM-305](../slide-video.md). Phần này bổ sung quản lý phiên, phân quyền và đối chiếu lại các lựa chọn với nguồn chính thức. Mã nguồn dạng [S1] dẫn tới bảng [Nguồn](#nguồn-và-câu-hỏi-mở). Nhãn ⏳ dẫn tới [Danh sách chờ xác nhận](#danh-sách-chờ-xác-nhận).
