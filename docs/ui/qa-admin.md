@@ -5,11 +5,12 @@
 | Task             | [KPA S13b: mock UI] https://bro73.atlassian.net/browse/SCRUM-308 |
 | Người làm docs   | Từ Phúc Nguyên                                                   |
 | Người review     | Hải Đăng                                                         |
-| Version hiện tại | 1                                                                |
+| Version hiện tại | 2                                                                |
 
 | Version | Ngày       | Người làm docs | Thay đổi |
 | ------- | ---------- | -------------- | -------- |
 | 1       | 2026-12-21 | Từ Phúc Nguyên | Bản đầu  |
+| 2 | 2026-12-29 | Từ Phúc Nguyên | Ghi chỗ mock khác yêu cầu đã chốt ở SCRUM-317 |
 
 Mọi màn hình là mock: dữ liệu ở `apps/web/src/mocks/qa-admin.ts`, không gọi API. Mỗi trang xem được ba trạng thái bằng URL: thêm `?state=loading`, `?state=empty` hoặc `?state=error`. Bấm "Try again" ở trạng thái lỗi sẽ bỏ tham số này.
 
@@ -60,8 +61,24 @@ Menu bên trái có bốn mục. Trang đầu có ba tab.
 
 ## 4. Việc còn mở
 
-- Agent Mode dạng deep research (chạy lâu, báo tiến độ): hiện mới có khối "Steps" trong câu trả lời. Cần chốt hành vi với PM.
+- Agent Mode dạng deep research (chạy lâu, báo tiến độ): hiện mới có khối "Steps" trong câu trả lời. Yêu cầu Research đã chốt, xem mục 5.
 - Citation tới trang PDF hoặc đoạn video: mock chỉ mở chunk văn bản.
 - Logo (9 file SVG ở `apps/web/public/logos`) lấy từ bộ LobeHub Icons để minh họa; logo thuộc về chủ thương hiệu và trái quy tắc "không dùng logo của sản phẩm khác" trong `docs/ui/design-system.md`, cần Hải Đăng quyết định giữ hay bỏ. Bỏ thì xóa trường `src` trong mock, `BrandLogo` tự quay về huy hiệu chữ cái. VS Code chưa có logo nên luôn là huy hiệu chữ cái.
 - Màn học viên tự nhập API key riêng (BYOK, F37 phía học viên) chưa làm theo quyết định của người làm; kiểm duyệt wiki công khai cũng chưa có màn hình.
-- Chọn phạm vi hỏi (thư mục, vài tài liệu) bỏ có chủ ý: hỏi luôn đọc cả kho.
+- Chọn phạm vi hỏi (thư mục, vài tài liệu): mock chưa có, yêu cầu đã chốt khác, xem mục 5.
+
+## 5. Chỗ mock khác yêu cầu đã chốt (SCRUM-317)
+
+Các mục trên mô tả đúng mock hiện tại. Khi đồng bộ giao diện thì theo [spec SCRUM-317](../specs/chat/scrum-317-chat-mcp-gateway-admin.md). Chưa sửa code mock.
+
+| Mock hiện tại | Yêu cầu đã chốt |
+|---|---|
+| Hỏi luôn đọc cả kho, không chọn phạm vi | Chọn folder hoặc tài liệu bằng nhãn (F14) |
+| Deep research chỉ có khối "Steps" | Research tối đa 50 lượt, báo cáo trong chat và tải PDF; Web Search có nút và cần đồng ý |
+| Quota theo workspace và học viên | Quota AI theo người dùng; giới hạn số thành viên là giới hạn riêng |
+| Monitoring hiện kết quả đánh giá AI từ CI | Bỏ khỏi Admin sản phẩm (Q44) |
+| "Report a problem" chỉ ghi chú | Gửi câu hỏi, câu trả lời/citation và lý do; người xử lý không mở được cả chat (Q72) |
+| Token MCP thủ công, chưa có OAuth và quyền Xóa | Thêm OAuth, quyền Xóa tách riêng |
+| Token cho chọn không hết hạn | Bắt buộc có hạn, mặc định 90 ngày |
+| Chưa có màn nhập API key riêng | Người dùng lưu nhiều khóa, chọn khóa active trong Cài đặt |
+| Chưa có màn kiểm duyệt Wiki công khai | Admin duyệt hoặc từ chối kèm lý do |
