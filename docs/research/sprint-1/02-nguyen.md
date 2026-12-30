@@ -161,7 +161,7 @@ Chat đang stream mà lỗi thì core gửi sự kiện lỗi và không lưu ph
 
 ## Phần B — Nghiên cứu và đề xuất
 
-Phần này chọn cách làm cho luồng đã phân tích ở [phần A](https://github.com/KnowPathAI/knowpath-ai/blob/2ff191f/docs/research/sprint-1/02-nguyen.md#phần-a--phân-tích-module) (PR #56, chưa merge). **Mọi lựa chọn dưới đây là đề xuất chờ duyệt**, chưa được đo trên KnowPath. Retrieval (chunk, hybrid, RRF, rerank) thuộc Minh, phần này chỉ dùng kết quả của nó.
+Phần này chọn cách làm cho luồng đã phân tích ở [phần A](#phần-a--phân-tích-module) (đã merge qua PR #56). **Mọi lựa chọn dưới đây là đề xuất chờ duyệt**, chưa được đo trên KnowPath. Retrieval (chunk, hybrid, RRF, rerank) thuộc Minh, phần này chỉ dùng kết quả của nó.
 
 ### Bảng quyết định
 
@@ -183,16 +183,43 @@ Phần này chọn cách làm cho luồng đã phân tích ở [phần A](https:
 
 **RAG.** Model không học thuộc tài liệu của workspace. Hệ thống tìm các đoạn liên quan, đặt vào prompt kèm mã, và yêu cầu chỉ trả lời từ đó. Đổi tài liệu thì đổi chỉ mục, không phải huấn luyện lại.
 
-**Tìm tiếp có giới hạn.** Sau mỗi lượt tìm, model nhận một lời gọi ngắn: chỉ được gọi công cụ tìm hoặc báo đủ, không viết câu trả lời. Đủ hoặc hết lượt thì mới gọi lời trả lời và stream. Nhờ vậy không có chữ nào hiện ra trước khi việc tìm kết thúc (đổi lại chữ đầu tiên đến chậm hơn). Đây là vòng "suy luận rồi hành động" của [ReAct](https://arxiv.org/abs/2210.03629), có thêm trần cứng do code đếm.
+**Tìm tiếp có giới hạn.** Sau lượt 1 và lượt 2, model nhận một lời gọi ngắn: chỉ được gọi công cụ tìm hoặc báo đủ, không viết câu trả lời. Sau lượt 3 không gọi quyết định nữa mà chuyển thẳng sang trả lời, nên mỗi câu có tối đa 2 lời gọi quyết định. Đủ hoặc hết lượt thì mới gọi lời trả lời và stream. Nhờ vậy không có chữ nào hiện ra trước khi việc tìm kết thúc (đổi lại chữ đầu tiên đến chậm hơn). Đây là vòng "suy luận rồi hành động" của [ReAct](https://arxiv.org/abs/2210.03629), có thêm trần cứng do code đếm.
 
 **Vị trí đoạn trong prompt.** Đưa ít đoạn đã rerank thay vì nhét nhiều, vì model có thể bỏ sót thông tin nằm giữa ngữ cảnh dài.
+
+### Client MCP gọi `ask`
+
+Công cụ `ask` dùng cùng cách tìm và trả lời như chat (B1–B4), khác ở chỗ ai giữ hội thoại và đường trả kết quả. Ví dụ: ứng dụng AI bên ngoài của Lan gọi `ask` với câu "Overfitting là gì và giảm nó bằng cách nào?".
+
+1. Core kiểm token: còn hạn, chưa thu hồi, có quyền Đọc, đúng workspace của kết nối.
+2. Core lấy phần giao giữa quyền đã cấp cho ứng dụng và quyền **hiện tại** của Lan trong workspace, rồi trừ quota của Lan.
+3. Core chốt danh sách nguồn Lan được đọc tại lúc gọi và chỉ gửi danh sách đó sang `ai`. `ai` không tự mở rộng phạm vi.
+4. `ai` tìm và trả lời như chat. Không có bước viết lại câu hỏi và nén lịch sử (B3, B7) vì KnowPath không giữ hội thoại; đề xuất ứng dụng gửi câu hỏi tự đủ nghĩa.
+5. Core trả một kết quả trọn vẹn (không stream), gồm câu trả lời và danh sách citation (mã, tên nguồn, trang hoặc mốc thời gian, đoạn trích), chỉ với mã hợp lệ.
+
+**Bị thu hồi quyền trước lời gọi mới:** Lan bị gỡ khỏi workspace hoặc token bị thu hồi rồi ứng dụng gọi `ask` lần nữa thì core từ chối ngay ở bước 1 hoặc 2. Không gọi `ai`, không trừ quota, không trả đoạn trích nào. Câu trả lời ứng dụng đã nhận trước đó nằm ngoài tầm kiểm soát của KnowPath.
+
+Ứng dụng ngoài giữ hội thoại. `ask` không tạo hay đồng bộ cuộc chat trên web, và quyền Đọc của token không cho đọc lịch sử chat riêng tư trên web.
+
+### Trích dẫn thiếu, lạ hoặc sai
+
+Phần A chốt mỗi nhận định về tài liệu có citation (Q45). Lúc chạy, B4 **không bảo đảm** được điều này: yêu cầu nằm trong prompt, code chỉ kiểm mã. Ba mức khác nhau: mã hợp lệ (code kiểm được), nhận định có gắn nguồn, và nguồn thật sự đỡ nhận định (hai mức sau chỉ đo ngoài giờ).
+
+| Trường hợp | Người dùng thấy | Hệ thống làm |
+|---|---|---|
+| Thiếu mã | Câu hiện bình thường, không có số trích dẫn | Giữ nguyên chữ (B5); đo bằng "tỷ lệ nhận định có bằng chứng" |
+| Mã lạ | Mã nằm như chữ thường, không bấm được | Không tạo liên kết, không lưu citation, ghi log số mã lạ |
+| Mã đúng nhưng dẫn sai | Có số trích dẫn; mở ra thấy đoạn không nói điều đó | Không phát hiện được lúc chạy; người dùng báo sai (Q72), đo bằng "độ đúng trích dẫn" |
+
+Không thêm lời gọi LLM lúc chạy.
 
 ### Chi phí, timeout và lỗi
 
 | Việc | Đề xuất |
 |---|---|
-| Trần mỗi câu | 3 lượt tìm, tối đa 3 truy vấn song song mỗi lượt; `max_tokens` 200 cho lời gọi quyết định, 1.000 cho câu trả lời; lịch sử theo B7 |
-| Timeout | Mỗi lời gọi 30 giây (`KPA_LLM_TIMEOUT_S` hiện có), cả câu 60 giây. Gần hết hạn thì ngừng tìm và trả lời bằng bằng chứng đang có; hết hạn mà chưa có chữ nào thì báo lỗi timeout. Khi gateway có [stream](https://docs.litellm.ai/docs/completion/stream) cần tách giới hạn chờ chữ đầu và giữa hai chữ |
+| Trần mỗi câu | 3 lượt tìm, tối đa 2 lời gọi quyết định, tối đa 3 truy vấn song song mỗi lượt; `max_tokens` 200 cho lời gọi quyết định, 1.000 cho câu trả lời; lịch sử theo B7 |
+| Timeout | Hạn 60 giây tính cho **cả request**: viết lại câu hỏi, các lượt tìm, lời gọi quyết định, mọi lần thử lại và sinh câu trả lời. Mỗi lời gọi tối đa 30 giây (`KPA_LLM_TIMEOUT_S` hiện có) và không quá thời gian còn lại. Đề xuất chừa 30 giây cuối cho câu trả lời: còn từ 30 giây trở xuống thì không mở lượt tìm mới, trả lời bằng bằng chứng đang có; chỉ thử lại khi còn đủ thời gian. Hết hạn mà chưa có chữ nào thì báo lỗi timeout; hết hạn khi đang stream thì xử lý như lỗi sau khi đã stream. Khi gateway có [stream](https://docs.litellm.ai/docs/completion/stream) cần tách giới hạn chờ chữ đầu và giữa hai chữ |
+| Token bằng chứng | Trần = số nhỏ hơn giữa 9.000 (3 lượt × 6 đoạn × 500) và phần còn lại của cửa sổ ngữ cảnh model sau khi trừ hướng dẫn, lịch sử, câu hỏi và `max_tokens` trả lời. Vượt trần thì bỏ đoạn có điểm rerank thấp nhất trước |
 | Lỗi trước chữ đầu tiên | Lỗi tạm thời thử lại có giới hạn; lỗi cấu hình dừng ngay; khóa hệ thống được chuyển provider dự phòng. Khóa riêng lỗi thì báo, không đổi khóa (Q32) |
 | Lỗi sau khi đã stream | Không nối sang provider khác; giữ phần đã hiện, báo lỗi, cho hỏi lại. Không lưu như câu trả lời hoàn chỉnh |
 | Một nhánh tìm lỗi | Giữ kết quả nhánh thành công; timeout không được hiểu là "tài liệu không có" |
@@ -204,7 +231,7 @@ Phần này chọn cách làm cho luồng đã phân tích ở [phần A](https:
 |---|---|---|
 | RAG một lượt (B1 phương án A) | 12.650 | 12.650 |
 | Phương án B, đủ ngay | 3.650 + 12.650 | 16.300 |
-| Phương án B, tệ nhất: 3 lượt, mỗi lượt thêm 6 đoạn | 3.650 + 6.650 + 18.650 | 28.950 |
+| Phương án B, tệ nhất: 3 lượt (2 lời gọi quyết định), mỗi lượt thêm 6 đoạn | 3.650 + 6.650 + 18.650 | 28.950 |
 
 Chưa tính lời gọi viết lại câu hỏi và nén lịch sử. Lịch sử là phần lớn nhất, cần đo trước khi chốt ngưỡng B7.
 
@@ -223,10 +250,21 @@ Phần còn thiếu trong code: gateway chưa có stream, gọi công cụ, fall
 | Tỷ lệ nhận định có bằng chứng | nhận định được đoạn trích dẫn đỡ / tổng nhận định cần nguồn |
 | Độ đúng trích dẫn | cặp nhận định–trích dẫn đỡ đúng / tổng cặp được trích |
 | Câu trả lời có bằng chứng | câu trả lời mà mọi nhận định cần nguồn đều được đỡ / tổng câu trả lời có nhận định cần nguồn |
+| Độ đầy đủ | ý đúng đã trả lời / số ý trả lời được từ nguồn được phép |
 | Từ chối nhầm | câu có đáp án nhưng bị báo "không tìm thấy" / tổng câu có đáp án |
 | Tìm đúng đoạn | câu có đoạn đáp án trong kết quả tìm / tổng câu có đáp án |
 | Từ chối đúng | câu không có đáp án được báo "không tìm thấy" / tổng câu không có đáp án |
 | Vận hành | token vào và ra, số lượt tìm, độ trễ chữ đầu và cả câu (p50, p95) |
+
+Để tính độ đầy đủ, mỗi câu hỏi trong bộ đánh giá ghi sẵn các ý cần trả lời và đoạn chứa từng ý.
+
+**So RAG một lượt với tìm tiếp.** Chạy hai cách trên cùng bộ câu hỏi, cùng nguồn, cùng model và cùng cấu hình retrieval, rồi đo:
+
+- Tỷ lệ cứu được: trong các câu lượt 1 thiếu bằng chứng (dù nguồn có), bao nhiêu câu lượt 2 hoặc 3 tìm ra.
+- Tỷ lệ tìm thừa: trong các lượt tìm thêm, bao nhiêu lượt không thu được đoạn hữu ích nào.
+- Chênh lệch độ đầy đủ, token và độ trễ p95 giữa hai cách.
+
+Giữ phương án B khi phần cứu được đáng với token và độ trễ tăng thêm; không thì quay về một lượt. Ngưỡng cụ thể Nguyên chốt sau khi chạy thử.
 
 Chưa có số đo nào; ngưỡng đạt chốt sau khi chạy thử.
 
@@ -247,9 +285,10 @@ Chưa có số đo nào; ngưỡng đạt chốt sau khi chạy thử.
 
 | Câu hỏi cần chốt | Người trả lời | Hạn |
 |---|---|---|
-| Giá trị trần truy vấn con, `max_tokens`, 60 giây | Nguyên | Trước khi code |
+| Giá trị trần truy vấn con, `max_tokens`, 60 giây, 30 giây dành cho câu trả lời, trần 9.000 token bằng chứng | Nguyên | Trước khi code |
 | Thời gian chờ p95 và ngân sách token cho đoạn bằng chứng | Nguyên, Minh | Trước khi thiết kế chi tiết |
 | Nối lại stream khi mất mạng | Nguyên | Trước khi thiết kế chi tiết |
+| Ngưỡng tỷ lệ cứu được để giữ tìm tiếp | Nguyên | Sau khi chạy thử |
 | Ai soạn bộ câu hỏi và chấm mẫu | Nguyên, Minh | Trước khi chạy thử |
 | Model chính, model nén và giá | Nguyên | Khi chạy thử |
 
@@ -438,7 +477,7 @@ Các quyết định scope, quota theo người, Research 50 lượt/PDF, eval c
 ```text
 Câu hỏi: <câu đã viết lại>. Các đoạn đã có nằm trong <context>.
 Nếu còn phần chưa có bằng chứng và còn lượt tìm, gọi công cụ search(queries), tối đa 3 truy vấn.
-Nếu đủ hoặc hết lượt, trả về "enough". Không viết câu trả lời.
+Nếu đã đủ, trả về "enough". Không viết câu trả lời.
 ```
 
 **Prompt trả lời** (stream):
@@ -464,8 +503,8 @@ Câu hỏi: Overfitting là gì và giảm nó bằng cách nào?
 | 4 | Hai đoạn | Dựng prompt trả lời, gọi model, stream | Chữ hiện dần | B5: chữ đã hiện giữ nguyên |
 | 5 | Mã `[S1/C1]`, `[S1/C2]` | Mã có trong danh sách đã đưa: {C1, C2} | 2/2 mã hợp lệ, thành liên kết | Chỉ kiểm mã, chưa kiểm ngữ nghĩa |
 | 6 | Câu trả lời hoàn chỉnh | Core lưu tin, trích dẫn, token | Mở `[S1/C2]` tới trang 6 | — |
-| **Lượt đầu trượt** | C2 có trong nguồn nhưng lượt 1 chỉ trả `C1` | Quyết định: thiếu cách giảm, gọi `search("early stopping", "dừng sớm")`; lượt 2 trả `C2` | Câu trả lời đầy đủ hai ý như trên | RAG một lượt sẽ trả lời thiếu. Phương án B tốn thêm một lượt tìm và một lời gọi quyết định |
-| **Bỏ đoạn C2** | Nguồn chỉ còn `C1` | Lượt 2 "phương pháp giảm overfitting", lượt 3 "regularization early stopping dropout"; vẫn không có | "Overfitting là khi mô hình khớp quá mức dữ liệu huấn luyện nên làm kém trên dữ liệu mới [S1/C1]. Mình không tìm thấy trong nguồn đã chọn cách giảm overfitting." | Không lấy kiến thức sẵn của model để điền, dù model có thể biết |
+| **Lượt đầu trượt** | C2 có trong nguồn nhưng lượt 1 chỉ trả `C1` | Quyết định: thiếu cách giảm, gọi `search("early stopping", "dừng sớm")`; lượt 2 trả `C2` | Câu trả lời đầy đủ hai ý như trên | RAG một lượt sẽ trả lời thiếu. Phương án B tốn thêm một lượt tìm và hai lời gọi quyết định |
+| **Bỏ đoạn C2** | Nguồn chỉ còn `C1` | Lượt 2 "phương pháp giảm overfitting", lượt 3 "regularization early stopping dropout"; vẫn không có; sau lượt 3 trả lời luôn | "Overfitting là khi mô hình khớp quá mức dữ liệu huấn luyện nên làm kém trên dữ liệu mới [S1/C1]. Mình không tìm thấy trong nguồn đã chọn cách giảm overfitting." | Không lấy kiến thức sẵn của model để điền, dù model có thể biết |
 | Ca lỗi: mã bịa | Model viết `[S1/C9]` | C9 không thuộc {C1, C2} | Chữ giữ nguyên, C9 không thành liên kết, không lưu citation | Đúng B4 và B5 |
 | Ca lỗi: dẫn sai | Model viết "dùng dropout [S1/C2]" | Mã hợp lệ nên lọt qua | Người đọc mở đoạn thấy không nói dropout, bấm báo lỗi | Giới hạn của B4; chỉ phép đo ngoài giờ mới phát hiện hàng loạt |
 
@@ -479,7 +518,7 @@ So hai phương án trên cùng kịch bản (token theo ví dụ giả định 
 
 Lợi ích của phương án B phụ thuộc kịch bản thứ hai xảy ra bao nhiêu, chưa đo.
 
-Với ca bỏ C2, context chỉ còn `[S1/C1]`, câu hỏi giữ nguyên; câu trả lời có 1 nhận định có trích dẫn và 1 câu báo thiếu (không phải nhận định cần nguồn). Tỷ lệ nhận định có bằng chứng là 1/1 (giả định).
+Với ca bỏ C2, context chỉ còn `[S1/C1]`, câu hỏi giữ nguyên; câu trả lời có 1 nhận định có trích dẫn và 1 câu báo thiếu (không phải nhận định cần nguồn). Tỷ lệ nhận định có bằng chứng là 1/1 (giả định). Độ đầy đủ tùy nguồn: nếu C2 thật sự không có thì chỉ có 1 ý trả lời được nên đạt 1/1, và câu báo thiếu là đúng; nếu C2 có nhưng tìm trượt thì cùng câu trả lời đó chỉ đạt 1/2.
 
 ## Bảo vệ cuối sprint
 
