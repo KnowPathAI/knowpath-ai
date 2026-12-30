@@ -476,6 +476,8 @@ Chưa bảo vệ. Người chấm dự kiến là Hải Đăng. [SCRUM-315](http
 
 ### Kết quả bảo vệ
 
-Chưa có nhận xét PR phần A, điểm hoặc kết luận. Sau buổi bảo vệ, Hải Đăng ghi [phiếu chấm](00-mau.md#phiếu-chấm) tại đây, kèm minh chứng và kết luận về khả năng giải thích nguyên lý. Từ 80/100 và giải thích được nguyên lý cốt lõi mới đạt. Nếu từ 80 nhưng chưa giải thích được thì cần giải trình lại. Từ 65 đến 79 cần bổ sung và giải trình lại. Dưới 65 cần nghiên cứu lại.
+**Nhận xét phần A.** Ngày 29/12/2026, [Từ Phúc Nguyên duyệt PR #50](https://github.com/KnowPathAI/knowpath-ai/pull/50#pullrequestreview-6548009347) và xác nhận các góp ý trước đã được xử lý. Nguyên sẽ chốt thêm cách xử lý khi quyền truy cập thay đổi trong lúc câu trả lời đang được phát. Điểm này không chặn việc duyệt phần A.
+
+**Bảo vệ cuối sprint.** Chưa có điểm hoặc kết luận. Sau buổi bảo vệ, Hải Đăng ghi [phiếu chấm](00-mau.md#phiếu-chấm) tại đây, kèm minh chứng và kết luận về khả năng giải thích nguyên lý. Từ 80/100 và giải thích được nguyên lý cốt lõi mới đạt. Nếu từ 80 nhưng chưa giải thích được thì cần giải trình lại. Từ 65 đến 79 cần bổ sung và giải trình lại. Dưới 65 cần nghiên cứu lại.
 
 [Checklist minh chứng Jira](00-mau.md#checklist-evidence-trên-jira) dùng khi chuyển sang bước review và sau buổi bảo vệ.
